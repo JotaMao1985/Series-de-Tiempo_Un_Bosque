@@ -43,27 +43,27 @@ Cada afirmación lleva su etiqueta y cada cifra, su fuente: así se distingue lo
 ???
 La misma regla de juego del capítulo 4: cada cifra lleva su fuente en la línea pequeña de abajo, y cada afirmación su etiqueta. Lo resaltado «SIN VERIFICAR» no se cita como dato.
 
-Lo que no se pudo contrastar en esta presentación <mark>[SIN VERIFICAR]</mark>: el origen de la TRM en datos.gov.co (solo se comprobó contra la copia congelada del repositorio); quién acuñó el nombre *airline* y si es «el SARIMA más usado»; la tabla de métodos modernos del Módulo 11 (el capítulo la resume de las competencias M4 y M5 sin citar resultados concretos); y los capítulos de Shumway y Stoffer y de Box, Jenkins, Reinsel y Ljung en las lecturas. Las secciones de FPP3 sí se comprobaron en su edición en línea.
+Lo que no se pudo contrastar en esta presentación <mark>[SIN VERIFICAR]</mark>: el origen de la TRM en datos.gov.co (solo se comprobó contra la copia congelada del repositorio) y la numeración de Shumway y Stoffer en la 4.ª edición, la que cita el curso. La historia del nombre *airline* y la tabla de métodos del Módulo 11 dicen ahora solo lo que el capítulo respalda con las fuentes que cita (Cryer y Chan, FPP3, Hyndman y Khandakar). Las secciones de FPP3 sí se comprobaron en su edición en línea.
 
 Verificación: las cifras salen de `precalculo/salidas/cap5_sarima.json` y se recalcularon desde los datos en R 4.6.0 con forecast 9.0.2 (`verificacion/verifica_directo_cap5.R`), lo que el JSON no guarda incluido: la tabla de varianzas con parte AR, el horizonte de 24 meses y los crecimientos anuales del Módulo 11. Las cifras de Python, con statsmodels 0.14.6. El detalle, cifra por cifra, está en `verificacion/verificacion_cifras_cap5.md`.
 
 # Clase 1 · Módulo 1 · La firma de la estacionalidad {seccion=modulo-1}
 
-> El capítulo 4 terminó con un fracaso deliberado: toda la estructura que el mejor ARIMA no estacional no capturaba estaba en un solo sitio.
+> El capítulo 4 terminó con un fracaso deliberado: la estructura sobrante más fuerte del ARIMA no estacional que se eligió allí estaba concentrada en un solo sitio.
 
 ???
 Gancho: recordar la última diapositiva del capítulo 4. Preguntar qué tenían en común las dos barras que sobraban (rezagos 12 y 24). Hoy se escribe un modelo que pone parámetros justo ahí.
 
-## El capítulo 4 dejó toda la estructura sobrante en los múltiplos de 12
+## El capítulo 4 dejó la estructura sobrante más fuerte en los múltiplos de 12
 
-- <kbd>Dato</kbd> El mejor ARIMA no estacional, un ARIMA(0,1,5), deja en sus residuales \(\hat\rho_{12}=0.7245\) y \(\hat\rho_{24}=0.6727\), con banda \(\pm0.163\); Ljung–Box(24): \(Q=222.4\)
+- <kbd>Dato</kbd> El ARIMA no estacional que eligió allí la búsqueda exhaustiva —dentro del tope de cinco términos ARMA de `auto.arima()`—, un ARIMA(0,1,5), deja en sus residuales \(\hat\rho_{12}=0.7245\) y \(\hat\rho_{24}=0.6727\), con banda \(\pm0.163\); Ljung–Box(24): \(Q=222.4\)
 - <kbd>Dato</kbd> El *airline* (SARIMA(0,1,1)(0,1,1)\(_{12}\), Módulo 5), con **dos** parámetros, deja \(\hat\rho_{12}=-0.0515\) y pasa Ljung–Box(24) con \(p=0.233\)
-- <kbd>Interpretación</kbd> Cinco términos MA no bastan porque lo que falta no está en los primeros rezagos: está en 12, 24, 36
+- <kbd>Interpretación</kbd> Cinco términos MA no bastan porque lo más grande de lo que falta no está en los primeros rezagos: está en 12, 24, 36
 
 <small>Contexto: `AirPassengers` en logaritmos, mensual, 1949–1960 (\(n=144\)). Fuente: J4 `puente_estacional` · J `airline.diagnostico` · R</small>
 
 ???
-Es el puente explícito con el capítulo 4. El ARIMA(0,1,5) es el mejor con p + q ≤ 5 (el tope por defecto de auto.arima). No comparar su AICc con el del *airline*: el no estacional se evalúa sobre 143 observaciones y el airline sobre 131 (eso vuelve en el Módulo 6). Lo que decide es el diagnóstico.
+Es el puente explícito con el capítulo 4. El ARIMA(0,1,5) es el elegido dentro del tope por defecto de auto.arima (cinco términos ARMA en total), no el mejor sin tope. Los múltiplos de 12 llevan las barras más grandes, aunque no son las únicas fuera de la banda. No comparar su AICc con el del *airline*: el no estacional se evalúa sobre 143 observaciones y el airline sobre 131 (eso vuelve en el Módulo 6). Lo que decide es el diagnóstico.
 
 Verificación: ρ̂₁₂, ρ̂₂₄, banda y Q del ARIMA(0,1,5) en J4 (`puente_estacional.no_estacional`); ρ̂₁₂ y p del airline en J y en R. Detalle: Módulo 1, apertura.
 
@@ -86,24 +86,24 @@ Verificación: AirPassengers, USAccDeaths y co2 congelados en `datos_series.json
 ## La estacionalidad tiene un periodo fijado por el calendario; el ciclo, no
 
 ::: definicion Estacionalidad de periodo \(m\)
-El patrón se repite cada \(m\) observaciones y \(m\) lo fija el **calendario**: \(m=12\) mensual, \(4\) trimestral, \(7\) diario con patrón semanal, \(52\) semanal.
+El patrón se repite cada \(m\) observaciones y \(m\) lo fija el **calendario**: \(m=12\) mensual, \(4\) trimestral, \(7\) diario con patrón semanal, unos \(52\) semanal (un año no tiene un número entero de semanas).
 :::
 
-- <kbd>Definición</kbd> El **ciclo** tiene duración variable y desconocida: los 11.22 años de las manchas solares del capítulo 3
+- <kbd>Definición</kbd> El **ciclo** tiene una duración que no es fija: como el de las manchas solares del capítulo 3, cuyo pseudo-periodo ajustado fue de 11.22 años
 - <kbd>Interpretación</kbd> Si \(m\) es conocido, se **impone** (diferenciar cada 12, un parámetro en el rezago 12); si no, hay que estimarlo, y eso es otro problema
 
-<small>Fuente: C Módulo 1 · J3 `cap3_arma.json` (periodo de las manchas solares: 11.2178 años)</small>
+<small>Fuente: C Módulo 1 (FPP3 §2.1 y §2.3) · J3 `cap3_arma.json` (pseudo-periodo ajustado de las manchas solares: 11.2178 años)</small>
 
 ???
 Todo el capítulo depende de que m venga dado. Preguntar: ¿las manchas solares podrían modelarse con un SARIMA de m = 11? No: el periodo no es fijo ni entero.
 
-Verificación: la definición y la distinción con el ciclo son del capítulo (Módulo 1). El periodo de 11.22 años sale del precálculo del capítulo 3 (11.2178). Detalle: Módulo 1, definición.
+Verificación: la definición y la distinción con el ciclo son del capítulo (Módulo 1), que las apoya en FPP3. El pseudo-periodo de 11.22 años sale del precálculo del capítulo 3 (11.2178). Detalle: Módulo 1, definición.
 
 ## Con datos mensuales la estacionalidad está en 12, 24 y 36, no en los primeros rezagos
 
 ![ACF de log(AirPassengers) hasta el rezago 36, con los rezagos 12, 24 y 36 resaltados y la banda ±1.96/√n (simulador del Módulo 1)](recursos/cap5/m1-1.png){alto=300}
 
-<kbd>Dato</kbd> Picos en \(\hat\rho_{12}=0.762\), \(\hat\rho_{24}=0.520\) y \(\hat\rho_{36}=0.319\), todas sobre la banda \(\pm0.163\). <kbd>Opinión</kbd> Pedir siempre **al menos \(3m\)** rezagos: con 20 o 24 se ve un pico y no se sabe si decae.
+<kbd>Dato</kbd> Picos en \(\hat\rho_{12}=0.762\), \(\hat\rho_{24}=0.520\) y \(\hat\rho_{36}=0.319\), todas sobre la banda \(\pm0.163\). <kbd>Opinión</kbd> Pedir siempre **al menos \(3m\)** rezagos: con los que da por defecto `acf()` en 144 meses solo se ve el pico del 12, y con los de `Acf()`, el del 12 y el del 24; no basta para saber si decae.
 
 <small>Contexto: `AirPassengers` en logaritmos, \(n=144\). Fuente: J `firma.airpassengers_log` · R</small>
 
@@ -122,7 +122,7 @@ Verificación: ρ̂₁₂, ρ̂₂₄, ρ̂₃₆ y la banda en J (`firma.airpas
 | TRM en niveles | 0.964 | 0.636 | 0.490 | 0.225 | 0.167 |
 | **∇TRM** | 0.088 | **−0.002** | −0.067 | 0.071 | 0.167 |
 
-<kbd>Interpretación</kbd> Con tendencia, \(\hat\rho_k\) es grande en **todos** los rezagos, también en los múltiplos de 12. El diagnóstico se hace **después** de quitar la tendencia: solo la última fila dice algo.
+<kbd>Interpretación</kbd> Con tendencia, los \(\hat\rho_k\) son grandes y **decaen despacio** al crecer el rezago, y los múltiplos de 12 no son una excepción. El diagnóstico se hace mejor **después** de quitar la tendencia: solo la última fila dice algo.
 
 <small>Fuente: J `firma` · R (ACF recalculada sobre los datos; bandas \(1.96/\sqrt n\))</small>
 
@@ -141,7 +141,7 @@ La TRM mensual, 138 meses. Banda \(\pm0.167\).
 4. Todavía no se puede decir
 
 ::: respuesta 4 · Todavía no se puede decir
-En niveles la tendencia infla **todos** los \(\hat\rho_k\): \(\hat\rho_1=0.964\) y \(\hat\rho_{36}=0.225\) son decaimiento lento, no un pico. Sobre ∇TRM los tres múltiplos de 12 valen −0.002, −0.067 y 0.071, todos dentro de \(\pm0.167\).
+En niveles la tendencia hace grandes los \(\hat\rho_k\), que decaen despacio: \(\hat\rho_1=0.964\) y \(\hat\rho_{36}=0.225\) son decaimiento lento, no un pico. Sobre ∇TRM los tres múltiplos de 12 valen −0.002, −0.067 y 0.071, todos dentro de \(\pm0.167\).
 :::
 
 <small>Fuente: J `firma.trm`, `trm_contraejemplo` · R · C autoevaluación, pregunta 1</small>
@@ -183,7 +183,7 @@ Verificación: el bloque se ejecutó en R 4.6.0 y sus dos salidas coinciden. Det
 > Si la estacionalidad hace que \(y_t\) se parezca a \(y_{t-12}\) como la dinámica ordinaria lo hace parecerse a \(y_{t-1}\), basta escribir el mismo modelo dos veces y multiplicarlos.
 
 ???
-La idea del módulo en una frase: el mismo modelo en B y en B^m, multiplicados. Lo único genuinamente nuevo del capítulo es lo que sale de esa multiplicación.
+La idea del módulo en una frase: el mismo modelo en B y en B^m, multiplicados. Lo genuinamente nuevo del capítulo es lo que sale de esa multiplicación.
 
 ## Un SARIMA escribe el mismo modelo en \(B\) y en \(B^m\), y multiplica las dos copias
 
@@ -192,7 +192,7 @@ $$\Phi_P(B^m)\,\phi_p(B)\,(1-B^m)^D(1-B)^d\,y_t = c + \Theta_Q(B^m)\,\theta_q(B)
 :::
 
 - <kbd>Definición</kbd> **Mayúsculas**, estacionales (polinomios en \(B^m\)); **minúsculas**, regulares
-- <kbd>Definición</kbd> Estacionariedad, invertibilidad, criterios y diagnóstico: lo de los capítulos 3 y 4, sobre el polinomio **ya multiplicado**
+- <kbd>Definición</kbd> Estacionariedad, invertibilidad, criterios y diagnóstico siguen las mismas técnicas de los capítulos 3 y 4, aplicadas al polinomio **ya multiplicado**
 
 <small>Fuente: C Módulo 2, definición</small>
 
@@ -267,26 +267,26 @@ Cinco pulsaciones: tres etapas del gráfico, la definición y el camino (un mes 
 
 Verificación: las barras salen de la ACF teórica de J (`teoricas.sar1_pos` y `teoricas.ar1_sar1`), y ρ₁₁ = 0.42298 y ρ₁₃ = 0.42180 se recalcularon con `ARMAacf` en R. Con parte AR el producto ρ₁ρ₁₂ = 0.42180 coincide con ρ₁₃ solo aproximadamente (lo precisa el Módulo 4). El gráfico lo genera `genera_animados_cap5.py` desde J. Detalle: Módulo 2, derivación (paso 4).
 
-## La varianza se pide a la serie diferenciada, y solo se factoriza si el modelo es MA puro
+## La varianza se pide a la serie diferenciada, y con parte AR regular ya no se factoriza
 
 ::: warn Solo con \(d=D=0\)
-Con diferencias no hay varianza finita: los momentos son de \(w_t=\nabla^d\nabla_m^D y_t\).
+Con diferencias el modelo no es estacionario, no tiene una varianza constante: los momentos son de \(w_t=\nabla^d\nabla_m^D y_t\).
 :::
 
 $$\gamma_0=\operatorname{Var}(w_t)=\sigma^2\sum_{j\ge0}\psi_j^2$$
 
 - <kbd>Dato</kbd> MA puro con \(q<m\), el *airline*: \(\gamma_0=\sigma^2(1+\theta^2)(1+\Theta^2)=1.5217\,\sigma^2\), 0.002087 frente a 0.002102 muestral
-- <kbd>Dato</kbd> Con parte AR, \(\psi_{12}=\phi^{12}+\Phi\): con \(\phi=0.9\) y \(\Phi=0.7\), 15.406 exacta frente a 10.320 (−33.0 %)
-- <kbd>Opinión</kbd> Con parte AR la varianza se **calcula**, no se multiplica
+- <kbd>Dato</kbd> Con parte AR regular, \(\psi_{12}=\phi^{12}+\Phi\): con \(\phi=0.9\) y \(\Phi=0.7\), 15.406 exacta frente a 10.320 (−33.0 %)
+- <kbd>Opinión</kbd> Con parte AR regular la varianza se **calcula**, no se multiplica
 
 <small>Contexto: *airline* sobre `AirPassengers` en logaritmos; AR(1)×SAR(1) teórico. Fuente: J `airline` · R `m2` · C Módulo 2</small>
 
 ???
-Por qué solo con w_t: un modelo con diferencias no tiene varianza finita. La media, μ = c/(φ_p(1)Φ_P(1)), se factoriza porque evaluar un producto de polinomios en B = 1 es multiplicar sus valores. La suma de los ψ² es la del intervalo de pronóstico del capítulo 4, llevada al infinito.
+Por qué solo con w_t: un modelo con diferencias no es estacionario y no tiene una varianza constante (en cada instante es finita, pero crece con t). La media, μ = c/(φ_p(1)Φ_P(1)), se factoriza porque evaluar un producto de polinomios en B = 1 es multiplicar sus valores. La suma de los ψ² es la del intervalo de pronóstico del capítulo 4, llevada al infinito.
 
 El regalo: en un MA puro con q < m los pesos caen en rezagos distintos y nunca chocan; en el airline, en 0, 1, 12 y 13. Con σ̂² = 0.001371 sale 0.002087, frente a 0.002102 en las 131 observaciones de ∇∇₁₂ log y, y en ρ₁ = θ/(1 + θ²) el factor estacional se cancela. Si q alcanza a m, los pesos chocan: con θ₁₂ = 0.5 y Θ = 0.6, 2.300σ² frente a 1.700σ².
 
-El peaje: con parte AR el rezago 12 recibe dos caminos, doce pasos regulares o uno estacional. Con Φ = 0.7, el error de factorizar es −0.3 % con φ = 0.6, −9.2 % con 0.8, −33.0 % con 0.9 y −54.9 % con 0.95.
+El peaje: con parte AR regular el rezago 12 recibe dos caminos, doce pasos regulares o uno estacional. Con Φ = 0.7, el error de factorizar es −0.3 % con φ = 0.6, −9.2 % con 0.8, −33.0 % con 0.9 y −54.9 % con 0.95.
 
 Verificación: 1.5217, 0.002087 (con σ̂² sin redondear: 0.00137126), 0.002102, 131, 2.300 y 1.700, recalculados en R (`m2`); la tabla de φ, en R (`m2.tabla_phi`, con 20 000 pesos ψ). Detalle: Módulo 2, «Media, varianza y autocorrelación».
 
@@ -328,7 +328,7 @@ round(c(B1 = th, B12 = Th, B13 = th * Th), 4)
 
 - <kbd>Dato</kbd> El coeficiente de \(B^{13}\), **0.2238**, no se estima: es \(\theta\Theta\)
 - <kbd>Interpretación</kbd> El choque de hace 13 meses llega por **dos caminos**, un año y un mes: por eso pesa \(\theta\Theta\)
-- <kbd>Definición</kbd> La forma no multiplicativa necesita **13** parámetros para tocar los mismos rezagos
+- <kbd>Definición</kbd> La forma no multiplicativa sería un MA(13) con `fixed=`: 13 coeficientes, 10 fijos en cero y **3** libres en lugar de 2
 - Este SARIMA(0,1,1)(0,1,1)\(_{12}\) es el *airline* del Módulo 5
 
 <small>Fuente: código del Módulo 2, ejecutado en R 4.6 · J `airline.coeficientes`</small>
@@ -448,7 +448,7 @@ La serie es **USAccDeaths**, mensual (\(n=72\)).
 
 1. Que `ndiffs()` tiene un error
 2. Que la serie está sobrediferenciada tras \(\nabla_{12}\)
-3. Que la estacionalidad tapa la tendencia: \(D\) se decide antes que \(d\)
+3. Que, con la estacionalidad dentro, la prueba no ve la raíz unitaria regular: \(D\) se decide antes que \(d\)
 4. Que hay que aplicar \(\nabla\) dos veces, una por resultado
 
 ::: respuesta 3
@@ -458,7 +458,7 @@ Son dos entradas distintas: \(y_t\) y \(\nabla_{12}y_t\). Sobre la serie cruda, 
 <small>Contexto: `USAccDeaths`, mensual, 1973–1978 (\(n=72\)). Fuente: J `orden_pruebas` · PY · C autoevaluación, pregunta 4</small>
 
 ???
-Pregunta 4 de la autoevaluación. La opción 2 es la trampa: la firma de sobrediferenciar sería θ̂ próximo a −1, y el modelo final da θ̂ = −0.4303.
+Pregunta 4 de la autoevaluación. La opción 3 dice lo que dicen hoy la prosa del capítulo y la explicación de la pregunta, no el «tapa la tendencia» que conserva su enunciado. La opción 2 es la trampa: la firma de sobrediferenciar sería θ̂ próximo a −1, y el modelo final da θ̂ = −0.4303.
 
 Verificación: ndiffs 0 y 1 en J y en R; KPSS 0.8672, 0.0713 y el crítico 0.463 con statsmodels 0.14.6 (PY). Detalle: Módulo 3, «El orden en que se decide».
 
@@ -492,10 +492,10 @@ Verificación: el bloque se ejecutó en R 4.6.0 y sus tres salidas coinciden con
 
 ## Primero \(D\), después \(d\) {.idea etiqueta="Opinión"}
 
-Los operadores conmutan; las pruebas que los eligen, no. La estacionalidad domina la varianza y esconde la tendencia.
+Los operadores conmutan; las pruebas que los eligen, no. Es el orden que se recomienda cuando la estacionalidad es fuerte, y el que sigue `auto.arima` al elegir las diferencias.
 
 ???
-Es la regla práctica del módulo: se defiende con el caso USAccDeaths, no se demuestra. Recordar que el ejercicio 2 del capítulo la pone a prueba resolviendo la serie por los dos caminos.
+Es la regla práctica del módulo: se defiende con el caso USAccDeaths, no se demuestra. El capítulo la apoya en FPP3 (§9.1), que recomienda la diferencia estacional primero cuando la estacionalidad es fuerte, y en Hyndman y Khandakar (2008, p. 10), que eligen d sobre los datos ya diferenciados estacionalmente. El mecanismo («la estacionalidad domina la varianza») no está en esas fuentes: el Módulo 8 lo da solo como lo que se comprobó en R sobre USAccDeaths. Recordar que el ejercicio 2 del capítulo la pone a prueba resolviendo la serie por los dos caminos.
 
 ## Diferenciar de más deja la firma del capítulo 4: \(\hat\Theta\) se acerca a −1
 
@@ -516,7 +516,7 @@ El bloque de código del capítulo imprime además el módulo inverso de las ra�
 
 Verificación: cada fila en J (`sobrediferenciacion_estacional`, con la distancia a −1 en `a_menos_1_en_ee`); el 58 % de lynx es del capítulo 4 (C). Detalle: Módulo 3, simulador «¿Y si diferencio de más?».
 
-## `nsdiffs()` cambió de prueba por defecto: `seas` y `ocsb` no dan lo mismo
+## `nsdiffs()` usa por defecto la prueba `seas`, y `seas` y `ocsb` no dan lo mismo
 
 | Serie | `ndiffs` crudo | `ndiffs` tras \(\nabla_{12}\) | `nsdiffs` (`seas`) | `nsdiffs` (`ocsb`) |
 |---|---|---|---|---|
@@ -525,14 +525,14 @@ Verificación: cada fila en J (`sobrediferenciacion_estacional`, con la distanci
 | co2 | 1 | 1 | 1 | 1 |
 | TRM | 1 | 1 | 0 | 0 |
 
-<kbd>Dato</kbd> La prueba por defecto es hoy `seas` (fuerza estacional, de la descomposición STL) y antes era `ocsb` (Osborn–Chui–Smith–Birchenhall); el cambio entró en forecast 8.3. <kbd>Opinión</kbd> Al comparar dos salidas, conviene mirar primero **qué prueba** usa cada una; si discrepan, manda el correlograma.
+<kbd>Dato</kbd> La prueba por defecto es `seas` (fuerza estacional, de la descomposición STL), que propone una diferencia estacional si esa fuerza pasa de 0.64; `test` admite también `ocsb` (Osborn–Chui–Smith–Birchenhall), `ch` y `hegy`. <kbd>Opinión</kbd> Al comparar dos salidas, conviene mirar primero **qué prueba** usa cada una; si discrepan, manda el correlograma.
 
-<small>Fuente: J `orden_pruebas` · R · D `?nsdiffs`, `NEWS.md` de forecast (8.3) y `formals(nsdiffs)`</small>
+<small>Fuente: J `orden_pruebas` · R · D `?nsdiffs` y `formals(nsdiffs)`</small>
 
 ???
-Con la prueba antigua (OCSB) se habría respondido D = 0 en AirPassengers y en USAccDeaths, aunque las dos son claramente estacionales. Es la misma trampa que la de `ndiffs()` y `kpss.test()` del capítulo 2.
+Con `ocsb` se habría respondido D = 0 en AirPassengers y en USAccDeaths, aunque las dos son claramente estacionales: aquí manda la evidencia del correlograma, no el número que devuelve la función. Es la misma clase de trampa que la de `ndiffs()` y `kpss.test()` del capítulo 2.
 
-Verificación: la tabla en J (`orden_pruebas`) y en R. El NEWS de forecast 9.0.2 registra en la versión 8.3 «Changed method for choosing D in auto.arima() to a measure of seasonal strength», y `formals(nsdiffs)$test` empieza por `"seas"` (D). El capítulo dice «desde forecast 8.x»: coherente. Detalle: Módulo 3, advertencia «Trampa de versión», y tabla del Módulo 8.
+Verificación: la tabla en J (`orden_pruebas`) y en R. La ayuda de `nsdiffs` en forecast 9.0.2 da `seas` por defecto, con el umbral de 0.64, y las otras tres pruebas; `formals(nsdiffs)$test` empieza por `"seas"` (D). La ayuda no cuenta ninguna historia de versiones, y por eso ni el capítulo ni esta diapositiva dicen ya qué prueba se usaba antes. Detalle: Módulo 3, advertencia «Trampa de la prueba», y tabla del Módulo 8.
 
 # Módulo 4 · Identificar los órdenes estacionales {seccion=modulo-4}
 
@@ -560,12 +560,12 @@ Verificación: los valores teóricos en J y recalculados con `ARMAacf` en R. Det
 
 ## Los satélites no piden parámetros {.idea etiqueta="Interpretación"}
 
-Barras simétricas en \(m\pm1\), de tamaño parecido a \(\rho_1\rho_{m}\), las produce la multiplicación de polinomios. Contarlas como parámetros es el error de conteo más frecuente.
+Barras simétricas en \(m\pm1\), de tamaño parecido a \(\rho_1\rho_{m}\), las produce la multiplicación de polinomios. Contarlas como parámetros propios es un error de conteo.
 
 ???
 Es la idea que hay que llevarse del Módulo 4. Antes de añadir un parámetro por una barra en 11 o 13, comprobar si es el producto de las de 1 y 12.
 
-## En el *airline*, el producto es exacto; con parte AR solo se parece
+## En el *airline*, el producto es exacto; con parte AR regular solo se parece
 
 | Proceso teórico | \(\rho_1\) | \(\rho_{11}\) | \(\rho_{12}\) | \(\rho_{13}\) | \(\rho_{24}\) |
 |---|---|---|---|---|---|
@@ -573,12 +573,12 @@ Es la idea que hay que llevarse del Módulo 4. Antes de añadir un parámetro po
 | *Airline*, \(\theta=-0.4018\), \(\Theta=-0.5569\) | −0.346 | **0.147** | −0.425 | **0.147** | 0 |
 | AR(1)×SMA(1), \(\phi=0.5\), \(\Theta=-0.7\) | 0.500 | **−0.234** | −0.470 | **−0.235** | ≈ 0 |
 
-<kbd>Definición</kbd> Solo MA: \(\rho_{11}=\rho_{13}=\rho_1\rho_{12}\) **exactamente**. Con parte AR, 0.42298 y 0.42180 difieren en la tercera cifra. <kbd>Interpretación</kbd> Para identificar da igual; para calcular la varianza, no.
+<kbd>Definición</kbd> Solo MA: \(\rho_{11}=\rho_{13}=\rho_1\rho_{12}\) **exactamente**. Con parte AR regular, 0.42298 y 0.42180 difieren en la tercera cifra. <kbd>Interpretación</kbd> Para identificar da igual; para calcular la varianza, no.
 
 <small>Procesos teóricos; el *airline*, con lo estimado sobre AirPassengers. Fuente: J `teoricas` · R `m4`</small>
 
 ???
-Un MA con q < m tiene un número finito de pesos que nunca se pisan; un AR los tiene infinitos y sí se pisan. Sobre un correlograma estimado, con su banda de ±1.96/√n, la diferencia entre 0.42298 y 0.42180 es invisible.
+Un MA con q < m tiene un número finito de pesos que nunca se pisan; un AR regular los tiene infinitos y sí se pisan. Sobre un correlograma estimado, con su banda de ±1.96/√n, la diferencia entre 0.42298 y 0.42180 es invisible.
 
 Verificación: la tabla en J (`teoricas`) y recalculada en R con `ARMAacf`. En el AR(1)×SMA(1), ρ₁₁ y ρ₁₃ no son iguales: −0.23446 y −0.23483, que redondean a −0.234 y −0.235, como en el capítulo. Con los coeficientes sin redondear, ρ₁₁ = ρ₁₃ = 0.14707 en el airline; el capítulo escribe 0.14705, que es el valor con −0.4018 y −0.5569 redondeados. A cuatro decimales los dos son 0.1471. Detalle: Módulo 4, «Los satélites».
 
@@ -609,7 +609,7 @@ Verificación: 0.80, 0.64 y 0.51 son 0.8, 0.8² y 0.8³ = 0.512 redondeados (def
 2. **Elegir \(D\)** — `nsdiffs()` y la ACF en \(m, 2m, 3m\)
 3. **Elegir \(d\)** — sobre la serie **ya** sin estación
 4. **Identificar** — \((p,q)\) abajo, \((P,Q)\) en \(m\); los satélites no cuentan
-5. **Estimar y diagnosticar** — Ljung–Box con \(2m\) rezagos y raíces
+5. **Estimar y diagnosticar** — Ljung–Box con \(2m\) rezagos (sin pasar de \(T/5\)) y raíces
 :::
 
 <kbd>Opinión</kbd> Residuales con varianza creciente → etapa 1; \(\hat\Theta\) o \(\hat\theta\) pegados a −1 → 2 o 3; barra en \(m\) → 4.
@@ -634,15 +634,16 @@ Detalle: Módulo 4, ciclo de etapas.
 $$(1-B)(1-B^{12})\,y_t=(1+\theta B)(1+\Theta B^{12})\,\varepsilon_t$$
 :::
 
+- <kbd>Dato</kbd> Se popularizó en el libro de Box y Jenkins, al verse que describía los logaritmos de una serie mensual de pasajeros de aerolíneas, y llegó a conocerse como modelo *airline*
 - <kbd>Dato</kbd> La ayuda de R presenta `AirPassengers` como «the classic Box & Jenkins airline data» y ajusta este modelo en su ejemplo
-- <kbd>Opinión</kbd> Es el punto de partida razonable de casi cualquier serie mensual; se dice que es «el SARIMA más usado del mundo» <mark>[SIN VERIFICAR]</mark>
+- <kbd>Interpretación</kbd> Dos parámetros para una serie con tendencia creciente y estacionalidad anual que se ensancha con el nivel
 
-<small>Fuente: C Módulo 5 · D `?AirPassengers`</small>
+<small>Fuente: C Módulo 5 (Cryer y Chan, 2008, pp. 240–241) · D `?AirPassengers`</small>
 
 ???
-El capítulo dice que Box y Jenkins lo llamaron así porque lo ajustaron a log(AirPassengers) <mark>[SIN VERIFICAR]</mark>: el libro no está en el repositorio. Lo que sí se comprobó es que la ayuda de R llama a la serie «the classic Box & Jenkins airline data» y la acompaña del ejemplo «The classic 'airline model'» (con log10, no con el logaritmo natural).
+El capítulo ya no fecha el libro ni dice que Box y Jenkins bautizaran el modelo: Cryer y Chan cuentan solo que se popularizó allí y que llegó a conocerse con ese nombre, y las fuentes discrepan en el año de la edición. La ayuda de R llama a la serie «the classic Box & Jenkins airline data» y la acompaña del ejemplo «The classic 'airline model'» (con log10, no con el logaritmo natural).
 
-Por qué funciona: ∇∇₁₂ deja estacionaria a casi cualquier serie mensual con tendencia y estación, y los dos MA absorben lo que queda con el mínimo de parámetros.
+Por qué aparece tanto: la autocorrelación del MA regular multiplicado por el MA estacional parece darse con frecuencia en la práctica, quizá tras diferenciar (Cryer y Chan, p. 232). La diferencia doble ∇∇₁₂ deja estacionarias las dos series de la diapositiva siguiente, y los dos MA absorben lo que queda con muy pocos parámetros.
 
 ## Dos series sin nada en común eligen el mismo modelo y casi los mismos coeficientes
 
@@ -651,7 +652,7 @@ Por qué funciona: ∇∇₁₂ deja estacionaria a casi cualquier serie mensual
 | log(AirPassengers) | 144 | (0,1,1)(0,1,1)\(_{12}\) | −0.4018 | −0.5569 |
 | USAccDeaths | 72 | (0,1,1)(0,1,1)\(_{12}\) | −0.4303 | −0.5528 |
 
-<kbd>Dato</kbd> Distinta escala, distinta longitud, distinto fenómeno; USAccDeaths ni siquiera lleva logaritmo. <kbd>Interpretación</kbd> Ese es el argumento para conocer el *airline* de memoria.
+<kbd>Dato</kbd> Distinta escala, distinta longitud, distinto fenómeno; USAccDeaths ni siquiera lleva logaritmo. <kbd>Interpretación</kbd> Ese es el argumento para conocer el *airline* de memoria: dos series no prueban que sirva para cualquier serie mensual, pero sí que es un candidato razonable con el que empezar.
 
 <small>Contexto: pasajeros aéreos, 1949–1960; muertes accidentales en EE. UU., 1973–1978. Fuente: J `auto_arima`, `airline`, `usaccdeaths` · R</small>
 
@@ -671,13 +672,13 @@ Verificación: modelos y coeficientes en J (`airpassengers.auto_arima`, `airline
 <small>Contexto: el *airline* ajustado sobre `AirPassengers` en logaritmos. Fuente: J `pronostico.psi`, `pronostico.sigma_h`</small>
 
 ???
-Cuatro pulsaciones: el primer año (pesos constantes, σ_h crece suavemente), el salto en el rezago 12, el segundo año en un nivel más alto y la conclusión. La lectura: el error de pronosticar el próximo julio se parece más al de pronosticar el julio siguiente que al del mes que viene. La construcción del intervalo desde los ψ es del capítulo 4; aquí solo se usa.
+Cuatro pulsaciones: el primer año (pesos constantes, σ_h crece suavemente), el salto en el rezago 12, el segundo año en un nivel más alto y la conclusión. La lectura: dentro de cada año el error se acumula a ritmo constante y, al cruzar el rezago estacional, da un salto. La construcción del intervalo desde los ψ es del capítulo 4; aquí solo se usa.
 
 Verificación: ψ y σ_h en J (6 decimales). El capítulo da 1.0412 y 0.8632 en el texto, y sus bloques de los Módulos 5 y 7 imprimen lo mismo, con los coeficientes sin redondear. El gráfico lo genera `genera_animados_cap5.py` desde J. Detalle: Módulo 5, derivación.
 
 ## Frente a una caminata, menos incertidumbre a corto plazo y más a largo plazo
 
-- <kbd>Dato</kbd> \(\sigma_{12}/\sigma_1=2.22\), frente a \(\sqrt{12}=3.46\) en una caminata con la misma \(\sigma\): el primer año, los dos MA amortiguan
+- <kbd>Dato</kbd> \(\sigma_{12}/\sigma_1=2.22\), frente a \(\sqrt{12}=3.46\) en una caminata con la misma \(\sigma\): el primer año amortigua el MA regular (el estacional aún no interviene)
 - <kbd>Dato</kbd> La raíz unitaria en \(B=1\) es **doble**: los \(\psi_j\) suben 0.265 al año, sin límite; desde \(h=42\) el *airline* supera a la caminata (a veinte años, \(53.98\,\sigma\) frente a \(15.49\,\sigma\))
 - <kbd>Interpretación</kbd> El salto en el rezago 12 vale \(1+\Theta\): 1 con \(\Theta=0\); casi nada con \(\Theta\to-1\)
 
@@ -703,11 +704,11 @@ Pregunta 3 de la autoevaluación. El error más común es restar 2 (una por cada
 
 ## Lo que se llevan de la clase 1 {.cierre}
 
-- La estacionalidad se ve en \(m, 2m, 3m\), y **solo** sobre la serie sin tendencia
+- La estacionalidad se ve en \(m, 2m, 3m\), de preferencia sobre la serie sin tendencia
 - La parte estacional **multiplica**: genera satélites en \(m\pm1\) que no cuestan parámetros
 - Primero \(D\), después \(d\): los operadores conmutan; las pruebas, no
-- Sobrediferenciar deja una señal: \(\hat\Theta\) pegado a −1, a la vista de su error estándar; la varianza no decide
-- El *airline* es el punto de partida, y su incertidumbre crece en escalones
+- Sobrediferenciar puede dejar una señal: \(\hat\Theta\) pegado a −1, a la vista de su error estándar; la varianza no decide
+- El *airline* es el modelo de referencia del capítulo, y su incertidumbre crece en escalones
 
 ???
 Son los títulos más importantes de la clase 1. Fuente: resumen del Módulo 11 del capítulo (filas de los Módulos 1 a 5).
@@ -743,7 +744,7 @@ Recordatorio de la clase 1 en la diapositiva siguiente.
 ## Lo que dejó la clase 1: dos parámetros en el rezago 12 corrigen lo que cinco MA no
 
 - <kbd>Dato</kbd> El *airline* deja \(\hat\rho_{12}=-0.0515\) donde el ARIMA(0,1,5) dejaba 0.7245
-- <kbd>Interpretación</kbd> La estructura que faltaba estaba entera en los múltiplos de 12
+- <kbd>Interpretación</kbd> La estructura sobrante más fuerte estaba en los múltiplos de 12
 - <kbd>Opinión</kbd> Primero \(D\), después \(d\); los satélites no cuentan
 - Hoy: cómo se **compara** y se **diagnostica**, el caso completo, el contraejemplo, el calendario y cuándo el SARIMA deja de servir
 
@@ -758,17 +759,17 @@ Verificación: las dos cifras como en la primera diapositiva del Módulo 1.
 
 ::: tarjetas
 ### El AICc tampoco se compara entre distintos \(D\)
-Con \(D=0\) la verosimilitud se evalúa sobre **143** observaciones y, con \(D=1\), sobre **131**. Doce de diferencia pesan más que cualquier parámetro.
+Con \(D=0\) la verosimilitud se evalúa sobre **143** observaciones y, con \(D=1\), sobre **131**. Otros datos, y doce observaciones menos, mueven el AICc mucho más que lo que penaliza un parámetro.
 ### Ljung–Box con \(h=2m\)
-Con 10 rezagos el 12 ni entra; con 20, el 24 tampoco. Para datos mensuales, 24, y revisar una a una las barras en \(m\) y \(2m\).
+Con 10 rezagos el 12 ni entra; con 20, el 24 tampoco. Para datos mensuales, 24, con un tope en \(T/5\), y revisar una a una las barras en \(m\) y \(2m\).
 :::
 
-<kbd>Opinión</kbd> Las dos son reglas prácticas del capítulo; la primera es la del capítulo 4 con \(d\), ahora agravada.
+<kbd>Opinión</kbd> La primera es la regla del capítulo 4 con \(d\), ahora agravada; la segunda, la que se sugiere para series estacionales.
 
-<small>Contexto: `AirPassengers` en logaritmos. Fuente: J `sobrediferenciacion_estacional` (n) · C Módulo 6</small>
+<small>Contexto: `AirPassengers` en logaritmos. Fuente: J `sobrediferenciacion_estacional` (n) · C Módulo 6 (FPP3 §9.6 y §5.4)</small>
 
 ???
-Por qué se agrava: cada d cuesta una observación; cada D cuesta m. El capítulo 3 dejó el caso contrario de Ljung–Box: un modelo con 0 de 20 barras fuera de banda que Ljung–Box rechazaba igual.
+Por qué se agrava: cada d cuesta una observación; cada D cuesta m, y además la diferenciación cambia los datos sobre los que se calcula la verosimilitud. El tope de Ljung–Box importa con series cortas: en USAccDeaths, con 72 meses, deja 14 rezagos (Módulo 8). El capítulo 3 dejó el caso contrario de Ljung–Box: un modelo con 0 de 20 barras fuera de banda que Ljung–Box rechazaba igual.
 
 Verificación: 143 y 131 son los n de D = 0 y D = 1 en J. Detalle: Módulo 6, advertencias.
 
@@ -782,14 +783,14 @@ Verificación: 143 y 131 son los n de D = 0 y D = 1 en J. Detalle: Módulo 6, ad
 | (1,1,1)(0,1,1)\(_{12}\) | 3 | −481.58 | −470.40 | 0.2453 | −0.0459 |
 | (0,1,0)(0,1,0)\(_{12}\) | 0 | −434.80 | −431.95 | < 0.0001 | −0.3907 |
 
-<kbd>Interpretación</kbd> Los cuatro primeros, a menos de 1.7 puntos: los rivales gastan parámetros sin mejorar el diagnóstico.
+<kbd>Interpretación</kbd> Los cuatro primeros, a menos de 1.7 puntos, y en la rejilla hay seis a menos de 2 del *airline* (umbral de convención del curso). Ninguno cambia el diagnóstico; cinco gastan uno o dos parámetros más, y el sexto, el (1,1,0)(0,1,1)\(_{12}\), tiene dos y deja un Ljung–Box peor (\(p=0.0761\) frente a 0.2330).
 
 <small>\(d=1\) y \(D=1\) fijos en los 36 (\(n=131\)). Fuente: J `rejilla`</small>
 
 ???
 Que AICc y BIC coincidan no siempre pasa: el BIC castiga más cada parámetro y puede quedarse con un modelo más pequeño. La última fila es el modelo sin ningún término ARMA, solo las dos diferencias: la referencia de cuánto aportan los dos parámetros.
 
-Verificación: las cinco filas en J (`rejilla`); los cuatro primeros son `mejores_aicc` y el airline es `mejor_bic`. El capítulo deja en blanco el BIC y la ρ̂₁₂ de la última fila; aquí se completan desde J (−431.95 y −0.3907, ACF de 144 residuales). 1.7: −481.58 − (−483.21) = 1.63. Detalle: Módulo 6, la rejilla.
+Verificación: las cinco filas en J (`rejilla`); los cuatro primeros son `mejores_aicc` y el airline es `mejor_bic`. Los seis modelos a menos de 2 puntos y el Ljung–Box del (1,1,0)(0,1,1)₁₂ se cuentan en J sobre la rejilla, y son los que lista el bloque del Módulo 6. El capítulo deja en blanco el BIC y la ρ̂₁₂ de la última fila; aquí se completan desde J (−431.95 y −0.3907, ACF de 144 residuales). 1.7: −481.58 − (−483.21) = 1.63. Detalle: Módulo 6, la rejilla.
 
 ## statsmodels no diferencia la serie: sus AIC parecen comparables, pero no lo son
 
@@ -826,7 +827,7 @@ El caso sigue las cinco etapas del protocolo del Módulo 4, con la misma numerac
 <small>Contexto: `AirPassengers`, 1949–1960. Fuente: J `firma`, `orden_pruebas`, `airline` · R (rango relativo: (máx − mín)/media)</small>
 
 ???
-El logaritmo convierte una estacionalidad multiplicativa en aditiva, que es la que un SARIMA sabe modelar; el capítulo 2 ya lo dejó zanjado. En el mapa del Módulo 1 se ve: las bandas de la serie cruda se ensanchan hacia abajo y las del logaritmo no.
+El logaritmo convierte una estacionalidad multiplicativa en aditiva, y transformar los datos para estabilizar la varianza es, cuando hace falta, uno de los primeros pasos para ajustar un ARIMA; el capítulo 2 ya lo dejó zanjado. En el mapa del Módulo 1 se ve: las bandas de la serie cruda se ensanchan hacia abajo y las del logaritmo no.
 
 Verificación: 1.848 = (622 − 104)/280.30, recalculado en R; el resto en J. ρ̂₂₄ = 0.520 sale del exacto, 0.52049, como en el capítulo. Detalle: Módulo 7, etapas 1 a 3.
 
@@ -864,7 +865,7 @@ Verificación: 0.064 y 0.152 (0.0644 y 0.1516 en J; 0.06438 y 0.15160 en R). Det
 |---|---|---|
 | \(\hat\theta\) | −0.4018 (e. e. 0.0896, \(t=-4.48\)) | Significativo |
 | \(\hat\Theta\) | −0.5569 (e. e. 0.0731, \(t=-7.62\)) | Significativo |
-| Ljung–Box(24) · (36) | \(p=0.2330\) · \(0.2969\) | No rechaza |
+| Ljung–Box(24) · (36) | \(p=0.2330\) · \(0.2969\) | No rechaza (el de 36 pasa de \(T/5\): solo complemento) |
 | Shapiro–Wilk | \(p=0.1674\) | Normalidad razonable |
 | \(\hat\rho_{12}\), \(\hat\rho_{24}\) residuales | −0.0515, 0.0124 | Dentro de \(\pm0.163\) |
 | Invertibilidad | \(\hat\Theta=-0.5569\), lejos de −1 | Invertible |
@@ -902,7 +903,7 @@ Verificación: −0.125, 0.117 y 0.220 en J (ACF de los 144 residuales) y en R; 
 <small>Contexto: `AirPassengers` en logaritmos. Fuente: J `teoricas.ma1_sma1`, `combinaciones.d1_D1` · R `m4`, `m7`</small>
 
 ???
-Un modelo aditivo, con términos sueltos en 1 y en 12 y nada en el 13, no produce esos satélites. Es la comprobación que el Módulo 2 anunció, y la que evita lo que el Módulo 4 llamó «el error de conteo más frecuente».
+Un modelo aditivo, con términos sueltos en 1 y en 12 y nada en el 13, no produce el satélite del 13. Es la comprobación que el Módulo 2 anunció, y la que evita lo que el Módulo 4 llamó error de conteo.
 
 Verificación: −0.3460, −0.4251 y 0.1471 con los coeficientes sin redondear (R: −0.34597, −0.42509, 0.14707); J los trae con los redondeados (−0.3459, −0.4251, 0.1471). Muestrales en J y en R. 1/√131 = 0.0874. Detalle: Módulo 7, «Los satélites, comprobados».
 
@@ -952,7 +953,7 @@ Dos casos: uno donde las pruebas engañan y otro donde no hay nada que modelar. 
 ## USAccDeaths vuelve a elegir el *airline*, con errores estándar 1.4 y 2.4 veces mayores
 
 - <kbd>Dato</kbd> Tras decidir \(D=1\) y luego \(d=1\): \(\hat\theta=-0.4303\) (e. e. 0.1228), \(\hat\Theta=-0.5528\) (e. e. 0.1784)
-- <kbd>Dato</kbd> AICc 857.32; Ljung–Box(24): \(p=0.2477\)
+- <kbd>Dato</kbd> AICc 857.32; Ljung–Box(24): \(p=0.2477\). Con 72 meses el tope \(T/5\) deja 14 rezagos, y Ljung–Box(14) da \(p=0.336\): la conclusión es la misma
 - <kbd>Interpretación</kbd> Con la mitad de observaciones que AirPassengers (72 frente a 144), los errores estándar son 1.4 (\(\theta\)) y 2.4 (\(\Theta\)) veces mayores, y los coeficientes, casi los mismos
 
 <small>Contexto: `USAccDeaths`, sin logaritmo (la amplitud no crece con el nivel). Fuente: J `usaccdeaths` · R</small>
@@ -960,7 +961,7 @@ Dos casos: uno donde las pruebas engañan y otro donde no hay nada que modelar. 
 ???
 El orden importa: por el camino «d primero» se llega a (0,0,1)(0,1,1)₁₂, que no pasa Ljung–Box (ejercicio 2). En AirPassengers los e. e. eran 0.0896 y 0.0731: los cocientes son 0.1228/0.0896 = 1.37 y 0.1784/0.0731 = 2.44. Con n efectivos de 59 y 131, la raíz del cociente es √(131/59) = 1.49: θ̂ se comporta como se espera; Θ̂, peor.
 
-Verificación: coeficientes, e.e., AICc y p en J (`usaccdeaths`). Detalle: Módulo 8, USAccDeaths.
+Verificación: coeficientes, e.e., AICc y p en J (`usaccdeaths`). El Ljung–Box(14) no está en J: lo imprime el bloque de R del Módulo 8 (salida real, R 4.6.0 y forecast 9.0.2), y 14 = ⌊72/5⌋. Detalle: Módulo 8, USAccDeaths.
 
 ## La TRM es mensual y no tiene estacionalidad: cuatro comprobaciones coinciden
 
@@ -971,12 +972,12 @@ Verificación: coeficientes, e.e., AICc y p en J (`usaccdeaths`). Detalle: Módu
 | Ajuste forzado | Un SAR(1)\(_{12}\) impuesto | \(\hat\Phi=0.0013\) (e. e. 0.0899), \(t=0.015\) |
 | Criterio | AICc forzado frente a la caminata aleatoria, ARIMA(0,1,0) | 1708.00 frente a 1705.94: **peor** |
 
-<kbd>Interpretación</kbd> Un precio de mercado no debería tener estación: si hubiera un mes barato predecible, el arbitraje lo borraría. La TRM mensual es un promedio, no el precio con que se negocia, pero hereda esa falta de patrón.
+<kbd>Interpretación</kbd> Si el precio tuviera un mes barato predecible, el arbitraje lo borraría; que no haya estación coincide con la hipótesis de mercados eficientes tal como la presenta FPP3 (§1.1) para los tipos de cambio. Con un matiz: la TRM mensual es un promedio, no el precio con que se negocia.
 
 <small>Contexto: TRM, ene. 2015–jun. 2026 (\(n=138\)), copia congelada. Fuente: J `trm_contraejemplo` · R</small>
 
 ???
-Aquí los dos AICc sí son comparables: los dos modelos tienen d = 1 y D = 0. `auto.arima` termina en el mismo ARIMA(0,1,0), la caminata aleatoria, la misma conclusión del capítulo 4 por otro camino. El volumen negociado o la volatilidad sí suelen tener patrón de calendario (afirmación del capítulo, no medida aquí).
+Aquí los dos AICc sí son comparables: los dos modelos tienen d = 1 y D = 0. `auto.arima` termina en el mismo ARIMA(0,1,0), la caminata aleatoria, la misma conclusión del capítulo 4 por otro camino. Las cuatro comprobaciones no son independientes: salen de los mismos 138 meses; lo que pesa es que ninguna deja resquicio.
 
 Verificación: cada fila en J (`trm_contraejemplo`). La banda es 1.96/√137 = 0.16745 → 0.167 (J guarda 0.1675). Las tres autocorrelaciones van con tres decimales, como en el Módulo 1: J guarda −0.0025, −0.0672 y 0.0714, y ρ̂₁₂ sale del exacto, −0.00245. Detalle: Módulo 8, la TRM.
 
@@ -1001,7 +1002,7 @@ Lo que ningún Φ ni Θ puede absorber, y cómo se estima una regresión con err
 <small>Fuente: C Módulo 9</small>
 
 ???
-Ningún Φ ni Θ puede absorber un efecto que se mueve de posición. La última fila es la que más se confunde: una fiesta fija no necesita regresor.
+Ningún Φ ni Θ puede absorber un efecto que se mueve de posición. La última fila es la que más se confunde: una fiesta fija no necesita regresor. La indicadora de Pascua marca el mes que contiene el Domingo de Pascua, sin repartirla entre dos meses como hace FPP3 (§7.4) cuando la fiesta cruza de mes.
 
 Detalle: Módulo 9, tabla de efectos.
 
@@ -1011,10 +1012,10 @@ Detalle: Módulo 9, tabla de efectos.
 $$y_t=\beta' x_t+\eta_t,\qquad \eta_t\sim\text{SARIMA}(p,d,q)(P,D,Q)_m$$
 :::
 
-- <kbd>Interpretación</kbd> \(\beta\) mide el efecto del regresor **una vez descontada** la dinámica; el error estándar de un MCO ingenuo ignora la autocorrelación y suele quedarse corto
+- <kbd>Interpretación</kbd> \(\beta\) mide el efecto del regresor **una vez descontada** la dinámica; un MCO ingenuo, que ignora la autocorrelación del error, da pruebas incorrectas y, en la mayoría de los casos, valores \(p\) demasiado pequeños
 - <kbd>Definición</kbd> En statsmodels, `SARIMAX` con `exog` es este mismo modelo, igual que `Arima(…, xreg = )` en R; con \(d\) o \(D\) mayores que 0 equivale a diferenciar la serie y los regresores, y statsmodels solo lo hace así con `simple_differencing=True`
 
-<small>Fuente: C Módulo 9, definición</small>
+<small>Fuente: C Módulo 9, definición (FPP3 §10.1)</small>
 
 ???
 El nombre confunde: la X de SARIMAX sugiere «un SARIMA más algo», pero lo que se estima es una regresión cuyo error tiene estructura temporal. MCO: mínimos cuadrados ordinarios.
@@ -1053,16 +1054,16 @@ Pregunta 7 de la autoevaluación (numérica, cuatro decimales: 0.1883 con los va
 
 Verificación: R da 0.18816 con los coeficientes sin redondear; (1.0840 − 1)/0.4462 = 0.18826. Intervalo: 1.0840 ± 1.96 × 0.4462 = 0.2094 a 1.9586 (aproximación normal). Detalle: Módulo 9, nota.
 
-## Ganar 7.5 puntos de AICc no es pronosticar mejor
+## Ganar 7.5 puntos de AICc no asegura pronosticar mejor
 
 - <kbd>Dato</kbd> El *airline* con calendario mejora el AICc en 7.5 puntos
 - <kbd>Dato</kbd> Fuera de muestra, en los últimos 24 meses, pronostica **peor**: RMSE 45.48 frente a 43.18
-- <kbd>Interpretación</kbd> El AICc mide ajuste penalizado **dentro** de la muestra; dos parámetros más estimados sobre 131 observaciones también añaden varianza
+- <kbd>Interpretación</kbd> El AICc mide ajuste penalizado **dentro** de la muestra; dos parámetros más estimados sobre la muestra de entrenamiento también pueden añadir varianza
 
 <small>Contexto: `AirPassengers`; entrenamiento hasta 1958-12. Fuente: J `calendario.modelos`, `comparativa` · R</small>
 
 ???
-No es contradictorio: el criterio de información y el error de pronóstico responden preguntas distintas. La ventaja de los regresores de calendario es que se conocen en el futuro; aun así, cuestan varianza.
+No es contradictorio: el AICc, aunque se recomienda para pronosticar, se calcula dentro de la muestra y no sustituye medir el error de pronóstico fuera de ella. Para pronosticar hay que conocer o pronosticar los regresores en el futuro; la ventaja de los de calendario es que se conocen. Con un solo origen de pronóstico, la explicación de la varianza es una posibilidad, no algo medido.
 
 Verificación: 7.51 = −483.21 − (−490.72) (J y R); 45.48 y 43.18 en J (`comparativa.modelos`). Detalle: Módulo 9, advertencia, y Módulo 11.
 
@@ -1083,7 +1084,7 @@ Dónde deja de servir el SARIMA y qué se usa entonces: la regresión armónica 
 
 - <kbd>Dato</kbd> Tres años semanales (\(n=156\)): \(\nabla_{52}\) deja 104 observaciones
 - <kbd>Dato</kbd> Con frecuencia 365, `auto.arima` elige ARIMA(0,0,0)(0,1,0)\(_{365}\): gasta 365 de 800 observaciones y no prueba ningún \(\Phi\) ni \(\Theta\): los limita a \(\lfloor n/(3m)\rfloor=0\)
-- <kbd>Definición</kbd> Y con datos diarios el periodo anual es 365.25: no es un número entero de rezagos
+- <kbd>Definición</kbd> Y el periodo anual ni siquiera es entero: con datos semanales, un año no tiene un número entero de semanas, y con datos diarios 365.25 no es un número de rezagos
 
 <small>Contexto: series simuladas (semilla 1); la de frecuencia 365, un seno anual más ruido. Fuente: J `fourier.costo_m` · R `m10`</small>
 
@@ -1124,7 +1125,7 @@ Detalle: Módulo 10, definición.
 <small>Contexto: `AirPassengers` en logaritmos, todos con \(D=0\). Fuente: J `fourier.resultados`</small>
 
 ???
-Hasta K = 4 los residuales conservan estructura estacional: la sinusoide no representa bien el pico de verano. Dentro de esta familia (todos con D = 0 y el mismo n) el AICc sí se puede comparar, y por eso se puede elegir K. Si hay tiempo, abrir el simulador del Módulo 10.
+Hasta K = 4 Ljung–Box rechaza: los residuales conservan estructura estacional. El simulador del Módulo 10 lo plantea como pregunta (¿desde qué K dejan de conservarla?). Dentro de esta familia (todos con D = 0 y el mismo n) el AICc sí se puede comparar, y por eso se puede elegir K. Si hay tiempo, abrir el simulador del Módulo 10.
 
 Verificación: cada fila en J (`fourier.resultados`). El capítulo escribe «< 10⁻⁴» para K = 1 a 3; J los guarda como 0 a cuatro decimales. Detalle: Módulo 10, tabla.
 
@@ -1138,7 +1139,7 @@ Misma serie mensual. La armónica tiene \(D=0\); el *airline*, \(D=1\).
 4. La armónica: su Ljung–Box no rechaza
 
 ::: respuesta 2 · Ninguno con esa información
-Los AICc se calculan sobre 143 y 131 observaciones: no están en la misma escala. Entre familias, **solo fuera de muestra**. (Los dos pasan Ljung–Box: 0.1341 y 0.2330, así que eso tampoco desempata.)
+Los AICc se calculan sobre 143 y 131 observaciones, y no son solo doce puntos menos: son datos distintos, la serie diferenciada de otra manera, y no están en la misma escala. Entre familias, **solo fuera de muestra**. (Los dos pasan Ljung–Box: 0.1341 y 0.2330, así que eso tampoco desempata.)
 :::
 
 <small>Contexto: `AirPassengers` en logaritmos. Fuente: J `fourier`, `airline` · C autoevaluación, pregunta 6</small>
@@ -1164,7 +1165,7 @@ La descomposición del capítulo 1 más un ARIMA: series largas donde el patrón
 <small>Contexto: sobre `AirPassengers` en logaritmos, STL + ARIMA da errores ARIMA(1,1,1) con deriva. Fuente: C Módulo 10 · J `fourier.stl`</small>
 
 ???
-La incertidumbre del STL + ARIMA no incluye la del propio patrón estacional, que se trata como conocido al volver a sumarlo. Con m = 12 y doce años de datos, la respuesta del Módulo 11 es que el SARIMA sigue ganando.
+La incertidumbre del STL + ARIMA no incluye la del propio patrón estacional, que se trata como conocido al volver a sumarlo. Con m = 12 y doce años de datos, la respuesta del Módulo 11, desde 61 orígenes, es que el SARIMA sigue por delante en el RMSE medio, aunque no en cada origen ni en cada mes del horizonte.
 
 Verificación: el modelo de STL en J (`fourier.stl.modelo_errores`). Detalle: Módulo 10, «Cuándo elegir cuál».
 
@@ -1218,7 +1219,7 @@ Verificación: las tres cifras del ganador y el RMSE del airline en J (`comparat
 | ETS(M,A\(_d\),M) sobre la serie cruda | original | 17 | 72.55 | 63.21 | 13.30 |
 | *Naïve* estacional | original | 0 | 76.99 | 71.25 | 15.52 |
 
-<small>Contexto: métricas en la escala original, la única en que son comparables. Fuente: J `comparativa.modelos`</small>
+<small>Contexto: métricas en la escala original, la misma para todos los métodos. Fuente: J `comparativa.modelos`</small>
 
 ???
 Un lector razonable cerraría el capítulo concluyendo que el SARIMA no vale para esta serie. Dejar la conclusión en el aire un momento: la diapositiva siguiente la desmiente. `auto.arima` elige el mismo *airline*; por eso comparte fila.
@@ -1284,27 +1285,28 @@ Puente con el capítulo 6. Allí se construye el método que aquí solo se citó
 
 | Método | Dónde brilla | Dónde falla |
 |---|---|---|
-| **SARIMA** | \(n\) de decenas a cientos; intervalos con base teórica | \(m\) grande o múltiple; quiebres |
-| **ETS** | Robusto, automático; estación multiplicativa | Sin regresores |
-| **Regresión armónica** | \(m\) grande o varias estacionalidades | El patrón no cambia con los años |
-| **Prophet** | Series de negocio largas, con festivos | Intervalos mal calibrados |
-| **RNN / LSTM** | Miles de series relacionadas | Con 144 puntos no hay con qué entrenar |
-| **Transformers** | Horizontes largos, muchas covariables | Cómputo; pierden en series cortas |
+| **SARIMA** | Intervalos con base teórica, bajo residuales no correlacionados y normales | \(m\) grande o varias estacionalidades; intervalos que, como casi todos, tienden a quedar estrechos |
+| **ETS** | Admite estacionalidad multiplicativa; en los datos estacionales de la competencia M3 rindió mejor que el ARIMA | `ets()` no admite regresores; sus errores de un paso se suponen ruido blanco: la autocorrelación que quede no tiene dónde ir |
+| **Regresión armónica** | \(m\) grande o varias estacionalidades; admite regresores | El patrón no puede cambiar con los años |
+| **Prophet** | Estacionalidad fuerte y varias temporadas de historia; rápido y completamente automático | Rara vez mejora la exactitud de las alternativas |
+| **Redes neuronales (NNAR)** | Relaciones no lineales complejas entre la serie y sus predictores | Sin intervalos directos: se obtienen por simulación |
 
-<kbd>Opinión</kbd> <mark>[SIN VERIFICAR]</mark> Resumen del capítulo de las competencias de pronóstico M4 y M5, sin cifras ni citas concretas.
+<kbd>Interpretación</kbd> Cada celda dice lo que sostiene la fuente que cita el capítulo, no un resumen propio de competencias ni de estudios; la única sin fuente, que `ets()` no admite regresores, se comprobó en R.
 
-<small>Fuente: C Módulo 11, «SARIMA frente a lo que se usa hoy»</small>
+<small>Fuente: C Módulo 11, «SARIMA frente a lo que se usa hoy»: FPP3 §8.5, §9.8, §10.5, §12.1, §12.2 y §12.4, y Hyndman y Khandakar (2008, p. 12) para la M3</small>
 
 ???
-El propio capítulo avisa de que la tabla no trae RMSE de Prophet ni de una LSTM, a propósito: no están instaladas en el entorno del curso, y poner números de memoria sería lo que el material enseña a no hacer. Presentarla como lo que es: una guía de cuándo, para discutir, no un resultado.
+Por qué estudiar el SARIMA: con una serie como esta —144 observaciones, una estacionalidad y sin variables externas— ganó la comparación desde 61 orígenes, y las alternativas se entienden mejor sabiendo qué hace él. La tabla está escrita en términos de cuándo, no de cuál es mejor.
 
-Se recortó la columna «Qué supone» del material para que la tabla se lea proyectada. Lo único verificable de la tabla es la longitud de AirPassengers (144, R).
+El capítulo avisa de que la tabla no trae RMSE de Prophet ni de las redes neuronales, a propósito: aquí no se calcularon, y poner números de memoria o copiados de otro estudio sería lo que el material enseña a no hacer. Presentarla como lo que es: una guía para discutir, no un resultado.
+
+Se recortaron la columna «Qué supone» y parte de algunas celdas para que la tabla se lea proyectada: todos los modelos del ETS son, además, no estacionarios (FPP3 §9.10); Prophet es más rápido que la regresión armónica dinámica. La red es la autorregresiva de FPP3 (los rezagos de la serie son sus entradas), no una red recurrente.
 
 ## Lo que se llevan del capítulo {.cierre}
 
 - La parte estacional **multiplica**: satélites en \(m\pm1\) sin parámetros nuevos
 - Primero \(D\), después \(d\); y el AICc **no** se compara entre distintos \(D\)
-- El *airline* es el punto de partida; el diagnóstico (Ljung–Box con \(2m\)) lo certifica
+- El *airline* es el modelo de referencia del capítulo; Ljung–Box con \(2m\) rezagos, o \(T/5\) si es menor
 - Calendario y fiestas móviles van como **regresores**; con \(m\) grande, Fourier o STL
 - Una sola partición no decide nada: eso lo resuelve el capítulo 6
 
@@ -1323,14 +1325,15 @@ Son los títulos más importantes de la clase 2, más los dos de la clase 1 que 
 
 ### Lecturas
 
-- FPP3, §9.9 (SARIMA) y §12.1 (estacionalidad compleja)
-- FPP3, §7.4 (predictores de calendario) y §10.5 (regresión armónica dinámica)
-- Shumway y Stoffer, cap. 3.9 <mark>[SIN VERIFICAR]</mark>
-- Box, Jenkins, Reinsel y Ljung, cap. 9 <mark>[SIN VERIFICAR]</mark>
+- FPP3, §9.9 (SARIMA; el caso de los corticoides, H02) y §12.1 (estacionalidad compleja: STL y Fourier con varios periodos)
+- FPP3, §7.4 (regresores de calendario) y §10.5 (regresión armónica dinámica)
+- Cryer y Chan (2.ª ed.), Cap. 10: los modelos estacionales, de la especificación al pronóstico
+- Shumway y Stoffer (4.ª ed.): en la 3.ª, § 3.9 del cap. 3; la numeración de la 4.ª, <mark>[SIN VERIFICAR]</mark>
+- Box, Jenkins, Reinsel y Ljung (5.ª ed.): el texto clásico que popularizó el modelado ARIMA
 
 <small>Secciones de FPP3 comprobadas en otexts.com/fpp3 (2026-10-27). Fuente: C Módulo 11, «Ejercicios propuestos» y «Lecturas». Informe de verificación: `fuentes/verificacion/verificacion_cifras_cap5.md`</small>
 
 ???
 Las soluciones de los tres ejercicios, con su código, están en el Módulo 11. El 2 ya se adelantó al final de la clase 1.
 
-Lecturas: las cuatro secciones de FPP3 se comprobaron en la edición en línea (otexts.com/fpp3, 2026-10-27): §7.4 «Some useful predictors», §9.9 «Seasonal ARIMA models», §10.5 «Dynamic harmonic regression» y §12.1 «Complex seasonality». El capítulo las describe igual. Para no confundirlas: la regresión con errores ARIMA en general está en §10.1–10.2, y los antidiabéticos (A10) salen en §9.1, no en §9.9. Shumway y Stoffer (cap. 3.9) y Box, Jenkins, Reinsel y Ljung (cap. 9) <mark>[SIN VERIFICAR]</mark>: los libros no están en el repositorio.
+Lecturas: las cuatro secciones de FPP3 se comprobaron en la edición en línea (otexts.com/fpp3, 2026-10-27): §7.4 «Some useful predictors», §9.9 «Seasonal ARIMA models», §10.5 «Dynamic harmonic regression» y §12.1 «Complex seasonality». El capítulo las describe igual. Para no confundirlas: la regresión con errores ARIMA en general está en §10.1–10.2, y los antidiabéticos (A10) salen en §9.1, no en §9.9. Shumway y Stoffer: el capítulo leyó la 3.ª edición, donde el SARIMA multiplicativo es la § 3.9 y la serie birth sale en un problema, no como caso desarrollado; la numeración de la 4.ª queda pendiente en su registro de fuentes <mark>[SIN VERIFICAR]</mark>. Box, Jenkins, Reinsel y Ljung: sin texto a mano, el capítulo ya no da capítulo ni año; dice solo lo que FPP3 (§9.12) y Cryer y Chan (pp. 240–241) cuentan del libro.

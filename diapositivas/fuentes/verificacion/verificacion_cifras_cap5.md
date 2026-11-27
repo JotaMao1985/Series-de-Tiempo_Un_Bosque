@@ -15,14 +15,14 @@ Generado por `verifica_cifras_cap5.py`. Cada fila es una cifra (o afirmación) d
 
 ## Resumen
 
-- Cifras y afirmaciones registradas: **775**
-- Verificadas contra al menos una fuente: **714**
+- Cifras y afirmaciones registradas: **842**
+- Verificadas contra al menos una fuente: **781**
 - Definiciones o convenciones: **61**
 - Comprobadas a mano en una fuente pública fuera del repositorio (`WEB`, con fecha): **7**
-- Marcadas `[SIN VERIFICAR]`: **5**
+- Marcadas `[SIN VERIFICAR]`: **3**
 - No coinciden: **0**
 
-Contrastes por tipo de fuente: C 115, CALC 195, DEF 1, DOC 17, J 332, J3 2, J4 6, PY 10, R 222, WEB 7.
+Contrastes por tipo de fuente: C 223, CALC 197, DEF 1, DOC 19, J 337, J3 2, J4 6, PY 10, R 222, WEB 7.
 
 ## Código proyectado, ejecutado
 
@@ -39,24 +39,23 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 
 | Diapositiva | Qué | Por qué |
 |---|---|---|
-| Cada afirmación es un dato, una definición, una interpretaci | origen de la TRM · nombre y difusión del airline · tabla de métodos modernos · secciones de las lecturas | ver la lista en las notas y en este informe |
+| Cada afirmación es un dato, una definición, una interpretaci | origen de la TRM · numeración de Shumway y Stoffer en la 4.ª edición | ver la lista en las notas y en este informe |
 | Cuatro series conducen el capítulo, y la cuarta es un contra | origen de la TRM en datos.gov.co | solo se comprobó la copia congelada de datos_series.json |
-| El *airline*: dos diferencias y dos MA para una serie con te | que Box y Jenkins lo bautizaran así · «el SARIMA más usado del mundo» | el libro no está en el repositorio; afirmación del capítulo |
-| El SARIMA frente a lo que se usa hoy: cuándo, no cuál es mej | la tabla entera (dónde brilla y dónde falla cada método) | el capítulo la resume de M4, M5 y la literatura sin citar resultados concretos |
-| Para seguir: tres ejercicios y las lecturas {columnas=1:1 .a | Shumway y Stoffer, cap. 3.9 · Box, Jenkins, Reinsel y Ljung, cap. 9 | los libros no están en el repositorio |
+| Para seguir: tres ejercicios y las lecturas {columnas=1:1 .a | Shumway y Stoffer: numeración en la 4.ª edición | el capítulo leyó la 3.ª (parcial); la 4.ª, la que cita el curso, no está en la caché y su fila queda «pendiente» en el registro |
 
 ## Observaciones sobre el material (no corregidas en silencio)
 
-1. Resuelta en la R1 de la Fase 5 (2026-11-23): el bloque de R del Módulo 7 imprimía ψ₁₂ = 1.0413 y ψ₁₃ = 0.8633, con los coeficientes redondeados. Ahora usa los coeficientes sin redondear e imprime 1.0412 y 0.8632, como el texto y J.
-2. Módulo 4: el capítulo da ρ₁₁ = ρ₁₃ = 0.14705 «del modelo ajustado». Con los coeficientes sin redondear es 0.14707; 0.14705 sale con −0.4018 y −0.5569. A cuatro decimales los dos son 0.1471.
-3. Autoevaluación, pregunta 2: la explicación dice «ρ₂ = ρ₁² ≈ 0.36» para el AR(1)×SAR(1). En el proceso multiplicado ρ₂ = 0.3637 y ρ₁² = 0.3619: no es una igualdad, aunque los dos redondean a 0.36.
-4. Autoevaluación, pregunta 6: está etiquetada «módulo 6» y su explicación remite a la lección del Módulo 10. Menor.
-5. Resuelta en la R1 de la Fase 5: con statsmodels sin `simple_differencing` y el optimizador por defecto, el ajuste de AirPassengers no converge (diferencia 2.4 × 10⁻⁴ con R). El capítulo ajusta ahora con BFGS, comprueba `mle_retvals['converged']` y dice que coincide con R en las cuatro primeras cifras.
-6. Resuelta en la R1 de la Fase 5: las dos copias de la TRM llevaban fechas de consulta distintas (`cap5_sarima.json` «2026-07-24», `datos_series.json` «2026-07-26»). Al regenerar `cap5_sarima.json` toma la de `datos_series.json`; los 138 valores eran y son los mismos. Los bloques de código del capítulo leen ahora la copia fija en vez de descargar la serie.
-7. R1 de la Fase 5 (2026-11-23): el capítulo dejó de usar la varianza como regla para elegir d y D, cambió la firma de sobrediferenciar a Θ̂ pegado a −1 (distancia en errores estándar), corrigió la comparación del airline con la caminata (más incertidumbre desde h = 42), la intro del simulador de los pesos ψ y la remisión a las manchas solares. Las diapositivas afectadas dicen lo mismo que el capítulo; una se retituló («Frente a una caminata, menos incertidumbre a corto plazo y más a largo plazo») y su clave se re-ancló.
-8. Resueltas en el capítulo el 2026-10-27 (`114b910`) cinco observaciones de la primera pasada: los ocho dobles redondeos (M1, M4, M7, M11 y las preguntas 1 y 8), los «%» de crecimiento del Módulo 11, que eran 100·Δlog y ahora son porcentajes, la nota del puente del Módulo 7, que ahora usa el ARIMA(0,1,5) y no compara AICc entre distintos D, el enunciado y dos explicaciones de la pregunta 8, y las secciones de FPP3 de las lecturas. Capítulo y diapositivas dan ahora las mismas cifras, y las comprobaciones de tipo «capítulo» lo exigen. Siguen en J dos textos que el capítulo embebe pero no muestra: `puente_cap4` (el ARIMA(0,1,1) con AICc −238.64) y `origen_movil.nota` («corona a la regresión armónica»).
-9. Resueltas en el capítulo el 2026-11-03 las cuatro observaciones de la auditoría del 2026-10-28 (`auditoria_cap5.md`): la invertibilidad del Módulo 7 («aunque justo»), el `auto.arima` con m = 365 del Módulo 10 (ilustrado con ruido blanco), los errores estándar «el doble» del Módulo 8 y los «Paso 0…4» del Módulo 7. El capítulo lee ahora la invertibilidad en Θ̂ y explica que 0.9524 = 0.5569^(1/12); el ejemplo de m = 365 usa un seno anual (ARIMA(0,0,0)(0,1,0)[365]); los cocientes son 1.4 y 2.4; y el caso sigue las etapas 1–5 del protocolo. Las comprobaciones de tipo «capítulo» exigen el texto nuevo.
-10. Resueltas en el capítulo el 2026-11-04 dos frases del Módulo 3 que señaló la revisión del ejercicio en Excel: «∇ solo reduce la varianza a la vigésima parte» (el cociente es 17.2) y la tienda que «abre en enero de 2022 con 100 unidades» (el primer valor es 94). El capítulo dice ahora que ∇ divide la varianza entre 17 y ∇₁₂ entre 51, y que la tienda parte de un nivel de 100: en enero vende 100 + 0 − 6 = 94. Las comprobaciones de tipo «capítulo» exigen el texto nuevo.
+1. R4 del capítulo (2026-11-24, ronda de fuentes): el capítulo retiró o acotó afirmaciones sin fuente (la historia de versiones de nsdiffs(), el bautizo y la difusión del airline, la tabla del Módulo 11 atribuida a M4 y M5, «sigue ganando», el volumen y la volatilidad de la TRM, «el mejor ARIMA no estacional», entre otras). Las diapositivas dicen ahora lo mismo; el detalle diapositiva por diapositiva está en diagnostico/cap5/R4_deck.md. Tres claves se re-anclaron y las comprobaciones de tipo «capítulo» exigen el texto nuevo.
+2. Resuelta en la R1 de la Fase 5 (2026-11-23): el bloque de R del Módulo 7 imprimía ψ₁₂ = 1.0413 y ψ₁₃ = 0.8633, con los coeficientes redondeados. Ahora usa los coeficientes sin redondear e imprime 1.0412 y 0.8632, como el texto y J.
+3. Módulo 4: el capítulo da ρ₁₁ = ρ₁₃ = 0.14705 «del modelo ajustado». Con los coeficientes sin redondear es 0.14707; 0.14705 sale con −0.4018 y −0.5569. A cuatro decimales los dos son 0.1471.
+4. Autoevaluación, pregunta 2: la explicación dice «ρ₂ = ρ₁² ≈ 0.36» para el AR(1)×SAR(1). En el proceso multiplicado ρ₂ = 0.3637 y ρ₁² = 0.3619: no es una igualdad, aunque los dos redondean a 0.36.
+5. Autoevaluación, pregunta 6: está etiquetada «módulo 6» y su explicación remite a la lección del Módulo 10. Menor.
+6. Resuelta en la R1 de la Fase 5: con statsmodels sin `simple_differencing` y el optimizador por defecto, el ajuste de AirPassengers no converge (diferencia 2.4 × 10⁻⁴ con R). El capítulo ajusta ahora con BFGS, comprueba `mle_retvals['converged']` y dice que coincide con R en las cuatro primeras cifras.
+7. Resuelta en la R1 de la Fase 5: las dos copias de la TRM llevaban fechas de consulta distintas (`cap5_sarima.json` «2026-07-24», `datos_series.json` «2026-07-26»). Al regenerar `cap5_sarima.json` toma la de `datos_series.json`; los 138 valores eran y son los mismos. Los bloques de código del capítulo leen ahora la copia fija en vez de descargar la serie.
+8. R1 de la Fase 5 (2026-11-23): el capítulo dejó de usar la varianza como regla para elegir d y D, cambió la firma de sobrediferenciar a Θ̂ pegado a −1 (distancia en errores estándar), corrigió la comparación del airline con la caminata (más incertidumbre desde h = 42), la intro del simulador de los pesos ψ y la remisión a las manchas solares. Las diapositivas afectadas dicen lo mismo que el capítulo; una se retituló («Frente a una caminata, menos incertidumbre a corto plazo y más a largo plazo») y su clave se re-ancló.
+9. Resueltas en el capítulo el 2026-10-27 (`114b910`) cinco observaciones de la primera pasada: los ocho dobles redondeos (M1, M4, M7, M11 y las preguntas 1 y 8), los «%» de crecimiento del Módulo 11, que eran 100·Δlog y ahora son porcentajes, la nota del puente del Módulo 7, que ahora usa el ARIMA(0,1,5) y no compara AICc entre distintos D, el enunciado y dos explicaciones de la pregunta 8, y las secciones de FPP3 de las lecturas. Capítulo y diapositivas dan ahora las mismas cifras, y las comprobaciones de tipo «capítulo» lo exigen. Siguen en J dos textos que el capítulo embebe pero no muestra: `puente_cap4` (el ARIMA(0,1,1) con AICc −238.64) y `origen_movil.nota` («corona a la regresión armónica»).
+10. Resueltas en el capítulo el 2026-11-03 las cuatro observaciones de la auditoría del 2026-10-28 (`auditoria_cap5.md`): la invertibilidad del Módulo 7 («aunque justo»), el `auto.arima` con m = 365 del Módulo 10 (ilustrado con ruido blanco), los errores estándar «el doble» del Módulo 8 y los «Paso 0…4» del Módulo 7. El capítulo lee ahora la invertibilidad en Θ̂ y explica que 0.9524 = 0.5569^(1/12); el ejemplo de m = 365 usa un seno anual (ARIMA(0,0,0)(0,1,0)[365]); los cocientes son 1.4 y 2.4; y el caso sigue las etapas 1–5 del protocolo. Las comprobaciones de tipo «capítulo» exigen el texto nuevo.
+11. Resueltas en el capítulo el 2026-11-04 dos frases del Módulo 3 que señaló la revisión del ejercicio en Excel: «∇ solo reduce la varianza a la vigésima parte» (el cociente es 17.2) y la tienda que «abre en enero de 2022 con 100 unidades» (el primer valor es 94). El capítulo dice ahora que ∇ divide la varianza entre 17 y ∇₁₂ entre 51, y que la tienda parte de un nivel de 100: en enero vende 100 + 0 − 6 = 94. Las comprobaciones de tipo «capítulo» exigen el texto nuevo.
 
 ## Tabla de cifras
 
@@ -66,10 +65,11 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 |---|---|---|---|
 | `24` | horizonte | J: cap5_sarima.json › horizonte = 24 | verificado |
 
-### El capítulo 4 dejó toda la estructura sobrante en los múltiplos de 12
+### El capítulo 4 dejó la estructura sobrante más fuerte en los múltiplos de 12
 
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
+| `estructura` | capítulo | C: capítulo 5 contiene «la estructura sobrante más fuerte concentrada en un solo sitio»<br>C: capítulo 5 contiene «dentro del tope de cinco términos ARMA de auto.arima()» | verificado |
 | `0.7245` | dato | J4: cap4_arima.json › puente_estacional.no_estacional.acf_12 = 0.7245 | verificado |
 | `0.6727` | dato | J4: cap4_arima.json › puente_estacional.no_estacional.acf_24 = 0.6727 | verificado |
 | `0.163` | dato | J4: cap4_arima.json › puente_estacional.no_estacional.banda = 0.1633<br>CALC: 1.96/√144 = 0.163333 | verificado |
@@ -111,6 +111,9 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 |---|---|---|---|
 | `11.22` | dato | J3: cap3_arma.json › manchas.transformacion.sqrt.periodo = 11.2178<br>C: capítulo 5 contiene «11.22» | verificado |
 | `11.2178` | dato | J3: cap3_arma.json › manchas.transformacion.sqrt.periodo = 11.2178 | verificado |
+| `2.1` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §2.1» | verificado |
+| `2.3` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §2.3» | verificado |
+| `ciclo` | capítulo | C: capítulo 5 contiene «unos $52$ para semanales (un año no tiene un número entero de semanas)»<br>C: capítulo 5 contiene «cuya duración no es fija»<br>C: capítulo 5 contiene «cuyo pseudo-periodo ajustado fue de $11.22$ años» | verificado |
 
 ### Con datos mensuales la estacionalidad está en 12, 24 y 36, no en los primeros rezagos
 
@@ -125,6 +128,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `0.163` | dato | J: cap5_sarima.json › airpassengers.firma.airpassengers_log.banda = 0.1633<br>CALC: 1.96/√144 = 0.163333 | verificado |
 | `144` | dato | R: directo_cap5.json › datos.ap_n = 144 | verificado |
 | `1.96` | convención | DEF: cuantil 0.975 de la normal | definición (no se mide) |
+| `acf()` | capítulo | C: capítulo 5 contiene «con los que da por defecto acf() en una serie de $144$ meses solo se ve el pico»<br>C: capítulo 5 contiene «y con los de Acf() , el del $12$ y el del $24$» | verificado |
 
 ### Cuatro filas se parecen y solo tres de esas series son estacionales
 
@@ -168,6 +172,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `0.855` | capítulo | C: capítulo 5 contiene «$0.855$» | verificado |
 | `0.636` | capítulo | C: capítulo 5 contiene «$0.636$» | verificado |
 | `-0.002` | capítulo | C: capítulo 5 contiene «{-0.002}» | verificado |
+| `decaen despacio` | capítulo | C: capítulo 5 contiene «grandes que decaen despacio al crecer el rezago»<br>C: capítulo 5 contiene «El diagnóstico se hace mejor después de quitar la tendencia» | verificado |
 | `-0.00245` | dato | CALC: ACF de ∇TRM en 12 = -0.002453<br>R: directo_cap5.json › m1.trm_diff.1 = -0.002453 | verificado |
 | `-0.0025` | capítulo (código con la copia fija de la TRM, R1 de la Fase 5) | C: capítulo 5 contiene «[1] -0.0025 -0.0672 0.0714» | verificado |
 | `-0.0025` | dato | J: cap5_sarima.json › trm_contraejemplo.acf12 = -0.0025 | verificado |
@@ -235,7 +240,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `0.7` | parámetro | DEF: Φ del capítulo | definición (no se mide) |
 | `animado` | gráfico animado | CALC: recursos/cap5/satelites.json es idéntico a lo que genera genera_animados_cap5.py desde J | verificado |
 
-### La varianza se pide a la serie diferenciada, y solo se factoriza si el modelo es MA puro
+### La varianza se pide a la serie diferenciada, y con parte AR regular ya no se factoriza
 
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
@@ -260,6 +265,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `10.320` | dato | R: directo_cap5.json › m2.tabla_phi.2.factorizada = 10.319917 | verificado |
 | `0.7` | parámetro | DEF: Φ fijo del capítulo | definición (no se mide) |
 | `20000` | cálculo | DEF: número de pesos ψ que suma verifica_directo_cap5.R | definición (no se mide) |
+| `AR regular` | capítulo | C: capítulo 5 contiene «Con parte autorregresiva regular no hay factorización»<br>C: capítulo 5 contiene «no tiene una varianza constante» | verificado |
 
 ### En un SARIMA(1,0,0)(1,0,0)\(_{12}\), ¿cuáles son ciertas? {.pregunta}
 
@@ -277,6 +283,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
 | `0.2238` | dato | R: directo_cap5.json › m2.coef_b13 = 0.223796<br>CALC: θ·Θ con J = 0.223762 | verificado |
+| `10` | capítulo (comentario del bloque del Módulo 2) | C: capítulo 5 contiene «13 # coeficientes, 10 fijos en cero y 3 libres en lugar de 2» | verificado |
 
 ### \(\nabla_{12}\) resta la celda de arriba y \(\nabla\), la de la izquierda
 
@@ -406,6 +413,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `0.0713` | dato | PY: directo_python_cap5.json › kpss_uad_d1D1 = 0.071324 | verificado |
 | `5` | convención | DEF: nivel de la prueba | definición (no se mide) |
 | `-0.4303` | dato | J: cap5_sarima.json › usaccdeaths.coeficientes.0.valor = -0.4303<br>PY: directo_python_cap5.json › uad_simple.ma1 = -0.430274 | verificado |
+| `raíz regular` | capítulo | C: capítulo 5 contiene «la varianza estacional impide ver la raíz unitaria regular» | verificado |
 | `1973` | dato | R: directo_cap5.json › datos.uad_inicio = 1973 | verificado |
 | `1978` | dato | R: directo_cap5.json › datos.uad_fin = 1978 | verificado |
 | `72` | dato | R: directo_cap5.json › datos.uad_n = 72 | verificado |
@@ -418,6 +426,15 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `121` | dato | CALC: tienda que acelera, t = 26 = 121<br>C: capítulo 5 contiene «$128 - 121 - 110 + 105 = 2$» | verificado |
 | `110` | dato | CALC: tienda que acelera, t = 15 = 110<br>C: capítulo 5 contiene «$128 - 121 - 110 + 105 = 2$» | verificado |
 | `105` | dato | CALC: tienda que acelera, t = 14 = 105<br>C: capítulo 5 contiene «$128 - 121 - 110 + 105 = 2$» | verificado |
+
+### Primero \(D\), después \(d\) {.idea etiqueta="Opinión"}
+
+| Cifra o afirmación | Tipo | Fuentes y valor | Estado |
+|---|---|---|---|
+| `9.1` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «Hyndman y Athanasopoulos (2021, §9.1) cuando la estacionalidad es fuerte» | verificado |
+| `2008` | cita del capítulo | C: capítulo 5 contiene «Hyndman y Khandakar (2008, p. 10) al elegir» | verificado |
+| `10` | cita del capítulo | C: capítulo 5 contiene «Hyndman y Khandakar (2008, p. 10) al elegir» | verificado |
+| `auto.arima` | capítulo | C: capítulo 5 contiene «y el orden en que auto.arima elige las diferencias»<br>C: capítulo 5 contiene «la estacionalidad concentra la mayor parte de la varianza» | verificado |
 
 ### Diferenciar de más deja la firma del capítulo 4: \(\hat\Theta\) se acerca a −1
 
@@ -442,11 +459,14 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `1.96` | convención | DEF: cuantil 0.975 de la normal<br>C: capítulo 5 contiene «\hat\Theta \pm 1.96\,\text{e.e.}»<br>C: el simulador del Módulo 3 avisa con ese umbral | verificado |
 | `capítulo` | capítulo | C: capítulo 5 contiene «Distancia a $-1$, en e.e.»<br>C: capítulo 5 contiene «$\hat\Theta = -0.9973$ queda a $0.03$ errores estándar de $-1$» | verificado |
 
-### `nsdiffs()` cambió de prueba por defecto: `seas` y `ocsb` no dan lo mismo
+### `nsdiffs()` usa por defecto la prueba `seas`, y `seas` y `ocsb` no dan lo mismo
 
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
-| `8.3` | documentación | DOC: docs_cap5.json › news_cambio_D.version = 8.3<br>DOC: formals(nsdiffs)$test empieza por "seas" | verificado |
+| `seas por defecto` | documentación | DOC: formals(nsdiffs)$test empieza por "seas" | verificado |
+| `0.64` | dato | DOC: docs_cap5.json › nsdiffs contiene «exceeds 0.64»<br>C: capítulo 5 contiene «pasa de $0.64$» | verificado |
+| `ch y hegy` | documentación | DOC: docs_cap5.json › nsdiffs contiene «Canova-Hansen (1995) test»<br>DOC: docs_cap5.json › nsdiffs contiene «Hylleberg, Engle, Granger & Yoo (1990) test»<br>C: capítulo 5 contiene «test admite también "ocsb" , "ch" y "hegy"» | verificado |
+| `sin historia` | capítulo | C: el capítulo ya no cuenta la historia de versiones de nsdiffs() | verificado |
 | `tabla` | tabla (enteros < 10) | J: las 16 celdas de la tabla = orden_pruebas de J | verificado |
 | `9.0.2` | versión | DOC: docs_cap5.json › entorno.forecast | verificado |
 | `ocsb` | documentación | DOC: docs_cap5.json › nsdiffs contiene «Osborn-Chui-Smith-Birchenhall (1988) test» | verificado |
@@ -463,7 +483,13 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `0.7` | parámetro | DEF: Φ | definición (no se mide) |
 | `-0.6` | parámetro | DEF: Θ | definición (no se mide) |
 
-### En el *airline*, el producto es exacto; con parte AR solo se parece
+### Los satélites no piden parámetros {.idea etiqueta="Interpretación"}
+
+| Cifra o afirmación | Tipo | Fuentes y valor | Estado |
+|---|---|---|---|
+| `conteo` | capítulo | C: capítulo 5 contiene «Contarlas como parámetros propios es un error de conteo» | verificado |
+
+### En el *airline*, el producto es exacto; con parte AR regular solo se parece
 
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
@@ -515,6 +541,12 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `Box & Jenkins airline` | documentación | DOC: docs_cap5.json › airpassengers contiene «The classic Box & Jenkins airline data» | verificado |
 | `airline model` | documentación | DOC: docs_cap5.json › airpassengers contiene «The classic 'airline model'» | verificado |
 | `log10` | documentación | DOC: docs_cap5.json › airpassengers contiene «log10(AirPassengers)» | verificado |
+| `popularizó` | capítulo | C: capítulo 5 contiene «llegó a conocerse como modelo airline»<br>C: capítulo 5 contiene «Este modelo se popularizó en el libro de Box y Jenkins»<br>C: el capítulo ya no dice «el más usado» ni que Box y Jenkins lo llamaran así | verificado |
+| `2008` | cita del capítulo | C: capítulo 5 contiene «(Cryer y Chan, 2008, pp. 240–241)» | verificado |
+| `240` | cita del capítulo | C: capítulo 5 contiene «(Cryer y Chan, 2008, pp. 240–241)» | verificado |
+| `241` | cita del capítulo | C: capítulo 5 contiene «(Cryer y Chan, 2008, pp. 240–241)» | verificado |
+| `232` | cita del capítulo | C: capítulo 5 contiene «(Cryer y Chan, 2008, p. 232)» | verificado |
+| `dos series` | capítulo | C: capítulo 5 contiene «deja estacionarias las dos series de la tabla» | verificado |
 
 ### Dos series sin nada en común eligen el mismo modelo y casi los mismos coeficientes
 
@@ -526,6 +558,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `-0.5569` | dato | J: cap5_sarima.json › airpassengers.airline.coeficientes.1.valor = -0.5569 | verificado |
 | `-0.4303` | dato | J: cap5_sarima.json › usaccdeaths.coeficientes.0.valor = -0.4303 | verificado |
 | `-0.5528` | dato | J: cap5_sarima.json › usaccdeaths.coeficientes.1.valor = -0.5528 | verificado |
+| `candidato` | capítulo | C: capítulo 5 contiene «es un candidato razonable con el que empezar» | verificado |
 | `auto` | modelo | J: auto.arima exhaustivo = airline en las dos | verificado |
 | `1949` | dato | R: directo_cap5.json › datos.ap_inicio = 1949 | verificado |
 | `1960` | dato | R: directo_cap5.json › datos.ap_fin = 1960 | verificado |
@@ -544,6 +577,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `0.1396` | dato | J: cap5_sarima.json › airpassengers.pronostico.sigma_h.23 = 0.139621 | verificado |
 | `capítulo` | capítulo | C: capítulo 5 contiene «#> [1] 1.0000 0.5982 0.5982 1.0412 0.8632»<br>C: el bloque del Módulo 7 ya no imprime 1.0413 | verificado |
 | `animado` | gráfico animado | CALC: recursos/cap5/escalones.json es idéntico a lo que genera genera_animados_cap5.py desde J | verificado |
+| `lectura` | capítulo | C: capítulo 5 contiene «dentro de cada año el error se acumula a ritmo constante y, al cruzar el rezago estacional, da un salto» | verificado |
 
 ### Frente a una caminata, menos incertidumbre a corto plazo y más a largo plazo
 
@@ -560,6 +594,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `53.98` | dato | CALC: σ₂₄₀/σ del airline (coeficientes de R) = 53.979777<br>C: capítulo 5 contiene «$\sigma_{240} = 53.98\,\sigma$» | verificado |
 | `15.49` | dato | CALC: √240 = 15.491933<br>C: capítulo 5 contiene «$15.49\,\sigma$» | verificado |
 | `240` | parámetro | DEF: horizonte de veinte años, 240 meses | definición (no se mide) |
+| `MA regular` | capítulo | C: capítulo 5 contiene «el término MA regular, negativo, amortigua la integración (el estacional no interviene en el primer año)» | verificado |
 
 ### Un *airline* sobre 96 meses: ¿cuántas observaciones quedan tras las dos diferencias? {.pregunta}
 
@@ -590,6 +625,11 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `24` | convención | CALC: 2m con m = 12 = 24 | verificado |
 | `20` | convención | DEF: rezagos del ejemplo del capítulo | definición (no se mide) |
 | `10` | convención | DEF: rezagos del ejemplo del capítulo | definición (no se mide) |
+| `72` | dato | J: cap5_sarima.json › usaccdeaths.n = 72<br>C: capítulo 5 contiene «con $72$ meses, el tope $T/5$ deja $14$ rezagos» | verificado |
+| `14` | dato | CALC: ⌊T/5⌋ con T = 72 = 14<br>C: capítulo 5 contiene «con $72$ meses, el tope $T/5$ deja $14$ rezagos» | verificado |
+| `9.6` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §9.6» | verificado |
+| `5.4` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §5.4» | verificado |
+| `penaliza` | capítulo | C: capítulo 5 contiene «mueven el AICc mucho más que lo que penaliza un parámetro»<br>C: capítulo 5 contiene «con un tope en $T/5$» | verificado |
 
 ### En la rejilla de 36 modelos, el *airline* gana por AICc y por BIC
 
@@ -620,6 +660,10 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `1.7` («a menos de 1.7»: 1.63) | dato | CALC: distancia del 4.º al 1.º = 1.6281 | verificado |
 | `1.63` | dato | CALC: −481.582 − (−483.210) = 1.6281 | verificado |
 | `144` | dato | J: cap5_sarima.json › airpassengers.airline.diagnostico.n_residuales = 144 | verificado |
+| `0.0761` | dato | J: cap5_sarima.json › airpassengers.rejilla.(1,1,0)(0,1,1)[12].lb_p = 0.0761<br>C: capítulo 5 contiene «$p = 0.0761$ frente a $0.2330$» | verificado |
+| `seis` | dato | J: modelos a menos de 2 puntos de AICc del airline = 6<br>C: capítulo 5 contiene «en la rejilla hay seis modelos a menos de $2$ puntos del airline» | verificado |
+| `dos parámetros` | dato | J: n_par del (1,1,0)(0,1,1) = 2 | verificado |
+| `umbral` | capítulo | C: capítulo 5 contiene «umbral que este curso toma por convención» | verificado |
 
 ### statsmodels no diferencia la serie: sus AIC parecen comparables, pero no lo son
 
@@ -654,6 +698,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `622` | dato | CALC: máximo de AirPassengers = 622 | verificado |
 | `104` | dato | CALC: mínimo de AirPassengers = 104 | verificado |
 | `280.30` | dato | CALC: media de AirPassengers = 280.298611 | verificado |
+| `primeros pasos` | capítulo | C: capítulo 5 contiene «uno de los primeros pasos para ajustar un ARIMA»<br>C: el capítulo ya no dice que el SARIMA «sabe modelar» solo lo aditivo | verificado |
 | `1949` | dato | R: directo_cap5.json › datos.ap_inicio = 1949 | verificado |
 | `1960` | dato | R: directo_cap5.json › datos.ap_fin = 1960 | verificado |
 
@@ -710,6 +755,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `0.9524 = Θ^(1/12)` | cálculo | CALC: |Θ̂|^(1/12) = módulo inverso máximo de J (a 10⁻⁴) | verificado |
 | `6.06` | dato | J: cap5_sarima.json › airpassengers.sobrediferenciacion_estacional.1.a_menos_1_en_ee = 6.06<br>C: capítulo 5 contiene «a $6.06$ errores estándar de $-1$» | verificado |
 | `0.03` | dato | J: cap5_sarima.json › airpassengers.sobrediferenciacion_estacional.2.a_menos_1_en_ee = 0.03 | verificado |
+| `T/5` | capítulo | C: capítulo 5 contiene «No rechaza (con $36 > T/5$, solo como complemento)» | verificado |
 | `capítulo` | capítulo | C: capítulo 5 contiene «$0.9524 = |\hat\Theta|^{1/12}$»<br>C: el capítulo ya no dice «aunque justo» | verificado |
 
 ### En los residuales solo el rezago 23 sale de la banda, y Ljung–⁠Box no rechaza
@@ -747,6 +793,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `-0.42509` | dato | R: directo_cap5.json › m4.airline.r12 = -0.425088 | verificado |
 | `0.14707` | dato | R: directo_cap5.json › m4.airline.r11 = 0.147066 | verificado |
 | `-0.3459` | dato | J: cap5_sarima.json › teoricas.ma1_sma1.acf.0 = -0.3459 | verificado |
+| `satélite del 13` | capítulo | C: capítulo 5 contiene «no produce el satélite del $13$»<br>C: capítulo 5 contiene «que el Módulo 4 llamó error de conteo» | verificado |
 
 ### El exp() del pronóstico en logaritmos es la mediana, y el intervalo no es simétrico
 
@@ -797,6 +844,8 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `131` | dato | J: cap5_sarima.json › airpassengers.airline.nobs = 131 | verificado |
 | `1.49` | dato | CALC: √(131/59) = 1.49008 | verificado |
 | `capítulo` | capítulo | C: capítulo 5 contiene «entre $1.4$ y $2.4$ veces mayores» | verificado |
+| `14` | dato | CALC: ⌊T/5⌋ con T = 72 = 14<br>C: capítulo 5 contiene «el tope $T/5$ deja $14$ rezagos» | verificado |
+| `0.336` | capítulo (salida real del bloque del Módulo 8) | C: capítulo 5 contiene «Ljung–Box($14$) da $p = 0.336$»<br>C: capítulo 5 contiene «#> [1] 0.336» | verificado |
 
 ### La TRM es mensual y no tiene estacionalidad: cuatro comprobaciones coinciden
 
@@ -825,6 +874,8 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `137` | dato | J: cap5_sarima.json › airpassengers.firma.trm_diff.n = 137 | verificado |
 | `1.96` | convención | DEF: cuantil 0.975 de la normal | definición (no se mide) |
 | `auto` | modelo | J: auto.arima = ARIMA(0,1,0) | verificado |
+| `1.1` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «Hyndman y Athanasopoulos (2021, §1.1) para los tipos de cambio» | verificado |
+| `eficientes` | capítulo | C: capítulo 5 contiene «el propio arbitraje lo eliminaría»<br>C: capítulo 5 contiene «No son independientes»<br>C: el capítulo ya no habla del volumen ni de la volatilidad | verificado |
 
 ### El SARIMA no ve lo que el calendario cambia de sitio de un año a otro
 
@@ -836,6 +887,13 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `22` | calendario | DEF: ejemplo del capítulo | definición (no se mide) |
 | `23` | calendario | DEF: ejemplo del capítulo | definición (no se mide) |
 | `rango` | dato | J: rango de días del mes en la serie: 28 a 31 | verificado |
+| `7.4` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «como hacen Hyndman y Athanasopoulos (2021, §7.4) cuando la fiesta cruza de mes» | verificado |
+
+### SARIMAX es una regresión con errores SARIMA, no un SARIMA con términos añadidos
+
+| Cifra o afirmación | Tipo | Fuentes y valor | Estado |
+|---|---|---|---|
+| `10.1` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «valores $p$ demasiado pequeños (Hyndman y Athanasopoulos, 2021, §10.1)» | verificado |
 
 ### Los días del mes entran con \(\hat\beta=1.084\), compatible con la aritmética
 
@@ -879,7 +937,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `1.9586` | dato | CALC: límite superior = 1.958552 | verificado |
 | `95` | convención | DEF: nivel del intervalo | definición (no se mide) |
 
-### Ganar 7.5 puntos de AICc no es pronosticar mejor
+### Ganar 7.5 puntos de AICc no asegura pronosticar mejor
 
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
@@ -887,7 +945,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `7.51` | dato | R: directo_cap5.json › m9.delta_aicc = 7.512012 | verificado |
 | `45.48` | dato | J: cap5_sarima.json › airpassengers.comparativa.modelos.sarima_calendario.rmse = 45.477 | verificado |
 | `43.18` | dato | J: cap5_sarima.json › airpassengers.comparativa.modelos.sarima.rmse = 43.184 | verificado |
-| `131` | dato | J: cap5_sarima.json › airpassengers.airline.nobs = 131 | verificado |
+| `no asegura` | capítulo | C: capítulo 5 contiene «Mejorar el AICc no asegura mejorar el pronóstico»<br>C: capítulo 5 contiene «sobre la muestra de entrenamiento también pueden añadir varianza»<br>C: capítulo 5 contiene «no sustituye medir el error de pronóstico fuera de ella» | verificado |
 | `24` | dato | J: cap5_sarima.json › airpassengers.comparativa.n_prueba = 24 | verificado |
 | `1958` | fecha | J: corte = 1958-12 | verificado |
 | `-483.21` | dato | J: cap5_sarima.json › airpassengers.calendario.modelos.sin_regresores.aicc = -483.2101 | verificado |
@@ -908,6 +966,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `ruido` | modelo | R: auto.arima sobre rnorm(800) con frecuencia 365 (el ejemplo del capítulo) | verificado |
 | `nsdiffs` | modelo | R: nsdiffs del seno anual = 1 | verificado |
 | `capítulo` | capítulo | C: capítulo 5 contiene «ARIMA$(0,0,0)(0,1,0)_{365}$»<br>C: capítulo 5 contiene «3 * sin(2 * pi * (1:800) / 365) + rnorm(800)» | verificado |
+| `semanas` | capítulo | C: capítulo 5 contiene «con datos semanales, un año no tiene un número entero de semanas» | verificado |
 | `K3` | dato | J: 6 términos con K = 3 para todo m | verificado |
 
 ### Fourier modela la estación con \(2K\) parámetros, sea cual sea \(m\)
@@ -940,11 +999,13 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `10` | dato | J: cap5_sarima.json › airpassengers.fourier.resultados.4.n_terminos = 10 | verificado |
 | `11` | dato | J: cap5_sarima.json › airpassengers.fourier.resultados.5.n_terminos = 11 | verificado |
 | `errores` | modelo | J: modelos de error de J | verificado |
+| `pregunta` | capítulo | C: capítulo 5 contiene «dejan los residuales de conservar estructura estacional?»<br>C: el capítulo ya no habla del pico de verano | verificado |
 
 ### Regresión armónica con AICc −521.2 y *airline* con −483.2: ¿cuál eliges? {.pregunta}
 
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
+| `datos distintos` | capítulo | C: capítulo 5 contiene «No son solo doce puntos menos: son datos distintos» | verificado |
 | `-521.2` | dato | J: cap5_sarima.json › airpassengers.fourier.resultados.4.aicc = -521.2191 | verificado |
 | `-483.2` | dato | J: cap5_sarima.json › airpassengers.airline.aicc = -483.2101 | verificado |
 | `38` | dato | CALC: −483.21 − (−521.22) = 38.009 | verificado |
@@ -962,6 +1023,8 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
 | `stl` | modelo | J: STL + ARIMA = ARIMA(1,1,1) con deriva | verificado |
+| `61` | dato | J: cap5_sarima.json › airpassengers.comparativa.origen_movil.n_origenes = 61 | verificado |
+| `por delante` | capítulo | C: capítulo 5 contiene «sigue por delante en el RMSE medio, aunque no en cada origen ni en cada mes del horizonte»<br>C: el capítulo ya no dice «sigue ganando» | verificado |
 
 ### Antes de comparar: qué hace cada rival y cómo se mide el error
 
@@ -1022,6 +1085,7 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `11` | dato | CALC: valores libres de la estacionalidad (m − 1) = 11<br>C: capítulo 5 contiene «valores de la estacionalidad» | verificado |
 | `stl 2` | dato | J: n_par del STL + ARIMA = 2 en J<br>R: n_par = 2 en R | verificado |
 | `16.12` | capítulo | C: capítulo 5 contiene «$16.12$» | verificado |
+| `misma escala` | capítulo | C: capítulo 5 contiene «la misma para todos los métodos» | verificado |
 | `16.125` | dato | J: cap5_sarima.json › airpassengers.comparativa.modelos.ets_log.mae = 16.125 | verificado |
 | `16.1249` | dato | R: directo_cap5.json › m11.particion.ets_log.mae = 16.124863 | verificado |
 | `1,1,0` | modelo | R: STL + ARIMA sobre el entrenamiento | verificado |
@@ -1122,7 +1186,19 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 
 | Cifra o afirmación | Tipo | Fuentes y valor | Estado |
 |---|---|---|---|
-| `144` | dato | R: directo_cap5.json › datos.ap_n = 144 | verificado |
+| `144` | dato | R: directo_cap5.json › datos.ap_n = 144<br>C: capítulo 5 contiene «$144$ observaciones, con una estacionalidad y sin variables externas» | verificado |
+| `61` | dato | J: cap5_sarima.json › airpassengers.comparativa.origen_movil.n_origenes = 61<br>C: capítulo 5 contiene «el SARIMA ganó la comparación desde $61$ orígenes» | verificado |
+| `8.5` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §8.5» | verificado |
+| `9.8` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §9.8» | verificado |
+| `10.5` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §10.5» | verificado |
+| `12.1` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §12.1» | verificado |
+| `12.2` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §12.2» | verificado |
+| `12.4` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §12.4» | verificado |
+| `9.10` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §9.10» | verificado |
+| `2008` | cita del capítulo | C: capítulo 5 contiene «(Hyndman y Khandakar, 2008, p. 12)» | verificado |
+| `12` | cita del capítulo | C: capítulo 5 contiene «(Hyndman y Khandakar, 2008, p. 12)» | verificado |
+| `celdas` | capítulo (cada celda de la tabla) | C: capítulo 5 contiene «Intervalos con base teórica, bajo residuales no correlacionados y normales»<br>C: capítulo 5 contiene «$m$ grande o varias estacionalidades»<br>C: capítulo 5 contiene «intervalos que, como casi todos, tienden a quedar estrechos»<br>C: capítulo 5 contiene «Admite estacionalidad multiplicativa»<br>C: capítulo 5 contiene «en los datos estacionales de la competencia M3 rindió mejor que el ARIMA»<br>C: capítulo 5 contiene «ets() no admite regresores»<br>C: capítulo 5 contiene «sus errores de un paso se suponen ruido blanco»<br>C: capítulo 5 contiene «la autocorrelación que quede no tiene dónde ir»<br>C: capítulo 5 contiene «todos sus modelos son no estacionarios»<br>C: capítulo 5 contiene «admite regresores»<br>C: capítulo 5 contiene «El patrón no puede cambiar con los años»<br>C: capítulo 5 contiene «Series con estacionalidad fuerte y varias temporadas de historia»<br>C: capítulo 5 contiene «más rápido de estimar que la regresión armónica dinámica y completamente automático»<br>C: capítulo 5 contiene «Rara vez mejora la exactitud de las alternativas»<br>C: capítulo 5 contiene «Redes neuronales (NNAR)»<br>C: capítulo 5 contiene «Relaciones no lineales complejas entre la serie y sus predictores»<br>C: capítulo 5 contiene «Sin intervalos directos: se obtienen por simulación»<br>C: capítulo 5 contiene «Los rezagos de la serie son las entradas de la red»<br>C: capítulo 5 contiene «no son un resumen propio de competencias ni de estudios»<br>C: capítulo 5 contiene «la única sin fuente, que ets() no admite regresores, se comprobó en R» | verificado |
+| `fuera` | capítulo | C: el capítulo ya no trae transformers, LSTM ni la atribución a M4 y M5 | verificado |
 
 ### Para seguir: tres ejercicios y las lecturas {columnas=1:1 .arriba}
 
@@ -1132,10 +1208,15 @@ Cada bloque `r` se ejecutó en R version 4.6.0 (2026-04-24) y sus líneas `#>` s
 | `12.1` | sección de FPP3 | C: capítulo 5 contiene «§ 12.1»<br>WEB: otexts.com/fpp3: § 12.1 «Complex seasonality» (comprobado a mano el 2026-10-27) | verificado |
 | `7.4` | sección de FPP3 | C: capítulo 5 contiene «§ 7.4»<br>WEB: otexts.com/fpp3: § 7.4 «Some useful predictors» (comprobado a mano el 2026-10-27) | verificado |
 | `10.5` | sección de FPP3 | C: capítulo 5 contiene «§ 10.5»<br>WEB: otexts.com/fpp3: § 10.5 «Dynamic harmonic regression» (comprobado a mano el 2026-10-27) | verificado |
-| `3.9` | capítulo (sin contrastar con el libro) | C: capítulo 5 contiene «Cap. 3.9» | verificado |
+| `3.9` | capítulo (3.ª ed.; la 4.ª, pendiente en el registro) | C: capítulo 5 contiene «3.ª ed.: cap. 3, § 3.9»<br>C: capítulo 5 contiene «La numeración de la 4.ª puede ser otra» | verificado |
+| `Cryer` | capítulo | C: capítulo 5 contiene «Cap. 10 Modelos estacionales» | verificado |
+| `9.12` | sección de FPP3 que cita el capítulo | C: capítulo 5 contiene «2021, §9.12»<br>C: capítulo 5 contiene «Edición reciente del texto clásico que popularizó el modelado ARIMA» | verificado |
+| `240` | cita del capítulo | C: capítulo 5 contiene «(Cryer y Chan, 2008, pp. 240–241)» | verificado |
+| `241` | cita del capítulo | C: capítulo 5 contiene «(Cryer y Chan, 2008, pp. 240–241)» | verificado |
 | `10.1` | sección de FPP3 | WEB: otexts.com/fpp3: § 10.1 «Estimation» y § 10.2 «Regression with ARIMA errors using fable» (2026-10-27) | verificado |
 | `10.2` | sección de FPP3 | WEB: ídem | verificado |
 | `9.1` | sección de FPP3 | WEB: otexts.com/fpp3: el ejemplo A10 (antidiabéticos) está en § 9.1, «Seasonal differencing» (2026-10-27) | verificado |
 | `H02` | capítulo | C: capítulo 5 contiene «el caso de los corticoides (H02)» | verificado |
-| `armónica dinámica` | capítulo | C: capítulo 5 contiene «§ 7.4, § 10.5 Regresores de calendario y regresión armónica dinámica» | verificado |
+| `armónica dinámica` | capítulo | C: capítulo 5 contiene «§ 7.4, § 10.5 Regresores de calendario»<br>C: capítulo 5 contiene «y regresión armónica dinámica: términos de Fourier con errores ARIMA» | verificado |
+| `STL y Fourier` | capítulo | C: capítulo 5 contiene «Estacionalidad compleja: STL y términos de Fourier con varios periodos» | verificado |
 | `2026` | fecha | DEF: año de la consulta | definición (no se mide) |
