@@ -14,7 +14,7 @@ la prosa, con sus fuentes contrastadas y con práctica en cada módulo. Es la qu
 [[PLAN_Mejora_Cap1]] a [[PLAN_Mejora_Cap4]]: cinco rondas, un redactor por ronda, verificadores
 independientes sobre el diff y la sesión maestra volviendo a medir en R.
 
-**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
+**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24; R4 hecha el 2026-11-26**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
 4 y 6 de §7. El diagnóstico es del mismo día; las rondas se registrarán en §4.
 
 ## 1. El hueco — diagnóstico del 2026-11-23
@@ -257,6 +257,39 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Queda en parte:** el satélite del M2 se sigue contando dos veces.
   - **Verificaciones:** bloques 1536/1536, `verifica_todo` 11 en verde, Tailwind sin cambios, deck 775/775, cap. 6
     idéntico.
+
+- **R4 (fuentes) — hecha el 2026-11-26, sin publicar, con los textos en disco** (Javier: «Sí, con lo que hay»).
+  Redactor: `diagnostico/cap5/R4_cambios.md`. Dos verificadores independientes: `R4_verificacion_A.md` (M1–M7) y
+  `R4_verificacion_B.md` (M8–M11 y armazón). Deck alineado: `R4_deck.md`.
+  - **Registro:** 240 afirmaciones en `bibliografia/contraste/cap5.yml`, **240 firmadas**: 91 respaldadas, 68 con
+    matiz, 79 propias y 2 pendientes (la procedencia de la TRM y Shumway 4.ª). 185 citas visibles; 327 literales,
+    todos fuera de git. De las 119 de prioridad alta: 90 registradas, 7 fuera y 22 sin marcar con motivo (ciclo,
+    quiz, simulacro, comentarios de código). La media no queda cerrada: 46 filas sin marcar.
+  - **Armazón:** la sección 0 pasa de `ensambla_cap5.py` a `ensambla_cap6.py` (el cap. 6, idéntico); hay pie
+    generado y listas de fuentes por módulo y del capítulo.
+  - **Lo que D9 pedía:**
+    - el *airline* dice solo lo que Cryer y Chan (pp. 240–241) sostienen;
+    - la tabla del M11 cita FPP3 o Hyndman y Khandakar celda a celda, sin las competencias M4/M5 ni la fila de los
+      *transformers*;
+    - la regla de 2 puntos de AICc queda declarada convención;
+    - Ljung–Box «2m con tope T/5», como en FPP3 §5.4;
+    - la historia de `nsdiffs()` se retira (el NEWS no la sostiene);
+    - TBATS sale de §12.1.
+  - **Errores hallados al ejecutar y corregidos:**
+    - la factorización falla solo con AR *regular*;
+    - en el primer año solo amortigua θ;
+    - el satélite del modelo aditivo;
+    - el «131» del M9 (entrena con 120).
+  - **Lo que hallaron los verificadores, todo corregido:**
+    - A: el ARIMA(0,1,5) es el mejor solo dentro del tope de `auto.arima`; en la rejilla hay seis modelos a menos de
+      2 puntos;
+    - B: Ljung–Box(14) con n = 72 en el M8; la razón de FPP3 §9.6 en el M10.
+    - Además, unos veinte bajos.
+  - **Minutos:** el M11 sube a 31 (las citas alargan la lectura).
+  - **Verificaciones:** bloques 1615/1615, `verifica_todo` 11 en verde, `audita_citas` OK, deck 842/842, HTTP sin
+    errores.
+  - **Para la R5:** el 0.1883 del quiz frente al 0.1882 del bloque, el Ljung–Box(24) del E2, «tapa la tendencia»
+    en la pregunta 4 y 26 notas en `para_r5`.
 
 ## 5. Criterios de aceptación
 

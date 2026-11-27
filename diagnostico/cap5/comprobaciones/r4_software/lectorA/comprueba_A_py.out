@@ -1,0 +1,24 @@
+statsmodels 0.14.6 numpy 2.2.6
+
+== M1: acf de statsmodels frente a los valores de R (0.9537 0.7619 0.5205 0.3193; banda 0.1633)
+[0.9537 0.7619 0.5205 0.3193] 0.1633
+firma de plot_acf: lags = None  · adjusted = False
+   en el código de plot_acf, cuando lags es None el máximo es (min(int(10*log10(nobs)), nobs//2 - 1)): False
+   rezagos que dibuja con n = 144: 21
+   sm.tsa.acf: nlags por defecto con n = 144: None → el cuerpo usa min(int(10 * np.log10(nobs)), nobs - 1) = 21
+
+== M2: simple_differencing, nobs y sigma2
+simple_differencing=False convergió=True nobs=144 ma1=-0.4018 sma1=-0.5569 sigma2=0.001348 llf=244.6965
+simple_differencing=True  convergió=True nobs=131 ma1=-0.4018 sma1=-0.5569 sigma2=0.001348 llf=244.6965
+gamma0 con el sigma2 de statsmodels: 0.002051
+varianza muestral de la serie diferenciada (ddof=1): 0.002102  n = 131
+SSR/n con n = 131 sobre los 131 valores finales de la serie diferenciada: no se calcula (el filtro de statsmodels da otros residuos)
+
+== M2: heladería con ArmaProcess
+poli[[0, 1, 12, 13]]: [ 1.   -0.6  -0.7   0.42]
+rho1, rho11, rho12, rho13, rho1*rho12: [0.6016 0.423  0.7011 0.4218] 0.4218
+phi = 0.9: psi_12 y phi^12 + Phi: 0.70218 0.98243  (con phi = 0.6, Phi = 0.7)
+phi = 0.9: sum psi^2 y factorizada: 15.406 10.32  · psi_12: 0.98243 0.98243
+
+== M1: rezagos que dibuja plot_acf() con lags=None y n = 144
+nlags = 22 · último rezago dibujado = 22

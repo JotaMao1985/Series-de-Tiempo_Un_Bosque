@@ -16,8 +16,8 @@
         </div>
       </div>
 
-      <p>Todo lo anterior descansa en que $m = 12$ sea pequeño. Con datos semanales ($m = 52$), diarios con patrón
-        anual ($m = 365.25$) o tomados cada media hora con un patrón diario y otro semanal ($m = 48$ y $m = 336$ a la vez), el SARIMA se rompe por tres sitios
+      <p><span data-afirma="c5-m10-01">Todo lo anterior descansa en que $m = 12$ sea pequeño <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></span>. <span data-afirma="c5-m10-50">Con datos semanales ($m = 52$), diarios con patrón
+        anual ($m = 365$) o tomados cada media hora con un patrón diario ($m = 48$) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></span> y otro semanal ($m = 336$) a la vez, el SARIMA se rompe por tres sitios
         distintos.</p>
 
       <div class="diagram">
@@ -26,22 +26,22 @@
             <tr><th>Problema</th><th>Con $m = 12$</th><th>Con $m = 52$</th><th>Con $m = 365$</th></tr>
           </thead>
           <tbody>
-            <tr><td>Observaciones que cuesta $\nabla_m$</td><td>$12$</td><td>$52$</td><td>$365$</td></tr>
+            <tr data-afirma="c5-m10-02"><td>Observaciones que cuesta $\nabla_m$ <cite class="cita" data-ref="cryer2008time" data-loc="p. 233"><a href="#ref-m10-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 233)</a></cite></td><td>$12$</td><td>$52$</td><td>$365$</td></tr>
             <tr><td>Rezago que alcanza un solo $\Theta$</td><td>$12$</td><td>$52$</td><td>$365$</td></tr>
             <tr><td>Términos de Fourier con $K=3$</td><td>$6$</td><td>$6$</td><td>$6$</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p>Las dos primeras filas crecen con $m$; la tercera no. Con tres años de datos semanales ($n = 156$),
-        $\nabla_{52}$ deja $104$ observaciones para estimar un modelo cuyo polinomio llega al rezago $52$. Y el patrón
-        anual con datos diarios ni siquiera es entero: $365.25$ no es un número de rezagos. En la práctica,
+      <p>Las dos primeras filas crecen con $m$; la tercera no. <span data-afirma="c5-m10-51">Con tres años de datos semanales ($n = 156$),
+        $\nabla_{52}$ deja $104$ observaciones <cite class="cita" data-ref="cryer2008time" data-loc="p. 233"><a href="#ref-m10-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 233)</a></cite></span> para estimar un modelo cuyo polinomio llega al rezago $52$. Y el patrón
+        anual ni siquiera es entero: <span data-afirma="c5-m10-03">con datos semanales, un año no tiene un número entero de semanas <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.1"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.1)</a></cite></span>, y con datos diarios $365.25$ no es un número de rezagos. <span data-afirma="c5-m10-04">En la práctica,
         con una serie de frecuencia $365$ de poco más de dos años ($n = 800$) y una estación anual de verdad,
         <code>auto.arima</code> toma una diferencia estacional —gasta $365$ observaciones— y <strong>no estima ningún
         $\Phi$ ni $\Theta$</strong>: devuelve un ARIMA$(0,0,0)(0,1,0)_{365}$ y deja toda la estacionalidad en manos
         de $\nabla_{365}$. No es que los descarte: ni los prueba, porque su código limita $P$ y $Q$ a
         $\lfloor n/(3m)\rfloor$, que aquí vale $0$. Haría falta tener al menos tres años, $n \ge 3m = 1095$, solo
-        para que pudiera ensayar un $\Theta$.</p>
+        para que pudiera ensayar un $\Theta$.</span></p>
 
       <h3>Regresión armónica: la estacionalidad como suma de senos</h3>
 
@@ -51,11 +51,11 @@
           y_t = \beta_0 &+ \sum_{k=1}^{K}\alpha_k \sin\!\left(\frac{2\pi k t}{m}\right) \\
           &+ \sum_{k=1}^{K}\delta_k \cos\!\left(\frac{2\pi k t}{m}\right) + \eta_t
         \end{aligned}$$
-        <p style="margin-bottom:0;">con $\eta_t$, como en el Módulo 9, un ARIMA <strong>no estacional</strong>. Cuesta $2K$ parámetros
+        <p style="margin-bottom:0;">con $\eta_t$, como en el Módulo 9, <span data-afirma="c5-m10-05">un ARIMA <strong>no estacional</strong> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></span>. <span data-afirma="c5-m10-06">Cuesta $2K$ parámetros
           <em>independientemente de $m$</em>, y $K$ controla la suavidad: $K=1$ da una sinusoide pura, y $K$ mayor
-          admite formas más quebradas. El máximo útil es $K = m/2$: ahí el seno de frecuencia $m/2$ vale cero en todos los
+          admite formas más quebradas <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></span>. <span data-afirma="c5-m10-07">El máximo útil es $K = m/2$: ahí el seno de frecuencia $m/2$ vale cero en todos los
           periodos, quedan $m-1$ términos y <strong>equivalen exactamente a $m-1$ indicadoras mensuales</strong> —con
-          $m=12$, once—. Pasado ese punto no
+          $m=12$, once— <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§7.4"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §7.4)</a></cite></span>. Pasado ese punto no
           hay nada nuevo que añadir.</p>
       </div>
 
@@ -94,32 +94,33 @@
         $11 + 4 + 1 = 16$. La varianza $\sigma^2$ no se cuenta.</p>
 
       <div class="warning">
-        <p><strong>La trampa de esta tabla, y es la lección central del módulo.</strong> Es muy tentador poner el AICc
+        <p><strong>La trampa de esta tabla, y es la lección central del módulo.</strong> <span data-afirma="c5-m10-54">Es muy tentador poner el AICc
           del <em>airline</em> ($-483.21$) en esa última columna y concluir que la regresión armónica con $K=5$ lo
-          supera por $38$ puntos. <strong>Es exactamente el error que el Capítulo 4 documentó con $d$, ahora con
-          $D$.</strong> Los modelos armónicos usan $D=0$ y su verosimilitud se evalúa sobre $143$ observaciones; el
-          <em>airline</em> usa $D=1$ y la evalúa sobre $131$. Son <em>doce puntos de datos distintos</em>: los números
-          no viven en la misma escala. Dentro de la familia armónica —todas con $D=0$, mismo $n$— la columna sí
-          compara, y por eso se puede elegir $K$. Entre familias, <strong>solo fuera de muestra</strong>, que es el
-          Módulo 11.</p>
+          supera por $38$ puntos.</span> <strong>Es exactamente el error que el Capítulo 4 documentó con $d$, ahora con
+          $D$.</strong> <span data-afirma="c5-m10-09">Los modelos armónicos usan $D=0$ y su verosimilitud se evalúa sobre $143$ observaciones; el
+          <em>airline</em> usa $D=1$ y la evalúa sobre $131$. No son solo doce puntos menos: son datos distintos, la serie diferenciada de otra
+          manera <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite>, y los números no viven en la misma escala <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.9"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.9)</a></cite></span>. <span data-afirma="c5-m10-52">Dentro de la familia armónica —todas con $D=0$, mismo $n$— la columna sí
+          compara, y por eso se puede elegir $K$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></span>. <span data-afirma="c5-m10-53">Entre familias, <strong>solo fuera de muestra</strong>, que es el
+          Módulo 11 <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.9"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.9)</a></cite></span>.</p>
       </div>
 
       <h3>STL + ARIMA: quitar la estación primero</h3>
 
-      <p>La tercera vía usa la descomposición del Capítulo 1: se separa el componente estacional con STL, se modela con
+      <p>La tercera vía usa la descomposición del Capítulo 1: <span data-afirma="c5-m10-10">se separa el componente estacional con STL, se modela con
         un ARIMA <strong>la serie desestacionalizada</strong>, y al pronosticar se vuelve a sumar el patrón estacional
-        (repitiendo el último ciclo estimado). Sobre $\log(\text{AirPassengers})$ da errores ARIMA($1,1,1$) con deriva.
-        Sus ventajas: admite cualquier $m$, tolera que el patrón cambie despacio y es rápido. Su límite: supone que la
+        (repitiendo el último ciclo estimado) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.7"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.7)</a></cite></span>. <span data-afirma="c5-m10-58">Sobre $\log(\text{AirPassengers})$ da errores ARIMA($1,1,1$) con deriva.</span>
+        <span data-afirma="c5-m10-11">Sus ventajas: admite cualquier $m$ y tolera que el patrón cambie despacio <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§3.6"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §3.6)</a></cite></span>. Su límite: <span data-afirma="c5-m10-55">supone que la
         estacionalidad <strong>no interactúa</strong> con la dinámica, y su incertidumbre no incluye la del propio
-        patrón estacional.</p>
+        patrón estacional <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.7"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.7)</a></cite></span>.</p>
 
       <div class="note">
-        <p><strong>Cuándo elegir cuál.</strong> $m$ pequeño y patrón que evoluciona → <strong>SARIMA</strong>.
+        <p><strong>Cuándo elegir cuál.</strong> <span data-afirma="c5-m10-12">$m$ pequeño y patrón que evoluciona → <strong>SARIMA</strong>.
           $m$ grande, o varias estacionalidades a la vez (día de la semana <em>y</em> día del año) →
-          <strong>Fourier</strong>, que admite un bloque de términos por cada periodo. Series muy largas donde el
-          patrón cambia de forma con los años → <strong>STL</strong>. Y con $m = 12$ y una serie de doce años, como
-          esta, la respuesta del Módulo 11 es que el SARIMA sigue ganando: el argumento de Fourier es para cuando
-          el SARIMA no cabe, no para cuando cabe.</p>
+          <strong>Fourier</strong>, que admite un bloque de términos por cada periodo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></span>. <span data-afirma="c5-m10-56">Series muy largas donde el
+          patrón cambia de forma con los años → <strong>STL</strong> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§3.6"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §3.6)</a></cite></span>. <span data-afirma="c5-m10-57">Y con $m = 12$ y una serie de doce años, como
+          esta, la respuesta del Módulo 11, desde $61$ orígenes, es que el SARIMA sigue por delante en
+          el RMSE medio, aunque no en cada origen ni en cada mes del horizonte: el argumento de Fourier es para cuando
+          el SARIMA no cabe, no para cuando cabe.</span></p>
       </div>
 
       <div class="code-tabs">
@@ -150,7 +151,7 @@ for (K in 1:6) {
 Arima(ap, order=c(0,1,1), seasonal=list(order=c(0,1,1), period=12))$nobs
 #&gt; [1] 131
 
-# --- Por que con m grande no hay alternativa --------------------------------
+# --- Por que con m grande el SARIMA no basta --------------------------------
 set.seed(1); n &lt;- 156
 y &lt;- ts(10 + 0.02*(1:n) + 2*sin(2*pi*(1:n)/52) + rnorm(n, 0, 0.5), frequency = 52)
 n - 52                                 # lo que deja nabla_52
@@ -226,6 +227,15 @@ print(f.mle_retvals["converged"], round(f.aic, 2))
       <p>La tabla de este módulo compara armónicos entre sí; entre familias distintas, el AICc no sirve. El
         Módulo 11 hace esa comparación de la manera que sí vale, fuera de muestra, y mira qué pasa cuando se repite
         desde muchos cortes.</p>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m10-cryer2008time">Cryer, J. D., y Chan, K.-S. (2008). <em>Time Series Analysis</em> (2.ª ed.). Springer New York. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/978-0-387-75959-3">https://doi.org/10.1007/978-0-387-75959-3</a></li>
+          <li id="ref-m10-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>
 
@@ -250,25 +260,24 @@ print(f.mle_retvals["converged"], round(f.aic, 2))
       <h3>La comparación, hecha mal a propósito</h3>
 
       <p>Todo el capítulo ha usado criterios <em>dentro</em> de la muestra, y el Módulo 10 acaba de mostrar que entre
-        familias distintas eso no vale. La alternativa evidente es comparar <strong>fuera de muestra</strong>: partir
+        familias distintas eso no vale. <span data-afirma="c5-m11-88">La alternativa evidente es comparar <strong>fuera de muestra</strong>: partir
         la serie, entrenar con los primeros $120$ meses, hasta 1958-12, y medir el error de pronóstico en los últimos
-        $24$. El error se mide de tres maneras, siempre en pasajeros y en la escala original, la única en la que los
-        métodos son comparables: el <strong>RMSE</strong>, la raíz del error cuadrático medio, que castiga más los
+        $24$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>. El error se mide de tres maneras, <span data-afirma="c5-m11-01">siempre en pasajeros y en la escala original, la misma para todos los métodos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>: <span data-afirma="c5-m11-80">el <strong>RMSE</strong>, la raíz del error cuadrático medio, que castiga más los
         errores grandes; el <strong>MAE</strong>, el error absoluto medio; y el <strong>MAPE</strong>, el error
-        absoluto medio en porcentaje de lo observado.</p>
+        absoluto medio en porcentaje de lo observado <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</p>
 
       <p>Entran ocho métodos. Cinco son de la familia ARIMA y ya han salido en el capítulo, todos sobre el logaritmo:
         el <em>airline</em>, el modelo que elige <code>auto.arima</code>, el <em>airline</em> con el calendario del
-        Módulo 9, y la regresión armónica y el STL + ARIMA del Módulo 10. Los otros tres son nuevos. El
+        Módulo 9, y la regresión armónica y el STL + ARIMA del Módulo 10. Los otros tres son nuevos. <span data-afirma="c5-m11-81">El
         <strong>ETS</strong> extiende el suavizamiento exponencial simple y el método de Holt del Capítulo 4
-        (Módulo 1) con un componente estacional: suaviza por separado el nivel, la tendencia y la estación, y sus
+        (Módulo 1) con un componente estacional: suaviza por separado el nivel, la tendencia y la estación <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§8.3"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §8.3)</a></cite></span>, y <span data-afirma="c5-m11-03">sus
         tres letras dicen cómo entra cada uno —primero el error, después la tendencia y la estación—: $A$ aditivo,
-        $A_d$ aditivo amortiguado, $M$ multiplicativo. Se ajusta en las dos escalas: sobre la serie cruda, donde su
-        estacionalidad multiplicativa es la natural, y sobre el logaritmo, la misma escala que el ARIMA. El
-        <strong>naïve estacional</strong> es la referencia mínima: pronostica cada mes con el valor del mismo mes del
-        último año observado, sin estimar nada. La columna $k$ cuenta los parámetros estimados, sin la varianza
+        $A_d$ aditivo amortiguado, $M$ multiplicativo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§8.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §8.5)</a></cite></span>. Se ajusta en las dos escalas: <span data-afirma="c5-m11-82">sobre la serie cruda, donde su
+        estacionalidad multiplicativa es la natural <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§8.3"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §8.3)</a></cite></span>, y sobre el logaritmo, la misma escala que el ARIMA. El
+        <strong>naïve estacional</strong> es la referencia mínima: <span data-afirma="c5-m11-83">pronostica cada mes con el valor del mismo mes del
+        último año observado <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite></span>, sin estimar nada. <span data-afirma="c5-m11-02">La columna $k$ cuenta los parámetros estimados, sin la varianza
         $\sigma^2$: en el STL + ARIMA, los $11$ valores de la estacionalidad además de los $2$ parámetros del ARIMA,
-        y en la armónica, también la deriva.</p>
+        y en la armónica, también la deriva.</span></p>
 
       <!--RANKING:comparativa|Los ocho métodos sobre una sola partición|-->
 
@@ -287,25 +296,25 @@ print(f.mle_retvals["converged"], round(f.aic, 2))
         </div>
       </div>
 
-      <p>Leída sin más, la tabla es un veredicto. Arriba quedan casi empatados el ETS sobre el logaritmo, primero por
+      <p>Leída sin más, la tabla es un veredicto. <span data-afirma="c5-m11-04">Arriba quedan casi empatados el ETS sobre el logaritmo, primero por
         RMSE, y la regresión armónica, primera por MAE ($14.69$ frente a $16.12$) y por MAPE. El modelo que ha
         ocupado diez módulos queda <strong>cuarto</strong> con las tres métricas, con más del doble de RMSE que el
-        ganador, y ni siquiera le gana al ETS aplicado sobre la misma escala. Un lector razonable cerraría el
+        ganador, y ni siquiera le gana al ETS aplicado sobre la misma escala.</span> Un lector razonable cerraría el
         capítulo concluyendo que el SARIMA no vale para esta serie.</p>
 
       <p>Una salvedad sobre la armónica: su $K = 6$ se eligió por AICc sobre la serie completa (la tabla del
-        Módulo 10), con los $24$ meses de prueba dentro; con solo el entrenamiento el AICc elige $K = 5$, que da un
-        RMSE de $19.58$ en vez de $19.51$ (ese cálculo lo hace el generador de los datos del capítulo, no el
+        Módulo 10), con los $24$ meses de prueba dentro; <span data-afirma="c5-m11-89">con solo el entrenamiento el AICc elige $K = 5$, que da un
+        RMSE de $19.58$ en vez de $19.51$</span> (ese cálculo lo hace el generador de los datos del capítulo, no el
         bloque de abajo). Es una ventaja indebida, pequeña, y no cambia el orden de
         la tabla.</p>
 
       <h3>La misma comparación, desde $61$ orígenes</h3>
 
       <div class="warning">
-        <p><strong>Esa conclusión es falsa.</strong> Repitiendo la comparación desde <strong>$61$ orígenes</strong> en
+        <p><strong>Esa conclusión es falsa.</strong> <span data-afirma="c5-m11-05">Repitiendo la comparación desde <strong>$61$ orígenes</strong> en
           vez de uno —el corte avanza mes a mes, de 1954-12 a 1959-12; en cada corte se reajusta todo y se mide el
-          RMSE de los $12$ meses siguientes—, el SARIMA <strong>pasa de cuarto a primero</strong>. La tabla de abajo
-          da el promedio de esos $61$ RMSE. Entran los seis métodos distintos: <code>auto.arima</code> elige el mismo
+          RMSE de los $12$ meses siguientes <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite>—, el SARIMA <strong>pasa de cuarto a primero</strong>. La tabla de abajo
+          da el promedio de esos $61$ RMSE.</span> Entran los seis métodos distintos: <code>auto.arima</code> elige el mismo
           <em>airline</em>, y el calendario queda fuera.</p>
       </div>
 
@@ -325,30 +334,30 @@ print(f.mle_retvals["converged"], round(f.aic, 2))
         </table>
       </div>
 
-      <p>El SARIMA no solo gana de media: a $12$ meses le gana a cada rival en <strong>más del $85\,\%$ de los
-        orígenes</strong>. Detrás, el ETS sobre el logaritmo, el STL y la armónica quedan cerca unos de otros, y el ETS
+      <p><span data-afirma="c5-m11-06">El SARIMA no solo gana de media: a $12$ meses le gana a cada rival en <strong>más del $85\,\%$ de los
+        orígenes</strong>.</span> Detrás, el ETS sobre el logaritmo, el STL y la armónica quedan cerca unos de otros, y el ETS
         sobre la serie cruda y el naïve siguen últimos. Una salvedad sobre la armónica: en cada origen se busca por
         pasos —el valor por defecto de <code>auto.arima</code>—, para que el bloque de abajo tarde menos de un minuto.
         Con la búsqueda exhaustiva de la partición, su RMSE medio baja a $21.06$ y queda por delante del ETS sobre el
         logaritmo ($21.42$): entre esos dos, el orden depende de la búsqueda y la diferencia es pequeña. El SARIMA
         sigue primero con las dos (la cifra exhaustiva la calcula el generador de los datos del capítulo).</p>
 
-      <p>Lo que ocurría en la tabla de la partición no tiene que ver con la estacionalidad, sino con la tendencia. El corte
+      <p><span data-afirma="c5-m11-07">Lo que ocurría en la tabla de la partición no tiene que ver con la estacionalidad, sino con la tendencia. El corte
         cae en 1958-12, justo detrás del único año en que el tráfico casi no creció: el total anual de pasajeros subió
-        un $3.4\,\%$ en 1958, frente a entre $6.2$ y $21.8\,\%$ en los demás años. El <em>airline</em> ajusta su
-        pendiente a lo último que ve y pronostica un $4.7\,\%$ para 1959 y un $6.9\,\%$ para 1960; lo observado fue
-        $12.4$ y $11.2\,\%$. Por eso se queda corto en los $24$ meses: su sesgo medio ($39.45$) es igual a su MAE. El
+        un $3.4\,\%$ en 1958, frente a entre $6.2$ y $21.8\,\%$ en los demás años.</span> <span data-afirma="c5-m11-84">El <em>airline</em> ajusta su
+        pendiente a lo último que ve <cite class="cita" data-ref="cryer2008time" data-loc="p. 244"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 244)</a></cite> y pronostica un $4.7\,\%$ para 1959 y un $6.9\,\%$ para 1960; lo observado fue
+        $12.4$ y $11.2\,\%$.</span> <span data-afirma="c5-m11-85">Por eso se queda corto en los $24$ meses: su sesgo medio ($39.45$) es igual a su MAE. El
         ETS sobre el logaritmo ($9.4$ y $12.8\,\%$) y la regresión armónica ($10.6$ y $13.1\,\%$) arrastran menos
         ese frenazo. De los $14$ orígenes en que el SARIMA no es el mejor de los seis, $12$ caen entre 1957-05 y
         1959-01, alrededor de ese año. Con una sola partición, el azar de <em>dónde</em> cae el corte pesa más que la
-        diferencia entre los métodos.</p>
+        diferencia entre los métodos.</span></p>
 
-      <p>¿Y a $24$ meses, el horizonte de la primera tabla? Con ese horizonte caben $49$ orígenes. El SARIMA sigue
+      <p><span data-afirma="c5-m11-08">¿Y a $24$ meses, el horizonte de la primera tabla? Con ese horizonte caben $49$ orígenes. El SARIMA sigue
         primero de media ($26.00$, frente a $26.61$ del ETS sobre el logaritmo, $27.80$ del STL y $28.30$ de la
         armónica), pero el ETS sobre el logaritmo le gana en el $49.0\,\%$ de los orígenes: a dos años vista, los dos
         son indistinguibles. También cuenta qué se mide en cada origen: si se toma solo el error del mes $12$, y no el
         RMSE de los doce meses, el SARIMA vuelve a quedar cuarto ($18.22$, frente a $15.96$ del ETS sobre el
-        logaritmo). Una comparación honesta fija el horizonte y la métrica antes de mirar los resultados.</p>
+        logaritmo).</span> <span data-afirma="c5-m11-09">Una comparación honesta fija el horizonte y la métrica antes de mirar los resultados <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§8.2"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §8.2)</a></cite></span>.</p>
 
       <p>El bloque siguiente reproduce todo lo anterior salvo la salvedad del $K$ de la armónica y su búsqueda
         exhaustiva en los orígenes: la tabla de la partición (el SARIMA con calendario lo calcula el bloque del
@@ -532,9 +541,7 @@ print(np.round([r["sarima"].mean(), r["snaive"].mean()], 2),
 
       <h3>SARIMA frente a lo que se usa hoy</h3>
 
-      <p>La pregunta legítima al terminar es por qué estudiar un modelo de 1970. La respuesta corta: porque sigue
-        ganando en el régimen para el que fue diseñado —series de decenas o cientos de observaciones, con una
-        estacionalidad y sin variables externas—, y porque las alternativas se entienden mucho mejor sabiendo qué
+      <p>La pregunta legítima al terminar es por qué estudiar <span data-afirma="c5-m11-10">un modelo de la familia ARIMA, que un libro de 1970 popularizó <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.12"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.12)</a></cite></span>. La respuesta corta: porque, <span data-afirma="c5-m11-86">con una serie como esta —$144$ observaciones, con una estacionalidad y sin variables externas—, el SARIMA ganó la comparación desde $61$ orígenes</span>, y porque las alternativas se entienden mucho mejor sabiendo qué
         hace él. La respuesta larga es esta tabla, escrita en términos de <em>cuándo</em>, no de <em>cuál es
         mejor</em>.</p>
 
@@ -546,51 +553,41 @@ print(np.round([r["sarima"].mean(), r["snaive"].mean()], 2),
           <tbody>
             <tr>
               <td><strong>SARIMA</strong></td>
-              <td>Estacionariedad tras diferenciar; una estacionalidad de periodo $m$ pequeño y conocido</td>
-              <td>$n$ de decenas a cientos; intervalos con base teórica; diagnóstico contrastable</td>
-              <td>$m$ grande o múltiple; quiebres estructurales; muchas series a la vez</td>
+              <td data-afirma="c5-m11-11">Estacionariedad tras diferenciar <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.1"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.1)</a></cite>; una estacionalidad de periodo $m$ corto <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></td>
+              <td data-afirma="c5-m11-12">Intervalos con base teórica, bajo residuales no correlacionados y normales <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.8"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.8)</a></cite></td>
+              <td data-afirma="c5-m11-13">$m$ grande o varias estacionalidades <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite>; intervalos que, como casi todos, tienden a quedar estrechos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.8"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.8)</a></cite></td>
             </tr>
             <tr>
               <td><strong>ETS</strong> (Holt–Winters y familia)</td>
-              <td>Nivel, tendencia y estación que evolucionan con suavizamiento exponencial</td>
-              <td>Muy robusto y automático; estacionalidad multiplicativa nativa</td>
-              <td>No admite regresores; no modela autocorrelación residual</td>
+              <td data-afirma="c5-m11-14">Nivel, tendencia y estación que evolucionan con suavizamiento exponencial <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§8.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §8.5)</a></cite></td>
+              <td data-afirma="c5-m11-15">Admite estacionalidad multiplicativa <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§8.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §8.5)</a></cite>; en los datos estacionales de la competencia M3 rindió mejor que el ARIMA <cite class="cita" data-ref="hyndman2008automatic" data-loc="p. 12"><a href="#ref-m11-hyndman2008automatic" title="Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software, 27(3), 1-22. https://doi.org/10.18637/jss.v027.i03">(Hyndman y Khandakar, 2008, p. 12)</a></cite></td>
+              <td><span data-afirma="c5-m11-87"><code>ets()</code> no admite regresores</span>; <span data-afirma="c5-m11-16">sus errores de un paso se suponen ruido blanco <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§8.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §8.5)</a></cite>: la autocorrelación que quede no tiene dónde ir; todos sus modelos son no estacionarios <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.10"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.10)</a></cite></span></td>
             </tr>
             <tr>
               <td><strong>Regresión armónica</strong></td>
-              <td>Estacionalidad determinista, suma de sinusoides</td>
-              <td>$m$ grande o varias estacionalidades; admite regresores</td>
-              <td>El patrón no puede cambiar con los años</td>
+              <td data-afirma="c5-m11-17">Estacionalidad determinista, suma de sinusoides <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></td>
+              <td data-afirma="c5-m11-18">$m$ grande o varias estacionalidades <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite>; admite regresores <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.1"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.1)</a></cite></td>
+              <td data-afirma="c5-m11-19">El patrón no puede cambiar con los años <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></td>
             </tr>
             <tr>
               <td><strong>Prophet</strong></td>
-              <td>Tendencia lineal a trozos + Fourier + festivos, ajustado en un marco bayesiano</td>
-              <td>Series de negocio largas con quiebres y calendarios complejos; poco tuneo</td>
-              <td>Menos preciso que ETS/ARIMA en competencias estándar; los intervalos suelen quedar mal calibrados</td>
+              <td data-afirma="c5-m11-20">Tendencia lineal a trozos + Fourier + festivos, ajustado en un marco bayesiano <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.2"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.2)</a></cite></td>
+              <td data-afirma="c5-m11-21">Series con estacionalidad fuerte y varias temporadas de historia; más rápido de estimar que la regresión armónica dinámica y completamente automático <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.2"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.2)</a></cite></td>
+              <td data-afirma="c5-m11-22">Rara vez mejora la exactitud de las alternativas, como ilustran dos ejemplos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.2"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.2)</a></cite></td>
             </tr>
             <tr>
-              <td><strong>RNN / LSTM</strong></td>
-              <td>La relación entre pasado y futuro se aprende de los datos, sin forma funcional</td>
-              <td>Miles de series relacionadas entrenadas juntas; relaciones no lineales</td>
-              <td>Con una serie de $144$ puntos no hay con qué entrenar; sin intervalos salvo que se construyan aparte</td>
-            </tr>
-            <tr>
-              <td><strong>Transformers temporales</strong></td>
-              <td>Atención sobre ventanas largas; a menudo modelos base preentrenados</td>
-              <td>Horizontes largos, muchas covariables, catálogos de miles de series</td>
-              <td>Coste de cómputo; difícil de auditar; en series cortas suele perder frente a lo clásico</td>
+              <td><strong>Redes neuronales</strong> (NNAR)</td>
+              <td data-afirma="c5-m11-23">Los rezagos de la serie son las entradas de la red y la relación con el futuro se aprende de los datos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.4)</a></cite></td>
+              <td data-afirma="c5-m11-24">Relaciones no lineales complejas entre la serie y sus predictores <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.4)</a></cite></td>
+              <td data-afirma="c5-m11-25">Sin intervalos directos: se obtienen por simulación <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.4)</a></cite></td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="note">
-        <p><strong>Una advertencia sobre las cifras que no están aquí.</strong> Esta tabla no trae RMSE de Prophet ni
-          de una LSTM, y es deliberado: no están instalados en el entorno del curso, y poner números de memoria o
-          copiados de otro estudio sería justo lo que este material lleva cinco capítulos enseñando a no hacer. Las
-          columnas "dónde brilla" y "dónde falla" resumen resultados de las competencias M4 y M5 y de la literatura de
-          <em>forecasting</em>; las cifras de la comparación de arriba, en cambio, están todas calculadas sobre esta
-          serie y las reproduce el bloque de código de la comparación.</p>
+        <p><strong>Una advertencia sobre las cifras que no están aquí.</strong> Esta tabla no trae RMSE de Prophet ni de las redes neuronales, y es deliberado: aquí no se calcularon, y <span data-afirma="c5-m11-29">poner números de memoria o
+          copiados de otro estudio sería justo lo que este material lleva cinco capítulos enseñando a no hacer</span>. <span data-afirma="c5-m11-30">Las columnas "dónde brilla" y "dónde falla" no son un resumen propio de competencias ni de estudios: cada afirmación recoge lo que dice la fuente que cita —la única sin fuente, que <code>ets()</code> no admite regresores, se comprobó en R—; las cifras de la comparación de arriba, en cambio, están todas calculadas sobre esta serie y las reproducen el bloque de código de la comparación, el del Módulo 9 y el generador de los datos del capítulo.</span></p>
       </div>
 
       <h3>Resumen del capítulo</h3>
@@ -601,14 +598,14 @@ print(np.round([r["sarima"].mean(), r["snaive"].mean()], 2),
             <tr><th>Idea</th><th>Dónde queda</th></tr>
           </thead>
           <tbody>
-            <tr><td>La estacionalidad se ve en $m, 2m, 3m$, y solo sobre la serie sin tendencia</td><td>Módulos 1 y 8</td></tr>
+            <tr><td>La estacionalidad se ve en $m, 2m, 3m$, de preferencia sobre la serie sin tendencia</td><td>Módulos 1 y 8</td></tr>
             <tr><td>La parte estacional <strong>multiplica</strong>: genera satélites en $m \pm 1$ que no cuestan parámetros</td><td>Módulos 2 y 4</td></tr>
             <tr><td>Primero $D$, después $d$: los operadores conmutan, las pruebas no</td><td>Módulo 3</td></tr>
-            <tr><td>Sobrediferenciar deja firma algebraica: $\hat\Theta$ (o $\hat\theta$) pegado a $-1$, indistinguible de $-1$ con su error estándar. Es una señal para volver a mirar $D$ o $d$, no un veredicto; la varianza no decide</td><td>Módulo 3</td></tr>
-            <tr><td>El <em>airline</em> ($0,1,1$)($0,1,1$)$_m$ es el punto de partida por defecto</td><td>Módulos 5, 7 y 8</td></tr>
-            <tr><td>El AICc no compara entre distintos $D$; Ljung–Box con $2m$ rezagos</td><td>Módulos 6 y 10</td></tr>
+            <tr><td><span data-afirma="c5-m11-34">Sobrediferenciar puede dejar una firma algebraica <cite class="cita" data-ref="cryer2008time" data-loc="p. 127"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 127)</a></cite>: $\hat\Theta$ (o $\hat\theta$) pegado a $-1$, indistinguible de $-1$ con su error estándar</span>. Es una señal para volver a mirar $D$ o $d$, no un veredicto; la varianza no decide</td><td>Módulo 3</td></tr>
+            <tr><td><span data-afirma="c5-m11-35">El <em>airline</em> ($0,1,1$)($0,1,1$)$_m$ es el modelo de referencia de este capítulo</span></td><td>Módulos 5, 7 y 8</td></tr>
+            <tr><td><span data-afirma="c5-m11-36">El AICc no compara entre distintos $D$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite>; Ljung–Box con $2m$ rezagos, o $T/5$ si este es menor <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span></td><td>Módulos 6 y 10</td></tr>
             <tr><td>Calendario y fiestas móviles van como regresores, no como estacionalidad</td><td>Módulo 9</td></tr>
-            <tr><td>Con $m$ grande, Fourier o STL; con $m$ pequeño, SARIMA</td><td>Módulo 10</td></tr>
+            <tr><td><span data-afirma="c5-m11-38">Con $m$ grande, Fourier <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite> o STL <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.1"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.1)</a></cite>; con $m$ pequeño, SARIMA</span></td><td>Módulo 10</td></tr>
             <tr><td>Una sola partición no decide nada</td><td>Módulo 11 → Capítulo 6</td></tr>
           </tbody>
         </table>
@@ -632,7 +629,7 @@ print(np.round([r["sarima"].mean(), r["snaive"].mean()], 2),
 
       <div class="ejercicio-guiado">
         <p class="ejercicio-enunciado"><span class="ejercicio-numero">1.</span>Toma <code>co2</code>, la serie de
-          Mauna Loa ($n = 468$ meses). Recorre el ciclo completo: decide $D$ y $d$, identifica los cuatro órdenes,
+          Mauna Loa (<span data-afirma="c5-m11-40">$n = 468$ meses) <cite class="cita" data-ref="rcoreteam2026r" data-loc="§Format"><a href="#ref-m11-rcoreteam2026r" title="R Core Team. (2026). R: A Language and Environment for Statistical Computing (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. https://www.R-project.org/">(R Core Team, 2026, §Format)</a></cite></span>. Recorre el ciclo completo: decide $D$ y $d$, identifica los cuatro órdenes,
           ajusta la rejilla con $p \in \{0,1,2\}$, $q \in \{0,1,2,3\}$, $P, Q \in \{0,1\}$ y diagnostica. Compara
           después tu ganador con el <em>airline</em>. Y antes de terminar, ajusta un SARIMA($0,1,1$)($0,0,1$)$_{12}$
           —sin diferencia estacional— y <strong>explica qué pasa con su AICc</strong>.</p>
@@ -647,14 +644,14 @@ print(np.round([r["sarima"].mean(), r["snaive"].mean()], 2),
         <div class="ejercicio-panel pista" id="c5e1-pista" hidden>
           <p style="margin:0;">Para $D$ y $d$, sigue el orden del Módulo 3: primero $D$, con <code>nsdiffs()</code>
             y la ACF de la serie ya sin tendencia en $12, 24, 36$; después $d$, con <code>ndiffs()</code> sobre la serie
-            diferenciada estacionalmente. La varianza de las cuatro combinaciones no decide nada. Al ajustar, mira si
+            diferenciada estacionalmente. <span data-afirma="c5-m11-41">La varianza de las cuatro combinaciones no decide nada.</span> Al ajustar, mira si
             $\hat\theta$ o $\hat\Theta$ quedan pegados a $-1$. Para la última parte, no compares el AICc del modelo sin $D$ con el del <em>airline</em> hasta haber apuntado el
             <code>$nobs</code> de cada uno; y mira además su Ljung–Box antes de sacar conclusiones.</p>
         </div>
         <div class="ejercicio-panel solucion" id="c5e1-sol" hidden>
           <p><strong>Respuesta: $d=1$, $D=1$; gana ARIMA($0,1,3$)($0,1,1$)$_{12}$ por AICc y el <em>airline</em> por
-            BIC. El modelo sin diferencia estacional tiene un AICc de otro planeta —y no porque sea peor o mejor, sino
-            porque no es comparable— y además no pasa el diagnóstico.</strong></p>
+            BIC. <span data-afirma="c5-m11-42">El modelo sin diferencia estacional tiene un AICc de otro planeta —y no porque sea peor o mejor, sino
+            porque no es comparable <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite></span>— y además no pasa el diagnóstico.</strong></p>
           <pre><code class="language-r">library(forecast)
 n &lt;- length(co2)   # 468
 
@@ -709,7 +706,7 @@ round(cbind(coef = coef(conD), ee = sqrt(diag(conD$var.coef)),
 #&gt; sma1 -0.8506 0.0257    5.8232</code></pre>
           <p><strong>Lo que hay que entender.</strong> Aquí el AICc sin diferencia estacional sale
             <em>muchísimo peor</em> ($988.10$ frente a $178.21$), así que la lectura ingenua acierta por casualidad.
-            Sigue siendo inválida: se calcula sobre $467$ observaciones en vez de $455$. Y el argumento que sí es
+            <span data-afirma="c5-m11-45">Sigue siendo inválida <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite>: se calcula sobre $467$ observaciones en vez de $455$ <cite class="cita" data-ref="cryer2008time" data-loc="p. 233"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 233)</a></cite></span>. Y el argumento que sí es
             válido no depende de ningún criterio de información: ese modelo <strong>no pasa Ljung–Box</strong>
             ($p &lt; 10^{-4}$). En el Ejercicio 3 los dos AICc quedan a dos puntos: allí la comparación tampoco vale, aunque el menor
             señale el mismo modelo que el diagnóstico.</p>
@@ -737,8 +734,8 @@ round(cbind(coef = coef(conD), ee = sqrt(diag(conD$var.coef)),
         </div>
         <div class="ejercicio-panel solucion" id="c5e2-sol" hidden>
           <p><strong>Respuesta: los dos caminos dan modelos distintos —($0,0,1$)($0,1,1$)$_{12}$ y
-            ($0,1,1$)($0,1,1$)$_{12}$— y solo el segundo pasa el diagnóstico. Sus AICc no se pueden comparar porque
-            tienen distinto $d$.</strong></p>
+            ($0,1,1$)($0,1,1$)$_{12}$— y solo el segundo pasa el diagnóstico. <span data-afirma="c5-m11-46">Sus AICc no se pueden comparar porque
+            tienen distinto $d$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite></span>.</strong></p>
           <pre><code class="language-r">library(forecast)
 ua &lt;- USAccDeaths
 
@@ -779,24 +776,25 @@ round(coef(fb), 4)
 #&gt;     ma1    sma1
 #&gt; -0.4303 -0.5528
 
-# Y la trampa de version que hay que conocer:
+# Y las pruebas de nsdiffs pueden discrepar:
 c(seas = nsdiffs(ua), ocsb = nsdiffs(ua, test = "ocsb"))
 #&gt; seas ocsb
 #&gt;    1    0</code></pre>
           <p><strong>Lo que hay que entender.</strong> $\nabla$ y $\nabla_{12}$ conmutan como operadores, pero el
-            camino (a) nunca llega a aplicar $\nabla$: <code>ndiffs()</code> sobre la serie cruda ve $0$ porque la
-            varianza estacional tapa la tendencia. El modelo resultante deja estructura en los residuales
-            ($p &lt; 10^{-4}$). Y ojo con el último bloque: la prueba por defecto de <code>nsdiffs()</code> cambió de
-            versión, y con <code>ocsb</code> —la antigua— habrías respondido $D = 0$ y te habrías equivocado más.</p>
+            camino (a) nunca llega a aplicar $\nabla$: <span data-afirma="c5-m11-47"><code>ndiffs()</code> sobre la serie cruda ve $0$ porque la
+            varianza estacional impide ver la raíz unitaria regular</span>. El modelo resultante deja estructura en los residuales
+            ($p &lt; 10^{-4}$). Y ojo con el último bloque: las pruebas de <code>nsdiffs()</code> pueden discrepar. <span data-afirma="c5-m11-91">La de
+            por defecto, <code>"seas"</code>, mide la fuerza estacional y pide diferenciar si pasa de $0.64$ <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m11-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>; con
+            <code>ocsb</code> se habría respondido $D = 0$.</p>
         </div>
       </div>
 
       <div class="ejercicio-guiado">
         <p class="ejercicio-enunciado"><span class="ejercicio-numero">3.</span>Dos partes. <strong>(a)</strong> Da
-          <strong>tres evidencias independientes</strong> de que la TRM mensual no tiene estacionalidad; una de ellas
+          <span data-afirma="c5-m11-48"><strong>tres evidencias de tipos distintos</strong> de que la TRM mensual no tiene estacionalidad</span>; una de ellas
           tiene que ser un ajuste, no una prueba automática. <strong>(b)</strong> Sobre <code>co2</code>, ajusta la
-          regresión armónica con $K = 1, \dots, 6$ y compárala con el <em>airline</em> del Ejercicio 1. El mejor
-          armónico y el <em>airline</em> quedan a menos de dos puntos de AICc: ¿cuál eliges y por qué?</p>
+          regresión armónica con $K = 1, \dots, 6$ y compárala con el <em>airline</em> del Ejercicio 1. <span data-afirma="c5-m11-49">El mejor
+          armónico y el <em>airline</em> quedan a menos de dos puntos de AICc —la distancia que este capítulo toma por convención como insuficiente para distinguir modelos—</span>: ¿cuál eliges y por qué?</p>
         <div class="ejercicio-acciones">
           <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5e3-pista">
             <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -878,16 +876,16 @@ round(c(armonico_K4 = Box.test(residuals(mods[[4]]), lag = 24, type = "Ljung-Box
 #&gt; armonico_K4     airline
 #&gt;      0.0439      0.4081</code></pre>
           <p><strong>Lo que hay que entender.</strong> En (a), tres caminos distintos —una prueba, un correlograma y
-            un ajuste— dan la misma respuesta, y esa concordancia es lo que hace sólida la conclusión;
-            <code>auto.arima</code> lo remata devolviendo un ARIMA($0,1,0$). En (b), la comparación de AICc
-            hay que <strong>rechazarla</strong>: $180.200$ y $178.209$ están a dos puntos, pero uno se calcula sobre
-            $467$ observaciones y el otro sobre $455$. Que el menor sea el del <em>airline</em> no la arregla: si el
+            un ajuste— dan la misma respuesta, y <span data-afirma="c5-m11-51">esa concordancia es lo que hace sólida la conclusión</span>;
+            <code>auto.arima</code> lo remata devolviendo un ARIMA($0,1,0$). En (b), <span data-afirma="c5-m11-92">la comparación de AICc
+            hay que <strong>rechazarla</strong> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.9"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.9)</a></cite>: $180.200$ y $178.209$ están a dos puntos, pero uno se calcula sobre
+            $467$ observaciones y el otro sobre $455$ <cite class="cita" data-ref="cryer2008time" data-loc="p. 233"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 233)</a></cite></span>. Que el menor sea el del <em>airline</em> no la arregla: si el
             armónico hubiera quedado dos puntos por debajo, la misma lectura lo habría elegido con el mismo error. Lo
-            que sí se puede mirar en las dos familias es el diagnóstico, que no depende del $n$ efectivo de la
-            verosimilitud: el <em>airline</em> pasa Ljung–Box sin apuros ($p = 0.4081$), y los armónicos quedan en el
+            que sí se puede mirar en las dos familias es <span data-afirma="c5-m11-93">el diagnóstico, que no depende del $n$ efectivo de la
+            verosimilitud <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span>: el <em>airline</em> pasa Ljung–Box sin apuros ($p = 0.4081$), y los armónicos quedan en el
             borde —el $K=4$, el de menor AICc, lo rechaza al $5\,\%$ ($p = 0.0439$), y los $K=5$ y $K=6$ lo pasan
-            por poco ($p = 0.0516$ y $0.0515$)—. Ese $p$-valor no ordena modelos: solo dice si en los residuales queda
-            estructura. Con lo que hay dentro de muestra, el <em>airline</em> —dos parámetros y residuales sin
+            por poco ($p = 0.0516$ y $0.0515$)—. <span data-afirma="c5-m11-94">Ese $p$-valor no ordena modelos: solo dice si en los residuales queda
+            estructura <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span>. Con lo que hay dentro de muestra, el <em>airline</em> —dos parámetros y residuales sin
             estructura— es la elección prudente; decidir de verdad entre las dos familias exige compararlas fuera de
             muestra, que es el Capítulo 6.</p>
         </div>
@@ -919,14 +917,26 @@ round(c(armonico_K4 = Box.test(residuals(mods[[4]]), lag = 24, type = "Ljung-Box
             <tr><th>Fuente</th><th>Secciones</th><th>Qué añade</th></tr>
           </thead>
           <tbody>
-            <tr><td>Hyndman &amp; Athanasopoulos, <em>Forecasting: Principles and Practice</em> (3.ª ed.)</td><td>§ 9.9</td><td>SARIMA con la notación de <code>fable</code>; el caso de los corticoides (H02)</td></tr>
-            <tr><td>Hyndman &amp; Athanasopoulos, <em>FPP3</em></td><td>§ 12.1</td><td>Estacionalidad compleja: términos de Fourier con varios periodos, TBATS</td></tr>
-            <tr><td>Hyndman &amp; Athanasopoulos, <em>FPP3</em></td><td>§ 7.4, § 10.5</td><td>Regresores de calendario y regresión armónica dinámica: términos de Fourier con errores ARIMA</td></tr>
-            <tr><td>Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em></td><td>Cap. 3.9</td><td>Desarrollo formal del SARIMA multiplicativo y el caso <code>birth</code></td></tr>
-            <tr><td>Box, Jenkins, Reinsel &amp; Ljung, <em>Time Series Analysis: Forecasting and Control</em></td><td>Cap. 9</td><td>El modelo <em>airline</em> original, con la serie que le da nombre</td></tr>
+            <tr data-afirma="c5-m11-53"><td>Hyndman &amp; Athanasopoulos, <em>Forecasting: Principles and Practice</em> (3.ª ed.)</td><td>§ 9.9</td><td>SARIMA con la notación de <code>fable</code>; el caso de los corticoides (H02) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.9"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.9)</a></cite></td></tr>
+            <tr data-afirma="c5-m11-54"><td>Hyndman &amp; Athanasopoulos, <em>FPP3</em></td><td>§ 12.1</td><td>Estacionalidad compleja: STL y términos de Fourier con varios periodos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.1"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.1)</a></cite></td></tr>
+            <tr data-afirma="c5-m11-55"><td>Hyndman &amp; Athanasopoulos, <em>FPP3</em></td><td>§ 7.4, § 10.5</td><td>Regresores de calendario <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§7.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §7.4)</a></cite> y regresión armónica dinámica: términos de Fourier con errores ARIMA <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§10.5"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §10.5)</a></cite></td></tr>
+            <tr data-afirma="c5-m11-56"><td>Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em> (4.ª ed.)</td><td>3.ª ed.: cap. 3, § 3.9</td><td>Desarrollo formal del SARIMA multiplicativo; la 3.ª ed. propone ajustar uno a la serie <code>birth</code> (problema 3.38). La numeración de la 4.ª puede ser otra</td></tr>
+            <tr data-afirma="c5-m11-90"><td>Cryer &amp; Chan, <em>Time Series Analysis</em> (2.ª ed.)</td><td>Cap. 10</td><td>Modelos estacionales: el ARMA estacional multiplicativo, los ARIMA estacionales no estacionarios, su especificación, ajuste y diagnóstico, y el pronóstico <cite class="cita" data-ref="cryer2008time" data-loc="cap. 10"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, cap. 10)</a></cite></td></tr>
+            <tr data-afirma="c5-m11-57"><td>Box, Jenkins, Reinsel &amp; Ljung, <em>Time Series Analysis: Forecasting and Control</em> (5.ª ed.)</td><td>—</td><td>Edición reciente del texto clásico que popularizó el modelado ARIMA <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.12"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.12)</a></cite>; Cryer y Chan lo señalan como el libro en que se popularizó el modelo <em>airline</em>, hallado al ajustar el logaritmo de una serie mensual de pasajeros aéreos <cite class="cita" data-ref="cryer2008time" data-loc="pp. 240–241"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, pp. 240–241)</a></cite></td></tr>
           </tbody>
         </table>
       </div>
+
+      <h3><i class="fas fa-quote-right mr-2" aria-hidden="true"></i>Referencias citadas en este capítulo</h3>
+      <!--REFERENCIAS-CAPITULO:inicio-->
+      <ul class="lista-fuentes">
+        <li id="ref-cryer2008time">Cryer, J. D., y Chan, K.-S. (2008). <em>Time Series Analysis</em> (2.ª ed.). Springer New York. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/978-0-387-75959-3">https://doi.org/10.1007/978-0-387-75959-3</a></li>
+        <li id="ref-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+        <li id="ref-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+        <li id="ref-hyndman2008automatic">Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The <strong>forecast</strong> Package for <em>R</em>. <em>Journal of Statistical Software</em>, <em>27</em>(3), 1-22. <a target="_blank" rel="noopener" href="https://doi.org/10.18637/jss.v027.i03">https://doi.org/10.18637/jss.v027.i03</a></li>
+        <li id="ref-rcoreteam2026r">R Core Team. (2026). <em>R: A Language and Environment for Statistical Computing</em> (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. <a target="_blank" rel="noopener" href="https://www.R-project.org/">https://www.R-project.org/</a></li>
+      </ul>
+      <!--REFERENCIAS-CAPITULO:fin-->
 
       <div class="note">
         <p><strong>Lo que viene.</strong> El Capítulo 6 se ocupa de lo que este dejó abierto en el Módulo 11: cómo se
@@ -934,5 +944,17 @@ round(c(armonico_K4 = Box.test(residuals(mods[[4]]), lag = 24, type = "Ljung-Box
           cruzada estándar, validación de origen móvil, y si los intervalos construidos cubren lo que dicen
           cubrir.</p>
       </div>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m11-cryer2008time">Cryer, J. D., y Chan, K.-S. (2008). <em>Time Series Analysis</em> (2.ª ed.). Springer New York. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/978-0-387-75959-3">https://doi.org/10.1007/978-0-387-75959-3</a></li>
+          <li id="ref-m11-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m11-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+          <li id="ref-m11-hyndman2008automatic">Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The <strong>forecast</strong> Package for <em>R</em>. <em>Journal of Statistical Software</em>, <em>27</em>(3), 1-22. <a target="_blank" rel="noopener" href="https://doi.org/10.18637/jss.v027.i03">https://doi.org/10.18637/jss.v027.i03</a></li>
+          <li id="ref-m11-rcoreteam2026r">R Core Team. (2026). <em>R: A Language and Environment for Statistical Computing</em> (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. <a target="_blank" rel="noopener" href="https://www.R-project.org/">https://www.R-project.org/</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>

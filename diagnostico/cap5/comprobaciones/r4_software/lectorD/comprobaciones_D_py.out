@@ -1,0 +1,50 @@
+diagnostico/cap5/comprobaciones/r4_software/lectorD/comprobaciones_D.py:17: InterpolationWarning: The test statistic is outside of the range of p-values available in the
+look-up table. The actual p-value is greater than the p-value returned.
+
+  s, p, l, cv = kpss(x, regression="c", nlags=4)
+diagnostico/cap5/comprobaciones/r4_software/lectorD/comprobaciones_D.py:17: InterpolationWarning: The test statistic is outside of the range of p-values available in the
+look-up table. The actual p-value is smaller than the p-value returned.
+
+  s, p, l, cv = kpss(x, regression="c", nlags=4)
+diagnostico/cap5/comprobaciones/r4_software/lectorD/comprobaciones_D.py:17: InterpolationWarning: The test statistic is outside of the range of p-values available in the
+look-up table. The actual p-value is greater than the p-value returned.
+
+  s, p, l, cv = kpss(x, regression="c", nlags=4)
+statsmodels 0.14.6 numpy 2.2.6
+
+== 1. KPSS de statsmodels sobre USAccDeaths (M8: 0.8672, 0.0713, valor crítico 0.463)
+  KPSS crudo     estadístico 0.1901  valores críticos {'10%': 0.347, '5%': 0.463, '2.5%': 0.574, '1%': 0.739}
+  KPSS D=1       estadístico 0.8672  valores críticos {'10%': 0.347, '5%': 0.463, '2.5%': 0.574, '1%': 0.739}
+  KPSS d=1, D=1  estadístico 0.0713  valores críticos {'10%': 0.347, '5%': 0.463, '2.5%': 0.574, '1%': 0.739}
+
+== 2. SARIMAX en USAccDeaths: con y sin simple_differencing (comentario del M8)
+  simple_differencing=True: nobs=59  ma=-0.4303  sma=-0.5527  convergió=True  avisos=['RuntimeWarning', 'RuntimeWarning', 'RuntimeWarning']
+  simple_differencing=False: nobs=72  ma=-0.3924  sma=-0.5475  convergió=True  avisos=['RuntimeWarning', 'RuntimeWarning', 'RuntimeWarning']
+  diferencia de θ̂ sin la opción respecto a R (-0.4303): 0.0379
+
+== 3. SARIMAX con exog en log(AirPassengers): ¿es la regresión con errores SARIMA? (M9)
+  con simple_differencing=True: nobs = 131  cov_type por defecto: opg
+  nombres de los parámetros: ['x1', 'x2', 'ma.L1', 'ma.S.L12', 'sigma2']
+  coef: [ 1.0844  0.029  -0.3337 -0.5206  0.0012]  e.e. (cov_type por defecto): [4.057e-01 9.000e-03 7.240e-02 8.890e-02 2.000e-04]
+  e.e. con hessiana numérica: [4.462e-01 1.110e-02 9.830e-02 7.460e-02 2.000e-04]  t(β=1) x1: 0.1892
+  sin simple_differencing: nobs = 144  coef: [ 1.0844  0.029  -0.3337 -0.5206  0.0012]  nobs_diffuse = 0
+  sin simple_differencing: estados = 27 · de ellos, de diferenciación: 13 · varianza de la inicialización aproximadamente difusa: 1000000.0 · loglikelihood_burn: 13
+  longitud de exog y de la serie: 144 144
+
+== 4. ¿SARIMAX(exog, d=D=1, simple_differencing=True) = regresión de la serie diferenciada sobre los regresores diferenciados con errores SARMA?
+  SARIMAX sobre datos diferenciados explícitos: [ 1.0844  0.029  -0.3337 -0.5206  0.0012]  nobs = 131
+  diferencia máxima con simple_differencing=True: 0.0
+
+== 5. Pascua: ¿el algoritmo del bloque da el Domingo de Pascua gregoriano? (contraste con dateutil.easter)
+  años 1583-2299 donde el algoritmo difiere de dateutil.easter(EASTER_WESTERN): []
+  1949-1960: ['1949-04-17', '1950-04-09', '1951-03-25', '1952-04-13', '1953-04-05', '1954-04-18', '1955-04-10', '1956-04-01', '1957-04-21', '1958-04-06', '1959-03-29', '1960-04-17']
+  caen en domingo (1583-2299): True
+
+== 6. TRM: el ajuste forzado de Python (M8)
+  Φ̂ = 0.0013  t = 0.015  convergió: True
+
+== 7. ¿Por qué se mueve θ̂ en USAccDeaths sin simple_differencing? Se agranda la varianza del prior difuso
+  approximate_diffuse_variance=1e+06: ma=-0.3924  sma=-0.5475  convergió=True
+  approximate_diffuse_variance=1e+08: ma=-0.4304  sma=-0.5541  convergió=True
+  approximate_diffuse_variance=1e+10: ma=-0.4303  sma=-0.5527  convergió=True
+  approximate_diffuse_variance=1e+12: ma=-0.4303  sma=-0.5522  convergió=True

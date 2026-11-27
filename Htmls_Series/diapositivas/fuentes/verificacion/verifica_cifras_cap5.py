@@ -304,7 +304,7 @@ def alca(a):
 # ---- Leyenda --------------------------------------------------------------------
 K = "Cada afirmación es un dato"
 C(K, "24", J_("horizonte"), kind="horizonte")
-sin_verificar(K, "origen de la TRM · nombre y difusión del airline · tabla de métodos modernos · secciones de las lecturas",
+sin_verificar(K, "origen de la TRM · numeración de Shumway y Stoffer en la 4.ª edición",
               "ver la lista en las notas y en este informe")
 
 # ---- M1 -------------------------------------------------------------------------
@@ -312,8 +312,16 @@ permite("Clase 1 · Módulo 1", "12 24", "rezagos")
 permite("Módulo 2 · Notación SARIMA", "12", "rezago")
 permite("Módulo 10 · Cuando", "12", "m = 12")
 permite("Los satélites no piden parámetros", "11 12 13", "rezagos")
-K = "El capítulo 4 dejó toda la estructura"
+C("Los satélites no piden parámetros", "conteo", CH_("Contarlas como parámetros propios es un error de conteo"), kind="capítulo")
+K = "Primero \\(D\\), después"
+C(K, "9.1", CH_("Hyndman y Athanasopoulos (2021, §9.1) cuando la estacionalidad es fuerte"), kind="sección de FPP3 que cita el capítulo")
+C(K, "2008", CH_("Hyndman y Khandakar (2008, p. 10) al elegir"), kind="cita del capítulo")
+C(K, "10", CH_("Hyndman y Khandakar (2008, p. 10) al elegir"), kind="cita del capítulo")
+C(K, "auto.arima", CH_("y el orden en que auto.arima elige las diferencias"), CH_("la estacionalidad concentra la mayor parte de la varianza"), kind="capítulo")
+K = "El capítulo 4 dejó la estructura sobrante"   # R4 del capítulo (2026-11-24): «toda» → «más fuerte», «el mejor» → «el elegido»
 permite(K, "12 24 36", "rezagos")
+C(K, "estructura", CH_("la estructura sobrante más fuerte concentrada en un solo sitio"),
+  CH_("dentro del tope de cinco términos ARMA de auto.arima()"), kind="capítulo")
 C(K, "0.7245", J4_(PUENTE + ".acf_12"))
 C(K, "0.6727", J4_(PUENTE + ".acf_24"))
 C(K, "0.163", J4_(PUENTE + ".banda"), CALC_(lambda: banda(144), "1.96/√144"))
@@ -347,6 +355,10 @@ K = "La estacionalidad tiene un periodo fijado"
 C(K, "11.22", J3_("manchas.transformacion.sqrt.periodo"), CH_("11.22"))
 C(K, "11.2178", J3_("manchas.transformacion.sqrt.periodo"))
 permite(K, "12 52 11", "definición: m = 12 mensual, 52 semanal; m = 11 del ejemplo de las notas")
+for s in ("2.1", "2.3"):
+    C(K, s, CH_(f"2021, §{s}"), kind="sección de FPP3 que cita el capítulo")
+C(K, "ciclo", CH_("unos $52$ para semanales (un año no tiene un número entero de semanas)"), CH_("cuya duración no es fija"),
+  CH_("cuyo pseudo-periodo ajustado fue de $11.22$ años"), kind="capítulo")
 
 K = "Con datos mensuales la estacionalidad está en 12"
 C(K, "0.762", J_(FIR + ".airpassengers_log.acf.11"), CALC_(lambda: acf(LAP, 12), "ACF de log(AirPassengers), rezago 12"))
@@ -358,7 +370,9 @@ C(K, "0.319", J_(FIR + ".airpassengers_log.acf.35"), CALC_(lambda: acf(LAP, 36),
 C(K, "0.163", J_(FIR + ".airpassengers_log.banda"), CALC_(lambda: banda(144), "1.96/√144"))
 C(K, "144", R_("datos.ap_n"))
 C(K, "1.96", DEF_("cuantil 0.975 de la normal"), kind="convención")
-permite(K, "12 24 36 20", "rezagos (convención del capítulo: 3m = 36; 20 o 24 por defecto)")
+permite(K, "12 24 36", "rezagos (convención del capítulo: 3m = 36)")
+C(K, "acf()", CH_("con los que da por defecto acf() en una serie de $144$ meses solo se ve el pico"),
+  CH_("y con los de Acf() , el del $12$ y el del $24$"), kind="capítulo")
 
 K = "Cuatro filas se parecen"
 FILAS = [("airpassengers_log", LAP, ["0.954", "0.762", "0.520", "0.319"], "0.163", 144),
@@ -380,6 +394,7 @@ for v, x, k in (("0.52049", LAP, 24), ("0.70747", UAD, 1), ("0.85546", CO2, 24),
 for v, aguja in (("0.520", "$0.520$"), ("0.707", "$0.707$"), ("0.855", "$0.855$"), ("0.636", "$0.636$"), ("-0.002", "{-0.002}")):
     C(K, v, CH_(aguja), kind="capítulo")
 permite(K, "12", "múltiplos de 12")
+C(K, "decaen despacio", CH_("grandes que decaen despacio al crecer el rezago"), CH_("El diagnóstico se hace mejor después de quitar la tendencia"), kind="capítulo")
 C(K, "-0.00245", CALC_(lambda: acf(DTRM, 12), "ACF de ∇TRM en 12"), R_("m1.trm_diff.1"))
 C(K, "-0.0025", CH_("[1] -0.0025 -0.0672 0.0714"), kind="capítulo (código con la copia fija de la TRM, R1 de la Fase 5)")
 C(K, "-0.0025", J_(TRMC + ".acf12"))
@@ -463,6 +478,7 @@ C(K, "15.406", R_("m2.tabla_phi.2.exacta"))
 C(K, "10.320", R_("m2.tabla_phi.2.factorizada"))
 C(K, "0.7", DEF_("Φ fijo del capítulo"), kind="parámetro")
 C(K, "20000", DEF_("número de pesos ψ que suma verifica_directo_cap5.R"), kind="cálculo")
+C(K, "AR regular", CH_("Con parte autorregresiva regular no hay factorización"), CH_("no tiene una varianza constante"), kind="capítulo")
 permite(K, "12 13", "rezagos")
 
 K = "SARIMA(1,0,0)(1,0,0)"
@@ -478,6 +494,7 @@ K = "En R el periodo va en"
 C(K, "0.2238", R_("m2.coef_b13"),
   CALC_(lambda: get(J, AIR + ".coeficientes.0.valor") * get(J, AIR + ".coeficientes.1.valor"), "θ·Θ con J"))
 permite(K, "13", "rezagos que toca la forma no multiplicativa (1 a 13)")
+C(K, "10", CH_("13 # coeficientes, 10 fijos en cero y 3 libres en lugar de 2"), kind="capítulo (comentario del bloque del Módulo 2)")
 
 # ---- M3–M4 ----------------------------------------------------------------------
 K = "compara enero con enero"
@@ -536,6 +553,7 @@ C(K, "0.463", PY_("kpss_critico_5"))
 C(K, "0.0713", PY_("kpss_uad_d1D1"))
 C(K, "5", DEF_("nivel de la prueba"), kind="convención")
 C(K, "-0.4303", J_(UA + ".coeficientes.0.valor"), PY_("uad_simple.ma1"))
+C(K, "raíz regular", CH_("la varianza estacional impide ver la raíz unitaria regular"), kind="capítulo")
 C(K, "1973", R_("datos.uad_inicio"))
 C(K, "1978", R_("datos.uad_fin"))
 C(K, "72", R_("datos.uad_n"))
@@ -560,9 +578,13 @@ C(K, "1.96", DEF_("cuantil 0.975 de la normal"), CH_("\\hat\\Theta \\pm 1.96\\,\
 C(K, "capítulo", CH_("Distancia a $-1$, en e.e."), CH_("$\\hat\\Theta = -0.9973$ queda a $0.03$ errores estándar de $-1$"), kind="capítulo")
 permite(K, "12", "rezago")
 
-K = "cambió de prueba por defecto"
-C(K, "8.3", BOOL_("DOC", lambda: DOCS["news_cambio_D"]["version"] == "8.3", "docs_cap5.json › news_cambio_D.version = 8.3"),
-  BOOL_("DOC", lambda: DOCS["nsdiffs_test_por_defecto"] == "seas", "formals(nsdiffs)$test empieza por \"seas\""), kind="documentación")
+K = "usa por defecto la prueba"   # R4 del capítulo (D9): fuera la historia de versiones y el claim de forecast 8.3
+C(K, "seas por defecto", BOOL_("DOC", lambda: DOCS["nsdiffs_test_por_defecto"] == "seas", "formals(nsdiffs)$test empieza por \"seas\""), kind="documentación")
+C(K, "0.64", DOC_("nsdiffs", "exceeds 0.64"), CH_("pasa de $0.64$"))
+C(K, "ch y hegy", DOC_("nsdiffs", "Canova-Hansen (1995) test"), DOC_("nsdiffs", "Hylleberg, Engle, Granger & Yoo (1990) test"),
+  CH_('test admite también "ocsb" , "ch" y "hegy"'), kind="documentación")
+C(K, "sin historia", BOOL_("C", lambda: "Trampa de versión" not in CAP and "forecast 8." not in CAP and "Trampa de la prueba" in CAP,
+                           "el capítulo ya no cuenta la historia de versiones de nsdiffs()"), kind="capítulo")
 TABLA_PRUEBAS = {"airpassengers": [1, 1, 1, 0], "usaccdeaths": [0, 1, 1, 0], "co2": [1, 1, 1, 1], "trm": [1, 1, 0, 0]}
 PRUEBAS = ("ndiffs_crudo", "ndiffs_tras_D", "nsdiffs_seas", "nsdiffs_ocsb")
 C(K, "tabla", BOOL_("J", lambda: all([get(J, f"airpassengers.orden_pruebas.{s}.{c}") for c in PRUEBAS] == v for s, v in TABLA_PRUEBAS.items()),
@@ -619,7 +641,13 @@ K = "dos diferencias y dos MA para una serie"
 C(K, "Box & Jenkins airline", DOC_("airpassengers", "The classic Box & Jenkins airline data"), kind="documentación")
 C(K, "airline model", DOC_("airpassengers", "The classic 'airline model'"), kind="documentación")
 C(K, "log10", DOC_("airpassengers", "log10(AirPassengers)"), kind="documentación")
-sin_verificar(K, "que Box y Jenkins lo bautizaran así · «el SARIMA más usado del mundo»", "el libro no está en el repositorio; afirmación del capítulo")
+# R4 del capítulo (D9): solo lo que dicen Cryer y Chan; fuera el bautizo, el año y «el más usado»
+C(K, "popularizó", CH_("llegó a conocerse como modelo airline"), CH_("Este modelo se popularizó en el libro de Box y Jenkins"),
+  BOOL_("C", lambda: "más usado" not in CAP and "lo llamaron así" not in CAP, "el capítulo ya no dice «el más usado» ni que Box y Jenkins lo llamaran así"), kind="capítulo")
+for v in ("2008", "240", "241"):
+    C(K, v, CH_("(Cryer y Chan, 2008, pp. 240–241)"), kind="cita del capítulo")
+C(K, "232", CH_("(Cryer y Chan, 2008, p. 232)"), kind="cita del capítulo")
+C(K, "dos series", CH_("deja estacionarias las dos series de la tabla"), kind="capítulo")
 permite(K, "12", "periodo")
 
 K = "Dos series sin nada en común"
@@ -629,6 +657,7 @@ C(K, "-0.4018", J_(AIR + ".coeficientes.0.valor"))
 C(K, "-0.5569", J_(AIR + ".coeficientes.1.valor"))
 C(K, "-0.4303", J_(UA + ".coeficientes.0.valor"))
 C(K, "-0.5528", J_(UA + ".coeficientes.1.valor"))
+C(K, "candidato", CH_("es un candidato razonable con el que empezar"), kind="capítulo")
 C(K, "auto", BOOL_("J", lambda: get(J, "airpassengers.auto_arima.exhaustivo") == "ARIMA(0,1,1)(0,1,1)[12]" and get(J, "usaccdeaths.auto_arima") == "ARIMA(0,1,1)(0,1,1)[12]", "auto.arima exhaustivo = airline en las dos"), kind="modelo")
 for y, src in ((1949, R_("datos.ap_inicio")), (1960, R_("datos.ap_fin")), (1973, R_("datos.uad_inicio")), (1978, R_("datos.uad_fin"))):
     C(K, str(y), src)
@@ -643,6 +672,7 @@ C(K, "0.0823", J_(PRON + ".sigma_h.11"))
 C(K, "0.1396", J_(PRON + ".sigma_h.23"))
 C(K, "capítulo", CH_("#> [1] 1.0000 0.5982 0.5982 1.0412 0.8632"), BOOL_("C", lambda: "1.0413" not in CAP, "el bloque del Módulo 7 ya no imprime 1.0413"), kind="capítulo")
 C(K, "animado", ANI_("escalones.json"), kind="gráfico animado")
+C(K, "lectura", CH_("dentro de cada año el error se acumula a ritmo constante y, al cruzar el rezago estacional, da un salto"), kind="capítulo")
 permite(K, "12 11 13 23", "índices j de los pesos")
 
 K = "menos incertidumbre a corto plazo"
@@ -660,6 +690,7 @@ C(K, "42", CALC_(lambda: next(h for h, s in enumerate(SIGMA_AIR(), 1) if s > mat
 C(K, "53.98", CALC_(lambda: SIGMA_AIR()[239], "σ₂₄₀/σ del airline (coeficientes de R)"), CH_("$\\sigma_{240} = 53.98\\,\\sigma$"))
 C(K, "15.49", CALC_(lambda: math.sqrt(240), "√240"), CH_("$15.49\\,\\sigma$"))
 C(K, "240", DEF_("horizonte de veinte años, 240 meses"), kind="parámetro")
+C(K, "MA regular", CH_("el término MA regular, negativo, amortigua la integración (el estacional no interviene en el primer año)"), kind="capítulo")
 permite(K, "12", "rezago")
 
 K = "Un *airline* sobre 96 meses"
@@ -683,6 +714,11 @@ C(K, "131", J_(SOB + ".1.n"))
 C(K, "24", CALC_(lambda: 2 * 12, "2m con m = 12"), kind="convención")
 C(K, "20", DEF_("rezagos del ejemplo del capítulo"), kind="convención")
 C(K, "10", DEF_("rezagos del ejemplo del capítulo"), kind="convención")
+C(K, "72", J_("usaccdeaths.n"), CH_("con $72$ meses, el tope $T/5$ deja $14$ rezagos"))
+C(K, "14", CALC_(lambda: math.floor(72 / 5), "⌊T/5⌋ con T = 72"), CH_("con $72$ meses, el tope $T/5$ deja $14$ rezagos"))
+for s in ("9.6", "5.4"):
+    C(K, s, CH_(f"2021, §{s}"), kind="sección de FPP3 que cita el capítulo")
+C(K, "penaliza", CH_("mueven el AICc mucho más que lo que penaliza un parámetro"), CH_("con un tope en $T/5$"), kind="capítulo")
 permite(K, "12", "rezago")
 
 K = "En la rejilla de 36 modelos"
@@ -704,6 +740,13 @@ C(K, "131", BOOL_("J", lambda: {v["nobs"] for v in get(J, REJ).values()} == {131
 C(K, "1.7", CALC_(lambda: get(J, f"{REJ}.(1,1,1)(0,1,1)[12].aicc") - get(J, f"{REJ}.(0,1,1)(0,1,1)[12].aicc"), "distancia del 4.º al 1.º"), tol=0.1, nota="«a menos de 1.7»: 1.63")
 C(K, "1.63", CALC_(lambda: get(J, f"{REJ}.(1,1,1)(0,1,1)[12].aicc") - get(J, f"{REJ}.(0,1,1)(0,1,1)[12].aicc"), "−481.582 − (−483.210)"))
 C(K, "144", J_(DIAG + ".n_residuales"))
+# R4 del capítulo (J2 del verificador A): seis modelos a menos de 2 puntos; el sexto tiene dos parámetros
+C(K, "0.0761", J_(f"{REJ}.(1,1,0)(0,1,1)[12].lb_p"), CH_("$p = 0.0761$ frente a $0.2330$"))
+C(K, "seis", BOOL_("J", lambda: sum(1 for k, v in get(J, REJ).items() if v["aicc"] - get(J, f"{REJ}.(0,1,1)(0,1,1)[12].aicc") < 2
+                                    and k != "(0,1,1)(0,1,1)[12]") == 6, "modelos a menos de 2 puntos de AICc del airline = 6"),
+  CH_("en la rejilla hay seis modelos a menos de $2$ puntos del airline"), kind="dato")
+C(K, "dos parámetros", BOOL_("J", lambda: get(J, f"{REJ}.(1,1,0)(0,1,1)[12].n_par") == 2, "n_par del (1,1,0)(0,1,1) = 2"), kind="dato")
+C(K, "umbral", CH_("umbral que este curso toma por convención"), kind="capítulo")
 permite(K, "12", "periodo")
 
 K = "statsmodels no diferencia la serie"
@@ -752,6 +795,7 @@ C(K, "capítulo", CH_("Señal de vuelta (etapa 5)"), BOOL_("C", lambda: "Varianz
 C(K, "622", CALC_(lambda: max(AP), "máximo de AirPassengers"))
 C(K, "104", CALC_(lambda: min(AP), "mínimo de AirPassengers"))
 C(K, "280.30", CALC_(lambda: sum(AP) / len(AP), "media de AirPassengers"))
+C(K, "primeros pasos", CH_("uno de los primeros pasos para ajustar un ARIMA"), BOOL_("C", lambda: "sabe modelar" not in CAP, "el capítulo ya no dice que el SARIMA «sabe modelar» solo lo aditivo"), kind="capítulo")
 C(K, "1949", R_("datos.ap_inicio"))
 C(K, "1960", R_("datos.ap_fin"))
 permite(K, "12 24 36", "rezagos")
@@ -802,6 +846,7 @@ C(K, "0.5569", J_(AIR + ".coeficientes.1.valor", -1))
 C(K, "0.9524 = Θ^(1/12)", BOOL_("CALC", lambda: abs(abs(get(J, AIR + ".coeficientes.1.valor")) ** (1 / 12) - get(J, AIR + ".raices.ma_max")) < 1e-4, "|Θ̂|^(1/12) = módulo inverso máximo de J (a 10⁻⁴)"), kind="cálculo")
 C(K, "6.06", J_(SOB + ".1.a_menos_1_en_ee"), CH_("a $6.06$ errores estándar de $-1$"))
 C(K, "0.03", J_(SOB + ".2.a_menos_1_en_ee"))
+C(K, "T/5", CH_("No rechaza (con $36 > T/5$, solo como complemento)"), kind="capítulo")
 C(K, "capítulo", CH_("$0.9524 = |\\hat\\Theta|^{1/12}$"), BOOL_("C", lambda: "aunque justo" not in CAP, "el capítulo ya no dice «aunque justo»"), kind="capítulo")
 permite(K, "24 36 12", "rezagos de Ljung–Box; exponente 1/12")
 
@@ -835,6 +880,7 @@ C(K, "-0.34597", R_("m4.airline.r1"))
 C(K, "-0.42509", R_("m4.airline.r12"))
 C(K, "0.14707", R_("m4.airline.r11"))
 C(K, "-0.3459", J_(TEO + ".ma1_sma1.acf.0"))
+C(K, "satélite del 13", CH_("no produce el satélite del $13$"), CH_("que el Módulo 4 llamó error de conteo"), kind="capítulo")
 permite(K, "11 13 12", "rezagos")
 
 K = "El exp() del pronóstico en logaritmos"
@@ -880,6 +926,8 @@ C(K, "59", CALC_(lambda: get(J, "usaccdeaths.n") - 13, "72 − 1 − 12"))
 C(K, "131", J_(AIR + ".nobs"))
 C(K, "1.49", CALC_(lambda: math.sqrt(131 / 59), "√(131/59)"))
 C(K, "capítulo", CH_("entre $1.4$ y $2.4$ veces mayores"), kind="capítulo")
+C(K, "14", CALC_(lambda: math.floor(72 / 5), "⌊T/5⌋ con T = 72"), CH_("el tope $T/5$ deja $14$ rezagos"))
+C(K, "0.336", CH_("Ljung–Box($14$) da $p = 0.336$"), CH_("#> [1] 0.336"), kind="capítulo (salida real del bloque del Módulo 8)")
 permite(K, "12 24", "periodo y rezagos")
 
 K = "La TRM es mensual y no tiene"
@@ -907,6 +955,9 @@ C(K, "138", J_(TRMC + ".n"))
 C(K, "137", J_(FIR + ".trm_diff.n"))
 C(K, "1.96", DEF_("cuantil 0.975 de la normal"), kind="convención")
 C(K, "auto", BOOL_("J", lambda: get(J, TRMC + ".auto") == "ARIMA(0,1,0)", "auto.arima = ARIMA(0,1,0)"), kind="modelo")
+C(K, "1.1", CH_("Hyndman y Athanasopoulos (2021, §1.1) para los tipos de cambio"), kind="sección de FPP3 que cita el capítulo")
+C(K, "eficientes", CH_("el propio arbitraje lo eliminaría"), CH_("No son independientes"),
+  BOOL_("C", lambda: "volatilidad" not in CAP, "el capítulo ya no habla del volumen ni de la volatilidad"), kind="capítulo")
 permite(K, "12 24 36", "rezagos")
 
 K = "El SARIMA no ve lo que el calendario"
@@ -916,8 +967,10 @@ C(K, "31", DEF_("días de julio"), kind="calendario")
 C(K, "22", DEF_("ejemplo del capítulo"), kind="calendario")
 C(K, "23", DEF_("ejemplo del capítulo"), kind="calendario")
 C(K, "rango", BOOL_("J", lambda: get(J, CAL + ".rango_dias") == [28, 31], "rango de días del mes en la serie: 28 a 31"), kind="dato")
+C(K, "7.4", CH_("como hacen Hyndman y Athanasopoulos (2021, §7.4) cuando la fiesta cruza de mes"), kind="sección de FPP3 que cita el capítulo")
 
 K = "SARIMAX es una regresión"
+C(K, "10.1", CH_("valores $p$ demasiado pequeños (Hyndman y Athanasopoulos, 2021, §10.1)"), kind="sección de FPP3 que cita el capítulo")
 
 K = "Los días del mes entran con"
 C(K, "1.084", J_(CAL + ".modelos.con_dias_pascua.coeficientes.2.valor"), R_("m9.beta_dias"))
@@ -953,7 +1006,8 @@ C(K, "7.5", R_("m9.delta_aicc"), CALC_(lambda: get(J, CAL + ".modelos.sin_regres
 C(K, "7.51", R_("m9.delta_aicc"))
 C(K, "45.48", J_(COMP + ".modelos.sarima_calendario.rmse"))
 C(K, "43.18", J_(COMP + ".modelos.sarima.rmse"))
-C(K, "131", J_(AIR + ".nobs"))
+C(K, "no asegura", CH_("Mejorar el AICc no asegura mejorar el pronóstico"), CH_("sobre la muestra de entrenamiento también pueden añadir varianza"),
+  CH_("no sustituye medir el error de pronóstico fuera de ella"), kind="capítulo")
 C(K, "24", J_(COMP + ".n_prueba"))
 C(K, "1958", BOOL_("J", lambda: get(J, COMP + ".corte") == "1958-12", "corte = 1958-12"), kind="fecha")
 C(K, "-483.21", J_(CAL + ".modelos.sin_regresores.aicc"))
@@ -973,6 +1027,7 @@ C(K, "0,0,0", BOOL_("R", lambda: R["m10"]["auto_365_estacional"] == "ARIMA(0,0,0
 C(K, "ruido", BOOL_("R", lambda: R["m10"]["auto_365"] == "ARIMA(0,0,0) with zero mean", "auto.arima sobre rnorm(800) con frecuencia 365 (el ejemplo del capítulo)"), kind="modelo")
 C(K, "nsdiffs", BOOL_("R", lambda: R["m10"]["nsdiffs_365_estacional"] == 1, "nsdiffs del seno anual = 1"), kind="modelo")
 C(K, "capítulo", CH_("ARIMA$(0,0,0)(0,1,0)_{365}$"), CH_("3 * sin(2 * pi * (1:800) / 365) + rnorm(800)"), kind="capítulo")
+C(K, "semanas", CH_("con datos semanales, un año no tiene un número entero de semanas"), kind="capítulo")
 C(K, "K3", BOOL_("J", lambda: all(c["parametros_fourier_K3"] == 6 for c in get(J, FOU + ".costo_m")), "6 términos con K = 3 para todo m"), kind="dato")
 
 K = "Fourier modela la estación con"
@@ -991,8 +1046,10 @@ C(K, "11", J_(FOU + ".resultados.5.n_terminos"))
 C(K, "errores", BOOL_("J", lambda: [r["modelo_errores"] for r in get(J, FOU + ".resultados")] ==
                     [f"Regression with ARIMA({o}) errors" for o in ("5,1,0", "0,1,4", "2,1,2", "1,1,4", "0,1,4", "0,1,4")], "modelos de error de J"), kind="modelo")
 permite(K, "24", "rezagos de Ljung–Box")
+C(K, "pregunta", CH_("dejan los residuales de conservar estructura estacional?"), BOOL_("C", lambda: "pico de verano" not in CAP, "el capítulo ya no habla del pico de verano"), kind="capítulo")
 
 K = "Regresión armónica con AICc −521.2"
+C(K, "datos distintos", CH_("No son solo doce puntos menos: son datos distintos"), kind="capítulo")
 C(K, "-521.2", J_(FOU + ".resultados.4.aicc"))
 C(K, "-483.2", J_(AIR + ".aicc"))
 C(K, "38", CALC_(lambda: get(J, AIR + ".aicc") - get(J, FOU + ".resultados.4.aicc"), "−483.21 − (−521.22)"))
@@ -1008,6 +1065,9 @@ C(K, "483.21", J_(AIR + ".aicc", -1))
 K = "SARIMA, Fourier o STL"
 C(K, "stl", BOOL_("J", lambda: get(J, FOU + ".stl.modelo_errores") == "ARIMA(1,1,1) with drift", "STL + ARIMA = ARIMA(1,1,1) con deriva"), kind="modelo")
 permite(K, "12", "m")
+C(K, "61", J_(OM + ".n_origenes"))
+C(K, "por delante", CH_("sigue por delante en el RMSE medio, aunque no en cada origen ni en cada mes del horizonte"),
+  BOOL_("C", lambda: "sigue ganando" not in CAP, "el capítulo ya no dice «sigue ganando»"), kind="capítulo")
 
 K = "Antes de comparar: qué hace cada rival"
 C(K, "100", DEF_("MAPE en porcentaje"), kind="definición")
@@ -1049,6 +1109,7 @@ C(K, "11", CALC_(lambda: 12 - 1, "valores libres de la estacionalidad (m − 1)"
 C(K, "stl 2", BOOL_("J", lambda: get(J, f"{COMP}.modelos.stl_arima.n_par") == 2, "n_par del STL + ARIMA = 2 en J"),
   BOOL_("R", lambda: R["m11"]["particion"]["stl_arima"]["n_par"] == 2, "n_par = 2 en R"), kind="dato")
 C(K, "16.12", CH_("$16.12$"), kind="capítulo")
+C(K, "misma escala", CH_("la misma para todos los métodos"), kind="capítulo")
 C(K, "16.125", J_(f"{COMP}.modelos.ets_log.mae"))
 C(K, "16.1249", R_("m11.particion.ets_log.mae"))
 C(K, "1,1,0", BOOL_("R", lambda: R["m11"]["particion"]["stl_arima"]["modelo"] == "ARIMA(1,1,0) with drift", "STL + ARIMA sobre el entrenamiento"), kind="modelo")
@@ -1118,27 +1179,54 @@ for v in ("26.00", "26.61", "27.80", "28.30", "49.0", "18.22", "15.96"):
     C(K, v, CH_(v), kind="capítulo")
 
 K = "El SARIMA frente a lo que se usa hoy"
-C(K, "144", R_("datos.ap_n"))
-sin_verificar(K, "la tabla entera (dónde brilla y dónde falla cada método)", "el capítulo la resume de M4, M5 y la literatura sin citar resultados concretos")
+# R4 del capítulo (D9): cada celda dice lo que dice su fuente; fuera los transformers, la LSTM y la atribución a M4 y M5
+C(K, "144", R_("datos.ap_n"), CH_("$144$ observaciones, con una estacionalidad y sin variables externas"))
+C(K, "61", J_(OM + ".n_origenes"), CH_("el SARIMA ganó la comparación desde $61$ orígenes"))
+for s in ("8.5", "9.8", "10.5", "12.1", "12.2", "12.4", "9.10"):
+    C(K, s, CH_(f"2021, §{s}"), kind="sección de FPP3 que cita el capítulo")
+for v in ("2008", "12"):
+    C(K, v, CH_("(Hyndman y Khandakar, 2008, p. 12)"), kind="cita del capítulo")
+CELDAS_M11 = ["Intervalos con base teórica, bajo residuales no correlacionados y normales", "$m$ grande o varias estacionalidades",
+              "intervalos que, como casi todos, tienden a quedar estrechos", "Admite estacionalidad multiplicativa",
+              "en los datos estacionales de la competencia M3 rindió mejor que el ARIMA", "ets() no admite regresores",
+              "sus errores de un paso se suponen ruido blanco", "la autocorrelación que quede no tiene dónde ir",
+              "todos sus modelos son no estacionarios", "admite regresores", "El patrón no puede cambiar con los años",
+              "Series con estacionalidad fuerte y varias temporadas de historia",
+              "más rápido de estimar que la regresión armónica dinámica y completamente automático",
+              "Rara vez mejora la exactitud de las alternativas", "Redes neuronales (NNAR)",
+              "Relaciones no lineales complejas entre la serie y sus predictores", "Sin intervalos directos: se obtienen por simulación",
+              "Los rezagos de la serie son las entradas de la red",
+              "no son un resumen propio de competencias ni de estudios",
+              "la única sin fuente, que ets() no admite regresores, se comprobó en R"]
+C(K, "celdas", *[CH_(c) for c in CELDAS_M11], kind="capítulo (cada celda de la tabla)")
+C(K, "fuera", BOOL_("C", lambda: not any(x in CAP for x in ("Transformers", "LSTM", "competencias M4 y M5", "M4 y M5")),
+                    "el capítulo ya no trae transformers, LSTM ni la atribución a M4 y M5"), kind="capítulo")
 
 K = "Para seguir: tres ejercicios"
 for s, titulo in (("9.9", "Seasonal ARIMA models"), ("12.1", "Complex seasonality"), ("7.4", "Some useful predictors"), ("10.5", "Dynamic harmonic regression")):
     C(K, s, CH_(f"§ {s}"), WEB_(f"otexts.com/fpp3: § {s} «{titulo}» (comprobado a mano el 2026-10-27)"), kind="sección de FPP3")
-C(K, "3.9", CH_("Cap. 3.9"), kind="capítulo (sin contrastar con el libro)")
+C(K, "3.9", CH_("3.ª ed.: cap. 3, § 3.9"), CH_("La numeración de la 4.ª puede ser otra"), kind="capítulo (3.ª ed.; la 4.ª, pendiente en el registro)")
+C(K, "Cryer", CH_("Cap. 10 Modelos estacionales"), kind="capítulo")
+C(K, "9.12", CH_("2021, §9.12"), CH_("Edición reciente del texto clásico que popularizó el modelado ARIMA"), kind="sección de FPP3 que cita el capítulo")
+for v in ("240", "241"):
+    C(K, v, CH_("(Cryer y Chan, 2008, pp. 240–241)"), kind="cita del capítulo")
 C(K, "10.1", WEB_("otexts.com/fpp3: § 10.1 «Estimation» y § 10.2 «Regression with ARIMA errors using fable» (2026-10-27)"), kind="sección de FPP3")
 C(K, "10.2", WEB_("ídem"), kind="sección de FPP3")
 C(K, "9.1", WEB_("otexts.com/fpp3: el ejemplo A10 (antidiabéticos) está en § 9.1, «Seasonal differencing» (2026-10-27)"), kind="sección de FPP3")
 C(K, "H02", CH_("el caso de los corticoides (H02)"), kind="capítulo")
-C(K, "armónica dinámica", CH_("§ 7.4, § 10.5 Regresores de calendario y regresión armónica dinámica"), kind="capítulo")
+C(K, "armónica dinámica", CH_("§ 7.4, § 10.5 Regresores de calendario"), CH_("y regresión armónica dinámica: términos de Fourier con errores ARIMA"), kind="capítulo")
+C(K, "STL y Fourier", CH_("Estacionalidad compleja: STL y términos de Fourier con varios periodos"), kind="capítulo")
 C(K, "2026", DEF_("año de la consulta"), kind="fecha")
 permite(K, "10 27", "fecha de la consulta (2026-10-27)")
-sin_verificar(K, "Shumway y Stoffer, cap. 3.9 · Box, Jenkins, Reinsel y Ljung, cap. 9", "los libros no están en el repositorio")
+sin_verificar(K, "Shumway y Stoffer: numeración en la 4.ª edición", "el capítulo leyó la 3.ª (parcial); la 4.ª, la que cita el curso, no está en la caché y su fila queda «pendiente» en el registro")
 
 
 # ===========================================================================
 # MOTOR
 # ===========================================================================
 OBSERVACIONES = [
+    ("R4 del capítulo (2026-11-24, ronda de fuentes): el capítulo retiró o acotó afirmaciones sin fuente (la historia de versiones de nsdiffs(), el bautizo y la difusión del airline, la tabla del Módulo 11 atribuida a M4 y M5, «sigue ganando», el volumen y la volatilidad de la TRM, «el mejor ARIMA no estacional», entre otras).",
+     "Las diapositivas dicen ahora lo mismo; el detalle diapositiva por diapositiva está en diagnostico/cap5/R4_deck.md. Tres claves se re-anclaron y las comprobaciones de tipo «capítulo» exigen el texto nuevo."),
     ("Resuelta en la R1 de la Fase 5 (2026-11-23): el bloque de R del Módulo 7 imprimía ψ₁₂ = 1.0413 y ψ₁₃ = 0.8633, con los coeficientes redondeados.",
      "Ahora usa los coeficientes sin redondear e imprime 1.0412 y 0.8632, como el texto y J."),
     ("Módulo 4: el capítulo da ρ₁₁ = ρ₁₃ = 0.14705 «del modelo ajustado».",

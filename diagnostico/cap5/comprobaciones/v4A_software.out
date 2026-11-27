@@ -1,0 +1,168 @@
+R version 4.6.0 (2026-04-24) | forecast 9.0.2 | tseries 0.10.62 
+
+======== M1 · c5-m1-01: ARIMA no estacional exhaustivo ========
+[1]  0  5  0  0 12  1  0
+coef iguales: TRUE 
+rho12, rho24, rho36: 0.7245 0.6727 0.6146 
+banda 0.1633 | rezagos fuera: 2 5 7 12 14 19 24 26 29 31 36 
+mayor |r| fuera de multiplos de 12: 5 
+Q(24) = 222.4  p = 0 
+Arima(3,1,3): AICc -282.59  rho12 resid 0.7167  rho24 0.6195 
+auto.arima con tope ampliado: drift? TRUE 
+Sin el tope p+q<=5 (max.order = 10): 3 1 3  AICc -288.41 frente a -261.45 
+
+======== M1 · c5-m1-02 / M6 / M7: airline ========
+    ma1    sma1 
+-0.4018 -0.5569 
+   ma1   sma1 
+0.0896 0.0731 
+sigma2 0.001371  nobs 131  length(resid) 144 
+resid rho12, rho24: -0.0515 0.0124 | rho3, rho9, rho23: -0.125 0.117 0.22 
+LB( 10 ) p = 0.3586 
+LB( 20 ) p = 0.4764 
+LB( 24 ) p = 0.233 
+LB( 36 ) p = 0.2969 
+LB(24) sin los 13 de arranque p = 0.3515 
+Shapiro p = 0.1674 
+t: -4.48 -7.62  distancia de Theta a -1 en e.e.: 6.06 
+T/5 con 144 y con 131: 28.8 26.2 
+
+======== M1 · c5-m1-09: rezagos por defecto ========
+acf(): 21  Acf(): 24  10*log10(144) = 21.58 
+
+======== M1 · tabla y c5-m1-12 / -50: ACF en 1, 12, 24, 36 y fuerza estacional (STL) ========
+ap    n=144  r1,12,24,36 = 0.954 0.762 0.52 0.319  banda 0.163  fuerza(mstl) 0.964
+uad   n= 72  r1,12,24,36 = 0.707 0.629 0.45 0.302  banda 0.231  fuerza(mstl) 0.945
+co2   n=468  r1,12,24,36 = 0.991 0.928 0.855 0.783  banda 0.091  fuerza(mstl) 0.990
+trm   n=138  r1,12,24,36 = 0.964 0.636 0.49 0.225  banda 0.167  fuerza(mstl) 0.130
+dtrm  n=137  r1,12,24,36 = 0.088 -0.002 -0.067 0.071  banda 0.167  fuerza(mstl) 0.173
+TRM rezagos 1, 6, 12, 18, 24, 30, 36: 0.964 0.78 0.636 0.568 0.49 0.383 0.225 
+diff(TRM) rho12, 24, 36: -0.0025 -0.0672 0.0714 
+
+======== M2 · c5-m2-06 / M4: ACF teóricas ========
+AR(1)xSAR(1) .6/.7: r1, r11, r12, r13, r24 = 0.6016229 0.4229835 0.7011085 0.4218011 0.4907783  r1*r12 = 0.4218029 
+coeficientes AR expandidos (no nulos): 1 12 13 -> 0.6 0.7 -0.42 
+phi=.9: r13 = 0.7626  r1*r12 = 0.7668 
+SAR(1) .7: r12, r24, r36 = 0.7 0.49 0.343  max|r| fuera de 12k: 3.408351e-16 
+SMA(1) -.6: r12 = -0.4412  max|r| resto: 6.470014e-17 
+airline teórica: r1, r11, r12, r13 = -0.34595 0.14705 -0.42507 0.14705  r1*r12 = 0.14705 
+  r11 - r13 = 2.775558e-17 | r11 - r1*r12 = 0 | identical(r11, r13): FALSE 
+  max|r| fuera de 1, 11, 12, 13 (hasta 36): 1.08804e-16 
+  bucle: r11 - r13 = 0  r11 - r1*r12 = -2.775558e-17 
+AR(1)xSMA(1) .5/-.7: r1, r11, r12, r13, r24 = 0.4998 -0.2345 -0.4697 -0.2348 -1e-04  r1*r12 = -0.2348 
+rho1 airline con varios Theta: -0.345949 -0.345949 -0.345949 -0.345949 -0.345949  theta/(1+theta^2) = -0.345949 
+
+======== M2 · c5-m2-20 / -54: el peaje de la parte AR regular ========
+phi=0.60  phi^12=0.002  psi12=0.70218 (phi^12+Phi=0.70218)  exacta=3.073  factorizada=3.064  error=-0.3%
+phi=0.80  phi^12=0.069  psi12=0.76872 (phi^12+Phi=0.76872)  exacta=5.997  factorizada=5.447  error=-9.2%
+phi=0.90  phi^12=0.282  psi12=0.98243 (phi^12+Phi=0.98243)  exacta=15.406  factorizada=10.320  error=-33.0%
+phi=0.95  phi^12=0.540  psi12=1.24036 (phi^12+Phi=1.24036)  exacta=44.580  factorizada=20.111  error=-54.9%
+SAR(1) x MA(1) (sin AR regular): exacta 2.45098  factorizada 2.45098 
+  r13 - r1*r12 = 0   r25 - r1*r24 = -2.775558e-17 
+
+======== M2 · c5-m2-18 / -52: MA x SMA ========
+theta12=.5, Theta=.6: exacta 2.3  factorizada 1.7 
+q=3: var exacta 1.585576 factorizada 1.585576 | rezagos 1..q donde rho != rho_reg:  | rho12 = rho_est? TRUE
+q=5: var exacta 2.382452 factorizada 2.382452 | rezagos 1..q donde rho != rho_reg:  | rho12 = rho_est? TRUE
+q=7: var exacta 2.046213 factorizada 2.046213 | rezagos 1..q donde rho != rho_reg: 5,6,7 | rho12 = rho_est? TRUE
+q=7, theta=0.3, Theta=0.5: rho5 exacto 0.3681  regular 0.2945 
+
+======== M2 · c5-m2-19: gamma0 del airline ========
+(1+th^2)(1+TH^2) = 1.5217  * sigma2 = 0.002087  var muestral = 0.002102  n = 131 
+
+======== M3: raíces, tienda, tabla de las cuatro combinaciones ========
+|raices 1-B^12|: 1  distintas: 12 
+(1-B)^12 raíces: 1  args de 1-B^12 / (2pi/12): 0 1 2 3 4 5 6 7 8 9 10 11 
+(1-B)(1+...+B^11) = 1-B^12: TRUE 
+suma del patrón 0 | diff(y,12) único: 12 | diff(y) en 2023: -11 -1 5 3 3 5 3 -1 -3 -1 5 5 
+acelera: diff12 en 2024: 14 16 18 20 22 24 26 28 30 32 34 36 | ddiff por año: 0 2 0 | mar24: 128 121 110 105 
+patrón de diferencias periodo 12 puro: 0 
+d=0 D=0 n=144 var=0.194884 r1=0.9537 r12=0.7619
+d=1 D=0 n=143 var=0.011354 r1=0.1998 r12=0.8414
+d=0 D=1 n=132 var=0.003800 r1=0.7137 r12=-0.2430
+d=1 D=1 n=131 var=0.002102 r1=-0.3411 r12=-0.3866
+cocientes var: 17.16 51.28  2(1-r1): 0.0926  var(dy)/var(y): 0.0583 
+media de diff(ap,12) por año: 0.095 0.201 0.146 0.131 0.058 0.173 0.145 0.114 0.032 0.118 0.106 
+max|ddiff orden|: ap 0  uad 0 
+uad: ndiffs 0  nsdiffs 1  ndiffs(diff12) 1 
+D=0 nobs=143 Theta=0.7397 se=0.0610 dist=28.53 |Theta|^(1/12)=0.9752
+D=1 nobs=131 Theta=-0.5569 se=0.0731 dist=6.06 |Theta|^(1/12)=0.9524
+D=2 nobs=119 Theta=-0.9973 se=0.0830 dist=0.03 |Theta|^(1/12)=0.9998
+lynx: var(log) 1.653  var(diff) 0.687  reducción 58.4 %  ndiffs 0 
+nsdiffs seas: 1 1  ocsb: 0 0 
+formals(nsdiffs)$test: c("seas", "ocsb", "hegy", "ch")  max.D: 1 
+seas.heuristic usa mstl: TRUE 
+cuerpo de seas.heuristic:
+function (x) 
+{
+    if (!inherits(x, "msts") && !is.ts(x)) {
+        stop("The object provided must be a time-series object `msts` or `ts`)")
+    }
+    season <- NA
+    stlfit <- mstl(x)
+    remainder <- stlfit[, "Remainder"]
+    seasonal <- stlfit[, grep("Season", colnames(stlfit), fixed = TRUE), 
+        drop = FALSE]
+    vare <- var(remainder, na.rm = TRUE)
+    nseas <- NCOL(seasonal)
+    if (nseas > 0) {
+        season <- numeric(nseas)
+        for (i in seq_len(nseas)) {
+            season[i] <- max(0, min(1, 1 - vare/var(remainder + 
+                seasonal[, i], na.rm = TRUE)))
+        }
+    }
+    season
+}
+<bytecode: 0x77cb9f8b30>
+<environment: namespace:forecast>
+
+======== M3 · c5-m3-57: Theta verdadero -0.9, D = 1 bien puesta, n = 144 (200 réplicas) ========
+réplicas válidas: 200  fracción con distancia < 1.96 e.e.: 0.83  mediana de la distancia: 0.39 
+
+======== M5: auto.arima exhaustivo, pesos psi y sigma_h ========
+ap n = 144  auto.arima: 0 1 1 0 1 1  theta, Theta = -0.4018 -0.5569 
+uad n = 72  auto.arima: 0 1 1 0 1 1  theta, Theta = -0.4303 -0.5528 
+psi_1, psi_11, psi_12, psi_13, psi_23: 0.5982 0.5982 1.0412 0.8632 0.8632 
+psi12 - psi11 = 0.4431  1+Theta = 0.4431 
+subida anual = 0.265  (1+th)(1+TH) = 0.265  psi240 = 6.08 
+sigma_h/sigma en 1, 12, 24, 240: 1 2.222 3.77 53.98  sqrt(12) = 3.46  sqrt(240) = 15.49 
+sigma_1, 12, 24 = 0.037 0.0823 0.1396 
+primer h en que supera a la caminata: 42 
+pendiente log-log de sigma_h^2 entre 120 y 240: 2.66  entre 1200 y 2400: 2.961 
+theta solo (Theta = 0): sigma12/sigma1 = 2.222 
+psi con Theta = 0, saltos en 12, 24, 36: 1 1 1 
+ap : nsdiffs 1  ndiffs(d12) 1  ndiffs(ddiff) 0  nsdiffs(ddiff) 0  KPSS p(ddiff) 0.1 
+uad : nsdiffs 1  ndiffs(d12) 1  ndiffs(ddiff) 0  nsdiffs(ddiff) 0  KPSS p(ddiff) 0.1 
+cor(media anual, recorrido anual): AirPassengers 0.99  USAccDeaths 0.25 
+rango relativo AirPassengers: 1.848 
+
+======== M6: rejilla de 36 modelos con d = D = 1 ========
+ p q P Q k    aicc     bic nobs     lb     r12 delta
+ 0 1 0 1 2 -483.21 -474.77  131 0.2330 -0.0515  0.00
+ 2 1 0 1 4 -481.79 -467.90  131 0.1371 -0.0308  1.42
+ 0 1 1 1 3 -481.60 -470.41  131 0.2272 -0.0163  1.61
+ 1 1 0 1 3 -481.58 -470.40  131 0.2453 -0.0459  1.63
+ 1 2 0 1 4 -481.56 -467.67  131 0.1850 -0.0399  1.65
+ 1 0 0 1 2 -481.30 -472.86  131 0.0761 -0.0441  1.91
+ 0 2 0 1 3 -481.30 -470.12  131 0.2254 -0.0500  1.91
+ 1 1 1 1 4 -479.83 -465.93  131 0.2144 -0.0149  3.38
+ 2 1 1 1 5 -479.74 -463.17  131 0.1009 -0.0124  3.47
+mínimo BIC: 0 1 0 1  | nobs únicos: 131 
+modelos a < 2 del mejor (sin el ganador): 6 
+(0,1,0)(0,1,0): AICc -434.8  BIC -431.95  r12 -0.3907 
+  Q*( 10 ) = 31.8 
+  Q*( 20 ) = 71.8 
+  Q*( 24 ) = 82.6 
+(0,1,1)(0,0,1): AICc -332.76  nobs 143  | airline AICc -483.21  nobs 131 
+mejor AICc con D = 0: -499.24  modelo 2 1 1 1 
+penalización AICc de k=2 a k=3 con n=131 (k+1 parámetros con sigma): 2.128 
+
+======== M7: ciclo y pronóstico ========
+nsdiffs 1  ndiffs(d12) 1  ACF 12/24/36 0.762 0.52 0.319  r1(d12) 0.714 
+ddiff: n 131  banda 0.171  fuera: 1 3 9 12 23 = -0.341 -0.202 0.176 -0.387 0.223  r11, r13: 0.064 0.152 
+resid fuera de 1.96/sqrt(144): 23 
+aditivo (theta1, theta12, sin theta13): rho11, rho13 = 0.1521 0 
+h=24: mediana 525.46  IC95 399.66 690.85  abajo/arriba 125.8 165.39 
+  biasadj 530.58  exp(mu)*(1+s2/2) = 530.58  exacta exp(mu+s2/2) = 530.61 
+lognormal(1, .7): media 3.473  e^(1+.245) 3.473  mediana 2.718 

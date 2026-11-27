@@ -1,0 +1,190 @@
+R 4.6.0 · forecast 9.0.2 
+
+==== M8 · USAccDeaths: n, periodo, amplitud (c5-m8-01, -50) ====
+      n inicio1 inicio2    fin1    fin2 
+     72    1973       1    1978      12 
+cor_USAcc  cor_AirP 
+   0.2484    0.9909 
+
+==== M8 · ndiffs/nsdiffs y el mecanismo (c5-m8-02, c5-m11-47) ====
+ ndiffs_crudo ndiffs_tras_D 
+            0             1 
+kpss : crudo 0 · tras D 1 
+adf : crudo 0 · tras D 1 
+pp : crudo 0 · tras D 0 
+var(estacional)/var(serie) = 0.7988 
+kpss : ndiffs(ajustada STL) = 1 
+adf : ndiffs(ajustada STL) = 1 
+pp : ndiffs(ajustada STL) = 1 
+ndiffs(serie - media mensual) kpss = 1 
+Registered S3 method overwritten by 'quantmod':
+  method            from
+  as.zoo.data.frame zoo 
+KPSS nivel (tseries, lshort): crudo 0.198 · ajustada STL 0.8173 · diff12 1.0225 
+Warning messages:
+1: In tseries::kpss.test(y, null = "Level") :
+  p-value greater than printed p-value
+2: In tseries::kpss.test(y, null = "Level") :
+  p-value smaller than printed p-value
+3: In tseries::kpss.test(y, null = "Level") :
+  p-value smaller than printed p-value
+urca KPSS (la de ndiffs, tipo mu, lags short):
+       crudo ajustada_STL       diff12 
+      0.1980       0.8173       1.0225 
+
+==== M8 · matriz de pruebas, 4 series (c5-m8-04) ====
+                   ndiffs_crudo ndiffs_tras_D seas ocsb
+log(AirPassengers)            1             1    1    0
+USAccDeaths                   0             1    1    0
+co2                           1             1    1    1
+TRM                           1             1    0    0
+
+==== M8 · airline de USAccDeaths (c5-m8-05) ====
+Series: u 
+ARIMA(0,1,1)(0,1,1)[12] 
+
+Coefficients:
+          ma1     sma1
+      -0.4303  -0.5528
+s.e.   0.1228   0.1784
+
+sigma^2 = 102860:  log likelihood = -425.44
+AIC=856.88   AICc=857.32   BIC=863.11
+AICc 857.32 · LB(24, fitdf 2) p = 0.2477 
+                ma1    sma1
+USAcc_coef  -0.4303 -0.5528
+USAcc_ee     0.1228  0.1784
+AirP_coef   -0.4018 -0.5569
+AirP_ee      0.0896  0.0731
+cociente_ee  1.3700  2.4400
+
+==== M8 · TRM (c5-m8-07, -09, -10, -58, -59, -06) ====
+n = 138 · inicio 2015 1 · fin 2026 6 
+seas ocsb 
+   0    0 
+    r12     r24     r36   banda 
+-0.0025 -0.0672  0.0714  0.1675 
+   Phi     ee      t 
+0.0013 0.0899 0.0146 
+AICc_forzado  AICc_simple nobs_forzado  nobs_simple 
+    1708.001     1705.941      137.000      137.000 
+auto.arima(trm): ARIMA(0,1,0) 
+   ancho_simple       ancho_SAR        ancho_D1        razon_D1 sigma2_razon_D1 
+       1649.526        1655.578        2325.373           1.410           1.987 
+
+==== M8 · ACF de las series diferenciadas y en niveles (c5-m8-57, -08) ====
+             [,1]    [,2]   [,3]
+dif_logAP  0.8414  0.7369 0.6574
+dif_TRM   -0.0025 -0.0672 0.0714
+niv_logAP  0.7619  0.5205 0.3193
+niv_TRM    0.6365  0.4895 0.2252
+bandas: dif logAP 0.1639 · niv logAP 0.1633 · niv TRM 0.1668 
+
+==== M9 · calendario (c5-m9-09, -11, -12, -60, -52, -04) ====
+rango días 28 31 · 31/28 - 1 = 0.1071 
+ [1] "1949-04-17" "1950-04-09" "1951-03-25" "1952-04-13" "1953-04-05"
+ [6] "1954-04-18" "1955-04-10" "1956-04-01" "1957-04-21" "1958-04-06"
+[11] "1959-03-29" "1960-04-17"
+en marzo: 2 · en abril: 10 
+          [,1]     [,2]      [,3]
+AICc -483.2101 -486.538 -490.7221
+BIC  -474.7700 -475.350 -476.8300
+             coef     ee      t
+m1_logdias 1.1157 0.4675 2.3863
+m2_logdias 1.0840 0.4462 2.4291
+m2_pascua  0.0290 0.0111 2.6026
+t contra 1 = 0.1882 · IC95 = 0.21 1.96 · exp(pascua)-1 = 0.0294 · ΔAICc = 7.512 
+observaciones de entrenamiento: 120 · nobs del airline de entrenamiento: 107 
+            rmse   mae mape
+airline    43.18 39.45 8.52
+calendario 45.48 41.45 8.95
+
+21 22 23 
+24 25 35 
+
+==== M9 · Arima en niveles = Arima sobre las series diferenciadas (c5-m9-57) ====
+                 ma1    sma1 log_dias pascua
+niveles      -0.3337 -0.5206   1.0840  0.029
+diferenciada -0.3337 -0.5206   1.0845  0.029
+loglik niveles 250.601 · diferenciada 250.6 
+
+==== M10 · m grande (c5-m10-51, -04, -07) ====
+156 - 52 = 104 · ncol(fourier(K=6), m=12) = 11 · rango = 11 
+auto.arima(z): ARIMA(0,0,0)(0,1,0)[365] · floor(800/1095) = 0 
+[1] "max.P <- min(max.P, floor(serieslength/3/m))"
+[2] "max.Q <- min(max.Q, floor(serieslength/3/m))"
+nsdiffs max.D por defecto: 1 
+ajuste armónico K=6 frente a 11 indicadoras (máx. dif. de valores ajustados): 3.55e-15 
+
+==== M10 · armónica, airline, STL (c5-m10-54, -09, -58) ====
+  K                              modelo    aicc nobs
+1 1 Regression with ARIMA(5,1,0) errors -359.18  143
+2 2 Regression with ARIMA(0,1,4) errors -409.18  143
+3 3 Regression with ARIMA(2,1,2) errors -460.96  143
+4 4 Regression with ARIMA(1,1,4) errors -495.24  143
+5 5 Regression with ARIMA(0,1,4) errors -521.22  143
+6 6 Regression with ARIMA(0,1,4) errors -521.45  143
+airline AICc -483.21 nobs 131 · K=5 − airline: -38.01 
+stlm: ARIMA(1,1,1) with drift 
+
+==== M11 · una partición, ocho métodos (c5-m11-04, -85, -07, -84, -89) ====
+auto.arima(ent): ARIMA(0,1,1)(0,1,1)[12] 
+            rmse   mae  mape sesgo
+ets_log    19.43 16.12  3.55  8.92
+armonica   19.51 14.69  3.15  3.22
+stl        35.48 30.29  6.33 28.29
+sarima     43.18 39.45  8.52 39.45
+auto_arima 43.18 39.45  8.52 39.45
+calendario 45.48 41.45  8.95 41.45
+ets        72.55 63.21 13.30 63.21
+snaive     76.99 71.25 15.52 71.25
+rango por RMSE: ets_log armonica stl sarima auto_arima calendario ets snaive 
+rango por MAE: armonica ets_log stl sarima auto_arima calendario ets snaive 
+rango por MAPE: armonica ets_log stl sarima auto_arima calendario ets snaive 
+RMSE sarima / ets_log = 2.223 · all(obs > sarima): TRUE 
+1950 1951 1952 1953 1954 1955 1956 1957 1958 1959 1960 
+10.3 21.8 15.8 14.2  6.2 18.9 15.6 12.2  3.4 12.4 11.2 
+sin 1958: min 6.2 max 21.8 
+         [,1] [,2]
+sarima    4.7  6.9
+ets_log   9.4 12.8
+armonica 10.6 13.1
+[1] -298.84 -335.63 -379.74 -418.41 -434.30 -433.79
+K elegido sin fuga: 5 · RMSE 19.58 
+K de la serie completa (mínimo AICc del M10): 6 
+
+==== M11 · origen móvil (c5-m11-05, -06, -85, -08) ====
+primer y último origen: 1954-12 1959-12 
+orígenes h12: 61 · h24: 49 
+  sarima  ets_log      stl armonica      ets   snaive 
+   16.81    21.42    21.85    22.38    26.38    41.24 
+  sarima  ets_log      stl armonica      ets   snaive 
+     0.0      8.2      8.2      9.8     14.8     11.5 
+SARIMA no es el mejor en 14 : 1955-05 1956-06 1957-05 1957-06 1957-07 1957-08 1957-09 1957-10 1957-11 1957-12 1958-01 1958-11 1958-12 1959-01 
+de ellos entre 1957-05 y 1959-01: 12 
+  sarima  ets_log      stl armonica      ets   snaive 
+   26.00    26.61    27.80    28.30    34.84    59.53 
+  sarima  ets_log      stl armonica      ets   snaive 
+     0.0     49.0     32.7     32.7     40.8      8.2 
+  sarima  ets_log      stl armonica      ets   snaive 
+   18.22    15.96    16.27    16.17    23.61    38.61 
+
+==== M11 · ets: parámetros y regresores (c5-m11-02, -87) ====
+ETS(M,A,M) 16 parámetros · ETS(M,Ad,M) 17 parámetros
+xreg en formals(ets): FALSE · en auto.arima: TRUE 
+STL+ARIMA (ent) orden: ARIMA(1,1,0) with drift 
+armónica K=6 (ent): Regression with ARIMA(0,1,4) errors · coeficientes 16 
+
+==== M11 · ejercicios sobre co2 y USAccDeaths (c5-m11-42, -45, -46, -49, -51, -92, -93, -91) ====
+airline co2 AICc 178.209 nobs 455 · (0,1,1)(0,0,1) AICc 988.1 nobs 467 · LB(24) p sin D 0 
+  K                              modelo    aicc nobs     LB
+1 1 Regression with ARIMA(1,1,5) errors 593.257  467 0.0000
+2 2 Regression with ARIMA(2,1,1) errors 271.064  467 0.0000
+3 3 Regression with ARIMA(2,1,0) errors 229.497  467 0.0000
+4 4 Regression with ARIMA(3,1,1) errors 180.200  467 0.0439
+5 5 Regression with ARIMA(3,1,1) errors 181.494  467 0.0516
+6 6 Regression with ARIMA(3,1,1) errors 183.624  467 0.0515
+airline LB(24, fitdf 2): 0.4081 
+USAcc: nsdiffs seas 1 · ocsb 0 
+camino (a) (0,0,1)(0,1,1): LB(24, fitdf 2) p = 5e-05 
+exit 0

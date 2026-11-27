@@ -1,0 +1,415 @@
+######## MÓDULO 1: 16 líneas quitadas, 10 añadidas
+@@ -11 +11 @@
+-ajustar—: cinco términos MA, y toda la estructura sobrante concentrada en un solo sitio, los múltiplos de
++ajustar—: cinco términos MA, y la estructura sobrante más fuerte concentrada en un solo sitio, los múltiplos de
+@@ -18,4 +18,2 @@
+-$m$ cuando el patrón se repite cada $m$ observaciones y $m$ está fijado por el calendario:
+-$m = 12$ para datos mensuales, $4$ para trimestrales, $7$ para diarios con patrón semanal, $52$ para
+-semanales. Esa segunda condición es la que la separa del ciclo (cycle), cuya
+-duración es variable y desconocida —como los $11.22$ años de las manchas solares del Capítulo 3—.
++$m$ cuando el patrón se repite cada $m$ observaciones y $m$ está fijado por el calendario :
++$m = 12$ para datos mensuales, $4$ para trimestrales, $7$ para diarios con patrón semanal, unos $52$ para semanales (un año no tiene un número entero de semanas) . Esa segunda condición es la que la separa del ciclo (cycle), cuya duración no es fija —como el de las manchas solares del Capítulo 3, cuyo pseudo-periodo ajustado fue de $11.22$ años—.
+@@ -26,2 +24 @@
+-El gráfico de tiempo es malo para la estacionalidad: superpone el patrón anual a la tendencia y hay que
+-adivinarlo. El mapa de abajo reorganiza exactamente los mismos datos con los años en las filas y los
++El gráfico de tiempo deja ver la estacionalidad con menos claridad que uno que ordene los datos por estación : superpone el patrón anual a la tendencia y hay que adivinarlo. El mapa de abajo reorganiza exactamente los mismos datos con los años en las filas y los
+@@ -41,2 +38,2 @@
+-$12, 24, 36, \dots$ Por eso el primer cambio de hábito del capítulo es pedir siempre al menos
+-$3m$ rezagos: con los $20$ o $24$ por defecto se ve un pico y no se sabe si decae.
++$12, 24, 36, \dots$ . Por eso el primer cambio de hábito del capítulo es pedir siempre al menos
++$3m$ rezagos: con los que dan por defecto acf() y Acf() en una serie de $144$ meses se ve un pico y no se sabe si decae.
+@@ -45 +42 @@
+-serie a la que se le mide la ACF: si se diferenció, las que quedan. El capítulo usa esas dos convenciones de
++serie a la que se le mide la ACF : si se diferenció, las que quedan. El capítulo usa esas dos convenciones de
+@@ -90,3 +87,2 @@
+-de esas series son estacionales. En niveles, una serie con tendencia da $\hat\rho_k$ grande en todos
+-los rezagos, incluidos los múltiplos de $12$: la TRM tiene $\hat\rho_{12} = 0.636$ y no tiene ninguna
+-estacionalidad. El diagnóstico solo se puede hacer después de quitar la tendencia, y por eso
++de esas series son estacionales. En niveles, una serie con tendencia da $\hat\rho_k$ grandes que decaen despacio al crecer el rezago , y los múltiplos de $12$ no son una excepción: la TRM tiene $\hat\rho_{12} = 0.636$ y no tiene ninguna
++estacionalidad. El diagnóstico se hace mejor después de quitar la tendencia, y por eso
+@@ -180,3 +176 @@
+-Lo que este módulo deja montado. Un criterio de mirada: $3m$ rezagos, y siempre sobre la
+-serie sin tendencia. Con eso ya se puede distinguir "hay estacionalidad" de "hay tendencia", que es el error
+-que más modelos estacionales espurios produce. Lo que falta es el lenguaje para escribirla, y de eso va el
++Lo que este módulo deja montado. Un criterio de mirada: $3m$ rezagos, y de preferencia sobre la serie sin tendencia. Con eso ya se puede distinguir "hay estacionalidad" de "hay tendencia". Lo que falta es el lenguaje para escribirla, y de eso va el
+######## MÓDULO 2: 26 líneas quitadas, 26 añadidas
+@@ -11 +11 @@
+-veces, una en $B$ y otra en $B^m$, y multiplicarlos.
++veces, una en $B$ y otra en $B^m$, y multiplicarlos .
+@@ -13 +13 @@
+-Con $B$ el operador de rezago ($B y_t = y_{t-1}$):
++Con $B$ el operador de rezago ($B y_t = y_{t-1}$) :
+@@ -24,2 +24,2 @@
+-minúsculas, regulares. Todo lo demás —estacionariedad, invertibilidad, criterios de información,
+-diagnóstico— es exactamente lo de los Capítulos 3 y 4, aplicado al polinomio ya multiplicado.
++minúsculas, regulares . Todo lo demás —estacionariedad, invertibilidad, criterios de información,
++diagnóstico— sigue las mismas técnicas de los Capítulos 3 y 4, aplicadas al polinomio ya multiplicado .
+@@ -55,2 +55,2 @@
+-# La forma no multiplicativa se pediria con fixed=, y necesita 13 parametros
+-# para tocar los mismos rezagos. Casi nunca compensa.
++# La forma no multiplicativa se pediria con fixed= sobre un MA(13): 13
++# coeficientes, 10 fijos en cero y 3 libres en lugar de 2. Casi nunca compensa.
+@@ -121 +121 @@
+-El rezago 13 no es un parámetro nuevo: el modelo toca tres meses con dos parámetros. El
++El rezago 13 no es un parámetro nuevo: el modelo toca tres meses con dos parámetros . El
+@@ -134 +134 @@
+-multiplican:
++multiplican :
+@@ -148 +148 @@
+-En la parte AR y en la MA, el satélite es siempre el producto de un
++En la parte AR y en la MA, el satélite es el producto de un
+@@ -150 +150 @@
+-$1$, $12$ y $13$ con solo dos parámetros.
++$1$, $12$ y $13$ con solo dos parámetros .
+@@ -202 +202 @@
+-El satélite es lo único genuinamente nuevo del SARIMA, y la heladería ya lo mostró con números: si los dos
++El satélite es lo genuinamente nuevo del SARIMA, y la heladería ya lo mostró con números: si los dos
+@@ -204 +204 @@
+-el $13$, con un coeficiente atado a los otros dos. El desarrollo siguiente repite la cuenta con letras, para
++el $13$, con un coeficiente atado a los otros dos . El desarrollo siguiente repite la cuenta con letras, para
+@@ -221 +221 @@
+-cero y el rezago $13$ tiene coeficiente $-\phi\Phi$, atado a los otros dos.
++cero y el rezago $13$ tiene coeficiente $-\phi\Phi$, atado a los otros dos .
+@@ -226 +226 @@
+-estacional, en $m \pm 1, m \pm 2, \dots$ Su tamaño es el producto de la parte regular por la estacional. Un
++estacional, en $m \pm 1, m \pm 2, \dots$ Su tamaño es, aproximadamente, el producto de la parte regular por la estacional . Un
+@@ -233 +233 @@
+-notación multiplicativa. Baja $D$ a $0$ y vuelve a subirlo: la lectura dice también cuántas observaciones
++notación multiplicativa . Baja $D$ a $0$ y vuelve a subirlo: la lectura dice también cuántas observaciones
+@@ -237 +237 @@
+-El polinomio ya multiplicado es un ARMA corriente, así que todo el Capítulo 3 sigue valiendo sin cambios:
++El polinomio ya multiplicado es un ARMA con coeficientes restringidos, así que todo el Capítulo 3 sigue valiendo sin cambios :
+@@ -240,2 +240,2 @@
+-cobra un peaje en la AR.
+-Solo con $d = D = 0$. Un modelo con diferencias no tiene varianza finita, así que
++cobra un peaje en la AR regular.
++Solo con $d = D = 0$. Un modelo con diferencias no es estacionario: no tiene una varianza constante, así que
+@@ -244 +244 @@
+-refiere todo lo que sigue.
++refiere todo lo que sigue .
+@@ -251 +251 @@
+-Son las fórmulas del Módulo 5 del Capítulo 3, aplicadas a los $\psi_j$ del polinomio ya multiplicado. La
++Son las fórmulas del Módulo 5 del Capítulo 3, aplicadas a los $\psi_j$ del polinomio ya multiplicado . La
+@@ -256 +256 @@
+-pronóstico cuando el horizonte deja de importar.
++pronóstico cuando el horizonte deja de importar .
+@@ -275 +275 @@
+-$\gamma_0 = \sigma^2(1+\theta^2)(1+\Theta^2) = 1.5217\,\sigma^2$, sin aproximación ninguna. Con el
++$\gamma_0 = \sigma^2(1+\theta^2)(1+\Theta^2) = 1.5217\,\sigma^2$, sin aproximación ninguna . Con el
+@@ -279,3 +279,3 @@
+-modo que la autocorrelación en un rezago regular no depende de $\Theta$ en absoluto.
+-El peaje. Con parte autorregresiva no hay factorización, ni siquiera aproximada cuando
+-$\phi$ es grande. Un AR no tiene un número finito de pesos, sino infinitos, así que los choques son
++modo que la autocorrelación en un rezago regular no depende de $\Theta$ en absoluto .
++El peaje. Con parte autorregresiva regular no hay factorización, ni siquiera aproximada cuando
++$\phi$ es grande. Un AR regular no tiene un número finito de pesos, sino infinitos, así que los choques son
+@@ -313 +313 @@
+-La lectura práctica es que la varianza de un SARIMA con parte AR hay que calcularla,
++La lectura práctica es que la varianza de un SARIMA con parte AR regular hay que calcularla,
+######## MÓDULO 3: 18 líneas quitadas, 17 añadidas
+@@ -11 +11 @@
+-enero contra enero, no enero contra diciembre. Cuesta $m$ observaciones, no una. Y no tiene nada que ver con
++enero contra enero, no enero contra diciembre . Cuesta $m$ observaciones, no una . Y no tiene nada que ver con
+@@ -22 +22 @@
+-elimina una tendencia lineal, y por eso muchas series necesitan $D=1$ y $d=0$: la estacional hizo las
++elimina una tendencia lineal, y por eso a veces basta $D=1$ con $d=0$ : la estacional hizo las
+@@ -26 +26 @@
+-determinista y no solo una estocástica.
++determinista y no solo una estocástica .
+@@ -29 +29 @@
+-cuando la tendencia es más fuerte que lineal o cambia de pendiente, no por rutina.
++cuando la tendencia es más fuerte que lineal o cambia de pendiente, no por rutina .
+@@ -78 +78 @@
+-siguiente. Por eso, en la tabla de más abajo, la diferencia regular sube $\hat\rho_{12}$ en lugar de
++siguiente . Por eso, en la tabla de más abajo, la diferencia regular sube $\hat\rho_{12}$ en lugar de
+@@ -90 +90 @@
+-revés: sale la misma cuadrícula. Es lo que más abajo se llama que los operadores conmutan.
++revés: sale la misma cuadrícula . Es lo que más abajo se llama que los operadores conmutan.
+@@ -102 +102 @@
+-Diferenciar dos veces es restar las cuatro esquinas de un cuadrado. Los
++Diferenciar dos veces es restar las cuatro esquinas de un cuadrado . Los
+@@ -244 +244 @@
+-operador hace su trabajo y solo el suyo. Lo que decide $D$ y $d$ son la ACF y las pruebas, en el orden del
++operador hace su trabajo y solo el suyo. Lo que decide $D$ y $d$ son la ACF y las pruebas , en el orden del
+@@ -249 +249 @@
+-el orden de aplicación es irrelevante. Lo que no es irrelevante es el orden en que se decide. Sobre
++el orden de aplicación es irrelevante . Lo que no es irrelevante es el orden en que se decide. Sobre
+@@ -251,2 +251 @@
+-la misma serie ya diferenciada estacionalmente devuelve 1. La estacionalidad domina la
+-varianza y esconde la tendencia. Primero $D$, después $d$.
++la misma serie ya diferenciada estacionalmente devuelve 1. Primero $D$, después $d$: es el orden que recomiendan cuando la estacionalidad es fuerte, y el que siguen al elegir $d$ sobre los datos ya diferenciados estacionalmente.
+@@ -282 +281 @@
+-diferencia estacional que sobra, que es la firma del Capítulo 4 trasladada a $B^{12}$. Con $D=1$,
++diferencia estacional que sobra, que es la firma del Capítulo 4 trasladada a $B^{12}$ . Con $D=1$,
+@@ -287 +286 @@
+-cerca de $-1$ el error estándar deja de ser fiable. Si salta, se vuelve a la etapa 2 y se mira $D$ con
++cerca de $-1$ el error estándar deja de ser fiable . Si salta, se vuelve a la etapa 2 y se mira $D$ con
+@@ -333 +332 @@
+-# --- Trampa de version: que prueba usa nsdiffs() importa -------------------
++# --- Trampa de la prueba: que prueba usa nsdiffs() importa ------------------
+@@ -372,3 +371,3 @@
+-Trampa de versión. nsdiffs() usa por defecto test = "seas"
+-(fuerza estacional de la descomposición STL) desde forecast 8.x. Las versiones anteriores usaban
+-OCSB, y todavía se puede pedir con test = "ocsb". No dan lo mismo: sobre
++Trampa de la prueba. nsdiffs() usa por defecto test = "seas"
++(fuerza estacional de la descomposición STL) y propone una diferencia estacional si esa fuerza pasa de $0.64$ ;
++test admite también "ocsb", "ch" y "hegy" . No dan lo mismo: sobre
+@@ -378 +377 @@
+-primero qué prueba usa cada una. Aquí manda la evidencia del correlograma, no el número que
++primero qué prueba usa cada una . Aquí manda la evidencia del correlograma, no el número que
+######## MÓDULO 4: 12 líneas quitadas, 11 añadidas
+@@ -9,2 +9,2 @@
+-rezagos estacionales se leen con exactamente la misma tabla del Capítulo 3, aplicada a
+-$\{m, 2m, 3m, \dots\}$ en vez de a $\{1, 2, 3, \dots\}$.
++rezagos estacionales se leen con la misma tabla del Capítulo 3, aplicada a
++$\{m, 2m, 3m, \dots\}$ en vez de a $\{1, 2, 3, \dots\}$ .
+@@ -23,2 +23,2 @@
+-$0.343$ en el $36$: la misma geométrica de un AR($1$), estirada doce veces. Con $\Theta = -0.6$, la de un
+-SMA($1$)$_{12}$ vale $-0.4412$ en el $12$ y exactamente $0$ a partir del $24$.
++$0.343$ en el $36$: la misma geométrica de un AR($1$), estirada doce veces . Con $\Theta = -0.6$, la de un
++SMA($1$)$_{12}$ vale $-0.4412$ en el $12$ y exactamente $0$ a partir del $24$ .
+@@ -26 +26 @@
+-estacionales de arriba, $\rho_1 = \rho_2 = \cdots = \rho_{11} = 0$. Si en una serie real hay barras grandes
++estacionales de arriba, $\rho_1 = \rho_2 = \cdots = \rho_{11} = 0$ . Si en una serie real hay barras grandes
+@@ -28 +28 @@
+-normal, no la excepción.
++normal, no la excepción .
+@@ -31,2 +31 @@
+-como barras en $m \pm 1$, $m \pm 2$… que no piden parámetros propios. Es el error de conteo
+-más frecuente al identificar un SARIMA.
++como barras en $m \pm 1$, $m \pm 2$… que no piden parámetros propios . Contarlas como parámetros propios es un error de conteo al identificar un SARIMA.
+@@ -71 +70 @@
+-multiplicativo, y verla ahorra dos parámetros.
++multiplicativo, y verla ahorra dos parámetros .
+@@ -73 +72 @@
+-airline es solo MA, y el Módulo 2 mostró que ahí la factorización es exacta:
++airline es solo MA, y el Módulo 2 mostró que ahí la factorización es exacta :
+@@ -81 +80 @@
+-banda de $\pm 1.96/\sqrt{n}$— la distinción entre $0.42298$ y $0.42180$ es invisible, y por eso la regla del
++banda de $\pm 1.96/\sqrt{n}$ — la distinción entre $0.42298$ y $0.42180$ es invisible, y por eso la regla del
+@@ -94 +93 @@
+-identificación, estimación, diagnóstico y uso. Aquí la identificación se abre en cuatro —transformar, elegir
++identificación, estimación, diagnóstico y uso . Aquí la identificación se abre en cuatro —transformar, elegir
+######## MÓDULO 5: 16 líneas quitadas, 12 añadidas
+@@ -10,3 +10,4 @@
+-Box y Jenkins lo llamaron así porque lo ajustaron precisamente a
+-$\log(\text{AirPassengers})$. Dos parámetros para una serie con tendencia creciente y estacionalidad anual
+-que se ensancha con el nivel. Es, con diferencia, el SARIMA más usado del mundo.
++Este modelo se popularizó en el libro de Box y Jenkins al verse que describía los
++logaritmos de una serie mensual de pasajeros de aerolíneas, y llegó a conocerse como modelo
++airline . Dos parámetros para una serie con tendencia creciente y estacionalidad anual
++que se ensancha con el nivel.
+@@ -14,3 +15 @@
+-No es tradición: es que la combinación describe una situación muy común. La diferencia doble
+-$\nabla\nabla_{12}$ deja estacionaria a casi cualquier serie mensual con tendencia y estación, y los dos
+-términos MA absorben lo que queda con el mínimo de parámetros. En este capítulo aparece dos veces, en
++No es tradición: la autocorrelación del MA regular multiplicado por el MA estacional parece darse con frecuencia en la práctica, quizá tras diferenciar . La diferencia doble $\nabla\nabla_{12}$ deja estacionarias las dos series de la tabla, y los dos términos MA absorben lo que queda con muy pocos parámetros . En este capítulo aparece dos veces, en
+@@ -37,2 +36 @@
+-los mismos coeficientes. La segunda ni siquiera necesita logaritmo. Ese es el argumento para conocerlo de
+-memoria: es el punto de partida razonable de casi cualquier serie mensual.
++los mismos coeficientes. La segunda ni siquiera necesita logaritmo. Ese es el argumento para conocerlo de memoria: dos series no prueban que sirva para cualquier serie mensual, pero sí que es un candidato razonable con el que empezar.
+@@ -44 +42 @@
+-Para pronosticar hace falta la forma $\psi$: escribir $y_t$ como suma infinita de choques,
++Para el error de pronóstico hace falta la forma $\psi$: escribir $y_t$ como suma infinita de choques,
+@@ -47 +45 @@
+-polinomios.
++polinomios .
+@@ -57,2 +55 @@
+-unitarias, el airline acumula incertidumbre más despacio que una sola caminata: los dos términos
+-MA, ambos negativos, amortiguan la integración. Más allá ya no es así, como se ve a continuación.
++unitarias, el airline acumula incertidumbre más despacio que una sola caminata: el término MA regular, negativo, amortigua la integración (el estacional no interviene en el primer año). Más allá ya no es así, como se ve a continuación.
+@@ -72 +69 @@
+-6.08$). La varianza del error crece entonces, a la larga, como $h^3$, no como $h$, y desde $h = 42$ el airline
++6.08$). La varianza del error crece entonces, a la larga, como $h^3$, no como $h$ , y desde $h = 42$ el airline
+@@ -141,3 +138,2 @@
+-estacional —escalones en vez de una curva suave— y su lectura: el error de pronosticar el próximo julio se
+-parece más al de pronosticar el julio siguiente que al de pronosticar el mes que viene.
+-Que el airline sea el punto de partida no lo hace el mejor modelo de cada serie. El Módulo 6 lo
++estacional —escalones en vez de una curva suave— y su lectura: dentro de cada año el error se acumula a ritmo constante y, al cruzar el rezago estacional, da un salto.
++Que el airline sea un candidato razonable con el que empezar no lo hace el mejor modelo de cada serie. El Módulo 6 lo
+######## MÓDULO 6: 12 líneas quitadas, 11 añadidas
+@@ -7 +7 @@
+-inválida, y diagnosticar mirando donde hay que mirar: al menos $2m$ rezagos.
++inválida, y diagnosticar mirando donde hay que mirar: $2m$ rezagos.
+@@ -9 +9 @@
+-Capítulo 3. Lo que cambia son dos hábitos.
++Capítulo 3 . Lo que cambia son dos hábitos.
+@@ -12,3 +12,3 @@
+-una. Sobre $\log(\text{AirPassengers})$: con $D=0$ la verosimilitud se evalúa sobre $143$ observaciones y con
+-$D=1$ sobre $131$. Doce observaciones de diferencia mueven el AICc mucho más que cualquier
+-parámetro. La rejilla de abajo fija $d=1$ y $D=1$ en los $36$ modelos: solo así la columna del AICc
++una . Sobre $\log(\text{AirPassengers})$: con $D=0$ la verosimilitud se evalúa sobre $143$ observaciones y con
++$D=1$ sobre $131$. Otros datos, y doce observaciones menos, mueven el AICc mucho más que lo que
++penaliza un parámetro . La rejilla de abajo fija $d=1$ y $D=1$ en los $36$ modelos: solo así la columna del AICc
+@@ -16,3 +16,2 @@
+-Hábito 2: Ljung–Box con al menos $2m$ rezagos. Con $10$ o $20$ rezagos, una
+-autocorrelación residual grande en el $12$ y otra en el $24$ apenas pesan en el estadístico. La convención
+-para series estacionales es $h = 2m$ ($24$ para datos mensuales), y conviene mirar además el correlograma
++Hábito 2: Ljung–Box con $2m$ rezagos. Con $10$ rezagos, una autocorrelación residual grande en el $12$ y otra en el $24$ ni siquiera entran en el estadístico; con $20$ entra la del $12$ y no la del $24$. Para series estacionales se sugiere
++$h = 2m$ ($24$ para datos mensuales), con un tope en $T/5$ , y conviene mirar además el correlograma
+@@ -26 +25 @@
+-qué pasa sin parte estacional, y busca qué modelos quedan a menos de $2$ puntos de AICc del mejor: ¿alguno
++qué pasa sin parte estacional, y busca qué modelos quedan a menos de $2$ puntos de AICc del mejor —umbral que este curso toma por convención—: ¿alguno
+@@ -66 +65 @@
+-y puede quedarse con un modelo más pequeño que el AICc. Los cuatro primeros están dentro de $1.7$ puntos de AICc, así
++y puede quedarse con un modelo más pequeño que el AICc . Los cuatro primeros están dentro de $1.7$ puntos de AICc, por debajo de ese umbral, así
+@@ -68 +67 @@
+-o dos parámetros más para no mejorar el diagnóstico. La última fila es el modelo sin ningún término ARMA —solo
++o dos parámetros más para no mejorar el diagnóstico . La última fila es el modelo sin ningún término ARMA —solo
+@@ -160 +159 @@
+-simple_differencing=True las dos salidas vuelven a coincidir hasta el cuarto decimal.
++simple_differencing=True las dos salidas vuelven a coincidir, con diferencias inferiores a una unidad de la cuarta cifra decimal.
+######## MÓDULO 7: 19 líneas quitadas, 19 añadidas
+@@ -12 +12 @@
+-nivel, y el rango relativo de la serie —su recorrido, del mínimo al máximo, dividido por la media— es
++nivel , y el rango relativo de la serie —su recorrido, del mínimo al máximo, dividido por la media— es
+@@ -15 +15 @@
+-multiplicativa en una aditiva, que es la que un SARIMA sabe modelar.
++multiplicativa en una aditiva , y transformar los datos para estabilizar la varianza es, cuando hace falta, uno de los primeros pasos para ajustar un ARIMA .
+@@ -21 +21 @@
+-nsdiffs()$= 1$; ACF con $\hat\rho_{12}=0.762$, $\hat\rho_{24}=0.520$, $\hat\rho_{36}=0.319$ decayendo despacio
++nsdiffs()$= 1$ ; ACF con $\hat\rho_{12}=0.762$, $\hat\rho_{24}=0.520$, $\hat\rho_{36}=0.319$ decayendo despacio
+@@ -32,2 +32,2 @@
+-después de diferenciar, no con las $144$ originales—. Un pico negativo aislado en el rezago $1$
+-pide $q=1$; un pico negativo aislado en el $12$ pide $Q=1$. La tabla del Módulo 4, leída dos veces.
++después de diferenciar, no con las $144$ originales —. Un pico negativo aislado en el rezago $1$
++pide $q=1$; un pico negativo aislado en el $12$ pide $Q=1$ . La tabla del Módulo 4, leída dos veces.
+@@ -35 +35 @@
+-anunciada y que el Módulo 4 llamó el error de conteo más frecuente: los
++anunciada y que el Módulo 4 llamó error de conteo: los
+@@ -37 +37 @@
+-tiene que enseñar algo en $12 \pm 1$ sin que nadie lo haya pedido. Y lo enseña:
++tiene que enseñar algo en $12 \pm 1$ sin que nadie lo haya pedido . Y lo enseña:
+@@ -54 +54 @@
+-reproducir un número que un modelo de dos parámetros predice solo. La etapa 5 lo comprueba con las
++reproducir un número que un modelo de dos parámetros predice solo . La etapa 5 lo comprueba con las
+@@ -58 +58 @@
+-$12$ ni satélites de nada— y con $24$ rezagos al $95\,\%$ se espera algo más de una por puro azar. La
++$12$ ni satélites de nada— y con $24$ rezagos al $95\,\%$ se espera algo más de una por puro azar . La
+@@ -84 +84 @@
+-No rechaza
++No rechaza (con $36 > T/5$, solo como complemento)
+@@ -94,2 +94,2 @@
+-La invertibilidad, y con ella la señal de que no sobra ninguna diferencia, se lee en $\hat\Theta$ mismo:
+-$-0.5569$, con e.e. $0.0731$, a $6.06$ errores estándar de $-1$. Con la diferencia estacional de más del
++La invertibilidad, y con ella la señal de que no sobra ninguna diferencia , se lee en $\hat\Theta$ mismo:
++$-0.5569$, con e.e. $0.0731$, a $6.06$ errores estándar de $-1$ . Con la diferencia estacional de más del
+@@ -101 +101 @@
+-una aproximación: es exactamente el producto de las otras dos autocorrelaciones.
++una aproximación: es exactamente el producto de las otras dos autocorrelaciones .
+@@ -120,2 +120,2 @@
+-$1$ y en $12$, y nada en el $13$— no produce esos satélites, y son dos parámetros los que están
+-explicando cuatro autocorrelaciones.
++$1$ y en $12$, y nada en el $13$— no produce el satélite del $13$, y son dos parámetros los que están
++explicando cuatro autocorrelaciones .
+@@ -128 +128 @@
+-Módulo 6 descarta; lo que decide es el diagnóstico. Rara vez menos parámetros compran tanto; la razón es que
++Módulo 6 descarta ; lo que decide es el diagnóstico. Aquí menos parámetros compran mucho; la razón es que
+@@ -138 +138 @@
+-transforman sin más —la transformación es monótona, así que respeta los cuantiles—, pero el punto central no.
++transforman sin más —la transformación es monótona, así que respeta los cuantiles—, pero el punto central no .
+@@ -141 +141 @@
+-del modelo. En R, si el logaritmo va dentro del modelo —Arima(AirPassengers, …, lambda = 0)—,
++del modelo . En R, si el logaritmo va dentro del modelo —Arima(AirPassengers, …, lambda = 0)—,
+@@ -143 +143 @@
+-la multiplica por $1 + \sigma_h^2/2$, una aproximación de la media: a $24$ meses, $530.58$ en lugar de
++la multiplica por $1 + \sigma_h^2/2$, una aproximación de la media : a $24$ meses, $530.58$ en lugar de
+
+
+================ DIFERENCIA POR PALABRAS ================
+######## MÓDULO 1
+  [delete] …código de este módulo lo vuelve a ajustar—: cinco términos MA, y ⟦−toda⟧ ⟦+⟧ la estructura sobrante concentrada en un solo sitio,…
+  [insert] …lo vuelve a ajustar—: cinco términos MA, y toda la estructura sobrante ⟦−⟧ ⟦+más fuerte⟧ concentrada en un solo sitio, los múltiplos de…
+  [insert] …para datos mensuales, $4$ para trimestrales, $7$ para diarios con patrón semanal, ⟦−⟧ ⟦+unos⟧ $52$ para semanales. Esa segunda condición es la…
+  [replace] …mensuales, $4$ para trimestrales, $7$ para diarios con patrón semanal, $52$ para ⟦−semanales.⟧ ⟦+semanales (un año no tiene un número entero de semanas).⟧ Esa segunda condición es la que la separa…
+  [insert] …segunda condición es la que la separa del ciclo (cycle), cuya duración ⟦−⟧ ⟦+no⟧ es variable y desconocida —como los $11.22$ años…
+  [replace] …condición es la que la separa del ciclo (cycle), cuya duración es ⟦−variable y desconocida⟧ ⟦+fija⟧ —como los $11.22$ años de las manchas solares…
+  [replace] …la separa del ciclo (cycle), cuya duración es variable y desconocida —como ⟦−los $11.22$ años⟧ ⟦+el⟧ de las manchas solares del Capítulo 3—. Por…
+  [replace] …y desconocida —como los $11.22$ años de las manchas solares del Capítulo ⟦−3—.⟧ ⟦+3, cuyo pseudo-periodo ajustado fue de $11.22$ años—.⟧ Por qué la distinción no es un tecnicismo.…
+  [replace] …que $m$ venga dado. Verla antes de medirla El gráfico de tiempo ⟦−es malo para⟧ ⟦+deja ver⟧ la estacionalidad: superpone el patrón anual a la…
+  [replace] …Verla antes de medirla El gráfico de tiempo es malo para la ⟦−estacionalidad:⟧ ⟦+estacionalidad con menos claridad que uno que ordene los datos por estación:⟧ superpone el patrón anual a la tendencia y…
+  [replace] …estacional no está en los primeros rezagos sino en $12, 24, 36, ⟦−\dots$⟧ ⟦+\dots$.⟧ Por eso el primer cambio de hábito del…
+  [replace] …hábito del capítulo es pedir siempre al menos $3m$ rezagos: con los ⟦−$20$ o $24$⟧ ⟦+que dan⟧ por defecto se ve un pico y no…
+  [insert] …siempre al menos $3m$ rezagos: con los $20$ o $24$ por defecto ⟦−⟧ ⟦+acf() y Acf() en una serie de $144$ meses⟧ se ve un pico y no se sabe…
+  [replace] …esas series son estacionales. En niveles, una serie con tendencia da $\hat\rho_k$ ⟦−grande en todos los rezagos, incluidos⟧ ⟦+grandes que decaen despacio al crecer el rezago, y⟧ los múltiplos de $12$: la TRM tiene $\hat\rho_{12}…
+  [replace] …tendencia da $\hat\rho_k$ grande en todos los rezagos, incluidos los múltiplos de ⟦−$12$:⟧ ⟦+$12$ no son una excepción:⟧ la TRM tiene $\hat\rho_{12} = 0.636$ y no…
+  [delete] …TRM tiene $\hat\rho_{12} = 0.636$ y no tiene ninguna estacionalidad. El diagnóstico ⟦−solo⟧ ⟦+⟧ se puede hacer después de quitar la tendencia,…
+  [replace] …$\hat\rho_{12} = 0.636$ y no tiene ninguna estacionalidad. El diagnóstico solo se ⟦−puede hacer⟧ ⟦+hace mejor⟧ después de quitar la tendencia, y por eso…
+  [replace] …que este módulo deja montado. Un criterio de mirada: $3m$ rezagos, y ⟦−siempre⟧ ⟦+de preferencia⟧ sobre la serie sin tendencia. Con eso ya…
+  [replace] …sin tendencia. Con eso ya se puede distinguir "hay estacionalidad" de "hay ⟦−tendencia", que es el error que más modelos estacionales espurios produce.⟧ ⟦+tendencia".⟧ Lo que falta es el lenguaje para escribirla,…
+######## MÓDULO 2
+  [replace] …las minúsculas, regulares. Todo lo demás —estacionariedad, invertibilidad, criterios de información, diagnóstico— ⟦−es exactamente lo⟧ ⟦+sigue las mismas técnicas⟧ de los Capítulos 3 y 4, aplicado al…
+  [replace] …de información, diagnóstico— es exactamente lo de los Capítulos 3 y 4, ⟦−aplicado⟧ ⟦+aplicadas⟧ al polinomio ya multiplicado. Cómo se escribe en…
+  [replace] …estima: sale del producto. # La forma no multiplicativa se pediria con ⟦−fixed=,⟧ ⟦+fixed= sobre un MA(13): 13 # coeficientes, 10 fijos en cero⟧ y necesita 13 parametros # para tocar los…
+  [replace] …del producto. # La forma no multiplicativa se pediria con fixed=, y ⟦−necesita 13 parametros # para tocar los mismos rezagos.⟧ ⟦+3 libres en lugar de 2.⟧ Casi nunca compensa. import numpy as np, pandas…
+  [delete] …signo. En la parte AR y en la MA, el satélite es ⟦−siempre⟧ ⟦+⟧ el producto de un coeficiente regular por uno…
+  [delete] …0.4218 Multiplicar no es sumar: los rezagos satélite El satélite es lo ⟦−único⟧ ⟦+⟧ genuinamente nuevo del SARIMA, y la heladería ya…
+  [replace] …rezago estacional, en $m \pm 1, m \pm 2, \dots$ Su tamaño ⟦−es⟧ ⟦+es, aproximadamente,⟧ el producto de la parte regular por la…
+  [replace] …rezago Media, varianza y autocorrelación El polinomio ya multiplicado es un ARMA ⟦−corriente,⟧ ⟦+con coeficientes restringidos,⟧ así que todo el Capítulo 3 sigue valiendo…
+  [replace] …un regalo en la parte MA y cobra un peaje en la ⟦−AR.⟧ ⟦+AR regular.⟧ Solo con $d = D = 0$. Un…
+  [insert] …Solo con $d = D = 0$. Un modelo con diferencias no ⟦−⟧ ⟦+es estacionario: no⟧ tiene varianza finita, así que preguntar por $\gamma_0$…
+  [insert] …con $d = D = 0$. Un modelo con diferencias no tiene ⟦−⟧ ⟦+una⟧ varianza finita, así que preguntar por $\gamma_0$ del…
+  [replace] …$d = D = 0$. Un modelo con diferencias no tiene varianza ⟦−finita,⟧ ⟦+constante,⟧ así que preguntar por $\gamma_0$ del airline tal…
+  [insert] …regular no depende de $\Theta$ en absoluto. El peaje. Con parte autorregresiva ⟦−⟧ ⟦+regular⟧ no hay factorización, ni siquiera aproximada cuando $\phi$…
+  [insert] …no hay factorización, ni siquiera aproximada cuando $\phi$ es grande. Un AR ⟦−⟧ ⟦+regular⟧ no tiene un número finito de pesos, sino…
+  [insert] …lectura práctica es que la varianza de un SARIMA con parte AR ⟦−⟧ ⟦+regular⟧ hay que calcularla, expandiendo el polinomio y sumando…
+######## MÓDULO 3
+  [replace] …Aplicar la diferencia estacional ya elimina una tendencia lineal, y por eso ⟦−muchas series necesitan⟧ ⟦+a veces basta⟧ $D=1$ y $d=0$: la estacional hizo las dos…
+  [replace] …ya elimina una tendencia lineal, y por eso muchas series necesitan $D=1$ ⟦−y⟧ ⟦+con⟧ $d=0$: la estacional hizo las dos cosas. Las…
+  [delete] …cruda devuelve 0; sobre la misma serie ya diferenciada estacionalmente devuelve 1. ⟦−La estacionalidad domina la varianza y esconde la tendencia.⟧ ⟦+⟧ Primero $D$, después $d$. ¿Y si diferencio de…
+  [replace] …La estacionalidad domina la varianza y esconde la tendencia. Primero $D$, después ⟦−$d$.⟧ ⟦+$d$: es el orden que recomiendan cuando la estacionalidad es fuerte, y el que siguen al elegir $d$ sobre los datos ya diferenciados estacionalmente.⟧ ¿Y si diferencio de más? El deslizador recorre…
+  [replace] …escala hacia 1 y separa mal; Theta no. # --- Trampa de ⟦−version:⟧ ⟦+la prueba:⟧ que prueba usa nsdiffs() importa ------------------- sapply(list(ap =…
+  [replace] …Theta no. # --- Trampa de version: que prueba usa nsdiffs() importa ⟦−-------------------⟧ ⟦+------------------⟧ sapply(list(ap = ap, uad = uad), function(x) c(seas…
+  [replace] …1 y D = 1 se llega a la estacionariedad Trampa de ⟦−versión.⟧ ⟦+la prueba.⟧ nsdiffs() usa por defecto test = "seas" (fuerza…
+  [delete] …usa por defecto test = "seas" (fuerza estacional de la descomposición STL) ⟦−desde forecast 8.x. Las versiones anteriores usaban OCSB,⟧ ⟦+⟧ y todavía se puede pedir con test =…
+  [replace] …la descomposición STL) desde forecast 8.x. Las versiones anteriores usaban OCSB, y ⟦−todavía se puede pedir con⟧ ⟦+propone una diferencia estacional si esa fuerza pasa de $0.64$;⟧ test = "ocsb". No dan lo mismo: sobre…
+  [replace] …Las versiones anteriores usaban OCSB, y todavía se puede pedir con test ⟦−= "ocsb".⟧ ⟦+admite también "ocsb", "ch" y "hegy".⟧ No dan lo mismo: sobre $\log(\text{AirPassengers})$ y sobre…
+######## MÓDULO 4
+  [delete] …no hay teoría nueva que aprender. Los rezagos estacionales se leen con ⟦−exactamente⟧ ⟦+⟧ la misma tabla del Capítulo 3, aplicada a…
+  [replace] …en $m \pm 1$, $m \pm 2$… que no piden parámetros propios. ⟦−Es el⟧ ⟦+Contarlas como parámetros propios es un⟧ error de conteo más frecuente al identificar un…
+  [delete] …\pm 2$… que no piden parámetros propios. Es el error de conteo ⟦−más frecuente⟧ ⟦+⟧ al identificar un SARIMA. Proceso teórico $\rho_1$ $\rho_{11}$…
+  [replace] …para calcular, no. Sobre un correlograma estimado —con su banda de $\pm ⟦−1.96/\sqrt{n}$—⟧ ⟦+1.96/\sqrt{n}$ —⟧ la distinción entre $0.42298$ y $0.42180$ es invisible,…
+######## MÓDULO 5
+  [insert] …airline $$(1-B)(1-B^{12})\, y_t = (1 + \theta B)(1 + \Theta B^{12})\, \varepsilon_t$$ ⟦−⟧ ⟦+Este modelo se popularizó en el libro de⟧ Box y Jenkins lo llamaron así porque lo…
+  [replace] …= (1 + \theta B)(1 + \Theta B^{12})\, \varepsilon_t$$ Box y Jenkins ⟦−lo llamaron así porque lo ajustaron precisamente⟧ ⟦+al verse que describía los logaritmos de una serie mensual de pasajeros de aerolíneas, y llegó⟧ a $\log(\text{AirPassengers})$. Dos parámetros para una serie con…
+  [replace] …\varepsilon_t$$ Box y Jenkins lo llamaron así porque lo ajustaron precisamente a ⟦−$\log(\text{AirPassengers})$.⟧ ⟦+conocerse como modelo airline.⟧ Dos parámetros para una serie con tendencia creciente…
+  [delete] …con tendencia creciente y estacionalidad anual que se ensancha con el nivel. ⟦−Es, con diferencia, el SARIMA más usado del mundo.⟧ ⟦+⟧ Por qué aparece en todas partes No es…
+  [delete] …usado del mundo. Por qué aparece en todas partes No es tradición: ⟦−es que⟧ ⟦+⟧ la combinación describe una situación muy común. La…
+  [replace] …Por qué aparece en todas partes No es tradición: es que la ⟦−combinación describe una situación muy común.⟧ ⟦+autocorrelación del MA regular multiplicado por el MA estacional parece darse con frecuencia en la práctica, quizá tras diferenciar.⟧ La diferencia doble $\nabla\nabla_{12}$ deja estacionaria a casi…
+  [replace] …la combinación describe una situación muy común. La diferencia doble $\nabla\nabla_{12}$ deja ⟦−estacionaria a casi cualquier serie mensual con tendencia y estación,⟧ ⟦+estacionarias las dos series de la tabla,⟧ y los dos términos MA absorben lo que…
+  [replace] …y estación, y los dos términos MA absorben lo que queda con ⟦−el mínimo de⟧ ⟦+muy pocos⟧ parámetros. En este capítulo aparece dos veces, en…
+  [replace] …ni siquiera necesita logaritmo. Ese es el argumento para conocerlo de memoria: ⟦−es el punto de partida razonable de casi⟧ ⟦+dos series no prueban que sirva para⟧ cualquier serie mensual. Ver el desarrollo paso a…
+  [replace] …de memoria: es el punto de partida razonable de casi cualquier serie ⟦−mensual.⟧ ⟦+mensual, pero sí que es un candidato razonable con el que empezar.⟧ Ver el desarrollo paso a paso El lado…
+  [replace] …del rezago $13$ vale $\theta\Theta = +0.2238$ y no se estima. Para ⟦−pronosticar⟧ ⟦+el error de pronóstico⟧ hace falta la forma $\psi$: escribir $y_t$ como…
+  [replace] …raíces unitarias, el airline acumula incertidumbre más despacio que una sola caminata: ⟦−los dos términos MA, ambos negativos, amortiguan⟧ ⟦+el término MA regular, negativo, amortigua⟧ la integración. Más allá ya no es así,…
+  [replace] …que una sola caminata: los dos términos MA, ambos negativos, amortiguan la ⟦−integración.⟧ ⟦+integración (el estacional no interviene en el primer año).⟧ Más allá ya no es así, como se…
+  [insert] …parte estacional —escalones en vez de una curva suave— y su lectura: ⟦−⟧ ⟦+dentro de cada año⟧ el error de pronosticar el próximo julio se…
+  [replace] …—escalones en vez de una curva suave— y su lectura: el error ⟦−de pronosticar⟧ ⟦+se acumula a ritmo constante y, al cruzar⟧ el próximo julio se parece más al de…
+  [replace] …de una curva suave— y su lectura: el error de pronosticar el ⟦−próximo julio se parece más al de pronosticar el julio siguiente que al de pronosticar el mes que viene.⟧ ⟦+rezago estacional, da un salto.⟧ Que el airline sea el punto de partida…
+  [insert] …que al de pronosticar el mes que viene. Que el airline sea ⟦−⟧ ⟦+un candidato razonable con⟧ el punto de partida no lo hace el…
+  [replace] …al de pronosticar el mes que viene. Que el airline sea el ⟦−punto de partida⟧ ⟦+que empezar⟧ no lo hace el mejor modelo de cada…
+######## MÓDULO 6
+  [delete] …caer en la comparación inválida, y diagnosticar mirando donde hay que mirar: ⟦−al menos⟧ ⟦+⟧ $2m$ rezagos. La estimación no cambia: máxima verosimilitud…
+  [replace] …la verosimilitud se evalúa sobre $143$ observaciones y con $D=1$ sobre $131$. ⟦−Doce⟧ ⟦+Otros datos, y doce⟧ observaciones de diferencia mueven el AICc mucho más…
+  [replace] …se evalúa sobre $143$ observaciones y con $D=1$ sobre $131$. Doce observaciones ⟦−de diferencia⟧ ⟦+menos,⟧ mueven el AICc mucho más que cualquier parámetro.…
+  [replace] …sobre $131$. Doce observaciones de diferencia mueven el AICc mucho más que ⟦−cualquier⟧ ⟦+lo que penaliza un⟧ parámetro. La rejilla de abajo fija $d=1$ y…
+  [delete] …solo así la columna del AICc significa algo. Hábito 2: Ljung–Box con ⟦−al menos⟧ ⟦+⟧ $2m$ rezagos. Con $10$ o $20$ rezagos, una…
+  [delete] …significa algo. Hábito 2: Ljung–Box con al menos $2m$ rezagos. Con $10$ ⟦−o $20$⟧ ⟦+⟧ rezagos, una autocorrelación residual grande en el $12$…
+  [replace] …una autocorrelación residual grande en el $12$ y otra en el $24$ ⟦−apenas pesan⟧ ⟦+ni siquiera entran⟧ en el estadístico. La convención para series estacionales…
+  [replace] …en el $12$ y otra en el $24$ apenas pesan en el ⟦−estadístico. La convención para⟧ ⟦+estadístico; con $20$ entra la del $12$ y no la del $24$. Para⟧ series estacionales es $h = 2m$ ($24$ para…
+  [replace] …el $24$ apenas pesan en el estadístico. La convención para series estacionales ⟦−es⟧ ⟦+se sugiere⟧ $h = 2m$ ($24$ para datos mensuales), y…
+  [insert] …convención para series estacionales es $h = 2m$ ($24$ para datos mensuales), ⟦−⟧ ⟦+con un tope en $T/5$,⟧ y conviene mirar además el correlograma barra por…
+  [replace] …busca qué modelos quedan a menos de $2$ puntos de AICc del ⟦−mejor:⟧ ⟦+mejor —umbral que este curso toma por convención—:⟧ ¿alguno mejora el diagnóstico? ACF de los residuales…
+  [insert] …el AICc. Los cuatro primeros están dentro de $1.7$ puntos de AICc, ⟦−⟧ ⟦+por debajo de ese umbral,⟧ así que la evidencia no separa mucho; lo…
+  [replace] …varios optimizadores. Es otra verosimilitud. Con simple_differencing=True las dos salidas vuelven a ⟦−coincidir hasta el cuarto⟧ ⟦+coincidir, con diferencias inferiores a una unidad de la cuarta cifra⟧ decimal. Con el modelo elegido y diagnosticado, falta…
+######## MÓDULO 7
+  [replace] …de $\log(y_t)$ no—. El logaritmo convierte una estacionalidad multiplicativa en una aditiva, ⟦−que es⟧ ⟦+y transformar los datos para estabilizar⟧ la que un SARIMA sabe modelar. Etapas 2…
+  [replace] …El logaritmo convierte una estacionalidad multiplicativa en una aditiva, que es la ⟦−que⟧ ⟦+varianza es, cuando hace falta, uno de los primeros pasos para ajustar⟧ un SARIMA sabe modelar. Etapas 2 y 3…
+  [replace] …convierte una estacionalidad multiplicativa en una aditiva, que es la que un ⟦−SARIMA sabe modelar.⟧ ⟦+ARIMA.⟧ Etapas 2 y 3 · $D$ y luego…
+  [replace] …las $131$ observaciones que quedan después de diferenciar, no con las $144$ ⟦−originales—.⟧ ⟦+originales —.⟧ Un pico negativo aislado en el rezago $1$…
+  [delete] …que el Módulo 2 dejó anunciada y que el Módulo 4 llamó ⟦−el⟧ ⟦+⟧ error de conteo más frecuente: los satélites. Si…
+  [replace] …2 dejó anunciada y que el Módulo 4 llamó el error de ⟦−conteo más frecuente:⟧ ⟦+conteo:⟧ los satélites. Si la parte regular y la…
+  [insert] …Ljung–Box($24$) $p = 0.2330$ No rechaza Ljung–Box($36$) $p = 0.2969$ No rechaza ⟦−⟧ ⟦+(con $36 > T/5$, solo como complemento)⟧ Shapiro–Wilk $p = 0.1674$ Normalidad razonable $\hat\rho_{12}$, $\hat\rho_{24}$…
+  [replace] …en $1$ y en $12$, y nada en el $13$— no produce ⟦−esos satélites,⟧ ⟦+el satélite del $13$,⟧ y son dos parámetros los que están explicando…
+  [replace] …lo que el Módulo 6 descarta; lo que decide es el diagnóstico. ⟦−Rara vez⟧ ⟦+Aquí⟧ menos parámetros compran tanto; la razón es que…
+  [replace] …descarta; lo que decide es el diagnóstico. Rara vez menos parámetros compran ⟦−tanto;⟧ ⟦+mucho;⟧ la razón es que la estructura que faltaba…

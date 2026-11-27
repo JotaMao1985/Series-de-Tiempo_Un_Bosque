@@ -1,0 +1,71 @@
+R 4.6.0 forecast 9.0.2 
+
+== 1. Raíces de 1 - B^12 y de (1-B)^12 (c5-m3-02, -03, -04) ==
+modulos de las 12 raíces de 1-B^12: 1 1 1 1 1 1 1 1 1 1 1 1 
+raíces distintas (a 1e-8): 12 
+(1-B)^12 = coeficientes binomiales con signo: TRUE 
+(1-B)^12 se anula en B=1 (valor): 0  y 1-B^12 también: 0 
+(1-B)(1+B+...+B^11) = 1 0 0 0 0 0 0 0 0 0 0 0 -1 
+coincide con 1 - B^12: TRUE 
+derivada de 1-B^12 en B=1: -12 (coef. j*a_j sumados; ver abajo)
+derivada exacta -12 B^11 en B=1: -12 
+p(1+h) vs h^12 con h=0.5: 0.0002441406 0.0002441406 
+argumentos (en vueltas de 2pi/12) de las 12 raíces: 0 1 2 3 4 5 6 7 8 9 10 11 
+
+== 2. ∇_12 anula un patrón determinista de periodo 12 y deja una constante con tendencia lineal ==
+diff(y, 12) únicos: 12 
+diff(patrón puro, 12) únicos: 0 
+
+== 3. Cocientes de varianza de la tabla de las cuatro combinaciones (c5-m3-12) ==
+     v00      v10      v01      v11 
+0.194884 0.011354 0.003800 0.002102 
+var(y)/var(∇y) = 17.16  var(y)/var(∇12 y) = 51.28 
+r1 y r12 de ∇y: 0.1998 0.8414  | de ∇12 y: r1 = 0.7137 
+2(1-r1) para la serie sin diferenciar vs cociente medido var(∇y)/var(y): 0.0926 vs 0.0583 (la cuenta es para series estacionarias)
+
+== 4. ndiffs / nsdiffs (c5-m3-13, -21, -23) ==
+USAccDeaths: ndiffs(crudo) = 0  nsdiffs = 1  ndiffs(diff(uad, lag = 12)) = 1 
+log(AirPassengers): nsdiffs seas = 1  ocsb = 0 
+USAccDeaths:        nsdiffs seas = 1  ocsb = 0 
+args por defecto de nsdiffs (test, max.D):
+$test
+c("seas", "ocsb", "hegy", "ch")
+
+$max.D
+[1] 1
+
+fuerza estacional (seas.heuristic) de log(AirPassengers) y USAccDeaths: 0.9645 0.9448 (umbral 0.64)
+seas.heuristic usa mstl: TRUE 
+ggseasonplot existe: TRUE  BoxCox.lambda method por defecto: guerrero 
+
+== 5. diff(x, differences = 0) (c5-m3-18) ==
+[1] "bad value for 'lag' or 'differences'"
+
+== 6. Sobrediferenciación estacional (c5-m3-15, -16) ==
+D=0  Theta=+0.7397 e.e.=0.0610  (Theta+1)/ee=28.53  |Theta|^(1/12)=0.9752
+D=1  Theta=-0.5569 e.e.=0.0731  (Theta+1)/ee= 6.06  |Theta|^(1/12)=0.9524
+D=2  Theta=-0.9973 e.e.=0.0830  (Theta+1)/ee= 0.03  |Theta|^(1/12)=0.9998
+módulo de las raíces de 1+Θ B^12 con Θ=-0.5569: 1.05  inverso: 0.9524 
+
+== 7. log(lynx): reducción de la varianza al diferenciar (c5-m3-17) ==
+var(log lynx) = 1.653  var(diff) = 0.687  reducción = 58.4 %
+ndiffs(log(lynx)) = 0 
+
+== 8. M4: ACF teóricas (c5-m4-03, -07, -08, -09) ==
+SAR(1)_12 Φ=0.7: rho12, rho24, rho36 = 0.7 0.49 0.343  intermedios (1:11) máx |rho| = 0 
+SMA(1)_12 Θ=-0.6: rho12 = -0.4412  rho24, rho36 = 0 0  fórmula Θ/(1+Θ²) = -0.4412 
+AR(1)xSAR(1): rho1,11,12,13,24 = 0.60162 0.42298 0.70111 0.4218 0.49078  rho1*rho12 = 0.4218029 
+airline: rho1,11,12,13,24 = -0.34595 0.14705 -0.42507 0.14705 0  rho1*rho12 = 0.14705  |rho11-rho13| = 0 
+AR(1)xSMA(1) φ=0.5 Θ=-0.7: rho1,11,12,13,24 = 0.4998 -0.2345 -0.4697 -0.2348 -1e-04 
+MA(1)xSMA(1) θ=-0.4 Θ=-0.5: |rho11 - rho13| = 0  |rho11 - rho1*rho12| = 0 
+MA(1)xSMA(1): lags no nulos: 1 11 12 13 
+MA(1)xSAR(1) θ=-0.4 Φ=0.75: |rho11-rho13| = 0  |rho23-rho25| = 0 
+fórmula con θ chapter=-0.4: -(-θ)/(1+θ²)... rho1 = -0.3448  =  0.3448 
+
+== 9. Banda ±1.96/√n con n = 144 y 143 ==
+0.1633 0.1639  (±2/√n: 0.1667 )
+diferencia ρ11 − ρ13 en el AR×SAR frente a la banda (n=144): 0.00118 frente a 0.1633 
+
+== 10. Varianza exacta frente a factorizada, AR(1) x SAR(1), phi = 0.9, Phi = 0.7 (cifra del 33 %, c5-m4-51) ==
+exacta = 15.406  factorizada = 10.320  error relativo = -33.0 %
+rho11, rho13, rho1*rho12 con 7 decimales (c5-m4-50): 0.4229835 0.4218011 0.4218029 

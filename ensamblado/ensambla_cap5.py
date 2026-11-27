@@ -81,69 +81,15 @@ def entre(texto, inicio, fin, etiqueta):
 html = lee(CAP4)
 
 # ---------------------------------------------------------------------------
-# 0. Lo que la ronda de fuentes (R4) del capítulo 4 dejó en el armazón
+# 0. Las fuentes del capítulo
 # ---------------------------------------------------------------------------
-# Desde el 2026-11-22 el capítulo 4 lleva sus fuentes contrastadas, como el 2
-# (desde el 17) y el 3 (desde el 21): hereda del armazón el CSS de las citas
-# (`.cita`, `.fuentes-modulo`, `.lista-fuentes`) y un pie que escribe
-# `precalculo/genera_referencias.py` entre los marcadores PIE-REFERENCIAS. El
-# capítulo 5 —y con él el 6, que parte de este— todavía no ha pasado su ronda
-# de fuentes: no tiene ninguna cita ni registro de contraste, y no debe heredar
-# ni la hoja de estilo ni el pie generado. Aquí se retira el CSS y se devuelve
-# al pie la lista tecleada que tenía, de modo que los capítulos 5 y 6
-# ensamblados no cambian ni un byte. (Las marcas, las citas y las listas de
-# fuentes del capítulo 4 viven en sus plantillas de módulo, que la sección 2
-# sustituye enteras: no llegan aquí; al final se comprueba.)
-#
-# Esta sección estuvo hasta el 2026-11-21 en `ensambla_cap3.py` (su «1b») y
-# hasta el 2026-11-22 en `ensambla_cap4.py` (su sección 0), con el mismo texto
-# del pie. CUANDO EL CAPÍTULO 5 HAGA SU RONDA DE FUENTES, esta sección se
-# borra —entonces sí debe llevar el CSS, y su pie lo escribirá el generador
-# sobre los marcadores— y la protección baja a `ensambla_cap6.py`.
-PIE_TECLEADO_CAP5 = """\
-      <ul class="space-y-3 text-white/90 text-sm">
-        <li class="flex items-start gap-2">
-          <i class="fas fa-bookmark text-secondary mt-1" aria-hidden="true"></i>
-          <span>Hyndman, R.J., &amp; Athanasopoulos, G. (2021). <em class="text-gold">Forecasting: Principles and
-              Practice</em> (3rd ed.). OTexts. Acceso abierto: <a href="https://otexts.com/fpp3/"
-              class="underline text-gold" target="_blank" rel="noopener">otexts.com/fpp3</a>.</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <i class="fas fa-bookmark text-secondary mt-1" aria-hidden="true"></i>
-          <span>Shumway, R.H., &amp; Stoffer, D.S. (2017). <em class="text-gold">Time Series Analysis and Its
-              Applications: With R Examples</em> (4th ed.). Springer.</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <i class="fas fa-bookmark text-secondary mt-1" aria-hidden="true"></i>
-          <span>Box, G.E.P., Jenkins, G.M., Reinsel, G.C., &amp; Ljung, G.M. (2015). <em class="text-gold">Time Series
-              Analysis: Forecasting and Control</em> (5th ed.). John Wiley &amp; Sons.</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <i class="fas fa-bookmark text-secondary mt-1" aria-hidden="true"></i>
-          <span>Brockwell, P.J., &amp; Davis, R.A. (2016). <em class="text-gold">Introduction to Time Series and
-              Forecasting</em> (3rd ed.). Springer.</span>
-        </li>
-      </ul>
-"""
-
-_css_ini = ("    /* ------------------------------------------------------------------\n"
-            "       Cita con fuente")
-_css_fin = "    /* SVG Styles */"
-_pie_ini = "      <!--PIE-REFERENCIAS:inicio-->\n"
-_pie_fin = "      <!--PIE-REFERENCIAS:fin-->\n"
-for _m in (_css_ini, _css_fin, _pie_ini, _pie_fin):
-    if html.count(_m) != 1:
-        raise SystemExit(f"ABORTA [armazón de citas del capítulo 4]: el marcador {_m.strip()[:60]!r} "
-                         f"aparece {html.count(_m)} veces, se esperaba 1. Si el capítulo 4 ya no "
-                         "lleva el CSS de las citas o no genera su pie, la sección 0 de este script sobra.")
-_i, _j = html.index(_css_ini), html.index(_css_fin)
-if _j <= _i:
-    raise SystemExit("ABORTA [CSS de las citas]: los marcadores están en orden inverso")
-html = html[:_i] + html[_j:]
-_i, _j = html.index(_pie_ini), html.index(_pie_fin) + len(_pie_fin)
-if _j <= _i:
-    raise SystemExit("ABORTA [pie de referencias]: los marcadores están en orden inverso")
-html = html[:_i] + PIE_TECLEADO_CAP5 + html[_j:]
+# Desde la ronda R4 del capítulo 5 (2026-11-24) este capítulo lleva sus
+# fuentes contrastadas, como el 2, el 3 y el 4: hereda del armazón el CSS de las
+# citas (`.cita`, `.fuentes-modulo`, `.lista-fuentes`) y el pie entre los
+# marcadores PIE-REFERENCIAS, y `genera_referencias.genera()` corre al final
+# (sección 9b). Hasta esa ronda aquí se retiraban el CSS y el pie generado
+# heredados del 4; esa protección bajó a `ensambla_cap6.py`, porque el 6 todavía
+# no ha pasado su ronda de fuentes.
 
 # ---------------------------------------------------------------------------
 # 1. Metadatos de la cabecera
@@ -305,7 +251,8 @@ ETAPAS_CICLO = [
         "resumen": "Primero la estacional",
         "campos": [
             ("Qué haces", "<p>Decides cuántas diferencias <strong>estacionales</strong> hacen "
-                          "falta. Casi siempre $D \\in \\{0, 1\\}$; $D = 2$ es rarísimo.</p>"),
+                          "falta. Casi siempre $D \\in \\{0, 1\\}$: <code>nsdiffs()</code> no propone "
+                          "más de una por defecto (<code>max.D = 1</code>).</p>"),
             ("Con qué", "<p><code>nsdiffs()</code> —comprobando qué prueba usa— y la ACF en "
                         "$m, 2m, 3m$: si decae despacio, falta $\\nabla_m$.</p>"),
         ],
@@ -321,15 +268,14 @@ ETAPAS_CICLO = [
         "resumen": "Sobre la serie ya sin estación",
         "campos": [
             ("Qué haces", "<p>Decides las diferencias regulares <strong>sobre la serie a la que "
-                          "ya has aplicado $\\nabla_m^D$</strong>. Este es el paso que más se "
-                          "hace en el orden equivocado.</p>"),
+                          "ya has aplicado $\\nabla_m^D$</strong>, no sobre la serie cruda.</p>"),
             ("Con qué", "<p><code>ndiffs(diff(y, lag = m))</code>, KPSS o ADF sobre la serie ya "
                         "diferenciada estacionalmente, y su ACF: si $\\hat\\rho_1$ sigue alto y "
                         "decae despacio, falta $\\nabla$.</p>"),
         ],
         "vuelta": "<p>Si $\\hat\\theta$ sale pegado a $-1$, puede sobrar la diferencia regular. La "
-                  "varianza de las cuatro combinaciones no sirve de señal: repite lo que dice "
-                  "la ACF.</p>",
+                  "varianza de las cuatro combinaciones no sirve de señal: describe lo que hace "
+                  "cada operador, no decide.</p>",
     },
     {
         "clave": "identificar",
@@ -356,9 +302,9 @@ ETAPAS_CICLO = [
                           "rejilla de candidatos —los modelos vecinos que se ajustan para "
                           "compararlos; el Módulo 6 la recorre— solo se ordena por AICc si "
                           "<strong>todos comparten $d$ y $D$</strong>.</p>"),
-            ("Con qué", "<p><code>Arima()</code> o <code>auto.arima()</code>; Ljung–Box con al "
-                        "menos $2m$ rezagos, el correlograma barra por barra en $m$ y $2m$, y "
-                        "los módulos de las raíces.</p>"),
+            ("Con qué", "<p><code>Arima()</code> o <code>auto.arima()</code>; Ljung–Box con "
+                        "$2m$ rezagos —sin pasar de $T/5$—, el correlograma barra por barra en $m$ "
+                        "y $2m$, y los módulos de las raíces.</p>"),
         ],
         "vuelta": "<p>Cualquier fallo aquí te devuelve a la etapa que lo causó: varianza "
                   "creciente a la 1, $\\hat\\Theta$ o $\\hat\\theta$ pegados a $-1$ a la 2 o "
@@ -435,7 +381,8 @@ course_nuevo = """    const courseData = {
         // tiempo de resolverlos ni de ejecutar el código, los desarrollos plegados
         // (unos 4 min entre M2, M3 y M5), la autoevaluación del Módulo 11 (unos 17 min
         // de lectura) ni, en el Módulo 12, nada de lo escrito: sus 50 min son el reloj
-        // del ensayo. Medida: diagnostico/cap5/comprobaciones/r3_minutos.py (2026-11-24, de nuevo tras las correcciones del verificador).
+        // del ensayo. Medida: diagnostico/cap5/comprobaciones/r3_minutos.py (2026-11-24, de nuevo tras las correcciones del verificador;
+        // en la R4 las citas subieron el M11 a 31 min, y los demás siguen a menos de 3 min).
         { id: 1, title: "La firma de la estacionalidad", shortTitle: "Firma estacional", duration: "9 min" },
         { id: 2, title: "Notación SARIMA y polinomio multiplicativo", shortTitle: "Notación", duration: "21 min" },
         { id: 3, title: "Diferenciación estacional", shortTitle: "Diferenciar", duration: "21 min" },
@@ -446,7 +393,7 @@ course_nuevo = """    const courseData = {
         { id: 8, title: "Segundo caso y contraejemplo", shortTitle: "Contraejemplo", duration: "9 min" },
         { id: 9, title: "Regresores de calendario y SARIMAX", shortTitle: "Calendario", duration: "10 min" },
         { id: 10, title: "Cuando m es grande: Fourier y STL", shortTitle: "Fourier y STL", duration: "10 min" },
-        { id: 11, title: "Panorama comparativo y cierre", shortTitle: "Cierre", duration: "28 min" },
+        { id: 11, title: "Panorama comparativo y cierre", shortTitle: "Cierre", duration: "31 min" },
         { id: 12, title: "Simulacro del quiz", shortTitle: "Simulacro", duration: "50 min" }
       ]
     };"""
@@ -488,11 +435,10 @@ html = (html[:i] + lee(FUENTES / "chapter.js").rstrip("\n") + "\n\n"
 # 7. Comprobaciones finales
 # ---------------------------------------------------------------------------
 fallos = []
-# Nada de la ronda de fuentes del capítulo 4 puede llegar aquí (sección 0).
-for _resto in ('data-afirma=', '<cite class="cita"', 'class="fuentes-modulo"', "REFERENCIAS-CAPITULO",
-               "PIE-REFERENCIAS", "    .cita {"):
-    if _resto in html:
-        fallos.append(f"fuentes: el capítulo 5 hereda {_resto!r} del capítulo 4 (sección 0)")
+# Las marcas del capítulo 4 viven en sus plantillas de módulo, que la sección 3
+# sustituye enteras: ninguna puede llegar aquí.
+if 'data-afirma="c4-' in html:
+    fallos.append("fuentes: quedan marcas del capítulo 4")
 
 SIMULADORES = [
     "mapa-firma", "receta-mes", "constructor-polinomio", "tienda-cuadricula",
@@ -640,6 +586,33 @@ for k in (1, 2, 3):
 # No deben quedar marcadores de plantilla sin expandir
 for marca in re.findall(r"<!--(?:MAPA|CICLO):[^>]*-->", html):
     fallos.append(f"marcador sin expandir: {marca}")
+
+# ---------------------------------------------------------------------------
+# 9b. Citas, listas de fuentes y pie: los escribe el generador
+# ---------------------------------------------------------------------------
+# Las marcas `data-afirma` y los `<cite class="cita">` llegan en las plantillas
+# de `cap5/`; el texto visible de cada cita, la lista de cada módulo, la del
+# capítulo y el pie los escribe `precalculo/genera_referencias.py` desde
+# `bibliografia/referencias.json`. Se pasa aquí, al final, para que lo
+# ensamblado y lo regenerado no puedan divergir (como la sección 9b de
+# `ensambla_cap4.py`). Es idempotente.
+sys.path.insert(0, str(RAIZ / "precalculo"))
+import genera_referencias                                               # noqa: E402
+
+try:
+    html = genera_referencias.genera(html, *genera_referencias.carga_biblioteca())
+except genera_referencias.ErrorDeCita as e:
+    raise SystemExit(f"ABORTA [citas]: {e}")
+for pieza in ('data-afirma="c5-', '<cite class="cita"', '<aside class="fuentes-modulo"',
+              "<!--REFERENCIAS-CAPITULO:inicio-->", "<!--PIE-REFERENCIAS:inicio-->", '<li id="pie-',
+              'id="ref-m', "    .cita {"):
+    if html.count(pieza) < 1:
+        fallos.append(f"fuentes: falta {pieza!r}")
+if html.count("<!--REFERENCIAS-CAPITULO:inicio-->") != 1:
+    fallos.append("fuentes: la lista del capítulo aparece "
+                  f"{html.count('<!--REFERENCIAS-CAPITULO:inicio-->')} veces, se esperaba 1")
+if re.search(r'<cite class="cita"[^>]*></cite>', html):
+    fallos.append("fuentes: queda alguna cita vacía tras pasar el generador")
 
 if fallos:
     raise SystemExit("ABORTA:\n  - " + "\n  - ".join(fallos))

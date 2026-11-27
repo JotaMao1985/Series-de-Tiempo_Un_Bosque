@@ -1,0 +1,104 @@
+R: R version 4.6.0 (2026-04-24)  · forecast 9.0.2 
+
+== 1. USAccDeaths: longitud, ndiffs, nsdiffs
+n = 72  inicio 1973 1  fin 1978 12 
+ndiffs crudo: 0  tras diff 12: 1 
+nsdiffs seas: 1  ocsb: 0 
+
+== 2. Tabla de orden_pruebas (M8): ndiffs crudo, ndiffs tras D, nsdiffs seas, nsdiffs ocsb
+      [,1] [,2] [,3] [,4]
+logAP    1    1    1    0
+USAcc    0    1    1    0
+co2      1    1    1    1
+TRM      1    1    0    0
+
+== 3. Mecanismo de c5-m8-02: la prueba (KPSS de ndiffs) sobre USAccDeaths sin estacionalidad
+KPSS crudo           : 0.198 0.463   ndiffs = 0 
+KPSS tras diff 12    : 1.0225 0.463   ndiffs = 1 
+KPSS sin medias mens.: 0.7984 0.463   ndiffs = 1 
+KPSS ajust. por STL  : 0.8173 0.463   ndiffs = 1 
+sd de la serie cruda: 957.8 · sd del componente estacional (STL): 856 · sd de la serie ajustada: 473 
+Var(crudo)= 917290  Var(ajust.)= 223776  Var(estac.)= 732699 
+
+== 4. ¿La amplitud estacional de USAccDeaths crece con el nivel? (c5-m8-01, «no necesita logaritmo»)
+media anual : 9652 8718 8589 8395 8577 8802 
+rango anual : 3211 3139 2787 2617 3668 3592 
+correlación media-rango, USAccDeaths: 0.248 
+correlación media-rango, AirPassengers: 0.991 
+correlación media-rango, log(AirPassengers): 0.787 
+
+== 5. auto.arima exhaustivo sobre USAccDeaths (M8) y Ljung–Box(24)
+Series: uad 
+ARIMA(0,1,1)(0,1,1)[12] 
+
+Coefficients:
+          ma1     sma1
+      -0.4303  -0.5528
+s.e.   0.1228   0.1784
+
+sigma^2 = 102860:  log likelihood = -425.44
+AIC=856.88   AICc=857.32   BIC=863.11
+coef: -0.4303 -0.5528  ee: 0.1228 0.1784  AICc: 857.32 
+Ljung-Box(24, fitdf=2) p: 0.2477 
+airline sobre log(AirPassengers): coef -0.4018 -0.5569  ee 0.0896 0.0731  n = 144 
+cociente de errores estándar (USAcc / AP): 1.37 2.44 
+
+== 6. TRM: las cuatro comprobaciones (M8)
+n = 138  inicio 2015 1  fin 2026 6 
+nsdiffs seas, ocsb: 0 0 
+r12, r24, r36, banda: -0.0025 -0.0672 0.0714 0.1675 
+Phi: 0.0013  ee: 0.0899  t: 0.0146 
+AICc forzado, simple: 1708.001 1705.941  diferencia: 2.06 
+auto.arima(trm): ARIMA(0,1,0) 
+observaciones efectivas: forzado (d=1, D=0) y simple (d=1, D=0):  137 en ambos (nobs del ajuste: 137 137 )
+anchura IC95 a h=12, forzado y simple: 1655.58 1649.53 
+anchura IC95 a h=12 con D=1 impuesta: 2325.37 
+sigma2 simple, forzado, con D=1: 14756.4 14864.9 29325.7 
+
+== 7. M9: ajustes del airline con regresores de calendario
+rango de días: 28 31 
+diferencia de duración 31/28 - 1 (%): 10.7 
+ [1] "1949-04-17" "1950-04-09" "1951-03-25" "1952-04-13" "1953-04-05"
+ [6] "1954-04-18" "1955-04-10" "1956-04-01" "1957-04-21" "1958-04-06"
+[11] "1959-03-29" "1960-04-17"
+Pascua en marzo: 2  en abril: 10 
+meses marcados: 12 
+AICc: -483.2101 -486.538 -490.7221 
+BIC : -474.7735 -475.3547 -476.8261 
+            coef     ee       t
+ma1      -0.3337 0.0983 -3.3957
+sma1     -0.5206 0.0746 -6.9752
+log_dias  1.0840 0.4462  2.4291
+pascua    0.0290 0.0111  2.6026
+contraste beta=1: t = 0.1882 
+IC95 de beta(log_dias): [ 0.209 1.959 ]
+beta Pascua: exp(b)-1 (%): 2.94 
+diferencia de AICc (sin menos dias_pascua): 7.512 
+
+== 8. «Regresar la serie diferenciada sobre los regresores diferenciados»: ¿lo hace Arima()?
+Arima sobre niveles con d=D=1 : -0.3337 -0.5206 1.084 0.029 
+Arima sobre datos diferenciados: -0.3337 -0.5206 1.0845 0.029 
+diferencia máxima entre coeficientes: 0.00054 
+ee (niveles): 0.0983 0.0746 0.4462 0.0111  ee (diferenciados): 0.0983 0.0746 0.4462 0.0111 
+log-verosimilitud (niveles, diferenciados): 250.601 250.6 
+
+== 9. Fuera de muestra (M9): RMSE del airline y del airline con calendario
+RMSE airline, calendario: 43.18 45.48 
+observaciones de entrenamiento: 120  observaciones efectivas tras d=D=1: 107 
+n total efectivas (144-13): 131 
+
+== 10. Días laborables (lunes a viernes) de los meses de 31 días, 2015-2026
+    laborables
+dias 20 21 22 23
+  28  9  0  0  0
+  29  1  2  0  0
+  30  6 14 28  0
+  31  0 24 25 35
+
+== 11. Sobre «seasonal ... mismo mes cada año»: ¿febrero bisiesto identifica beta de los días?
+meses de 29 días en 1949-1960: 3  (febreros de 1952, 1956, 1960)
+
+== 12. Fila del modelo con solo log(días) en la tabla del M9
+coef log_dias: 1.1157  t: 2.39 
+BIC sin regresores, dias, dias+pascua: -474.77 -475.35 -476.83 
+AICc sin regresores, dias, dias+pascua: -483.21 -486.54 -490.72 
