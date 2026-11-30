@@ -14,7 +14,7 @@ la prosa, con sus fuentes contrastadas y con práctica en cada módulo. Es la qu
 [[PLAN_Mejora_Cap1]] a [[PLAN_Mejora_Cap4]]: cinco rondas, un redactor por ronda, verificadores
 independientes sobre el diff y la sesión maestra volviendo a medir en R.
 
-**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24; R4 hecha el 2026-11-26**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
+**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24; R4 publicada el 2026-11-30**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
 4 y 6 de §7. El diagnóstico es del mismo día; las rondas se registrarán en §4.
 
 ## 1. El hueco — diagnóstico del 2026-11-23
@@ -258,8 +258,9 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Verificaciones:** bloques 1536/1536, `verifica_todo` 11 en verde, Tailwind sin cambios, deck 775/775, cap. 6
     idéntico.
 
-- **R4 (fuentes) — hecha el 2026-11-26, sin publicar, con los textos en disco** (Javier: «Sí, con lo que hay»).
-  Redactor: `diagnostico/cap5/R4_cambios.md`. Dos verificadores independientes: `R4_verificacion_A.md` (M1–M7) y
+- **R4 (fuentes) — hecha el 2026-11-26 y PUBLICADA el 2026-11-30 (`main` `1195a2e` · gh-pages `0b347e6`), con
+  los textos en disco** (Javier: «Sí, con lo que hay»). Portada, caps. 1–6, guía y deck
+  en vivo, idénticos al commit; `_local/` del cap. 5 copiado a la copia principal. Redactor: `diagnostico/cap5/R4_cambios.md`. Dos verificadores independientes: `R4_verificacion_A.md` (M1–M7) y
   `R4_verificacion_B.md` (M8–M11 y armazón). Deck alineado: `R4_deck.md`.
   - **Registro:** 240 afirmaciones en `bibliografia/contraste/cap5.yml`, **240 firmadas**: 91 respaldadas, 68 con
     matiz, 79 propias y 2 pendientes (la procedencia de la TRM y Shumway 4.ª). 185 citas visibles; 327 literales,
