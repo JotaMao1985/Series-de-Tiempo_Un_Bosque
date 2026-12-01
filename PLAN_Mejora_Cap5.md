@@ -3,7 +3,7 @@ tipo: plan
 curso: "[[20948 Series de Tiempo]]"
 capitulo: "[[20948-05 Modelos SARIMA]]"
 fecha: 2026-11-23
-estado: APROBADO (2026-11-23) — D1–D11 y las recomendaciones de §7.1–§7.4 y §7.6
+estado: CERRADO (2026-12-01) — R1–R5 publicadas · main 60159db · gh-pages 0c1428f
 ---
 
 # Plan — Mejora del capítulo 5 · Modelos SARIMA (Fase 5)
@@ -14,8 +14,9 @@ la prosa, con sus fuentes contrastadas y con práctica en cada módulo. Es la qu
 [[PLAN_Mejora_Cap1]] a [[PLAN_Mejora_Cap4]]: cinco rondas, un redactor por ronda, verificadores
 independientes sobre el diff y la sesión maestra volviendo a medir en R.
 
-**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24; R4 y R5 publicadas el 2026-11-30: las cinco rondas, publicadas**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
-4 y 6 de §7. El diagnóstico es del mismo día; las rondas se registrarán en §4.
+**Estado: CERRADO por Javier el 2026-12-01.** Aprobado el 2026-11-23 (D1–D11 y las recomendaciones de las
+preguntas 1, 2, 3, 4 y 6 de §7); R1, R2 y R3 publicadas el 24 de noviembre, R4 y R5 el 30. Lo que sigue es el
+diagnóstico y el plan; las rondas se registran en §4, y lo que la Fase 5 deja fuera está en §9.
 
 ## 1. El hueco — diagnóstico del 2026-11-23
 
@@ -320,20 +321,34 @@ Cada una lleva mi recomendación; las decide Javier.
 
 ## 5. Criterios de aceptación
 
-- [ ] Los errores de §1 tienen su comprobación en R y dejan de reproducirse; el cap. 5 no contradice al 2 ni
-      al 4.
-- [ ] `verifica_bloques_cap6.py --html` sobre el capítulo 5 da 0 discrepancias (hoy 1199/1212); los bloques
-      de Python convergen y se comprueban aparte.
-- [ ] ETS, el «naïve estacional», el RMSE y el *airline* ajustado se presentan donde se usan por primera vez;
-      ninguna remisión rota; ninguna cifra de la prosa sin un bloque o un generador.
-- [ ] Los lienzos y el mapa estacional se leen a 1200, 800 y 375 px; ninguna intro ni lectura que el dibujo
-      contradiga; los `aria-label` de los correlogramas cambian con el estado.
+*Medidos al cerrar, el 2026-12-01, sobre `b52de26`.*
+
+- [x] Los errores de §1 tienen su comprobación en R y dejan de reproducirse; el cap. 5 no contradice al 2 ni
+      al 4 (R1: la varianza ya no decide $d$ ni $D$, y sobrediferenciar se lee en $\hat\Theta$ frente a $-1$, como
+      señal; la R5 lo llevó también al libro de Excel).
+- [x] `verifica_bloques_cap6.py --html` sobre el capítulo 5 da 0 discrepancias: de 1199/1212 en el diagnóstico a
+      2073/2073 al cerrar la R5. Los bloques de statsmodels ya no silencian la no convergencia (D11), y
+      `verifica_cap5_python.py` pasa todas sus comprobaciones.
+- [x] ETS, el «naïve estacional», el RMSE y el *airline* ajustado se presentan donde se usan por primera vez; las
+      cuatro remisiones rotas, arregladas (R3, revisado por su verificador); ninguna cifra de la prosa sin un bloque
+      o un generador (R1). Nadie ha releído el capítulo entero después de la R4 y la R5.
+- [x] Los lienzos y el mapa estacional se leen a 1200, 800 y 375 px; las intros y lecturas que el dibujo
+      contradecía, corregidas; los 15 `aria-label` cambian con el estado (R2). De los 42 problemas, 35 arreglados,
+      3 que cerró la R1, 1 en parte (la escala del eje de ψ) y 3 sin tocar (las figuras del simulacro).
 - [ ] `audita_citas.py --cierre` en verde para lo registrado, con las afirmaciones de prioridad alta registradas.
-- [ ] Cada módulo del M1 al M10 tiene al menos una práctica; la opción más larga no acierta más de 1 de 5;
-      ninguna retro adelanta un ejercicio; ningún ejercicio se responde leyendo un módulo.
-- [ ] La duración declarada de cada módulo dista menos de 3 min de la medida.
-- [ ] `verifica_todo.py` en verde, el capítulo 5 reproducible byte a byte y el 6 idéntico salvo lo que la
-      ronda quería; el cap. 1 y la plantilla, solo con el cambio del componente.
+      **Falla** por las 2 `pendiente` del capítulo: la procedencia de la TRM (`c5-m8-55`, sin alta en «4 Datos y
+      software») y la 4.ª de Shumway y Stoffer (`c5-m11-56`); en el sitio quedan 18, las otras 16 de los caps. 1–4.
+      De las 119 filas de alta del inventario, 90 se registraron, 7 ya no existían y 22 quedan sin marcar con un
+      motivo de sitio (ciclo, quiz, simulacro, comentarios de código); de la media, 46 siguen sin marcar. Al cerrar:
+      232 afirmaciones (la R5 retiró 8), las 232 firmadas, con 180 citas visibles.
+- [x] Cada módulo del M1 al M10 tiene al menos una práctica (diez «Para practicar»); la opción más larga acierta
+      1 de 8 preguntas (antes, 5 de 5); ninguna retro adelanta un ejercicio ni ningún ejercicio se responde leyendo
+      un módulo, tras las correcciones de los dos verificadores de la R5. Queda un menor: la P10 repite el ejemplo
+      del M10 y su pista apunta a la correcta.
+- [x] La duración declarada de cada módulo dista menos de 3 min de la medida: como mucho 0.5 min, con los paneles
+      abiertos (`r3_minutos.py`).
+- [x] `verifica_todo.py` en verde (11 verificadores), el capítulo 5 reproducible byte a byte y el 6 idéntico en
+      todas las rondas salvo el componente del mapa (R2); el cap. 1 y la plantilla, solo con ese componente.
 
 ## 6. Riesgos
 
@@ -368,7 +383,8 @@ mientras no estén esos textos, lo que dependa de ellos queda `pendiente` o se r
    obliga a regenerarlo y recalcularlo en Excel)? *Recomiendo anunciarlo y dejar el rediseño para después.*
 5. **Los textos que solo consigues tú**, con el acceso institucional: Box y Jenkins (1970 o la 5.ª ed.),
    la 4.ª de Shumway y Stoffer, Wang et al. (2006) y Ljung y Box (1978). Sin ellos, el nombre del *airline*,
-   el «caso birth» y la fuerza estacional de `nsdiffs` quedan `pendiente` o se reescriben.
+   el «caso birth» y la fuerza estacional de `nsdiffs` quedan `pendiente` o se reescriben. *Sigue abierta al
+   cerrar la fase (§9).*
 6. **La subsección de momentos del M2**, que entró por [[PLAN_Varianza_SARIMA]] con tu visto bueno. ¿La
    conecto con el M5 (los $\sigma_h$ del *airline* la usan de hecho) o la pliego? *Recomiendo conectarla.*
 
@@ -379,4 +395,46 @@ mientras no estén esos textos, lo que dependa de ellos queda `pendiente` o se r
 - Antes, sobre este capítulo: [[PLAN_Varianza_SARIMA]]
 - Capítulo: [[20948-05 Modelos SARIMA]]
 - Criterio: [[Criterio de contenido]] · [[Capa de fuentes]]
-- Bitácora: [[2026-11-23]]
+- Bitácora: [[2026-11-23]] · [[2026-11-24]] · [[2026-11-26]] · [[2026-11-30]] · [[2026-12-01]]
+
+## 9. Cierre (2026-12-01)
+
+Javier cerró la Fase 5 con las cinco rondas publicadas. De los ocho criterios de §5 se cumplen siete; el de las
+fuentes no, y queda con lo demás **fuera de esta fase**, sin plan:
+
+- **Las 2 afirmaciones `pendiente`** y la pregunta 5 de §7: dar de alta la serie de datos.gov.co en «4 Datos y
+  software» con su URL y la fecha de la copia (cierra también `c4-m10-09` y `c2-m4-14`), y el texto de la 4.ª de
+  Shumway y Stoffer (que cierra pendientes de los caps. 2 a 4). Box y Jenkins, Wang et al. (2006) y Ljung y Box
+  (1978) siguen sin texto; las frases que dependían de ellos se reescribieron para no necesitarlos.
+- **La biblioteca no creció en esta fase** (30 obras antes y después): las altas de T4.1 (OCSB, Canova–Hansen,
+  HEGY, Taylor y Letham, Holt, Winters, Brockwell y Davis, `statsmodels`) no se hicieron, porque la R4 retiró o
+  reescribió lo que las necesitaba.
+- **El inventario sin cerrar:** 22 filas de alta y 46 de media sin marcar, cada una con su motivo en
+  `bibliografia/contraste/cap5_inventario.tsv`.
+- **Una relectura completa del capítulo ya corregido** por un par que no haya visto ninguna ronda.
+- **Lo que anotaron las rondas sin resolver:**
+  - la P10 del quiz repite el ejemplo del M10, y su pista apunta a la correcta;
+  - el satélite del M2 se sigue contando dos veces (R3);
+  - la escala del eje del simulador de pesos ψ, arreglada en parte (R2);
+  - las lecturas de los simuladores `sobrediferenciacion-estacional` y `cuatro-combinaciones` (nota 7 de la R4);
+  - las dudas que el redactor de la R5 dejó a los verificadores (§9 de `R5_cambios.md`) y que no se tocaron;
+    entre ellas, el E3(c), donde fuera de muestra gana por poco el modelo que se descarta;
+  - la nota de `c5-m11-93` menciona una autoevaluación que ya no existe (no se cambió para no retirar su firma);
+  - las soluciones de los ejercicios y de los «Para practicar», solo en R.
+- **El Excel:** la verificación con Excel real (`verifica_excel_cap5.py`) no se pudo hacer; la que no abre Excel
+  pasa, y las dos celdas que cambió la R5 son texto. El rediseño para que pida decisiones (§7.4) sigue para después.
+- **Lo que no es del capítulo, sino del sistema o de otra página:**
+  - El cap. 6: su verificador de bloques da 415/434 y dice que `biasadj` «suma σ²/2»; los dos, para su R1.
+  - El motor del quiz llama «impecable» a un 11 de 11 logrado al segundo intento (igual que en los caps. 3 y 4).
+  - [fuera del repo] El simulacro del M12: la retro de la pregunta 1 con la varianza, «2m» sin el tope $T/5$ en la
+    5, N5 y N7 con tolerancias que aceptan los errores que quieren detectar, la ambigüedad de S11, «las noches» en
+    N2 y sus figuras (R2).
+  - El aviso A02 de `audita_citas.py` (10 notas que repiten un literal) viene de entradas del cap. 1.
+  - El deck se reconstruyó con la skill del 14 de noviembre (la fuente en el pie, a 12.5 px), como el del cap. 4.
+  - Una copia de `bibliografia/_local/` fuera de este equipo.
+
+En la fase, el capítulo pasó de 175 a 201 minutos declarados en M1–M11, ahora medidos con todo abierto; de 3
+ejercicios y ninguna práctica a 3 ejercicios rehechos y 10 «Para practicar»; el quiz, de 8 a 11 preguntas, una por
+módulo; de 0 a 232 afirmaciones registradas, todas firmadas, con 180 citas visibles; y el verificador de bloques,
+de 1199/1212 a 2073/2073. El molde se mantuvo: un solo redactor por ronda, verificadores independientes de contexto
+limpio sobre el diff (dos en paralelo en la R1, la R4 y la R5) y la sesión maestra volviendo a medir en R.
