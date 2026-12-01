@@ -14,7 +14,7 @@ la prosa, con sus fuentes contrastadas y con práctica en cada módulo. Es la qu
 [[PLAN_Mejora_Cap1]] a [[PLAN_Mejora_Cap4]]: cinco rondas, un redactor por ronda, verificadores
 independientes sobre el diff y la sesión maestra volviendo a medir en R.
 
-**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24; R4 publicada y R5 hecha el 2026-11-30**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
+**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24; R4 y R5 publicadas el 2026-11-30: las cinco rondas, publicadas**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
 4 y 6 de §7. El diagnóstico es del mismo día; las rondas se registrarán en §4.
 
 ## 1. El hueco — diagnóstico del 2026-11-23
@@ -292,7 +292,8 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Para la R5:** el 0.1883 del quiz frente al 0.1882 del bloque, el Ljung–Box(24) del E2, «tapa la tendencia»
     en la pregunta 4 y 26 notas en `para_r5`.
 
-- **R5 (práctica) — hecha el 2026-11-30, sin publicar.** Redactor: `diagnostico/cap5/R5_cambios.md`.
+- **R5 (práctica) — hecha y PUBLICADA el 2026-11-30 (`main` `60159db` · gh-pages `0c1428f`).** La portada,
+  los seis capítulos, la guía, el deck, los dos libros de Excel y el README en vivo, idénticos al commit. Redactor: `diagnostico/cap5/R5_cambios.md`.
   Verificadores independientes: `R5_verificacion_A.md` (los diez «Para practicar») y `R5_verificacion_B.md`
   (ejercicios, quiz, portada y registro). Deck: sección «R5» de `R4_deck.md`.
   - **Diez «Para practicar», uno por módulo del M1 al M10**, sobre series que no salen en ningún otro sitio
