@@ -349,6 +349,7 @@ C(K, "1994", DOC_("airpassengers", "Reinsel GC (1994)"), kind="documentación")
 C(K, "1991", DOC_("usaccdeaths", "Davis RA (1991)"), kind="documentación")
 for k in ("ap_igual_datasets", "uad_igual_datasets", "co2_igual_datasets"):
     C(K, "R", BOOL_("R", lambda k=k: R["datos"][k], f"directo_cap5.json › datos.{k}"), kind="datos = datasets de R")
+C(K, "co2", CH_("Tendencia que aplasta todo"), kind="capítulo (tabla del Módulo 1)")
 sin_verificar(K, "origen de la TRM en datos.gov.co", "solo se comprobó la copia congelada de datos_series.json")
 
 K = "La estacionalidad tiene un periodo fijado"
@@ -401,7 +402,8 @@ C(K, "-0.0025", J_(TRMC + ".acf12"))
 
 K = "Es estacional una serie con"
 C(K, "0.636", J_(FIR + ".trm.acf.11"), CALC_(lambda: acf(TRM, 12), "ACF de la TRM en 12"))
-C(K, "0.636", CHQ_("= 0.636$, muy por encima"), kind="capítulo")
+C(K, "0.636", CH_("la TRM tiene $\\hat\\rho_{12} = 0.636$"), kind="capítulo (Módulo 1; R5: la pregunta 1 del quiz usa otra serie)")
+C(K, "otra serie", CHQ_("residentes en la India que viajan por «otros» motivos"), kind="capítulo (pregunta 1 de la autoevaluación)")
 C(K, "0.6365", J_(FIR + ".trm.acf.11"))
 C(K, "0.63649", CALC_(lambda: acf(TRM, 12), "ACF exacta de la TRM en 12"))
 C(K, "138", R_("datos.trm_n"))
@@ -485,7 +487,6 @@ K = "SARIMA(1,0,0)(1,0,0)"
 C(K, "0.364", J_(TEO + ".ar1_sar1.acf.1"))
 C(K, "0.3637", J_(TEO + ".ar1_sar1.acf.1"))
 C(K, "0.3619", CALC_(lambda: get(J, TEO + ".ar1_sar1.acf.0") ** 2, "ρ₁² con ρ₁ de J"))
-C(K, "0.36", CHQ_("0.36"))
 C(K, "0.6", DEF_("φ"), kind="parámetro")
 C(K, "0.7", DEF_("Φ"), kind="parámetro")
 permite(K, "13 11", "rezagos")
@@ -553,7 +554,9 @@ C(K, "0.463", PY_("kpss_critico_5"))
 C(K, "0.0713", PY_("kpss_uad_d1D1"))
 C(K, "5", DEF_("nivel de la prueba"), kind="convención")
 C(K, "-0.4303", J_(UA + ".coeficientes.0.valor"), PY_("uad_simple.ma1"))
-C(K, "raíz regular", CH_("la varianza estacional impide ver la raíz unitaria regular"), kind="capítulo")
+C(K, "concentra la varianza", CH_("la estacionalidad concentra la mayor parte de la varianza de la serie, y las pruebas de raíz unitaria no ven la tendencia por debajo"),
+  BOOL_("C", lambda: "USAccDeaths" not in CAP_CRUDO[CAP_CRUDO.find("AUTOEVALUACIONES['cap5']"):CAP_CRUDO.find("Simulacro del quiz")],
+        "la autoevaluación ya no trae USAccDeaths"), kind="capítulo (Módulo 8)")
 C(K, "1973", R_("datos.uad_inicio"))
 C(K, "1978", R_("datos.uad_fin"))
 C(K, "72", R_("datos.uad_n"))
@@ -694,12 +697,15 @@ C(K, "MA regular", CH_("el término MA regular, negativo, amortigua la integraci
 permite(K, "12", "rezago")
 
 K = "Un *airline* sobre 96 meses"
-C(K, "96", DEF_("enunciado de la pregunta 3"), kind="enunciado")
-C(K, "83", CALC_(lambda: 96 - 1 - 12, "96 − 1 − 12"), CH_("83"))
+C(K, "96", DEF_("enunciado de la pregunta de la presentación"), kind="enunciado")
+C(K, "83", CALC_(lambda: 96 - 1 - 12, "96 − 1 − 12"))
+C(K, "trimestral", CHQ_("Un SARIMA($0,1,1$)($0,1,1$)$_4$ se ajusta a una serie trimestral"), kind="capítulo (pregunta 3 de la autoevaluación)")
 permite(K, "12", "D·m")
 
 K = "Lo que se llevan de la clase 1"
 K = "Para la próxima clase"
+C(K, "practicar", BOOL_("C", lambda: all(f'id="c5m{i}-sol"' in CAP_CRUDO for i in range(1, 11)), "diez «Para practicar», c5m1 a c5m10"),
+  CH_("Una serie simulada de la que conoces el modelo —un airline"), kind="capítulo")
 C(K, "36", CALC_(lambda: len(get(J, REJ)), "número de modelos de la rejilla (J)"), CALC_(lambda: 3 * 3 * 2 * 2, "3 × 3 × 2 × 2"))
 
 # ---- M6–M7 ----------------------------------------------------------------------
@@ -991,7 +997,8 @@ K = "Cuánto vale el \\(t\\) de"
 C(K, "1.0840", J_(CAL + ".modelos.con_dias_pascua.coeficientes.2.valor"))
 C(K, "0.4462", J_(CAL + ".modelos.con_dias_pascua.coeficientes.2.ee"), R_("m9.ee_dias"))
 C(K, "0.188", R_("m9.t_beta1"), CALC_(lambda: (1.0840 - 1) / 0.4462, "(1.0840 − 1)/0.4462"))
-C(K, "0.1883", CALC_(lambda: (1.0840 - 1) / 0.4462, "(1.0840 − 1)/0.4462"), CHQ_("0.1883"))
+C(K, "0.1883", CALC_(lambda: (1.0840 - 1) / 0.4462, "(1.0840 − 1)/0.4462"))
+C(K, "otra serie", CHQ_("cafés, restaurantes y comida para llevar de Victoria vale $\\\\hat\\\\beta = 0.7026$"), kind="capítulo (pregunta 9 de la autoevaluación)")
 C(K, "0.1882", R_("m9.t_beta1"))
 C(K, "0.18816", R_("m9.t_beta1"))
 C(K, "0.18826", CALC_(lambda: (1.0840 - 1) / 0.4462, "(1.0840 − 1)/0.4462"))
@@ -1091,7 +1098,9 @@ C(K, "1958", BOOL_("J", lambda: get(J, COMP + ".corte") == "1958-12", "corte"), 
 C(K, "1959", BOOL_("J", lambda: get(J, COMP + ".fechas_prueba.0") == "1959-01", "primera fecha de prueba"), kind="fecha")
 C(K, "1960", BOOL_("J", lambda: get(J, COMP + ".fechas_prueba.23") == "1960-12", "última fecha de prueba"), kind="fecha")
 C(K, "orden", BOOL_("J", lambda: get(J, COMP + ".orden_rmse")[:4] == ["ets_log", "armonica", "stl_arima", "sarima"], "orden por RMSE: ETS log, armónica, STL, SARIMA"), kind="orden")
-C(K, "pregunta 8", CHQ_("segunda por RMSE ($19.51$"), kind="capítulo")
+C(K, "pregunta 11", CHQ_("el SARIMA queda cuarto (RMSE $43.18$); sobre $61$ orígenes queda primero (RMSE medio $16.81$)"), kind="capítulo (pregunta 11 de la autoevaluación)")
+C(K, "61", J_(OM + ".n_origenes"))
+C(K, "16.81", J_(OM + ".rmse_medio.sarima"), R_("m11.om12.rmse_medio.sarima"))
 permite(K, "12", "mes (1958-12)")
 
 K = "Con una sola partición, el modelo de todo"
@@ -1125,7 +1134,7 @@ C(K, "1954", BOOL_("J", lambda: get(J, OM + ".primer_origen") == "1954-12", "pri
 C(K, "85", CALC_(lambda: 100 - max(v for k, v in get(J, OM + ".porcentaje_gana_al_sarima").items() if k != "sarima"), "100 − el peor porcentaje"), tol=0.5, nota="«más del 85 %»: 85.2")
 C(K, "85.2", CALC_(lambda: 100 - get(J, OM + ".porcentaje_gana_al_sarima.ets_orig"), "100 − 14.8"))
 C(K, "12", J_(OM + ".horizonte"))
-C(K, "22.38", CH_("$22.38$"), CHQ_("frente a $22.38$"), kind="capítulo")
+C(K, "22.38", CH_("$22.38$"), kind="capítulo")
 C(K, "22.385", J_(OM + ".rmse_medio.armonica"))
 C(K, "22.3847", R_("m11.om12.rmse_medio.armonica"))
 C(K, "21.06", J_(OM + ".armonica_exhaustiva.rmse_medio_h12"))   # la armónica con búsqueda exhaustiva (R3, V5)
@@ -1214,6 +1223,10 @@ C(K, "10.1", WEB_("otexts.com/fpp3: § 10.1 «Estimation» y § 10.2 «Regressio
 C(K, "10.2", WEB_("ídem"), kind="sección de FPP3")
 C(K, "9.1", WEB_("otexts.com/fpp3: el ejemplo A10 (antidiabéticos) está en § 9.1, «Seasonal differencing» (2026-10-27)"), kind="sección de FPP3")
 C(K, "H02", CH_("el caso de los corticoides (H02)"), kind="capítulo")
+C(K, "ejercicios", CH_("suma el coste de todas las recetas del grupo ATC2 «A10»"), CH_("Una serie simulada de la que conoces el modelo —un airline"),
+  CH_("la serie de Australia Meridional del sector «Cafes, restaurants and takeaway food services»"),
+  CH_("Un compañero se queda con el de $D = 0$"), BOOL_("C", lambda: "Once preguntas" in CAP, "la autoevaluación anuncia once preguntas"),
+  kind="capítulo (ejercicios propuestos, R5)")
 C(K, "armónica dinámica", CH_("§ 7.4, § 10.5 Regresores de calendario"), CH_("y regresión armónica dinámica: términos de Fourier con errores ARIMA"), kind="capítulo")
 C(K, "STL y Fourier", CH_("Estacionalidad compleja: STL y términos de Fourier con varios periodos"), kind="capítulo")
 C(K, "2026", DEF_("año de la consulta"), kind="fecha")
@@ -1231,9 +1244,11 @@ OBSERVACIONES = [
      "Ahora usa los coeficientes sin redondear e imprime 1.0412 y 0.8632, como el texto y J."),
     ("Módulo 4: el capítulo da ρ₁₁ = ρ₁₃ = 0.14705 «del modelo ajustado».",
      "Con los coeficientes sin redondear es 0.14707; 0.14705 sale con −0.4018 y −0.5569. A cuatro decimales los dos son 0.1471."),
-    ("Autoevaluación, pregunta 2: la explicación dice «ρ₂ = ρ₁² ≈ 0.36» para el AR(1)×SAR(1).",
+    ("R5 del capítulo (2026-11-30, ronda de práctica): la autoevaluación pasó a once preguntas con otras series, los ejercicios 1 a 3 se rehicieron (PBS A10, un airline simulado, aus_retail) y cada módulo del 1 al 10 trae un «Para practicar».",
+     "Las preguntas del deck que copiaban el quiz antiguo (TRM, AR(1)×SAR(1), n efectivo, SAR(1), USAccDeaths, armónica frente a airline, t de β = 1) quedan como preguntas propias de la presentación con su módulo como fuente; las diapositivas de ejercicios y de la próxima clase, al día. Detalle en diagnostico/cap5/R4_deck.md, sección R5."),
+    ("Resuelta en la R5: la explicación de la antigua pregunta 2 decía «ρ₂ = ρ₁² ≈ 0.36» para el AR(1)×SAR(1).",
      "En el proceso multiplicado ρ₂ = 0.3637 y ρ₁² = 0.3619: no es una igualdad, aunque los dos redondean a 0.36."),
-    ("Autoevaluación, pregunta 6: está etiquetada «módulo 6» y su explicación remite a la lección del Módulo 10.", "Menor."),
+    ("Resuelta en la R5: la antigua pregunta 6 estaba etiquetada «módulo 6» y su explicación remitía a la lección del Módulo 10.", "La pregunta 6 nueva es del Módulo 6."),
     ("Resuelta en la R1 de la Fase 5: con statsmodels sin `simple_differencing` y el optimizador por defecto, el ajuste de AirPassengers no converge (diferencia 2.4 × 10⁻⁴ con R).",
      "El capítulo ajusta ahora con BFGS, comprueba `mle_retvals['converged']` y dice que coincide con R en las cuatro primeras cifras."),
     ("Resuelta en la R1 de la Fase 5: las dos copias de la TRM llevaban fechas de consulta distintas (`cap5_sarima.json` «2026-07-24», `datos_series.json` «2026-07-26»).",
