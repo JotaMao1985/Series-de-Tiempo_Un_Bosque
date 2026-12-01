@@ -187,6 +187,59 @@ print(np.round(acf_sarima(theta=[-0.4018], Theta=-0.5569)[[0, 10, 11, 12, 23]], 
       <p>En la serie del capítulo, el protocolo lleva a $d = D = 1$ y a un pico negativo aislado en el rezago $1$ y
         otro en el $12$: $q = Q = 1$. Ese modelo tiene nombre propio, <em>airline</em>, y el Módulo 5 lo estudia
         antes de que el Módulo 7 recorra el ciclo paso a paso.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;">Una serie simulada, para leer un correlograma sabiendo qué hay detrás: $240$ meses de un SARIMA($0,0,1$)($1,0,0$)$_{12}$ con $\theta = 0.5$ y $\Phi = 0.6$, escrito como un ARMA ya multiplicado: <code>set.seed(2026); y &lt;- ts(arima.sim(list(ar = c(rep(0, 11), 0.6), ma = 0.5), n = 240), frequency = 12)</code>. Haz como si no conocieras el modelo y entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>La ACF y la PACF muestrales en los rezagos $1$, $2$, $3$, $11$, $12$, $13$, $24$ y $36$, con su banda.</li>
+            <li>Los órdenes que propondrías leyendo solo esos números con la tabla del módulo, y qué barras son satélites.</li>
+            <li>El modelo ajustado frente a los valores verdaderos, con su Ljung–Box de $24$ rezagos.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m4-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m4-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m4-pista" hidden>
+            <p style="margin:0;">Lee por separado los rezagos bajos y los múltiplos de $12$, cada grupo con la tabla del módulo, y vuelve al apartado de los satélites para los rezagos que quedan.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m4-sol" hidden>
+            <p><strong>Respuesta: la lectura lleva al modelo verdadero, ($0,0,1$)($1,0,0$)$_{12}$, con dos parámetros.</strong></p>
+            <pre><code class="language-r">library(forecast)
+set.seed(2026)
+# Un SARIMA(0,0,1)(1,0,0)_12 con theta = 0.5 y Phi = 0.6, escrito como ARMA ya multiplicado
+y &lt;- ts(arima.sim(list(ar = c(rep(0, 11), 0.6), ma = 0.5), n = 240), frequency = 12)
+
+# (a) ACF y PACF muestrales en los rezagos que importan
+k &lt;- c(1, 2, 3, 11, 12, 13, 24, 36)
+a &lt;- Acf(y, lag.max = 36, plot = FALSE)$acf[k + 1]
+p &lt;- Pacf(y, lag.max = 36, plot = FALSE)$acf[k]
+rbind(rezago = k, ACF = round(a, 3), PACF = round(p, 3))
+#&gt;         [,1]   [,2]   [,3]   [,4]   [,5]   [,6]   [,7]   [,8]
+#&gt; rezago 1.000  2.000  3.000 11.000 12.000 13.000 24.000 36.000
+#&gt; ACF    0.298 -0.107 -0.019  0.129  0.490  0.108  0.345  0.147
+#&gt; PACF   0.298 -0.215  0.097  0.218  0.392 -0.198  0.024  0.020
+round(1.96 / sqrt(length(y)), 3)   # banda
+#&gt; [1] 0.127
+
+# (c) el modelo propuesto, frente a los valores verdaderos
+f &lt;- Arima(y, order = c(0, 0, 1), seasonal = list(order = c(1, 0, 0), period = 12), include.mean = FALSE)
+round(cbind(estimado = coef(f), ee = sqrt(diag(f$var.coef)), verdadero = c(0.5, 0.6)), 4)
+#&gt;      estimado     ee verdadero
+#&gt; ma1    0.4990 0.0589       0.5
+#&gt; sar1   0.5732 0.0546       0.6
+round(Box.test(residuals(f), lag = 24, type = "Ljung-Box", fitdf = 2)$p.value, 4)
+#&gt; [1] 0.3129</code></pre>
+            <p><strong>(a) y (b)</strong> En los rezagos bajos, la ACF vale $0.298$ en el $1$ y queda dentro de la banda de $0.127$ en el $2$ y el $3$, mientras la PACF baja alternando de signo ($0.298$, $-0.215$, $0.097$): un MA($1$) regular. En los múltiplos de $12$ la ACF decae ($0.490$, $0.345$, $0.147$) y la PACF se corta después del $12$ ($0.392$, y luego $0.024$): un SAR($1$)$_{12}$. Quedan el $11$ y el $13$: en la ACF, $0.129$ y $0.108$, en el borde de la banda, y en la PACF el $0.218$ del $11$ y el $-0.198$ del $13$. Son los satélites del producto —la ACF teórica les da $0.24$ a los dos, y la PACF teórica $0.30$ y $-0.23$— y no piden parámetros.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> $\hat\theta = 0.4990$ y $\hat\Phi = 0.5732$, a menos de un error estándar de $0.5$ y $0.6$, y Ljung–Box($24$) no rechaza ($p = 0.3129$). Con $240$ meses la lectura no siempre sale tan limpia: con las semillas $1$ a $200$, la ACF y la PACF salen como aquí, dentro o fuera de la banda, en los rezagos $1$ a $3$, $12$ y $24$ en $109$; y si además la ACF decae en $12$, $24$ y $36$ y la PACF alterna en $1$, $2$ y $3$, en $93$.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->
@@ -400,6 +453,63 @@ print(int(np.argmax(sh &gt; np.sqrt(np.arange(1, len(sh) + 1)))) + 1)
       <p>Que el <em>airline</em> sea un candidato razonable con el que empezar no lo hace el mejor modelo de cada serie. El Módulo 6 lo
         estima junto a otros $35$ candidatos y enseña los dos hábitos que cambian al compararlos cuando hay
         estacionalidad.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>woolyrnq</code>, del paquete <code>forecast</code>, es la producción trimestral de hilo de lana en Australia, en toneladas, de marzo de 1965 a septiembre de 1994. Con $m = 4$, el <em>airline</em> es $(1-B)(1-B^{4})\,y_t = (1+\theta B)(1+\Theta B^{4})\,\varepsilon_t$. Ajústalo y entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>Los pesos $\psi_0$ a $\psi_8$: dónde están los escalones y cuánto sube cada uno.</li>
+            <li>$\sigma_h$ para $h = 1, \dots, 8$ desde esos pesos, frente a la que usa <code>forecast()</code> para su intervalo.</li>
+            <li>$\sigma_4/\sigma_1$ frente a la de una caminata aleatoria con la misma $\sigma$, y el salto al cruzar el rezago estacional: $\sigma_5/\sigma_4$ frente a $\sigma_4/\sigma_3$.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m5-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m5-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m5-pista" hidden>
+            <p style="margin:0;">A la izquierda, $(1-B)(1-B^{4})$ ya multiplicado es $1 - B - B^{4} + B^{5}$; con los dos lados expandidos, <code>ARMAtoMA()</code> da los pesos. Para (b), el intervalo del $95\,\%$ de <code>forecast()</code> se extiende $1.96\,\sigma_h$ a cada lado del pronóstico.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m5-sol" hidden>
+            <p><strong>Respuesta: los pesos suben a escalones cada cuatro trimestres, y en el primer año la incertidumbre crece más despacio que en una caminata.</strong></p>
+            <pre><code class="language-r">library(forecast)
+y &lt;- woolyrnq                       # hilo de lana, toneladas por trimestre (m = 4)
+f &lt;- Arima(y, order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 4))
+th &lt;- coef(f)[["ma1"]]; Th &lt;- coef(f)[["sma1"]]
+round(c(theta = th, Theta = Th, sigma = sqrt(f$sigma2)), 4)
+#&gt;    theta    Theta    sigma
+#&gt;  -0.1505  -0.7177 436.2879
+round(Box.test(residuals(f), lag = 8, type = "Ljung-Box", fitdf = 2)$p.value, 4)   # 2m = 8
+#&gt; [1] 0.2522
+
+# (a) pesos psi: (1-B)(1-B^4) = 1 - B - B^4 + B^5 a la izquierda; el MA, ya multiplicado
+psi &lt;- c(1, ARMAtoMA(ar = c(1, 0, 0, 1, -1), ma = c(th, 0, 0, Th, th * Th), lag.max = 8))
+round(setNames(psi, paste0("psi", 0:8)), 4)
+#&gt;   psi0   psi1   psi2   psi3   psi4   psi5   psi6   psi7   psi8
+#&gt; 1.0000 0.8495 0.8495 0.8495 1.1318 1.0893 1.0893 1.0893 1.3716
+
+# (b) sigma_h desde los psi, y la misma cifra que usa forecast() para su intervalo
+sig_h &lt;- sqrt(f$sigma2 * cumsum(psi^2))[1:8]
+fc &lt;- forecast(f, h = 8, level = 95)
+round(rbind(desde_psi = sig_h, forecast = (fc$upper[, 1] - fc$mean) / qnorm(0.975)), 1)
+#&gt;            [,1]  [,2] [,3]  [,4]  [,5]   [,6]   [,7]   [,8]
+#&gt; desde_psi 436.3 572.5  682 776.2 919.9 1035.4 1139.3 1234.5
+#&gt; forecast  436.3 572.5  682 776.2 919.9 1035.4 1139.3 1234.5
+
+# (c) cocientes: el primer anio frente a la caminata, y el salto al cruzar m
+round(c(s4_s1 = sig_h[4] / sig_h[1], caminata = sqrt(4), s5_s4 = sig_h[5] / sig_h[4], s4_s3 = sig_h[4] / sig_h[3]), 4)
+#&gt;    s4_s1 caminata    s5_s4    s4_s3
+#&gt;   1.7791   2.0000   1.1852   1.1381</code></pre>
+            <p><strong>(a)</strong> Con $\hat\theta = -0.1505$ y $\hat\Theta = -0.7177$, $\psi_1 = \psi_2 = \psi_3 = 0.8495$, que es $1 + \hat\theta$. En el rezago estacional el peso sobresale, $\psi_4 = 1.1318$, y los tres siguientes se quedan en $1.0893$; en el $8$ vuelve a sobresalir, $1.3716$. Cada uno de esos picos queda $1 + \hat\Theta = 0.2823$ por encima del peso anterior. Y la meseta sube de un año al siguiente, de $0.8495$ a $1.0893$: es el escalón del módulo, con $m = 4$ en lugar de $12$, y el pico de cada $\psi_{4k}$ va encima.</p>
+            <p><strong>(b)</strong> Las dos filas coinciden: $436.3$, $572.5$, $682$… toneladas. <code>forecast()</code> no hace nada distinto de la suma de los $\psi_j^2$.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> $\sigma_4/\sigma_1 = 1.7791$, frente a $\sqrt{4} = 2$ de una caminata con la misma $\sigma$: en el primer año el MA regular, negativo, amortigua la integración. Al cruzar el rezago estacional la desviación crece más deprisa, $\sigma_5/\sigma_4 = 1.1852$ frente a $\sigma_4/\sigma_3 = 1.1381$, porque $\sigma_5$ es la primera que incluye $\psi_4$, el peso del rezago estacional. El modelo pasa Ljung–Box con $2m = 8$ rezagos ($p = 0.2522$), que aquí no llegan al tope de $T/5 = 23.8$.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->
@@ -615,6 +725,71 @@ print(acorr_ljungbox(fit.resid[13:], lags=[24], model_df=2)["lb_pvalue"].round(4
       <p>Con el modelo elegido y diagnosticado, falta recorrer el ciclo entero sobre una serie, de la transformación
         al pronóstico. El Módulo 7 lo hace con la misma $\log(\text{AirPassengers})$ y cierra el problema que dejó
         abierto el Capítulo 4.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>souvenirs</code>, del paquete <code>fpp3</code>, son las ventas mensuales de una tienda de recuerdos del muelle de una ciudad de playa de Queensland, Australia: $84$ meses desde enero de 1987. Sobre su logaritmo, recorre la rejilla del módulo —$p, q \in \{0,1,2\}$ y $P, Q \in \{0,1\}$, con $d = D = 1$ fijos— y entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El mejor modelo por AICc, el mejor por BIC y cuántos quedan a menos de dos puntos del primero.</li>
+            <li>Con cuántos rezagos haces Ljung–Box, y cuántos de los $36$ modelos lo pasan al $5\,\%$.</li>
+            <li>Un compañero ajusta un SARIMA($0,0,2$)($1,1,1$)$_{12}$ con deriva y le sale un AICc unos $4$ puntos menor que el de tu primero. ¿Lo pones en cabeza de tu tabla?</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m6-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m6-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m6-pista" hidden>
+            <p style="margin:0;">Para (b), la regla del módulo tiene dos partes. Para (c), antes de comparar dos AICc, mira el <code>$nobs</code> de cada uno.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m6-sol" hidden>
+            <p><strong>Respuesta: el ($1,1,0$)($0,1,1$)$_{12}$ es el primero por AICc y por BIC, pero otros seis modelos quedan a menos de dos puntos de él. El del compañero no entra en la tabla.</strong></p>
+            <pre><code class="language-r">library(forecast)
+library(fpp3)                                   # souvenirs viene en fpp3
+y &lt;- log(ts(souvenirs$Sales, start = c(1987, 1), frequency = 12))
+n &lt;- length(y); c(n = n, tope_T5 = floor(n / 5))
+#&gt;       n tope_T5
+#&gt;      84      16
+
+# (a) y (b) la rejilla con d = 1 y D = 1 fijos, y Ljung-Box con min(2m, T/5) rezagos
+rej &lt;- data.frame()
+for (p in 0:2) for (q in 0:2) for (P in 0:1) for (Q in 0:1) {
+  f &lt;- Arima(y, order = c(p, 1, q), seasonal = list(order = c(P, 1, Q), period = 12), method = "ML")
+  rej &lt;- rbind(rej, data.frame(modelo = sprintf("(%d,1,%d)(%d,1,%d)", p, q, P, Q), k = p + q + P + Q,
+    AICc = round(f$aicc, 2), BIC = round(f$bic, 2), nobs = f$nobs,
+    LB16 = round(Box.test(residuals(f), lag = 16, type = "Ljung-Box", fitdf = p + q + P + Q)$p.value, 4)))
+}
+rej &lt;- rej[order(rej$AICc), ]
+head(rej, 6)
+#&gt;            modelo k   AICc    BIC nobs   LB16
+#&gt; 14 (1,1,0)(0,1,1) 2 -34.63 -28.20   71 0.4819
+#&gt; 6  (0,1,1)(0,1,1) 2 -34.19 -27.76   71 0.3479
+#&gt; 8  (0,1,1)(1,1,1) 3 -33.48 -25.04   71 0.4291
+#&gt; 30 (2,1,1)(0,1,1) 4 -33.47 -23.07   71 0.6104
+#&gt; 16 (1,1,0)(1,1,1) 3 -32.88 -24.44   71 0.5023
+#&gt; 32 (2,1,1)(1,1,1) 5 -32.83 -20.57   71 0.7851
+sum(rej$AICc &lt; min(rej$AICc) + 2)   # modelos a menos de 2 puntos del mejor
+#&gt; [1] 7
+rej$modelo[which.min(rej$BIC)]      # el mejor por BIC
+#&gt; [1] "(1,1,0)(0,1,1)"
+sum(rej$LB16 &gt; 0.05)                # cuantos de los 36 pasan Ljung-Box(16) al 5 %
+#&gt; [1] 32
+
+# (c) el modelo del companero: d = 0, con deriva
+g &lt;- Arima(y, order = c(0, 0, 2), seasonal = list(order = c(1, 1, 1), period = 12), include.drift = TRUE)
+round(c(AICc = g$aicc, nobs = g$nobs), 2)
+#&gt;   AICc   nobs
+#&gt; -38.78  72.00</code></pre>
+            <p><strong>(a)</strong> El ($1,1,0$)($0,1,1$)$_{12}$ tiene el menor AICc, $-34.63$, y también el menor BIC. A menos de dos puntos de él —el umbral que el curso toma por convención— hay otros seis modelos (el bloque cuenta siete porque incluye al primero), entre ellos el <em>airline</em> ($-34.19$): con $71$ observaciones, la rejilla no los separa. Los dos primeros tienen dos parámetros cada uno.</p>
+            <p><strong>(b)</strong> $2m = 24$ pasa del tope: con $84$ datos, $T/5$ deja $16$ rezagos. Con $16$, pasan $32$ de los $36$, y los seis primeros, todos, con $p$ entre $0.3479$ y $0.7851$. El diagnóstico tampoco los separa.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> No. Su modelo tiene $d = 0$: su verosimilitud se evalúa sobre $72$ observaciones de $\nabla_{12}\log y$, y las de la rejilla sobre $71$ de $\nabla\nabla_{12}\log y$. Es la trampa del Hábito 1 con $d$ en lugar de $D$: los dos AICc no están en la misma escala, y los cuatro puntos no dicen nada. Para elegir entre las dos especificaciones de las diferencias hace falta otra herramienta: las pruebas del Módulo 3 o una comparación fuera de muestra.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->

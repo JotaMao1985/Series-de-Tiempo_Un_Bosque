@@ -1376,9 +1376,10 @@ def hoja_m3(lb):
     h.put("A72", "¿∇∇₁₂ = ∇₁₂∇? (columnas F y G)")
     h.check("L72", f"AND(COUNT(F{fa0 + 13}:F{fa1})=131,SUMPRODUCT(ABS(F{fa0 + 13}:F{fa1}-G{fa0 + 13}:G{fa1}))<1E-12)",
             "M3: los operadores conmutan sobre log(AirPassengers)")
-    h.parrafo(73, "La varianza mínima está en d = 1, D = 1 (0.002102). ∇ sola divide la varianza por 17 "
-              "y sube ρ̂₁₂ a 0.84: no toca la estacionalidad. ∇₁₂ sola la reduce cincuenta veces y deja "
-              "ρ̂₁ = 0.71, tendencia sin resolver. Con D = 2 la varianza vuelve a subir: sobra una diferencia.",
+    h.parrafo(73, "La varianza describe lo que hace cada operador, pero no decide d ni D (Capítulo 2, Módulo 2.7). "
+              "∇ sola divide la varianza por 17 y sube ρ̂₁₂ a 0.84: no toca la estacionalidad. ∇₁₂ sola la "
+              "reduce cincuenta veces y deja ρ̂₁ = 0.71, tendencia sin resolver. D y d los deciden la ACF y las "
+              "pruebas; la señal de que sobra una diferencia es un MA estimado pegado a −1 (Módulo 3).",
               c2=12)
     # columnas de cálculo
     h.seccion(86, "Columnas de cálculo", c2=10)
@@ -2127,7 +2128,7 @@ def hoja_m8(lb):
     h.check("G67", "AND(F67>1.3,F67<1.45,F68>2.35,F68<2.5)",
             "M8: los e.e. de USAccDeaths son entre 1.4 y 2.4 veces los de AirPassengers")
     h.parrafo(70, "Primero D, después d: ndiffs() sobre USAccDeaths crudo devuelve 0 y sobre ∇₁₂ "
-              "USAccDeaths devuelve 1. La varianza estacional es tan grande que tapa la tendencia.")
+              "USAccDeaths devuelve 1. Por eso d se elige sobre la serie ya diferenciada estacionalmente.")
     # columnas de cálculo
     h.seccion(fu0 - 4, "Columnas de cálculo", c2=5)
     h.encabezados(fu0 - 2, 1, ["Fecha", "t", "USAccDeaths", "∇USAccDeaths"])

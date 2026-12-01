@@ -1329,9 +1329,9 @@
       };
     };
 
-    // ACF teórica del gráfico de la pregunta 5 del quiz (un SAR(1) de periodo 12).
+    // ACF teórica del gráfico de la pregunta 4 del quiz (un SAR(1) de periodo 12 con Phi = -0.6).
     function acfQuiz() {
-      const ar = new Array(12).fill(0); ar[11] = 0.7;
+      const ar = new Array(12).fill(0); ar[11] = -0.6;
       return acfDesdePsi(pesosPsi(ar, [], 1500), 36);
     }
 
@@ -1339,103 +1339,75 @@
       {
         tipo: 'opcion',
         modulo: 1,
-        pregunta: 'La TRM mensual en niveles tiene $\\hat\\rho_{12} = 0.636$, muy por encima de su banda de $0.167$. ¿Qué se concluye?',
-        pista: 'Fíjate en qué vale $\\hat\\rho_1$ en esa misma serie, y en qué le pasa a la ACF de cualquier serie con tendencia.',
+        pregunta: 'Las llegadas mensuales a Australia de visitantes de corta estancia residentes en la India que viajan por «otros» motivos (enero de 2005 a febrero de 2020) tienen, en niveles, $\\hat\\rho_1 = 0.768$ y $\\hat\\rho_{12} = 0.677$, con una banda de $0.145$. ¿Qué se concluye sobre su estacionalidad?',
+        pista: 'Además de una estación, ¿qué otra cosa puede hacer grande $\\hat\\rho_{12}$ en una serie?',
         opciones: [
           {
-            texto: 'Que la TRM tiene estacionalidad anual, porque $0.636$ supera claramente la banda.',
+            texto: 'Que es estacional, porque $\\hat\\rho_{12} = 0.677$ supera de lejos su banda de $0.145$.',
             correcta: false,
-            retro: 'Es la conclusión que el módulo está diseñado para evitar. Una serie con tendencia da autocorrelaciones grandes en <em>todos</em> los rezagos, incluidos los múltiplos de $12$. Las comprobaciones del Módulo 8 muestran que esta serie no tiene estacionalidad.'
+            retro: 'Es la lectura que el Módulo 1 enseña a evitar. Con $\\hat\\rho_1 = 0.768$ lo que domina es una tendencia, y la tendencia infla también el rezago $12$: en niveles, un $\\hat\\rho_{12}$ grande no distingue una serie estacional de una que solo crece.'
           },
           {
-            texto: 'Que hace falta una diferencia estacional, porque $\\hat\\rho_{12}$ está fuera de banda.',
+            texto: 'Que pide una diferencia estacional, porque los picos en $12$, $24$ y $36$ decaen despacio.',
             correcta: false,
-            retro: 'Sería una lectura razonable si la serie estuviera sin tendencia, pero no lo está. De hecho <code>nsdiffs()</code> devuelve $0$ con las dos pruebas disponibles: no hay ninguna raíz unitaria estacional que quitar.'
+            retro: 'Decaer despacio es lo que hace la ACF de una serie con tendencia en todos los rezagos, no solo en los múltiplos de $12$. $D$ se decide con la ACF de la serie ya sin tendencia (Módulo 3).'
           },
           {
-            texto: 'Que la banda está mal calculada, porque con $n = 138$ debería ser mayor.',
-            correcta: false,
-            retro: 'La banda es $1.96/\\sqrt{n} = 1.96/\\sqrt{138} = 0.1668$, correcta. El problema no está en la banda sino en aplicarla a una serie no estacionaria: bajo tendencia, la distribución de referencia de $\\hat\\rho_k$ ya no es la que justifica esa banda.'
-          },
-          {
-            texto: 'Nada todavía: en niveles la tendencia infla <em>todos</em> los $\\hat\\rho_k$, así que el diagnóstico hay que hacerlo sobre la serie ya diferenciada.',
+            texto: 'Nada aún: en niveles, la tendencia infla todos los $\\hat\\rho_k$; antes hay que mirar $\\nabla y$.',
             correcta: true,
-            retro: 'En esa misma serie $\\hat\\rho_1 = 0.964$ y $\\hat\\rho_{36} = 0.225$: es el decaimiento lento típico de una tendencia, no un pico estacional. Sobre $\\nabla$TRM los tres múltiplos de $12$ valen $-0.0025$, $-0.067$ y $0.071$, todos dentro de la banda.'
+            retro: 'Sobre $\\nabla y$ los tres múltiplos de $12$ valen $0.094$, $0.107$ y $0.028$, dentro de la banda de $0.146$, y <code>nsdiffs()</code> devuelve $0$ con <code>"seas"</code> y con <code>"ocsb"</code>: quitada la tendencia, no queda nada estacional.'
+          },
+          {
+            texto: 'Que la banda está mal: con una tendencia tan clara haría falta una banda más ancha.',
+            correcta: false,
+            retro: 'La banda $\\pm 1.96/\\sqrt{n}$ no se ensancha con la tendencia. Lo que falla es leerla sobre la serie en niveles, donde la tendencia pesa sobre todos los rezagos: el diagnóstico se hace sobre la serie sin tendencia.'
           }
         ]
       },
       {
         tipo: 'multiple',
         modulo: 2,
-        pregunta: 'En un SARIMA($1,0,0$)($1,0,0$)$_{12}$, ¿cuáles de estas afirmaciones son ciertas?',
-        pista: 'Expande $(1-\\phi B)(1-\\Phi B^{12})$ y cuenta: cuántos coeficientes distintos de cero salen, y cuántos de ellos se estiman.',
+        pregunta: 'En un SARIMA($1,0,0$)($0,0,1$)$_{12}$ con $\\phi = 0.7$ y $\\Theta = 0.5$, ¿cuáles de estas afirmaciones son ciertas?',
+        pista: 'Escribe los dos lados del igual por separado, como en la definición del Módulo 2, antes de despejar $y_t$, y repasa qué rezagos de la ACF alcanza cada parte del modelo.',
         opciones: [
           {
-            texto: 'El modelo toca el rezago $13$ aunque nadie haya puesto un parámetro ahí.',
+            texto: 'La ecuación de $y_t$ no tiene ningún término en el rezago $13$.',
             correcta: true,
-            retro: 'Sí: el término cruzado $\\phi\\Phi B^{13}$ aparece al multiplicar los polinomios.'
+            retro: 'Sí: $(1-0.7B)\\,y_t = (1+0.5B^{12})\\,\\varepsilon_t$, es decir, $y_t = 0.7\\,y_{t-1} + \\varepsilon_t + 0.5\\,\\varepsilon_{t-12}$. El factor AR y el MA quedan cada uno a su lado del igual y no se multiplican entre sí.'
           },
           {
-            texto: 'Tiene $2$ parámetros libres.',
-            correcta: true,
-            retro: 'Son $\\phi$ y $\\Phi$. El coeficiente del rezago $13$ es su producto, no un tercer parámetro.'
-          },
-          {
-            texto: 'Su ACF teórica es cero en los rezagos $2$ a $11$.',
+            texto: 'Su ACF teórica vale cero en todos los rezagos del $2$ al $10$.',
             correcta: false,
-            retro: 'No: con $\\phi = 0.6$ y $\\Phi = 0.7$, $\\rho_2 = \\rho_1^2 \\approx 0.36$ y así sucesivamente. La parte AR regular llena los rezagos bajos con una geométrica. Los rezagos intermedios sí son cero cuando <strong>solo</strong> hay parte estacional ($\\phi = 0$).'
+            retro: 'No: la parte AR regular llena los rezagos bajos con una geométrica. $\\rho_2 = 0.4985$, y en el rezago $10$ todavía vale $0.2219$. Solo un modelo sin parte regular deja ceros entre los múltiplos de $12$.'
           },
           {
-            texto: 'Escrito como AR no estacional, es un AR($13$).',
+            texto: 'Su ACF teórica es distinta de cero en los rezagos $11$ y $13$.',
             correcta: true,
-            retro: 'El polinomio completo tiene grado $13$, con solo tres coeficientes no nulos ($1$, $12$ y $13$).'
+            retro: 'Sí: $\\rho_{11} = 0.2966$ y $\\rho_{13} = 0.2866$, junto al $\\rho_{12} = 0.4094$. En la ecuación no hay término en el $13$, pero en la ACF sí hay satélites: la memoria del AR regular reparte el pico del $12$ entre sus vecinos.'
+          },
+          {
+            texto: 'Tiene tres parámetros libres, porque el satélite $\\phi\\Theta$ se estima aparte.',
+            correcta: false,
+            retro: 'No: son dos, $\\phi$ y $\\Theta$. Y aquí no hay ningún término cruzado $\\phi\\Theta$ en la ecuación, ni estimado ni calculado: solo aparece cuando los dos factores están del mismo lado.'
           }
         ]
       },
       {
         tipo: 'numerica',
-        modulo: 2,
-        unidad: '',
-        pregunta: 'Un SARIMA($0,1,1$)($0,1,1$)$_{12}$ se ajusta a una serie mensual de $n = 96$ observaciones. ¿Cuántas observaciones quedan tras aplicar las dos diferencias?',
-        pista: 'La diferencia regular cuesta $d = 1$ observación; la estacional cuesta $D \\times m$, no $D$.',
-        respuesta: 83,
-        tolerancia: 0.5,
-        retroAcierto: '$96 - d - D\\,m = 96 - 1 - 12 = 83$. Ese es el $n$ efectivo con el que se evalúa la verosimilitud, y por eso el AICc de un modelo con $D=1$ no se puede comparar con el de uno con $D=0$, que tendría $95$.',
-        retroFallo: 'La diferencia estacional cuesta $m = 12$ observaciones, no una: $96 - 1 - 12 = 83$. Si respondiste $94$, restaste $d + D = 2$; si respondiste $84$, olvidaste la diferencia regular. Esa cuenta es justamente la que hace incomparables los AICc entre distintos $D$.'
-      },
-      {
-        tipo: 'opcion',
         modulo: 3,
-        pregunta: 'Sobre <code>USAccDeaths</code>, <code>ndiffs()</code> devuelve $0$ en la serie cruda y $1$ tras aplicar $\\nabla_{12}$. ¿Qué significa?',
-        pista: 'Los operadores $\\nabla$ y $\\nabla_{12}$ conmutan. Piensa entonces qué es lo que cambia entre las dos llamadas.',
-        opciones: [
-          {
-            texto: 'Que la estacionalidad domina la varianza y tapa la tendencia, así que $D$ se decide antes que $d$.',
-            correcta: true,
-            retro: 'Los <em>operadores</em> conmutan —la serie $\\nabla\\nabla_{12}y$ es idéntica en cualquier orden, diferencia máxima medida $0$—, pero las <em>pruebas</em> no: aplicadas a la serie cruda, la varianza estacional impide ver la raíz unitaria regular. En Python pasa igual: KPSS sobre $\\nabla_{12}y$ da $0.8672$ y rechaza.'
-          },
-          {
-            texto: 'Que <code>ndiffs()</code> tiene un error, porque el resultado debería ser el mismo.',
-            correcta: false,
-            retro: 'No hay error: son dos series de entrada distintas. La primera llamada recibe $y_t$ y la segunda $\\nabla_{12}y_t$. Que dos entradas distintas den salidas distintas es lo esperable; lo interesante es <em>por qué</em>.'
-          },
-          {
-            texto: 'Que la serie está sobrediferenciada tras aplicar $\\nabla_{12}$.',
-            correcta: false,
-            retro: 'Al revés: tras $\\nabla_{12}$ todavía falta una diferencia, y por eso <code>ndiffs()</code> devuelve $1$. La firma de la sobrediferenciación sería un $\\hat\\theta$ pegado a $-1$ con la raíz MA sobre el círculo unitario, y aquí el modelo final da $\\hat\\theta = -0.4303$.'
-          },
-          {
-            texto: 'Que hay que aplicar $\\nabla$ dos veces, una por cada resultado.',
-            correcta: false,
-            retro: 'No: el $1$ de la segunda llamada <em>es</em> la respuesta, no un añadido al $0$ de la primera. El modelo final es $(0,1,1)(0,1,1)_{12}$, con $d = 1$. Con $d = 2$ aparecería la firma de la sobrediferenciación.'
-          }
-        ]
+        unidad: '',
+        pregunta: 'Un SARIMA($0,1,1$)($0,1,1$)$_4$ se ajusta a una serie trimestral de $n = 80$ observaciones. ¿Sobre cuántas observaciones se evalúa su verosimilitud?',
+        pista: 'Piensa en la cuadrícula de la tienda del Módulo 3, ahora con cuatro columnas: qué celdas se quedan sin la de arriba, y cuál sin la de la izquierda.',
+        respuesta: 75,
+        tolerancia: 0.5,
+        retroAcierto: '$80 - d - D\\,m = 80 - 1 - 4 = 75$: la diferencia estacional cuesta un año entero, $m = 4$ trimestres, y la regular, una observación más.',
+        retroFallo: 'La diferencia estacional cuesta $m = 4$ observaciones, no una: $80 - 1 - 4 = 75$. Si respondiste $78$, restaste $d + D = 2$; si $76$, olvidaste la diferencia regular; si $67$, usaste $m = 12$, que es el de los datos mensuales.'
       },
       {
         tipo: 'grafico',
         modulo: 4,
         pregunta: 'La ACF teórica del gráfico corresponde a un proceso estacional puro con $m = 12$. ¿Qué modelo es?',
-        pista: 'Mira si los picos en $12, 24, 36$ decaen o se cortan de golpe, y compara con la tabla de identificación del Módulo 4.',
+        pista: 'Mira el signo y el tamaño de cada pico en $12$, $24$ y $36$, y vuelve a la tabla de identificación del Módulo 4.',
         alto: 250,
         // Lo que se ve, no lo que hay que deducir: los valores de las barras,
         // calculados igual que el dibujo.
@@ -1453,91 +1425,203 @@
         },
         opciones: [
           {
-            texto: 'Un SMA($1$)$_{12}$: hay un pico en el rezago $12$ y estacionalidad clara.',
+            texto: 'Un SMA($1$)$_{12}$ con $\\Theta < 0$: el primer pico estacional sale negativo.',
             correcta: false,
-            retro: 'Un SMA($1$)$_{12}$ se <strong>corta</strong>: tendría un pico en el $12$ y exactamente $0$ en el $24$ y el $36$. Aquí los tres picos están presentes y decaen, que es la firma del SAR.'
+            retro: 'Un SMA($1$)$_{12}$ se <strong>corta</strong>: tendría el pico del $12$ y exactamente $0$ en el $24$ y el $36$. Aquí el $24$ y el $36$ no son cero: los picos decaen, que es la firma del SAR.'
           },
           {
-            texto: 'Un modelo <em>airline</em>, por los picos en los múltiplos de $12$.',
-            correcta: false,
-            retro: 'El <em>airline</em> tiene además parte regular, así que su ACF sería distinta de cero en el rezago $1$ y en los satélites $11$ y $13$. Aquí esos rezagos valen cero, así que no hay componente regular.'
-          },
-          {
-            texto: 'Un SAR($1$)$_{12}$ con $\\Phi > 0$: los picos decaen geométricamente ($0.70$, $0.49$, $0.34$).',
+            texto: 'Un SAR($1$)$_{12}$ con $\\Phi < 0$: los picos cambian de signo y se encogen.',
             correcta: true,
-            retro: 'Los tres picos son $\\Phi$, $\\Phi^2$ y $\\Phi^3$ con $\\Phi = 0.7$, y todos los rezagos intermedios valen exactamente cero porque no hay parte regular. La PACF de este proceso se cortaría tras el rezago $12$.'
+            retro: 'Los picos valen $\\Phi$, $\\Phi^2$ y $\\Phi^3$ con $\\Phi = -0.6$: $-0.600$, $0.360$ y $-0.216$. Es la geométrica de un AR($1$) con coeficiente negativo, que alterna, estirada doce veces; los rezagos intermedios valen cero porque no hay parte regular.'
           },
           {
-            texto: 'Un AR($1$)$\\times$SAR($1$): se ven los satélites alrededor de los picos.',
+            texto: 'Un SAR($2$)$_{12}$: hay picos claros en el $12$ y el $24$, y después se apagan.',
             correcta: false,
-            retro: 'Justamente lo contrario: <strong>no</strong> hay satélites. Los rezagos $11$ y $13$ valen cero. Con un AR($1$) regular multiplicando, $\\rho_{11}$ y $\\rho_{13}$ serían del orden de $\\rho_1\\rho_{12}$ y se verían con claridad.'
-          }
-        ]
-      },
-      {
-        tipo: 'opcion',
-        modulo: 6,
-        pregunta: 'Ajustas dos modelos a la misma serie mensual: una regresión armónica ($D = 0$, AICc $= -521.2$) y un SARIMA <em>airline</em> ($D = 1$, AICc $= -483.2$). ¿Cuál eliges?',
-        pista: 'Antes de comparar dos AICc, pregúntate sobre cuántas observaciones se ha evaluado la verosimilitud de cada uno.',
-        opciones: [
-          {
-            texto: 'La armónica, que gana por $38$ puntos de AICc, que es una diferencia enorme.',
-            correcta: false,
-            retro: 'La diferencia es enorme precisamente porque los dos números no viven en la misma escala: doce observaciones menos cambian la log-verosimilitud mucho más que cualquier parámetro. Comparar esos AICc es el error que el módulo señala.'
+            retro: 'El pico del $36$ no se apaga: vale $-0.216$. Y los tres siguen una sola geométrica, $\\Phi^j$, que es lo que da un único parámetro estacional; un SAR($2$)$_{12}$ se distinguiría en la PACF, que se cortaría tras el $24$.'
           },
           {
-            texto: 'Ninguno con esa información: los AICc no son comparables porque se calculan sobre $143$ y $131$ observaciones.',
-            correcta: true,
-            retro: 'Es la lección central del Módulo 10: la misma trampa que el Capítulo 4 documentó con $d$, agravada porque cada $D$ cuesta $m = 12$ observaciones en vez de una. Entre familias solo se puede comparar fuera de muestra.'
-          },
-          {
-            texto: 'El <em>airline</em>, porque tiene $2$ parámetros frente a $15$ y la parsimonia desempata.',
+            texto: 'Un AR($1$)$\\times$SAR($1$): los rezagos $11$ y $13$ acompañan a cada pico.',
             correcta: false,
-            retro: 'La conclusión final del capítulo es en efecto favorable al <em>airline</em>, pero por otra razón: gana fuera de muestra sobre $61$ orígenes. Invocar la parsimonia aquí es aceptar la comparación de AICc y luego corregirla a mano; lo correcto es rechazarla.'
-          },
-          {
-            texto: 'La armónica, porque su Ljung–Box no rechaza y eso es lo que decide.',
-            correcta: false,
-            retro: 'El diagnóstico sí es comparable entre familias —no depende del $n$ efectivo de la verosimilitud—, así que el razonamiento va por buen camino. Pero los dos pasan Ljung–Box ($0.1341$ y $0.2330$), así que no desempata; y el <em>airline</em> lo pasa con más holgura.'
+            retro: 'No hay satélites: los rezagos $11$ y $13$ valen cero. Con un AR($1$) regular multiplicando, la ACF tendría barras en los rezagos bajos y alrededor de cada pico.'
           }
         ]
       },
       {
         tipo: 'numerica',
-        modulo: 9,
+        modulo: 5,
         unidad: '',
-        pregunta: 'El coeficiente de $\\log(\\text{días del mes})$ vale $\\hat\\beta = 1.0840$ con error estándar $0.4462$. ¿Cuál es el estadístico $t$ para contrastar $H_0: \\beta = 1$? Da cuatro decimales.',
-        pista: 'El estadístico no es $\\hat\\beta / \\text{e.e.}$, que contrastaría $\\beta = 0$. Aquí el valor bajo la hipótesis nula es $1$.',
-        respuesta: 0.1883,
-        tolerancia: 0.005,
-        retroAcierto: '$t = (1.0840 - 1)/0.4462 = 0.1883$: no se rechaza. Los pasajeros son compatibles con ser <strong>exactamente proporcionales</strong> a los días del mes, que es lo que predice la aritmética del calendario. Un coeficiente significativo y además igual a su valor teórico es una confirmación fuerte.',
-        retroFallo: 'El contraste de $\\beta = 1$ usa $t = (\\hat\\beta - 1)/\\text{e.e.} = (1.0840-1)/0.4462 = 0.1883$. Si respondiste $2.4291$, contrastaste $\\beta = 0$ —que también es informativo: el regresor <em>sí</em> aporta—, pero la pregunta interesante aquí es si el efecto es exactamente proporcional.'
+        pregunta: 'Un <em>airline</em> mensual tiene $\\theta = -0.5$ y $\\Theta = -0.6$. ¿Cuánto vale $\\sigma_{13}/\\sigma_1$, el cociente entre la desviación típica del error de pronóstico a $13$ meses y a $1$ mes? Da tres decimales.',
+        pista: 'Escribe los pesos $\\psi_j$ con la forma a escalones del Módulo 5, decide cuántos entran a $13$ meses y usa $\\sigma_h^2 = \\sigma^2\\sum_{j=0}^{h-1}\\psi_j^2$; $\\sigma$ se cancela en el cociente.',
+        respuesta: 2.135,
+        tolerancia: 0.0015,
+        retroAcierto: '$\\psi_1 = \\dots = \\psi_{11} = 1 + \\theta = 0.5$ y $\\psi_{12} = (1+\\theta) + (1+\\Theta) = 0.9$, así que $\\sigma_{13}^2/\\sigma^2 = 1 + 11 \\cdot 0.5^2 + 0.9^2 = 4.56$ y $\\sigma_{13}/\\sigma_1 = 2.135$. Una caminata aleatoria con la misma $\\sigma$ daría $\\sqrt{13} = 3.606$.',
+        retroFallo: 'Si respondiste $2$, tomaste $\\psi_{12} = 1 + \\theta$ y te saltaste el escalón: en el rezago estacional el peso sube en $1 + \\Theta$. Si respondiste $2.247$, metiste también $\\psi_{13}$, que no entra hasta $h = 14$; si $1.936$, calculaste $\\sigma_{12}$. La cuenta es $\\sqrt{1 + 11 \\cdot 0.5^2 + 0.9^2} = 2.135$.'
+      },
+      {
+        tipo: 'opcion',
+        modulo: 6,
+        pregunta: 'Sobre el logaritmo de la facturación mensual de comida para llevar en Nueva Gales del Sur, el mejor SARIMA con $D = 0$ tiene AICc $= -1536.67$ y el <em>airline</em>, con $D = 1$, $-1502.13$. Los dos pasan Ljung–Box($24$), con $p = 0.174$ y $0.257$. ¿Qué se concluye?',
+        pista: 'Repasa los dos hábitos del Módulo 6 y qué puede decir cada una de esas cuatro cifras.',
+        opciones: [
+          {
+            texto: 'Que gana el modelo con $D = 0$: le saca $34.5$ puntos de AICc, mucho más que los $2$ de la convención.',
+            correcta: false,
+            retro: 'Es el error del Hábito 1: con $D = 1$ la verosimilitud se evalúa sobre otra serie, la diferenciada estacionalmente, y con un año menos de datos. Los dos AICc no están en la misma escala, y su diferencia no mide nada.'
+          },
+          {
+            texto: 'Que gana el <em>airline</em>: su Ljung–Box tiene el $p$ más alto, así que deja menos estructura.',
+            correcta: false,
+            retro: 'Ljung–Box dice si en los residuales queda estructura, no cuánta: los dos pasan, y con eso el diagnóstico ha dicho lo que podía decir. Un $p$ de $0.257$ frente a uno de $0.174$ no hace mejor a un modelo.'
+          },
+          {
+            texto: 'Que gana el <em>airline</em>: con solo dos parámetros, la parsimonia desempata la comparación.',
+            correcta: false,
+            retro: 'La parsimonia ayuda a elegir entre modelos comparables que se distinguen poco. Aquí lo que falla es la comparación misma: invocarla es aceptar los dos AICc y corregir el resultado a mano.'
+          },
+          {
+            texto: 'Nada aún: los dos AICc salen de datos distintos, y el diagnóstico no separa los modelos.',
+            correcta: true,
+            retro: 'Dentro de la muestra no hay con qué decidir: el AICc no compara entre distintos $D$ y los dos modelos pasan el diagnóstico. Lo que queda es medirlos fuera de muestra, que es lo que hacen el Módulo 11 y el Capítulo 6.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 7,
+        pregunta: 'Un SARIMA ajustado al logaritmo de una serie da, a $12$ meses, un pronóstico de $6$ en la escala logarítmica, con $\\sigma_h = 0.15$. Se informa $e^{6} = 403.43$ como pronóstico en la escala original. ¿Qué es esa cifra?',
+        pista: 'Busca en el Módulo 7 qué le pasa al punto central, y qué a los límites del intervalo, cuando se deshace el logaritmo.',
+        opciones: [
+          {
+            texto: 'La mediana del pronóstico; la media es mayor, $e^{6 + 0.15^2/2} = 407.99$.',
+            correcta: true,
+            retro: 'Si $\\log y \\sim N(\\mu, \\sigma^2)$, $e^{\\mu}$ es la mediana de $y$ y la media es $e^{\\mu + \\sigma^2/2}$. Los límites del intervalo sí se transforman sin más: el del $95\\,\\%$ va de $300.67$ a $541.31$, más largo por arriba que por abajo.'
+          },
+          {
+            texto: 'La media del pronóstico, porque $\\exp$ deshace exactamente el logaritmo.',
+            correcta: false,
+            retro: '$\\exp$ deshace el logaritmo de un número, no el de una media: la media de $e^{X}$ no es $e$ elevado a la media de $X$. $e^{6}$ es la mediana; la media es $407.99$.'
+          },
+          {
+            texto: 'La media del pronóstico, una vez que se le suma después $0.15^2/2$.',
+            correcta: false,
+            retro: 'La corrección va dentro del exponente, no fuera: $e^{6 + 0.15^2/2}$, no $e^{6} + 0.15^2/2$. Sumada fuera apenas mueve la cifra, que queda en $403.44$.'
+          },
+          {
+            texto: 'El centro de un intervalo simétrico de $\\pm 1.96 \\cdot 0.15$ en la escala original.',
+            correcta: false,
+            retro: 'En la escala original el intervalo no es simétrico: sus límites son $e^{6 \\pm 1.96 \\cdot 0.15}$, de $300.67$ a $541.31$. Sumar $\\pm 1.96\\,\\sigma_h$ a $403.43$ mezcla las dos escalas.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 8,
+        pregunta: 'Sobre las «otras ofensas contra la persona» denunciadas cada mes en Nueva Gales del Sur ($348$ meses), <code>nsdiffs()</code> da $0$ con sus dos pruebas. Aun así se aplica $\\nabla_{12}$ y se ajusta un SARIMA($0,1,1$)($0,1,1$)$_{12}$: sale $\\hat\\Theta = -1.000$ (e.e. $0.075$) y un AICc $79$ puntos menor que con $D = 0$. ¿Qué se lee ahí?',
+        pista: 'Lee por separado lo que dice cada cifra del enunciado: la prueba, $\\hat\\Theta$ y la diferencia de AICc.',
+        opciones: [
+          {
+            texto: 'Que la diferencia estacional mejora el modelo: el AICc baja $79$ puntos al aplicarla.',
+            correcta: false,
+            retro: 'Ese AICc se evalúa sobre $335$ observaciones y el de $D = 0$ sobre $347$, de otra serie: no se comparan (Módulo 6). Que baje no dice que la diferencia haga falta.'
+          },
+          {
+            texto: 'Que el MA estacional está bien estimado: su error estándar es pequeño y el modelo es invertible.',
+            correcta: false,
+            retro: 'Con $\\hat\\Theta = -1$ las raíces del MA estacional caen sobre el círculo unitario: el modelo está justo en la frontera de la invertibilidad, y ahí el error estándar es poco fiable (Módulo 3).'
+          },
+          {
+            texto: 'Que $\\nabla_{12}$ probablemente sobra: el MA estacional la cancela, y hay que volver a mirar $D$.',
+            correcta: true,
+            retro: 'Es la firma de la sobrediferenciación en $B^{12}$: $(1 - B^{12})$ a la izquierda y casi $(1 - B^{12})$ a la derecha. Como señal, manda a revisar $D$; y la revisión confirma lo que ya decía la prueba: sobre $\\nabla y$, los rezagos $12$, $24$ y $36$ valen $-0.010$, $0.073$ y $0.045$, dentro de la banda de $0.105$.'
+          },
+          {
+            texto: 'Que falta parte estacional: con $\\hat\\Theta$ en el límite, conviene probar con $Q = 2$.',
+            correcta: false,
+            retro: 'Añadir términos no arregla una diferencia que sobra. $\\hat\\Theta = -1$ dice que el operador de la izquierda y el de la derecha se cancelan: lo que hay que revisar es $D$, no $Q$.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 9,
+        pregunta: 'Con errores <em>airline</em>, el coeficiente de $\\log(\\text{días del mes})$ sobre el logaritmo de la facturación mensual de cafés, restaurantes y comida para llevar de Victoria vale $\\hat\\beta = 0.7026$, con error estándar $0.3018$. ¿Qué se puede decir?',
+        pista: 'Haz los dos contrastes del Módulo 9 y piensa qué dice, y qué no, no rechazar una hipótesis.',
+        opciones: [
+          {
+            texto: 'Que la facturación es proporcional a los días, porque no se rechaza $\\beta = 1$.',
+            correcta: false,
+            retro: 'No rechazar no es confirmar. Con $t = -0.99$ contra $1$ los datos son compatibles con la proporcionalidad, pero el intervalo del $95\\,\\%$ va de $0.11$ a $1.29$: también son compatibles con efectos mucho menores.'
+          },
+          {
+            texto: 'Que los días aportan, pero los datos admiten cualquier $\\beta$ que vaya de $0.11$ a $1.29$.',
+            correcta: true,
+            retro: '$t = 2.33$ contra $0$: el regresor aporta. $t = -0.99$ contra $1$: la proporcionalidad no se rechaza. Y el intervalo, de $0.11$ a $1.29$, dice cuánto queda por saber: con este error estándar no se precisa el tamaño del efecto.'
+          },
+          {
+            texto: 'Que el regresor no aporta nada, porque $\\hat\\beta$ queda lejos del $1$ que predice el calendario.',
+            correcta: false,
+            retro: 'Si aporta se contrasta contra $0$, no contra $1$: $t = 2.33$ rechaza $\\beta = 0$. Y $\\hat\\beta$ no está lejos de $1$ en errores estándar.'
+          },
+          {
+            texto: 'Que la facturación crece menos que los días del mes, porque $\\hat\\beta < 1$ es significativo.',
+            correcta: false,
+            retro: '$\\hat\\beta$ queda a menos de un error estándar de $1$: $t = -0.99$ no rechaza $\\beta = 1$, así que no se puede decir que sea menor.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 10,
+        pregunta: 'Con una serie diaria de $800$ datos y un patrón anual, $m = 365$, <code>auto.arima()</code> devuelve un ARIMA$(0,0,0)(0,1,0)_{365}$. ¿Qué dice ese resultado?',
+        pista: 'Pregúntate qué modelos llegó a probar la búsqueda antes de quedarse con ese.',
+        opciones: [
+          {
+            texto: 'Que la búsqueda no probó ningún $\\Theta$: con menos de $3m$ datos no lo intenta, y deja la estación a $\\nabla_{365}$.',
+            correcta: true,
+            retro: 'El código de <code>auto.arima()</code> limita $P$ y $Q$ a $\\lfloor n/(3m)\\rfloor$, que con $800$ datos vale $0$: los términos estacionales no se descartan, ni siquiera se prueban. Toda la estación queda en $\\nabla_{365}$, que gasta $365$ de los $800$ datos. Con $m$ grande, el Módulo 10 propone Fourier.'
+          },
+          {
+            texto: 'Que la serie no tiene parte estacional que modelar, porque no aparece ningún $\\Phi$ ni $\\Theta$.',
+            correcta: false,
+            retro: 'Sí hay parte estacional: $D = 1$. Lo que falta son $\\Phi$ y $\\Theta$, y no porque sobren: la búsqueda no los probó.'
+          },
+          {
+            texto: 'Que con $\\nabla_{365}$ basta, y que ese es el mejor modelo posible para la serie según el AICc.',
+            correcta: false,
+            retro: 'El AICc solo ordena los modelos que la búsqueda ensayó, y aquí no ensayó ninguno con términos estacionales: que gane no dice nada de los que no probó.'
+          },
+          {
+            texto: 'Que con $m$ grande el SARIMA funciona igual que con $m = 12$, aunque tarda más en ajustarse.',
+            correcta: false,
+            retro: 'Con $m = 365$ el SARIMA se rompe por varios sitios a la vez: $\\nabla_{365}$ gasta un año de datos y un solo $\\Theta$ tiene que llegar al rezago $365$ (tabla del Módulo 10).'
+          }
+        ]
       },
       {
         tipo: 'opcion',
         modulo: 11,
-        pregunta: 'Sobre los últimos $24$ meses el SARIMA queda cuarto (RMSE $43.18$) y la regresión armónica, segunda por RMSE ($19.51$, a $0.08$ del ETS sobre el logaritmo), es la primera por MAE y por MAPE. Sobre $61$ orígenes el SARIMA es primero ($16.81$) y la armónica cuarta ($22.38$). ¿Qué explica esto?',
-        pista: 'Pregúntate cuántos números independientes hay realmente detrás de cada una de las dos comparaciones.',
+        pregunta: 'Sobre los últimos $24$ meses de AirPassengers el SARIMA queda cuarto (RMSE $43.18$); sobre $61$ orígenes queda primero (RMSE medio $16.81$). ¿Qué enseña ese contraste?',
+        pista: 'Piensa en qué tiene de particular un solo corte, y en qué cambia cuando el corte se repite muchas veces.',
         opciones: [
           {
-            texto: 'Una sola partición mide el comportamiento en <em>un</em> tramo concreto; con $24$ puntos, qué tramo toque pesa más que la diferencia entre métodos.',
+            texto: 'Que el RMSE es mala métrica: con el MAE o el MAPE el SARIMA no habría quedado cuarto.',
+            correcta: false,
+            retro: 'En la partición única el SARIMA queda cuarto con las tres métricas de la tabla; solo cambia quién va primero. El problema no es la métrica sino sobre cuántos cortes se calcula.'
+          },
+          {
+            texto: 'Que el SARIMA está mal especificado, y por eso falla en el último tramo de la serie.',
+            correcta: false,
+            retro: 'El SARIMA pasa sus diagnósticos dentro de muestra (Módulo 7) y desde $61$ orígenes es el mejor de media. Un modelo bien especificado también puede quedar mal en un tramo concreto; el Módulo 11 muestra qué tuvo de particular ese tramo.'
+          },
+          {
+            texto: 'Que los $61$ orígenes no valen, porque se solapan y sus errores no son independientes.',
+            correcta: false,
+            retro: 'Que las ventanas se solapen hace que los $61$ errores no sean independientes, y conviene tenerlo en cuenta al juzgar la incertidumbre de esa comparación; pero no convierte la partición única en una evaluación mejor.'
+          },
+          {
+            texto: 'Que una partición mide un solo tramo, y en $24$ meses el tramo pesa más que el método.',
             correcta: true,
-            retro: 'El corte cae justo detrás de 1958, el único año en que el tráfico casi no creció: el SARIMA ajusta su pendiente a ese frenazo y se queda corto en 1959–1960, y la armónica lo arrastra menos. Promediando sobre $61$ orígenes el efecto del tramo se diluye y el SARIMA le gana a cada rival en más del $85\\,\\%$ de ellos. Construir esa evaluación es el contenido del Capítulo 6.'
-          },
-          {
-            texto: 'Que el RMSE no sirve para comparar métodos y hay que usar MAPE.',
-            correcta: false,
-            retro: 'Con cualquiera de las tres métricas de la tabla —RMSE, MAE o MAPE— el SARIMA queda cuarto en la partición única; solo cambia quién va primero: el ETS sobre el logaritmo por RMSE y la armónica por MAE y por MAPE. El problema no es la métrica sino el número de particiones sobre las que se calcula.'
-          },
-          {
-            texto: 'Que el SARIMA está mal especificado y por eso falla en la partición corta.',
-            correcta: false,
-            retro: 'El SARIMA pasa todos los diagnósticos (Ljung–Box $0.2330$, Shapiro $0.1674$, raíces invertibles) y es el mínimo de AICc y de BIC dentro de su familia. Un modelo bien especificado también puede quedar mal en un tramo concreto: el sesgo que el Módulo 11 mide en esos $24$ meses es del tramo, no de la especificación.'
-          },
-          {
-            texto: 'Que los $61$ orígenes se solapan entre sí, así que ese resultado no vale.',
-            correcta: false,
-            retro: 'Es cierto que las ventanas se solapan y que por eso los $61$ errores no son independientes —conviene saberlo al poner barras de error—. Pero eso afecta a la <em>precisión</em> de la estimación, no la invalida: una diferencia de $16.81$ frente a $22.38$ con victoria en el $90\\,\\%$ de los orígenes no se explica por el solape.'
+            retro: 'Con un corte, el resultado depende de qué meses caen en la prueba; repitiendo el corte desde $61$ orígenes ese azar se promedia, y el SARIMA queda primero. Construir esa evaluación es el contenido del Capítulo 6.'
           }
         ]
       }

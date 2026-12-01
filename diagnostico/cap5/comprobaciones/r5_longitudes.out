@@ -1,0 +1,89 @@
+
+=== ANTES de la R5 (52581fb) ===
+ítem tipo      longitudes (✔ = correcta)                    correcta más larga media dist.  ¿la correcta es la más larga?
+Q1   opcion    79  72  70  127✔                                  127       127        73.7  SÍ
+Q2   multiple  70✔  26✔  45  44✔                                   -        70        45.0  (múltiple) media correctas 46.7 · media falsas 45.0
+Q3   numerica  (sin opciones)
+Q4   opcion    94✔  70  52  54                                    94        94        58.7  SÍ
+Q5   grafico   64  56  73✔  60                                    73        73        60.0  SÍ
+Q6   opcion    74  106✔  76  67                                  106       106        72.3  SÍ
+Q7   numerica  (sin opciones)
+Q8   opcion    136✔  63  74  71                                  136       136        69.3  SÍ
+-> eligiendo siempre la opción más larga se aciertan 5 de 5 ítems de una sola respuesta; eligiendo siempre la más corta, 0
+   Q2 (múltiple, 3 correctas): las 3 más largas son las correctas: no; las 3 más cortas: no
+   Q1    79  Que la TRM tiene estacionalidad anual, porque 0.636 supera claramente la banda.
+   Q1    72  Que hace falta una diferencia estacional, porque 12 está fuera de banda.
+   Q1    70  Que la banda está mal calculada, porque con n = 138 debería ser mayor.
+   Q1 ✔ 127  Nada todavía: en niveles la tendencia infla todos los k, así que el diagnóstico hay que hacerlo sobre la serie ya diferenciada.
+   Q2 ✔  70  El modelo toca el rezago 13 aunque nadie haya puesto un parámetro ahí.
+   Q2 ✔  26  Tiene 2 parámetros libres.
+   Q2    45  Su ACF teórica es cero en los rezagos 2 a 11.
+   Q2 ✔  44  Escrito como AR no estacional, es un AR(13).
+   Q4 ✔  94  Que la estacionalidad domina la varianza y tapa la tendencia, así que D se decide antes que d.
+   Q4    70  Que ndiffs() tiene un error, porque el resultado debería ser el mismo.
+   Q4    52  Que la serie está sobrediferenciada tras aplicar 12.
+   Q4    54  Que hay que aplicar dos veces, una por cada resultado.
+   Q5    64  Un SMA(1)12: hay un pico en el rezago 12 y estacionalidad clara.
+   Q5    56  Un modelo airline, por los picos en los múltiplos de 12.
+   Q5 ✔  73  Un SAR(1)12 con > 0: los picos decaen geométricamente (0.70, 0.49, 0.34).
+   Q5    60  Un AR(1)SAR(1): se ven los satélites alrededor de los picos.
+   Q6    74  La armónica, que gana por 38 puntos de AICc, que es una diferencia enorme.
+   Q6 ✔ 106  Ninguno con esa información: los AICc no son comparables porque se calculan sobre 143 y 131 observaciones.
+   Q6    76  El airline, porque tiene 2 parámetros frente a 15 y la parsimonia desempata.
+   Q6    67  La armónica, porque su Ljung–Box no rechaza y eso es lo que decide.
+   Q8 ✔ 136  Una sola partición mide el comportamiento en un tramo concreto; con 24 puntos, qué tramo toque pesa más que la diferencia entre métodos.
+   Q8    63  Que el RMSE no sirve para comparar métodos y hay que usar MAPE.
+   Q8    74  Que el SARIMA está mal especificado y por eso falla en la partición corta.
+   Q8    71  Que los 61 orígenes se solapan entre sí, así que ese resultado no vale.
+
+=== DESPUÉS de la R5 (archivo de trabajo) ===
+ítem tipo      longitudes (✔ = correcta)                    correcta más larga media dist.  ¿la correcta es la más larga?
+Q1   opcion    71  84  76✔  83                                    76        84        79.3  no
+Q2   multiple  58✔  58  58✔  66                                    -        66        62.0  (múltiple) media correctas 58.0 · media falsas 62.0
+Q3   numerica  (sin opciones)
+Q4   grafico   61  61✔  68  58                                    61        68        62.3  no
+Q5   numerica  (sin opciones)
+Q6   opcion    96  85  85  88✔                                    88        96        88.7  no
+Q7   opcion    70✔  65  65  71                                    70        71        67.0  no
+Q8   opcion    83  96  84✔  72                                    84        96        83.7  no
+Q9   opcion    72  79✔  83  81                                    79        83        78.7  no
+Q10  opcion    96✔  81  84  88                                    96        96        84.3  SÍ
+Q11  opcion    85  84  84  84✔                                    84        85        84.3  no
+-> eligiendo siempre la opción más larga se aciertan 1 de 8 ítems de una sola respuesta; eligiendo siempre la más corta, 0
+   Q2 (múltiple, 2 correctas): las 2 más largas son las correctas: no; las 2 más cortas: no
+   Q1    71  Que es estacional, porque 12 = 0.677 supera de lejos su banda de 0.145.
+   Q1    84  Que pide una diferencia estacional, porque los picos en 12, 24 y 36 decaen despacio.
+   Q1 ✔  76  Nada aún: en niveles, la tendencia infla todos los k; antes hay que mirar y.
+   Q1    83  Que la banda está mal: con una tendencia tan clara haría falta una banda más ancha.
+   Q2 ✔  58  La ecuación de yt no tiene ningún término en el rezago 13.
+   Q2    58  Su ACF teórica vale cero en todos los rezagos del 2 al 10.
+   Q2 ✔  58  Su ACF teórica es distinta de cero en los rezagos 11 y 13.
+   Q2    66  Tiene tres parámetros libres, porque el satélite se estima aparte.
+   Q4    61  Un SMA(1)12 con < 0: el primer pico estacional sale negativo.
+   Q4 ✔  61  Un SAR(1)12 con < 0: los picos cambian de signo y se encogen.
+   Q4    68  Un SAR(2)12: hay picos claros en el 12 y el 24, y después se apagan.
+   Q4    58  Un AR(1)SAR(1): los rezagos 11 y 13 acompañan a cada pico.
+   Q6    96  Que gana el modelo con D = 0: le saca 34.5 puntos de AICc, mucho más que los 2 de la convención.
+   Q6    85  Que gana el airline: su Ljung–Box tiene el p más alto, así que deja menos estructura.
+   Q6    85  Que gana el airline: con solo dos parámetros, la parsimonia desempata la comparación.
+   Q6 ✔  88  Nada aún: los dos AICc salen de datos distintos, y el diagnóstico no separa los modelos.
+   Q7 ✔  70  La mediana del pronóstico; la media es mayor, e^6 + 0.15^2/2 = 407.99.
+   Q7    65  La media del pronóstico, porque deshace exactamente el logaritmo.
+   Q7    65  La media del pronóstico, una vez que se le suma después 0.15^2/2.
+   Q7    71  El centro de un intervalo simétrico de 1.96 0.15 en la escala original.
+   Q8    83  Que la diferencia estacional mejora el modelo: el AICc baja 79 puntos al aplicarla.
+   Q8    96  Que el MA estacional está bien estimado: su error estándar es pequeño y el modelo es invertible.
+   Q8 ✔  84  Que 12 probablemente sobra: el MA estacional la cancela, y hay que volver a mirar D.
+   Q8    72  Que falta parte estacional: con en el límite, conviene probar con Q = 2.
+   Q9    72  Que la facturación es proporcional a los días, porque no se rechaza = 1.
+   Q9 ✔  79  Que los días aportan, pero los datos admiten cualquier que vaya de 0.11 a 1.29.
+   Q9    83  Que el regresor no aporta nada, porque queda lejos del 1 que predice el calendario.
+   Q9    81  Que la facturación crece menos que los días del mes, porque < 1 es significativo.
+   Q10 ✔  96  Que la búsqueda no probó ningún : con menos de 3m datos no lo intenta, y deja la estación a 365.
+   Q10    81  Que la serie no tiene parte estacional que modelar, porque no aparece ningún ni .
+   Q10    84  Que con 365 basta, y que ese es el mejor modelo posible para la serie según el AICc.
+   Q10    88  Que con m grande el SARIMA funciona igual que con m = 12, aunque tarda más en ajustarse.
+   Q11    85  Que el RMSE es mala métrica: con el MAE o el MAPE el SARIMA no habría quedado cuarto.
+   Q11    84  Que el SARIMA está mal especificado, y por eso falla en el último tramo de la serie.
+   Q11    84  Que los 61 orígenes no valen, porque se solapan y sus errores no son independientes.
+   Q11 ✔  84  Que una partición mide un solo tramo, y en 24 meses el tramo pesa más que el método.

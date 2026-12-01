@@ -26,12 +26,17 @@ import yaml
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parents[2]
 REGISTRO = RAIZ / "bibliografia" / "contraste" / "cap5.yml"
-RETIRADAS = set()
+# Entradas retiradas en la R5 (pasaron a `fuera`): sus firmas viejas se ignoran.
+RETIRADAS = {"c5-m11-40", "c5-m11-42", "c5-m11-45", "c5-m11-47", "c5-m11-48", "c5-m11-49", "c5-m11-51", "c5-m11-91"}
 FIRMAS = {
     "A": ("v4_firmas_A.txt", "verificador independiente A de la R4 del capítulo 5 (subagente, M1–M7), "
                              "leyó el pasaje en la caché el 2026-11-24"),
     "B": ("v4_firmas_B.txt", "verificador independiente B de la R4 del capítulo 5 (subagente, M8–M11), "
                              "leyó el pasaje en la caché el 2026-11-24"),
+    # Ronda R5: lo que la práctica cambió (texto o nota) lo vuelve a firmar el verificador B de la R5,
+    # que no redactó la R5.
+    "R5B": ("v5_firmas_B.txt", "verificador independiente B de la R5 del capítulo 5 (subagente, E1–E3 y quiz), "
+                               "leyó el pasaje en la caché el 2026-11-30"),
 }
 
 

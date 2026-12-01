@@ -1,0 +1,133 @@
+
+#### M1 Seatbelts: periodo, rezagos por defecto 
+[1] 1969.000 1984.917   12.000
+[1] "DriversKilled" "drivers"       "front"         "rear"         
+[5] "kms"           "PetrolPrice"   "VanKilled"     "law"          
+10*log10(N) = 22.83301  max(2m, 10log10 N) = 24 
+PetrolPrice niveles, rho 1..48 (cada 6):
+[1]  0.962  0.718  0.498  0.199  0.012 -0.203 -0.286 -0.342 -0.254
+PetrolPrice: anio de max y min (media anual):
+  1969   1970   1971   1972   1973   1974   1975   1976   1977   1978   1979 
+0.1024 0.0980 0.0937 0.0888 0.0849 0.1094 0.1193 0.1084 0.0969 0.0851 0.1008 
+  1980   1981   1982   1983   1984 
+0.1071 0.1161 0.1143 0.1172 0.1155 
+PetrolPrice ajuste lineal R2: 0.261 
+
+#### M2 rear: el modelo pedido frente a otros 
+Series: rear 
+ARIMA(1,0,1)(0,1,1)[12] 
+
+Coefficients:
+         ar1      ma1     sma1
+      0.9697  -0.8139  -0.8477
+s.e.  0.0282   0.0656   0.0684
+
+sigma^2 = 1930:  log likelihood = -941.94
+AIC=1891.89   AICc=1892.12   BIC=1904.66
+ee ar1: 0.0282  (1-phi)/ee: 1.073 
+LB(24) fitdf 3: 0.636 
+Series: rear 
+ARIMA(1,0,1)(0,1,1)[12] with drift 
+
+Coefficients:
+         ar1      ma1     sma1    drift
+      0.9683  -0.8124  -0.8482  -0.0335
+s.e.  0.0328   0.0690   0.0686   0.3523
+
+sigma^2 = 1941:  log likelihood = -941.94
+AIC=1893.88   AICc=1894.22   BIC=1909.84
+airline sobre rear: theta -0.832 -0.8405  LB(24): 0.6184 
+coeficientes distintos de 0 por lado (sin contar el rezago 0): lado_y 3 (uno fijo, -1), lado_e 3
+theta*Theta = 0.69 
+
+#### M3 ny_childcare: ¿hace falta la constante tras nabla_12? 
+<yearmonth[2]>
+[1] "1990 Jan" "2024 Apr"
+[1] 13.2 44.2
+media de nabla12 y: 0.8283  sd: 2.1068  n: 400 
+    ar1     ma1    sma1 
+ 0.9934  0.0862 -0.8347 
+ee: 0.0067 0.0524 0.0272  AICc 788.51 
+    ar1     ma1    sma1   drift 
+ 0.9504  0.1088 -0.8397  0.0662 
+ee: 0.0186 0.0539 0.0267 0.0106  AICc 782.76 
+Theta con deriva, distancia a -1: 6.008 
+LB(24) sin deriva: 0.0497  con deriva: 0.0601 
+Series: y 
+ARIMA(1,0,1)(0,1,2)[12] with drift 
+
+Coefficients:
+         ar1     ma1     sma1    sma2   drift
+      0.9557  0.1137  -0.9223  0.0938  0.0667
+s.e.  0.0180  0.0537   0.0568  0.0558  0.0122
+
+sigma^2 = 0.39:  log likelihood = -384.92
+AIC=781.84   AICc=782.06   BIC=805.79
+ndiffs sobre nabla12 y, kpss/adf/pp: 0 0 0 
+           ar1            ma1           sma1 
+ 0.90986366756  0.07992014827 -0.99999943592 
+      ar1       ma1      sma1 
+0.0238443 0.0555873 0.0229572 
+
+#### M4 simulacion: satelites teoricos y frecuencia de los rasgos 
+    1     2    11    12    13    24    36 
+0.400 0.000 0.240 0.600 0.240 0.360 0.216 
+      acf1      acf23   pacf_alt  acf_decae pacf_corta 
+       200        119        155        196        185 
+todos a la vez: 92 de 200;  semilla 2026: TRUE TRUE TRUE TRUE TRUE 
+sin pacf_alt: 107   sin exigir 36 en la pacf: 
+
+#### M5 woolyrnq 
+n: 119  T/5: 23.8  tsp: 1965 1994.5 4 
+psi4-psi3: 0.282266  psi8-psi7: 0.282266  1+Theta: 0.282266 
+cocientes sucesivos sigma_h/sigma_{h-1}: 1.3121 1.1913 1.1381 1.1852 1.1256 1.1003 1.0835 
+unidades de sigma: toneladas por trimestre; sigma = 436.29 
+
+#### M6 souvenirs 
+<yearmonth[2]>
+[1] "1987 Jan" "1993 Dec"
+n: 84 
+   p q P Q    aicc     bic  delta
+14 1 0 0 1 -34.631 -28.201 0.0000
+6  0 1 0 1 -34.187 -27.757 0.4438
+8  0 1 1 1 -33.482 -25.037 1.1489
+30 2 1 0 1 -33.465 -23.075 1.1659
+16 1 0 1 1 -32.883 -24.438 1.7481
+32 2 1 1 1 -32.830 -20.566 1.8012
+18 1 1 0 1 -32.700 -24.256 1.9306
+26 2 0 0 1 -32.631 -24.186 2.0002
+15 1 0 1 0 -32.290 -25.861 2.3406
+a menos de 2 sin contar el primero: 6  contando el primero: 7 
+companero AICc: -38.776  diferencia con el primero: 4.145 
+companero con method=ML: -38.776 
+
+#### M7 wineind 
+[1] 1980.000 1994.583   12.000
+arriba/abajo a 12: 1.2111  a 24: 1.2531 
+cociente con cifras redondeadas a 12: 1.2112 
+media exacta vs biasadj (2 decimales) h=12: 26207 26206.7  h=24: 26266.31 26265.74 
+sigma_h a 12 y 24: 0.0977 0.1151 
+
+#### M8 us_employment, carbon 
+filas: 969  NA: 552 
+primer y ultimo no NA: 1985 Jan 2019 Sep  ¿contiguos? TRUE 
+rango de Month en la tabla: 1939 Jan 2019 Sep 
+nobs forzado: 416  sin estacion: 416 
+unidades: rango 48.7 177.5 
+
+#### M9 canadian_gas 
+<yearmonth[2]>
+[1] "1960 Jan" "2005 Feb"
+mejora AICc sin redondear: 13.764   con cifras redondeadas: 13.77 
+nobs: 529 529 
+IC95: 0.413 1.2016 
+LB(24) del (2,1,1)(2,1,1), fitdf 6: 1.09e-09 
+t del (2,1,1)(2,1,1): contra 0 3.946  contra 1 -1.007 
+auto.arima con xreg: Regression with ARIMA(2,1,1)(2,1,1)[12] errors  beta 0.7967  ee 0.2019  LB(24): 1.09e-09 
+T/5: 108.4 
+
+#### M10 us_gasoline 
+<yearweek[2]>
+[1] "1991 W06" "2017 W03"
+# Week starts on: Monday
+n: 1355  SARIMA - armonica: 218.89 

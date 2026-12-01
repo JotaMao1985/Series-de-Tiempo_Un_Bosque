@@ -186,8 +186,9 @@ def oraculo():
         ok(len(s) == cj["n"] and abs(v - cj["varianza"]) <= 5.1e-7 and abs(a[0] - cj["acf1"]) <= 5.1e-5
            and abs(a[11] - cj["acf12"]) <= 5.1e-5, f"M3: {cj['etiqueta']}: n, varianza, ρ̂₁ y ρ̂₁₂ = J")
     O["var_D2"] = dd(d12(d12(ly))).var(ddof=1)
-    ok(abs(O["var_D2"] - A["sobrediferenciacion_estacional"][2]["varianza"]) <= 5e-6 and en_capitulo(O["var_D2"], 6),
-       f"M3: con D = 2 la varianza sube a {O['var_D2']:.6f}")
+    # Desde la R1 del cap. 5 el capítulo ya no muestra esta varianza (la varianza no decide D): se contrasta solo con J.
+    ok(abs(O["var_D2"] - A["sobrediferenciacion_estacional"][2]["varianza"]) <= 5e-6,
+       f"M3: varianza con D = 2 = J ({O['var_D2']:.6f})")
     ok(np.max(np.abs(w - d12(dd(ly)))) < 1e-12, "M3: ∇∇₁₂ = ∇₁₂∇ (diferencia máxima 0)")
 
     # M4

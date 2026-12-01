@@ -73,7 +73,7 @@ Verificación: ρ̂₁₂, ρ̂₂₄, banda y Q del ARIMA(0,1,5) en J4 (`puente
 |---|---|---|
 | **log(AirPassengers)** · pasajeros aéreos, 1949–1960 (*n* = 144) | `AirPassengers` de R; Box, Jenkins y Reinsel (1994) | El ciclo completo |
 | **USAccDeaths** · muertes accidentales en EE. UU., 1973–1978 (*n* = 72) | `USAccDeaths` de R; Brockwell y Davis (1991) | Pruebas que engañan |
-| **co2** · CO₂ en Mauna Loa, 1959–1997 (*n* = 468) | `co2` de R; Keeling y Whorf (Scripps) | Los ejercicios |
+| **co2** · CO₂ en Mauna Loa, 1959–1997 (*n* = 468) | `co2` de R; Keeling y Whorf (Scripps) | Una tendencia que aplasta todo |
 | **TRM** · COP/USD, ene. 2015–jun. 2026 (*n* = 138) | Superintendencia Financiera (SFC), vía datos.gov.co <mark>[SIN VERIFICAR]</mark> | Mensual **sin** estación |
 
 <small>Todas mensuales. «Qué ilustra» es <kbd>Interpretación</kbd> del capítulo. TRM: copia congelada, no cotejada con datos.gov.co. Fuente: R · D `?AirPassengers`, `?USAccDeaths`, `?co2`</small>
@@ -144,10 +144,10 @@ La TRM mensual, 138 meses. Banda \(\pm0.167\).
 En niveles la tendencia hace grandes los \(\hat\rho_k\), que decaen despacio: \(\hat\rho_1=0.964\) y \(\hat\rho_{36}=0.225\) son decaimiento lento, no un pico. Sobre ∇TRM los tres múltiplos de 12 valen −0.002, −0.067 y 0.071, todos dentro de \(\pm0.167\).
 :::
 
-<small>Fuente: J `firma.trm`, `trm_contraejemplo` · R · C autoevaluación, pregunta 1</small>
+<small>Fuente: J `firma.trm`, `trm_contraejemplo` · R · C Módulo 1 (tabla y recuadro que la sigue)</small>
 
 ???
-Pregunta 1 de la autoevaluación del capítulo (Módulo 11). Pedir que voten antes de revelar. La opción 2 es la más tentadora; la 3 no: 1.96/√138 = 0.167 está bien calculada. J guarda 0.6365, un empate; el exacto es 0.63649, y aquí, como en el material, va 0.636.
+Pregunta propia de la presentación, con la fila de la TRM de la tabla del Módulo 1; la pregunta 1 de la autoevaluación hace la misma lectura con otra serie. Pedir que voten antes de revelar. La opción 2 es la más tentadora; la 3 no: 1.96/√138 = 0.167 está bien calculada. J guarda 0.6365, un empate; el exacto es 0.63649, y aquí, como en el material, va 0.636.
 
 Verificación: ρ̂₁, ρ̂₁₂, ρ̂₃₆ en niveles y los tres de ∇TRM en J y R; −0.002 sale del exacto, −0.00245 (J guarda −0.0025), con la misma precisión que la tabla anterior. Detalle: Módulo 1 y Módulo 8.
 
@@ -301,12 +301,12 @@ Verificación: 1.5217, 0.002087 (con σ̂² sin redondear: 0.00137126), 0.002102
 La 3 es falsa: la parte AR regular llena los rezagos bajos (con \(\phi=0.6\) y \(\Phi=0.7\), \(\rho_2=0.364\)). Los intermedios valen cero solo si \(\phi=0\).
 :::
 
-<small>Fuente: C autoevaluación, pregunta 2 · J `teoricas.ar1_sar1`</small>
+<small>Fuente: C Módulo 2 · J `teoricas.ar1_sar1`</small>
 
 ???
-Pregunta 2 de la autoevaluación, de selección múltiple. Pista si se atascan: expandir (1 − φB)(1 − ΦB¹²) y contar coeficientes no nulos y coeficientes estimados.
+Pregunta propia de la presentación, de selección múltiple, con el AR(1)×SAR(1) del Módulo 2 (la pregunta 2 de la autoevaluación usa otro modelo, con MA estacional). Pista si se atascan: expandir (1 − φB)(1 − ΦB¹²) y contar coeficientes no nulos y coeficientes estimados.
 
-Verificación: la explicación del material dice «ρ₂ = ρ₁² ≈ 0.36»; en el proceso multiplicado ρ₂ = 0.3637 (J), que no es exactamente ρ₁² = 0.3619, aunque los dos redondean a 0.36. La diapositiva da el valor de J. Detalle: Módulo 2.
+Verificación: en el proceso multiplicado ρ₂ = 0.3637 (J), que no es exactamente ρ₁² = 0.3619. La diapositiva da el valor de J. Detalle: Módulo 2.
 
 ## En R el periodo va en `seasonal`, y el coeficiente de \(B^{13}\) sale del producto {columnas=3:2}
 
@@ -448,17 +448,17 @@ La serie es **USAccDeaths**, mensual (\(n=72\)).
 
 1. Que `ndiffs()` tiene un error
 2. Que la serie está sobrediferenciada tras \(\nabla_{12}\)
-3. Que, con la estacionalidad dentro, la prueba no ve la raíz unitaria regular: \(D\) se decide antes que \(d\)
+3. Que la estacionalidad concentra la varianza y la prueba no ve la tendencia por debajo: \(D\) se decide antes que \(d\)
 4. Que hay que aplicar \(\nabla\) dos veces, una por resultado
 
 ::: respuesta 3
-Son dos entradas distintas: \(y_t\) y \(\nabla_{12}y_t\). Sobre la serie cruda, la varianza estacional impide ver la raíz unitaria regular. En Python pasa igual: KPSS da 0.8672 sobre \(\nabla_{12}y_t\) (crítico al 5 %: 0.463) y 0.0713 sobre \(\nabla\nabla_{12}y_t\).
+Son dos entradas distintas: \(y_t\) y \(\nabla_{12}y_t\). Sobre la serie cruda, la estacionalidad concentra la mayor parte de la varianza, y la prueba de raíz unitaria no ve la tendencia por debajo. En Python pasa igual: KPSS da 0.8672 sobre \(\nabla_{12}y_t\) (crítico al 5 %: 0.463) y 0.0713 sobre \(\nabla\nabla_{12}y_t\).
 :::
 
-<small>Contexto: `USAccDeaths`, mensual, 1973–1978 (\(n=72\)). Fuente: J `orden_pruebas` · PY · C autoevaluación, pregunta 4</small>
+<small>Contexto: `USAccDeaths`, mensual, 1973–1978 (\(n=72\)). Fuente: J `orden_pruebas` · PY · C Módulos 3 y 8</small>
 
 ???
-Pregunta 4 de la autoevaluación. La opción 3 dice lo que dicen hoy la prosa del capítulo y la explicación de la pregunta, no el «tapa la tendencia» que conserva su enunciado. La opción 2 es la trampa: la firma de sobrediferenciar sería θ̂ próximo a −1, y el modelo final da θ̂ = −0.4303.
+Pregunta propia de la presentación, con el caso USAccDeaths del Módulo 8 (la autoevaluación ya no lo trae). La opción 3 dice lo que dice la prosa del Módulo 8, que lo da como lo comprobado en R. La opción 2 es la trampa: la firma de sobrediferenciar sería θ̂ próximo a −1, y el modelo final da θ̂ = −0.4303.
 
 Verificación: ndiffs 0 y 1 en J y en R; KPSS 0.8672, 0.0713 y el crítico 0.463 con statsmodels 0.14.6 (PY). Detalle: Módulo 3, «El orden en que se decide».
 
@@ -495,7 +495,7 @@ Verificación: el bloque se ejecutó en R 4.6.0 y sus tres salidas coinciden con
 Los operadores conmutan; las pruebas que los eligen, no. Es el orden que se recomienda cuando la estacionalidad es fuerte, y el que sigue `auto.arima` al elegir las diferencias.
 
 ???
-Es la regla práctica del módulo: se defiende con el caso USAccDeaths, no se demuestra. El capítulo la apoya en FPP3 (§9.1), que recomienda la diferencia estacional primero cuando la estacionalidad es fuerte, y en Hyndman y Khandakar (2008, p. 10), que eligen d sobre los datos ya diferenciados estacionalmente. El mecanismo («la estacionalidad domina la varianza») no está en esas fuentes: el Módulo 8 lo da solo como lo que se comprobó en R sobre USAccDeaths. Recordar que el ejercicio 2 del capítulo la pone a prueba resolviendo la serie por los dos caminos.
+Es la regla práctica del módulo: se defiende con el caso USAccDeaths, no se demuestra. El capítulo la apoya en FPP3 (§9.1), que recomienda la diferencia estacional primero cuando la estacionalidad es fuerte, y en Hyndman y Khandakar (2008, p. 10), que eligen d sobre los datos ya diferenciados estacionalmente. El mecanismo («la estacionalidad domina la varianza») no está en esas fuentes: el Módulo 8 lo da solo como lo que se comprobó en R sobre USAccDeaths. Recordar que el ejercicio 2 del capítulo la pone a prueba con un *airline* simulado, decidiendo d y D en los dos órdenes.
 
 ## Diferenciar de más deja la firma del capítulo 4: \(\hat\Theta\) se acerca a −1
 
@@ -595,10 +595,10 @@ ACF teórica de un proceso estacional puro, \(m=12\).
 Los picos son \(\Phi\), \(\Phi^2\) y \(\Phi^3\) (0.8, 0.64 y 0.512): decaen, no se cortan (no es un SMA). Y en 1, 11 y 13 valen cero: no hay parte regular ni satélites (no es el *airline* ni el AR(1)×SAR(1)).
 :::
 
-<small>Fuente: C autoevaluación, pregunta 5 (con \(\Phi=0.8\) en lugar de 0.7) · definición del SAR(1)</small>
+<small>Fuente: C Módulo 4 (tabla de identificación) · definición del SAR(1)</small>
 
 ???
-Es la pregunta 5 de la autoevaluación; en el material va con un gráfico y Φ = 0.7, aquí con los números y Φ = 0.8, para que no se responda copiando los del Módulo 2 ni los de la tabla de identificación. La PACF de este proceso se cortaría tras el rezago 12.
+Pregunta propia de la presentación, con Φ = 0.8 para que no se responda copiando los números del Módulo 2 (Φ = 0.7) ni los de la tabla de identificación. La pregunta 4 de la autoevaluación hace la misma lectura con un gráfico y un Φ negativo. La PACF de este proceso se cortaría tras el rezago 12.
 
 Verificación: 0.80, 0.64 y 0.51 son 0.8, 0.8² y 0.8³ = 0.512 redondeados (definición: en un SAR(1), ρ en 12k vale Φᵏ). Detalle: Módulo 4.
 
@@ -697,10 +697,10 @@ SARIMA(0,1,1)(0,1,1)\(_{12}\), serie mensual de \(n=96\).
 La diferencia regular cuesta \(d=1\); la estacional, \(D\times m=12\). Quedan \(96-1-12=83\).
 :::
 
-<small>Fuente: C autoevaluación, pregunta 3 (respuesta numérica: 83)</small>
+<small>Fuente: C Módulos 2 y 3 (cada \(D\) cuesta \(m\) observaciones)</small>
 
 ???
-Pregunta 3 de la autoevaluación. El error más común es restar 2 (una por cada diferencia). Conecta con la clase 2: esas doce observaciones que cuesta cada D son las que impiden comparar AICc entre distintos D.
+Pregunta propia de la presentación; la pregunta 3 de la autoevaluación hace la misma cuenta con una serie trimestral. El error más común es restar 2 (una por cada diferencia). Conecta con la clase 2: esas doce observaciones que cuesta cada D son las que impiden comparar AICc entre distintos D.
 
 ## Lo que se llevan de la clase 1 {.cierre}
 
@@ -725,9 +725,10 @@ Son los títulos más importantes de la clase 1. Fuente: resumen del Módulo 11 
 ### Probar
 
 - Pon \(P=Q=0\) en el explorador: ¿qué queda en los residuales?
-- Adelanta el **ejercicio 2**: USAccDeaths por los dos caminos (\(d\) primero y \(D\) primero)
+- Los **«Para practicar»** de los Módulos 1 a 5, uno al final de cada módulo
+- Adelanta el **ejercicio 2**: un *airline* simulado, decidiendo \(d\) y \(D\) en los dos órdenes
 
-<small>Fuente: C Módulos 6 a 8 y ejercicios propuestos (Módulo 11)</small>
+<small>Fuente: C Módulos 1 a 8, sus «Para practicar» y los ejercicios propuestos (Módulo 11)</small>
 
 ???
 Fin de la clase 1. La clase 2 empieza en el divisor siguiente con un recordatorio de una diapositiva.
@@ -959,7 +960,7 @@ Dos casos: uno donde las pruebas engañan y otro donde no hay nada que modelar. 
 <small>Contexto: `USAccDeaths`, sin logaritmo (la amplitud no crece con el nivel). Fuente: J `usaccdeaths` · R</small>
 
 ???
-El orden importa: por el camino «d primero» se llega a (0,0,1)(0,1,1)₁₂, que no pasa Ljung–Box (ejercicio 2). En AirPassengers los e. e. eran 0.0896 y 0.0731: los cocientes son 0.1228/0.0896 = 1.37 y 0.1784/0.0731 = 2.44. Con n efectivos de 59 y 131, la raíz del cociente es √(131/59) = 1.49: θ̂ se comporta como se espera; Θ̂, peor.
+El orden importa: `ndiffs()` sobre la serie cruda habría dado d = 0 (tabla del Módulo 3). En AirPassengers los e. e. eran 0.0896 y 0.0731: los cocientes son 0.1228/0.0896 = 1.37 y 0.1784/0.0731 = 2.44. Con n efectivos de 59 y 131, la raíz del cociente es √(131/59) = 1.49: θ̂ se comporta como se espera; Θ̂, peor.
 
 Verificación: coeficientes, e.e., AICc y p en J (`usaccdeaths`). El Ljung–Box(14) no está en J: lo imprime el bloque de R del Módulo 8 (salida real, R 4.6.0 y forecast 9.0.2), y 14 = ⌊72/5⌋. Detalle: Módulo 8, USAccDeaths.
 
@@ -1047,10 +1048,10 @@ Verificación: la tabla en J (`calendario.modelos`); 2 y 10 en J (`meses_pascua_
 \(t=(1.0840-1)/0.4462=0.188\): **no se rechaza** \(\beta=1\). El coeficiente es significativo y compatible con lo que predice la aritmética, aunque con mucha incertidumbre: el intervalo del 95 % va de 0.21 a 1.96.
 :::
 
-<small>Fuente: C autoevaluación, pregunta 7 · J `calendario.modelos` · R `m9.t_beta1`</small>
+<small>Fuente: C Módulo 9 · J `calendario.modelos` · R `m9.t_beta1`</small>
 
 ???
-Pregunta 7 de la autoevaluación (numérica, cuatro decimales: 0.1883 con los valores redondeados de la diapositiva; 0.1882 con los de R sin redondear). El error más común es dividir 1.0840 entre 0.4462, que contrasta β = 0.
+Pregunta propia de la presentación, con el caso del Módulo 9; la pregunta 9 de la autoevaluación hace los dos contrastes con otra serie. Con los valores redondeados de la diapositiva sale 0.1883; con los de R sin redondear, 0.1882. El error más común es dividir 1.0840 entre 0.4462, que contrasta β = 0.
 
 Verificación: R da 0.18816 con los coeficientes sin redondear; (1.0840 − 1)/0.4462 = 0.18826. Intervalo: 1.0840 ± 1.96 × 0.4462 = 0.2094 a 1.9586 (aproximación normal). Detalle: Módulo 9, nota.
 
@@ -1142,10 +1143,10 @@ Misma serie mensual. La armónica tiene \(D=0\); el *airline*, \(D=1\).
 Los AICc se calculan sobre 143 y 131 observaciones, y no son solo doce puntos menos: son datos distintos, la serie diferenciada de otra manera, y no están en la misma escala. Entre familias, **solo fuera de muestra**. (Los dos pasan Ljung–Box: 0.1341 y 0.2330, así que eso tampoco desempata.)
 :::
 
-<small>Contexto: `AirPassengers` en logaritmos. Fuente: J `fourier`, `airline` · C autoevaluación, pregunta 6</small>
+<small>Contexto: `AirPassengers` en logaritmos. Fuente: J `fourier`, `airline` · C Módulo 10, «La trampa de esta tabla»</small>
 
 ???
-Pregunta 6 de la autoevaluación (el material la etiqueta «módulo 6», pero la lección es la del Módulo 10). La opción 3 llega a la conclusión que el capítulo termina sosteniendo, pero por una razón equivocada: aceptar la comparación de AICc y corregirla a mano.
+Pregunta propia de la presentación, con la tabla del Módulo 10; la pregunta 6 de la autoevaluación plantea la misma trampa con otra serie. La opción 3 llega a la conclusión que el capítulo termina sosteniendo, pero por una razón equivocada: aceptar la comparación de AICc y corregirla a mano.
 
 Verificación: −521.2 (K = 5, J), −483.2, 143, 131, 38 = 521.22 − 483.21 = 38.0; 15 parámetros (J `n_par_total` de K = 5); 0.1341 y 0.2330 en J. Detalle: Módulo 10, advertencia central.
 
@@ -1205,7 +1206,7 @@ RMSE: ETS sobre el logaritmo (19.43); MAE y MAPE: la regresión armónica (14.69
 ???
 El simulador del Módulo 11 pide exactamente esto: apuntar cuál dirían que es el mejor antes de mirar la tabla. Pedir el voto a mano alzada.
 
-Verificación: las tres cifras del ganador y el RMSE del airline en J (`comparativa.modelos`). El ganador por RMSE es el ETS sobre el logaritmo; la armónica gana en MAE y MAPE, y así lo plantea también la pregunta 8 de la autoevaluación. Detalle: Módulo 11, tabla.
+Verificación: las tres cifras del ganador y el RMSE del airline en J (`comparativa.modelos`). El ganador por RMSE es el ETS sobre el logaritmo; la armónica gana en MAE y MAPE. La pregunta 11 de la autoevaluación parte de este cuarto puesto (43.18) frente al primero desde 61 orígenes (16.81). Detalle: Módulo 11, tabla.
 
 ## Con una sola partición, el modelo de todo el capítulo queda cuarto
 
@@ -1244,7 +1245,7 @@ Verificación: cada celda en J (`comparativa.modelos`, `n_par`) y recalculada si
 ???
 El método (validación de origen móvil) es contenido del capítulo 6; aquí se cita el resultado como advertencia. Detrás del SARIMA, el ETS sobre el logaritmo, el STL y la armónica quedan cerca; ETS sobre la cruda y *naïve*, últimos. La armónica de los orígenes se busca por pasos; con la búsqueda exhaustiva de la partición baja a 21.06 y queda por delante del ETS sobre el logaritmo (21.42): entre esos dos, el orden depende de la búsqueda (capítulo, Módulo 11).
 
-Verificación: RMSE medios y porcentajes en J y recalculados en R con los mismos seis pronosticadores (`verifica_directo_cap5.R`). La armónica se redondea desde el exacto, 22.3847, y no desde el 22.385 de J: 22.38, como en el capítulo y en su autoevaluación. «Más del 85 %»: el peor caso es el ETS sobre la serie cruda, que le gana en el 14.8 % (el SARIMA gana en el 85.2 %). Detalle: Módulo 11.
+Verificación: RMSE medios y porcentajes en J y recalculados en R con los mismos seis pronosticadores (`verifica_directo_cap5.R`). La armónica se redondea desde el exacto, 22.3847, y no desde el 22.385 de J: 22.38, como en el capítulo. «Más del 85 %»: el peor caso es el ETS sobre la serie cruda, que le gana en el 14.8 % (el SARIMA gana en el 85.2 %). Detalle: Módulo 11.
 
 ## La partición cayó justo después de la desaceleración de 1958, y el *airline* la extrapoló
 
@@ -1317,9 +1318,9 @@ Son los títulos más importantes de la clase 2, más los dos de la clase 1 que 
 
 ### Ejercicios propuestos (Módulo 11)
 
-1. **co2**: recorre el ciclo y explica qué le pasa al AICc del modelo sin \(D\)
-2. **USAccDeaths** por los dos caminos: ¿misma serie?, ¿mismo modelo?
-3. **TRM** con tres evidencias, y la armónica de co2 frente al *airline*: ¿se pueden comparar?
+1. **PBS, grupo A10** (antidiabéticos): el ciclo completo, hasta el pronóstico en dólares
+2. **Un *airline* simulado**: \(d\) y \(D\) en los dos órdenes; ¿cuál es el bueno, sin el AICc?
+3. **Cafés y restaurantes de Australia Meridional**: \(D=0\) frente a \(D=1\), y un compañero que elige por AICc
 
 |||
 
@@ -1334,6 +1335,6 @@ Son los títulos más importantes de la clase 2, más los dos de la clase 1 que 
 <small>Secciones de FPP3 comprobadas en otexts.com/fpp3 (2026-10-27). Fuente: C Módulo 11, «Ejercicios propuestos» y «Lecturas». Informe de verificación: `fuentes/verificacion/verificacion_cifras_cap5.md`</small>
 
 ???
-Las soluciones de los tres ejercicios, con su código, están en el Módulo 11. El 2 ya se adelantó al final de la clase 1.
+Las soluciones de los tres ejercicios, con su código, están en el Módulo 11. El 2 ya se adelantó al final de la clase 1. Las series de los tres son nuevas en el capítulo: PBS y `aus_retail` vienen del paquete tsibbledata. Además, cada módulo del 1 al 10 cierra con un «Para practicar» sobre una serie que no sale en el resto del capítulo.
 
 Lecturas: las cuatro secciones de FPP3 se comprobaron en la edición en línea (otexts.com/fpp3, 2026-10-27): §7.4 «Some useful predictors», §9.9 «Seasonal ARIMA models», §10.5 «Dynamic harmonic regression» y §12.1 «Complex seasonality». El capítulo las describe igual. Para no confundirlas: la regresión con errores ARIMA en general está en §10.1–10.2, y los antidiabéticos (A10) salen en §9.1, no en §9.9. Shumway y Stoffer: el capítulo leyó la 3.ª edición, donde el SARIMA multiplicativo es la § 3.9 y la serie birth sale en un problema, no como caso desarrollado; la numeración de la 4.ª queda pendiente en su registro de fuentes <mark>[SIN VERIFICAR]</mark>. Box, Jenkins, Reinsel y Ljung: sin texto a mano, el capítulo ya no da capítulo ni año; dice solo lo que FPP3 (§9.12) y Cryer y Chan (pp. 240–241) cuentan del libro.

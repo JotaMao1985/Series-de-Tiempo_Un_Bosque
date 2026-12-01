@@ -379,21 +379,23 @@ course_nuevo = """    const courseData = {
         // 1 a 4 (palabras / 180 + 3 por simulador + 2 por bloque de código),
         // leyendo también la pista y la solución de cada ejercicio. No incluyen el
         // tiempo de resolverlos ni de ejecutar el código, los desarrollos plegados
-        // (unos 4 min entre M2, M3 y M5), la autoevaluación del Módulo 11 (unos 17 min
+        // (unos 4 min entre M2, M3 y M5), la autoevaluación del Módulo 11 (unos 24 min
         // de lectura) ni, en el Módulo 12, nada de lo escrito: sus 50 min son el reloj
         // del ensayo. Medida: diagnostico/cap5/comprobaciones/r3_minutos.py (2026-11-24, de nuevo tras las correcciones del verificador;
-        // en la R4 las citas subieron el M11 a 31 min, y los demás siguen a menos de 3 min).
-        { id: 1, title: "La firma de la estacionalidad", shortTitle: "Firma estacional", duration: "9 min" },
-        { id: 2, title: "Notación SARIMA y polinomio multiplicativo", shortTitle: "Notación", duration: "21 min" },
-        { id: 3, title: "Diferenciación estacional", shortTitle: "Diferenciar", duration: "21 min" },
-        { id: 4, title: "Identificar los órdenes estacionales", shortTitle: "Identificar P,Q", duration: "12 min" },
-        { id: 5, title: "El modelo airline", shortTitle: "Airline", duration: "8 min" },
-        { id: 6, title: "Estimar, comparar y diagnosticar", shortTitle: "Explorador", duration: "9 min" },
-        { id: 7, title: "Caso completo: AirPassengers", shortTitle: "Caso completo", duration: "12 min" },
-        { id: 8, title: "Segundo caso y contraejemplo", shortTitle: "Contraejemplo", duration: "9 min" },
-        { id: 9, title: "Regresores de calendario y SARIMAX", shortTitle: "Calendario", duration: "10 min" },
-        { id: 10, title: "Cuando m es grande: Fourier y STL", shortTitle: "Fourier y STL", duration: "10 min" },
-        { id: 11, title: "Panorama comparativo y cierre", shortTitle: "Cierre", duration: "31 min" },
+        // en la R4 las citas subieron el M11 a 31 min, y los demás siguen a menos de 3 min;
+        // y otra vez el 2026-11-30, tras la R5: cada módulo del 1 al 10 gana un ejercicio
+        // «Para practicar», que se cuenta con su pista y su solución leídas, y el M11 cambia sus tres ejercicios).
+        { id: 1, title: "La firma de la estacionalidad", shortTitle: "Firma estacional", duration: "14 min" },
+        { id: 2, title: "Notación SARIMA y polinomio multiplicativo", shortTitle: "Notación", duration: "26 min" },
+        { id: 3, title: "Diferenciación estacional", shortTitle: "Diferenciar", duration: "26 min" },
+        { id: 4, title: "Identificar los órdenes estacionales", shortTitle: "Identificar P,Q", duration: "17 min" },
+        { id: 5, title: "El modelo airline", shortTitle: "Airline", duration: "13 min" },
+        { id: 6, title: "Estimar, comparar y diagnosticar", shortTitle: "Explorador", duration: "13 min" },
+        { id: 7, title: "Caso completo: AirPassengers", shortTitle: "Caso completo", duration: "17 min" },
+        { id: 8, title: "Segundo caso y contraejemplo", shortTitle: "Contraejemplo", duration: "13 min" },
+        { id: 9, title: "Regresores de calendario y SARIMAX", shortTitle: "Calendario", duration: "14 min" },
+        { id: 10, title: "Cuando m es grande: Fourier y STL", shortTitle: "Fourier y STL", duration: "14 min" },
+        { id: 11, title: "Panorama comparativo y cierre", shortTitle: "Cierre", duration: "34 min" },
         { id: 12, title: "Simulacro del quiz", shortTitle: "Simulacro", duration: "50 min" }
       ]
     };"""
@@ -575,13 +577,14 @@ if n_paneles_der != 5:
     fallos.append(f"hay {n_paneles_der} paneles de derivación, se esperaban 5")
 
 # Ejercicios guiados con sus dos desplegables cada uno
+# (3 en el Módulo 11 y, desde la ronda R5, un «Para practicar» en cada módulo del 1 al 10)
 n_ej = html.count('<div class="ejercicio-guiado">')
-if n_ej != 3:
-    fallos.append(f"hay {n_ej} ejercicios guiados, se esperaban 3")
-for k in (1, 2, 3):
+if n_ej != 13:
+    fallos.append(f"hay {n_ej} ejercicios guiados, se esperaban 13")
+for ident in [f"c5e{k}" for k in (1, 2, 3)] + [f"c5m{k}" for k in range(1, 11)]:
     for suf in ("pista", "sol"):
-        if html.count(f'id="c5e{k}-{suf}"') != 1:
-            fallos.append(f"falta el panel c5e{k}-{suf}")
+        if html.count(f'id="{ident}-{suf}"') != 1:
+            fallos.append(f"falta el panel {ident}-{suf}")
 
 # No deben quedar marcadores de plantilla sin expandir
 for marca in re.findall(r"<!--(?:MAPA|CICLO):[^>]*-->", html):
@@ -620,5 +623,5 @@ if fallos:
 CAP5.write_text(html, encoding="utf-8")
 print(f"OK  {CAP5.name} escrito ({len(html.encode('utf-8')) / 1024:.1f} KB)")
 print(f"    12 plantillas · {len(SIMULADORES)} simuladores · 5 derivaciones · "
-      f"3 ejercicios · 8 preguntas de autoevaluación · 1 tabla de ranking · "
+      f"13 ejercicios · 11 preguntas de autoevaluación · 1 tabla de ranking · "
       f"componente .mapa-estacional instalado · simulacro del quiz en el Módulo 12")

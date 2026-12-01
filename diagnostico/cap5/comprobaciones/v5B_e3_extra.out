@@ -1,0 +1,38 @@
+## 1. El orden del Módulo 3 sobre esta serie
+nsdiffs(log y): seas 1 ocsb 0 
+ndiffs(diff(log y, 12)): kpss 0 adf 0 pp 0 
+Registered S3 method overwritten by 'quantmod':
+  method            from
+  as.zoo.data.frame zoo 
+Warning message:
+In tseries::kpss.test(diff(z, 12)) : p-value greater than printed p-value
+KPSS (nivel) sobre diff12 log y: estadístico 0.1533584 p 0.1 
+auto.arima(log y): ARIMA(1,0,1)(2,1,2)[12] with drift  
+auto.arima(log y, stepwise = FALSE, approximation = FALSE): ARIMA(3,0,0)(0,1,2)[12] with drift  
+
+## 2. Rejilla con d = 0 y D = 1 (con deriva), p, q <= 2; P, Q <= 1
+   p q P Q     aicc   n      lb24
+24 1 2 1 1 -1403.56 429 0.2564350
+20 1 1 1 1 -1403.40 429 0.1693756
+36 2 2 1 1 -1403.18 429 0.2792822
+32 2 1 1 1 -1402.77 429 0.2046381
+18 1 1 0 1 -1401.42 429 0.0604368
+
+## 3. Raíces MA de los de d = 1, D = 1 con MA regular (¿sobra d?)
+(0,1,2)(1,1,1): ma = -0.3342 -0.0934 · |raíz MA| mín 1.9403 · AICc -1398.03 
+(2,1,1)(1,1,1): ma = -0.1443 · |raíz MA| mín 6.9287 · AICc -1397.71 
+(1,1,2)(1,1,1): ma = 0.0755 -0.2465 · |raíz MA| mín 1.8669 · AICc -1397.42 
+(0,1,1)(1,1,1): ma = -0.3787 · |raíz MA| mín 2.6408 · AICc -1396.96 
+
+## 4. El ganador con D = 0: Phi
+sar1 = 0.9937088 ee 0.003390561 · (1 - Phi)/ee = 1.855504 
+
+## 5. Fuera de muestra desde muchos orígenes (órdenes fijos, reestimados en cada origen)
+orígenes 2005.00 a 2017.00, h <= 24: 145 orígenes · RMSE medio D0 10.002 · D1 10.201 · D1 gana en 34.5 %
+orígenes 2010.00 a 2017.00, h <= 24: 85 orígenes · RMSE medio D0 11.294 · D1 11.311 · D1 gana en 37.6 %
+orígenes 2005.00 a 2018.917, h <= 12: 168 orígenes · RMSE medio D0 8.219 · D1 8.538 · D1 gana en 36.3 %
+
+## 6. La partición del enunciado, error medio (sesgo) de cada uno
+ME D0 12.96474 D1 12.92547 · RMSE D0 15.45706 D1 15.5441 
+coef D0 en entrenamiento: -0.3671 -0.2211 0.9939 -0.8474 
+Rscript --vanilla v5B_e3_extra.R  79.77s user 0.37s system 99% cpu 1:20.30 total

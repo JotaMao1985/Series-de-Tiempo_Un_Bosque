@@ -227,6 +227,57 @@ print(f.mle_retvals["converged"], round(f.aic, 2))
       <p>La tabla de este módulo compara armónicos entre sí; entre familias distintas, el AICc no sirve. El
         Módulo 11 hace esa comparación de la manera que sí vale, fuera de muestra, y mira qué pasa cuando se repite
         desde muchos cortes.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>us_gasoline</code>, del paquete <code>fpp3</code>, es la gasolina para motores suministrada en Estados Unidos, en millones de barriles por día, semana a semana desde la semana $6$ de 1991 hasta la $3$ de 2017. Con datos semanales, $m = 365.25/7$. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>Cuántas observaciones pierde un SARIMA($0,1,1$)($0,1,1$)$_{52}$ y cuántas una regresión armónica con errores ARIMA($p,1,q$), y cuántos términos cuesta la armónica con cada $K$.</li>
+            <li>El $K$ que elige el AICc entre $K = 4$, $8$, $12$ y $16$.</li>
+            <li>Un compañero ve que el AICc del SARIMA es unos $219$ puntos mayor que el de la armónica con ese $K$, y concluye que la armónica es mucho mejor. ¿Qué le contestas?</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m10-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m10-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m10-pista" hidden>
+            <p style="margin:0;">Para (a), el <code>$nobs</code> de cada ajuste dice cuántos datos quedan. Para (c), compara el <code>$nobs</code> de los dos ajustes.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m10-sol" hidden>
+            <p><strong>Respuesta: $K = 12$, con $24$ términos. Su AICc y el del SARIMA no se pueden comparar.</strong></p>
+            <pre><code class="language-r">library(forecast)
+library(fpp3)                                   # us_gasoline viene en fpp3
+y &lt;- ts(us_gasoline$Barrels, frequency = 365.25 / 7, start = c(1991, 6))   # semanal: m = 52.18
+c(n = length(y), m = round(frequency(y), 2))
+#&gt;       n       m
+#&gt; 1355.00   52.18
+
+# (a) y (b) regresion armonica: K se elige por AICc dentro de la familia
+for (K in c(4, 8, 12, 16)) {
+  f &lt;- auto.arima(y, xreg = fourier(y, K = K), seasonal = FALSE)
+  cat(sprintf("K = %2d  terminos = %2d  nobs = %d  AICc = %7.2f  %s\n", K, 2 * K, f$nobs, f$aicc, as.character(f)))
+}
+#&gt; K =  4  terminos =  8  nobs = 1354  AICc =  109.08  Regression with ARIMA(0,1,1) errors
+#&gt; K =  8  terminos = 16  nobs = 1354  AICc =    1.17  Regression with ARIMA(0,1,3) errors
+#&gt; K = 12  terminos = 24  nobs = 1354  AICc =  -25.72  Regression with ARIMA(0,1,2) errors
+#&gt; K = 16  terminos = 32  nobs = 1354  AICc =  -22.50  Regression with ARIMA(4,1,1) errors
+# (c) el SARIMA, con m redondeado a 52 (Arima() necesita un periodo entero)
+y52 &lt;- ts(as.numeric(y), frequency = 52)
+s &lt;- Arima(y52, order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 52))
+round(c(AICc = s$aicc, nobs = s$nobs), 2)
+#&gt;    AICc    nobs
+#&gt;  193.17 1302.00</code></pre>
+            <p><strong>(a)</strong> De $1355$ semanas, el SARIMA usa $1302$: pierde $53$, las $52$ de $\nabla_{52}$ y una de $\nabla$. La armónica con $d = 1$ usa $1354$: pierde una. Los términos son $2K$ —$8$, $16$, $24$ y $32$— sea cual sea $m$. Y el SARIMA necesita un periodo entero: el bloque redondea a $52$ un año que tiene $52.18$ semanas, y los senos y cosenos usan el valor exacto.</p>
+            <p><strong>(b)</strong> Dentro de la familia armónica, donde todos los modelos comparten datos, el AICc baja de $109.08$ con $K = 4$ a $1.17$ con $K = 8$ y a $-25.72$ con $K = 12$, y vuelve a subir con $K = 16$: $K = 12$.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> Que esos dos números no se comparan: la armónica evalúa su verosimilitud sobre $1354$ observaciones de $\nabla y$, y el SARIMA sobre $1302$ de $\nabla\nabla_{52}y$. Es la trampa de la tabla del módulo con $m = 52$, y con $m$ grande pesa más: la diferencia estacional se come un año entero de datos. Entre las dos familias, solo una comparación fuera de muestra decide.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->
@@ -613,7 +664,7 @@ print(np.round([r["sarima"].mean(), r["snaive"].mean()], 2),
 
       <div class="quiz" data-quiz="cap5">
         <h4><i class="fas fa-circle-question" aria-hidden="true"></i> Autoevaluación</h4>
-        <p class="text-sm" style="margin-bottom:0;">Ocho preguntas de los cuatro tipos: opción única, selección
+        <p class="text-sm" style="margin-bottom:0;">Once preguntas de los cuatro tipos: opción única, selección
           múltiple, respuesta numérica y diagnóstico de un gráfico. Cada opción trae su explicación, también las
           incorrectas. Al primer fallo se muestra una pista y puedes reintentar.</p>
         <div class="quiz-progreso" role="presentation"><div class="quiz-progreso-barra"></div></div>
@@ -628,11 +679,13 @@ print(np.round([r["sarima"].mean(), r["snaive"].mean()], 2),
       <h3>Ejercicios propuestos</h3>
 
       <div class="ejercicio-guiado">
-        <p class="ejercicio-enunciado"><span class="ejercicio-numero">1.</span>Toma <code>co2</code>, la serie de
-          Mauna Loa (<span data-afirma="c5-m11-40">$n = 468$ meses) <cite class="cita" data-ref="rcoreteam2026r" data-loc="§Format"><a href="#ref-m11-rcoreteam2026r" title="R Core Team. (2026). R: A Language and Environment for Statistical Computing (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. https://www.R-project.org/">(R Core Team, 2026, §Format)</a></cite></span>. Recorre el ciclo completo: decide $D$ y $d$, identifica los cuatro órdenes,
-          ajusta la rejilla con $p \in \{0,1,2\}$, $q \in \{0,1,2,3\}$, $P, Q \in \{0,1\}$ y diagnostica. Compara
-          después tu ganador con el <em>airline</em>. Y antes de terminar, ajusta un SARIMA($0,1,1$)($0,0,1$)$_{12}$
-          —sin diferencia estacional— y <strong>explica qué pasa con su AICc</strong>.</p>
+        <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><span class="ejercicio-numero">1.</span>En <code>PBS</code>, del paquete <code>tsibbledata</code>, suma el coste de todas las recetas del grupo ATC2 «A10», que la propia tabla describe como <em>antidiabetic therapy</em>: $204$ meses, en dólares australianos, desde julio de 1991. Recorre el ciclo completo, como el Módulo 7, y entrega:</p>
+        <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+          <li>La transformación, $D$ y $d$, cada uno con su evidencia.</li>
+          <li>La rejilla con tus $d$ y $D$ fijos —$p \le 3$, $q \le 2$, $P, Q \le 1$—: el modelo que eliges, por qué y con qué diagnóstico.</li>
+          <li>Tu modelo frente al <em>airline</em>: cuál te quedas, y con qué argumento.</li>
+          <li>El pronóstico a $12$ y a $24$ meses, en dólares, con el intervalo del $95\,\%$ y la media.</li>
+        </ol>
         <div class="ejercicio-acciones">
           <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5e1-pista">
             <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -642,83 +695,94 @@ print(np.round([r["sarima"].mean(), r["snaive"].mean()], 2),
           </button>
         </div>
         <div class="ejercicio-panel pista" id="c5e1-pista" hidden>
-          <p style="margin:0;">Para $D$ y $d$, sigue el orden del Módulo 3: primero $D$, con <code>nsdiffs()</code>
-            y la ACF de la serie ya sin tendencia en $12, 24, 36$; después $d$, con <code>ndiffs()</code> sobre la serie
-            diferenciada estacionalmente. <span data-afirma="c5-m11-41">La varianza de las cuatro combinaciones no decide nada.</span> Al ajustar, mira si
-            $\hat\theta$ o $\hat\Theta$ quedan pegados a $-1$. Para la última parte, no compares el AICc del modelo sin $D$ con el del <em>airline</em> hasta haber apuntado el
-            <code>$nobs</code> de cada uno; y mira además su Ljung–Box antes de sacar conclusiones.</p>
+          <p style="margin:0;">Para $D$ y $d$, sigue el orden del Módulo 3. <span data-afirma="c5-m11-41">La varianza de las cuatro combinaciones no decide nada.</span> Si $d + D = 1$, la serie diferenciada no tiene por qué tener media cero: <code>include.drift = TRUE</code>. Para (c), repasa los dos hábitos del Módulo 6.</p>
         </div>
         <div class="ejercicio-panel solucion" id="c5e1-sol" hidden>
-          <p><strong>Respuesta: $d=1$, $D=1$; gana ARIMA($0,1,3$)($0,1,1$)$_{12}$ por AICc y el <em>airline</em> por
-            BIC. <span data-afirma="c5-m11-42">El modelo sin diferencia estacional tiene un AICc de otro planeta —y no porque sea peor o mejor, sino
-            porque no es comparable <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite></span>— y además no pasa el diagnóstico.</strong></p>
+          <p><strong>Respuesta: logaritmo, $D = 1$ y $d = 0$, y un SARIMA($3,0,0$)($0,1,1$)$_{12}$ con deriva. El <em>airline</em> no pasa el diagnóstico.</strong></p>
           <pre><code class="language-r">library(forecast)
-n &lt;- length(co2)   # 468
+library(fpp3)                                   # PBS viene en tsibbledata, que carga fpp3
+a10 &lt;- PBS |&gt; filter(ATC2 == "A10") |&gt; summarise(Cost = sum(Cost))
+unique(PBS$ATC2_desc[PBS$ATC2 == "A10"])
+#&gt; [1] "ANTIDIABETIC THERAPY"
+y &lt;- ts(a10$Cost, start = c(1991, 7), frequency = 12)   # dolares australianos por mes
+c(n = length(y), lambda_BoxCox = round(BoxCox.lambda(y), 3))
+#&gt;             n lambda_BoxCox
+#&gt;       204.000         0.131
+z &lt;- log(y)
 
-# --- Etapa 1: primero D, despues d -----------------------------------------
-a &lt;- Acf(diff(co2), lag.max = 36, plot = FALSE)$acf     # la serie sin tendencia
-round(c(r12 = a[13], r24 = a[25], r36 = a[37], banda = 1.96 / sqrt(length(co2) - 1)), 4)
-#&gt;    r12    r24    r36  banda
-#&gt; 0.9219 0.8902 0.8686 0.0907      decae muy despacio: falta la diferencia estacional
-c(nsdiffs = nsdiffs(co2), ndiffs_tras_D = ndiffs(diff(co2, lag = 12)))
-#&gt;       nsdiffs ndiffs_tras_D
-#&gt;             1             1
+# --- (a) D y luego d ----------------------------------------------------------
+c(seas = nsdiffs(z), ocsb = nsdiffs(z, test = "ocsb"))
+#&gt; seas ocsb
+#&gt;    1    0
+round(Acf(diff(z), lag.max = 36, plot = FALSE)$acf[c(13, 25, 37)], 3)   # 12, 24, 36 de la serie sin tendencia
+#&gt; [1] 0.820 0.699 0.637
+ndiffs(diff(z, lag = 12))                                              # d, sobre la serie ya sin estacion
+#&gt; [1] 0
 
-# --- Etapa 2: la rejilla, con d = 1 y D = 1 FIJOS ---------------------------
-res &lt;- data.frame()
-for (p in 0:2) for (q in 0:3) for (P in 0:1) for (Q in 0:1) {
-  f &lt;- tryCatch(Arima(co2, order = c(p,1,q),
-                      seasonal = list(order = c(P,1,Q), period = 12), method = "ML"),
-                error = function(e) NULL, warning = function(w) NULL)
+# --- (b) la rejilla con d = 0 y D = 1 fijos (con deriva, porque d + D = 1) -----
+rej &lt;- data.frame()
+for (p in 0:3) for (q in 0:2) for (P in 0:1) for (Q in 0:1) {
+  f &lt;- tryCatch(Arima(z, order = c(p, 0, q), seasonal = list(order = c(P, 1, Q), period = 12),
+                      include.drift = TRUE, method = "ML"), error = function(e) NULL)
   if (is.null(f)) next
-  res &lt;- rbind(res, data.frame(m = sprintf("(%d,1,%d)(%d,1,%d)[12]", p,q,P,Q),
-    aicc = f$aicc, bic = f$bic, nobs = f$nobs,
-    lb = Box.test(residuals(f), lag=24, type="Ljung-Box", fitdf=p+q+P+Q)$p.value))
+  rej &lt;- rbind(rej, data.frame(modelo = sprintf("(%d,0,%d)(%d,1,%d)", p, q, P, Q), k = p + q + P + Q,
+    AICc = round(f$aicc, 2), BIC = round(f$bic, 2), nobs = f$nobs,
+    LB24 = round(Box.test(residuals(f), lag = 24, type = "Ljung-Box", fitdf = p + q + P + Q)$p.value, 4)))
 }
-nrow(res)                                  # 47 de los 48 convergen
-#&gt; [1] 47
-c(mejor_aicc = as.character(res$m[which.min(res$aicc)]),
-  mejor_bic  = as.character(res$m[which.min(res$bic)]))
-#&gt;         mejor_aicc          mejor_bic
-#&gt; "(0,1,3)(0,1,1)[12]" "(0,1,1)(0,1,1)[12]"
-# AICc y BIC discrepan: el BIC penaliza mas y se queda con el airline.
-round(res[which.min(res$aicc), c("aicc","nobs","lb")], 4)
-#&gt;        aicc nobs    lb
-#&gt; 14 176.9982  455 0.631
-round(178.2089 - 176.9982, 3)              # el airline pierde por poco
-#&gt; [1] 1.211
+rej &lt;- rej[order(rej$AICc), ]
+nrow(rej); head(rej, 4)
+#&gt; [1] 48
+#&gt;            modelo k    AICc     BIC nobs   LB24
+#&gt; 40 (3,0,0)(1,1,1) 5 -522.86 -500.66  192 0.1508
+#&gt; 44 (3,0,1)(1,1,1) 6 -522.51 -497.24  192 0.1841
+#&gt; 38 (3,0,0)(0,1,1) 4 -521.62 -502.53  192 0.1143
+#&gt; 42 (3,0,1)(0,1,1) 5 -520.73 -498.53  192 0.1144
+rej$modelo[which.min(rej$BIC)]                  # el mejor por BIC
+#&gt; [1] "(3,0,0)(0,1,1)"
+sum(rej$LB24 &gt; 0.05)                            # cuantos pasan Ljung-Box(24) al 5 %
+#&gt; [1] 6
 
-# --- Etapa 3: la comparacion INVALIDA que pide el enunciado -----------------
-sinD &lt;- Arima(co2, order = c(0,1,1), seasonal = list(order = c(0,0,1), period = 12))
-conD &lt;- Arima(co2, order = c(0,1,1), seasonal = list(order = c(0,1,1), period = 12))
-round(c(aicc_sinD = sinD$aicc, nobs_sinD = sinD$nobs,
-        aicc_conD = conD$aicc, nobs_conD = conD$nobs), 3)
-#&gt; aicc_sinD nobs_sinD aicc_conD nobs_conD
-#&gt;   988.100   467.000   178.209   455.000
-round(Box.test(residuals(sinD), lag=24, type="Ljung-Box", fitdf=2)$p.value, 4)
-#&gt; [1] 0        no pasa el diagnostico
+# --- (c) el elegido, su senal de vuelta, y el airline -------------------------
+g &lt;- Arima(z, order = c(3, 0, 0), seasonal = list(order = c(0, 1, 1), period = 12), include.drift = TRUE)
+round(cbind(coef = coef(g), ee = sqrt(diag(g$var.coef))), 4)
+#&gt;          coef     ee
+#&gt; ar1    0.0168 0.0704
+#&gt; ar2    0.2676 0.0670
+#&gt; ar3    0.3279 0.0722
+#&gt; sma1  -0.7378 0.0659
+#&gt; drift  0.0095 0.0003
+round((coef(g)[["sma1"]] + 1) / sqrt(g$var.coef["sma1", "sma1"]), 2)   # distancia de Theta a -1, en e.e.
+#&gt; [1] 3.98
+air &lt;- Arima(z, order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 12))
+round(c(AICc = air$aicc, nobs = air$nobs,
+        LB24 = Box.test(residuals(air), lag = 24, type = "Ljung-Box", fitdf = 2)$p.value), 4)
+#&gt;      AICc      nobs      LB24
+#&gt; -504.3667  191.0000    0.0000
 
-# Y la senal de vuelta del ciclo: ningun MA pegado a -1, no sobra ninguna diferencia
-round(cbind(coef = coef(conD), ee = sqrt(diag(conD$var.coef)),
-            a_menos_1 = (coef(conD) + 1) / sqrt(diag(conD$var.coef))), 4)
-#&gt;         coef     ee a_menos_1
-#&gt; ma1  -0.3501 0.0496   13.0936
-#&gt; sma1 -0.8506 0.0257    5.8232</code></pre>
-          <p><strong>Lo que hay que entender.</strong> Aquí el AICc sin diferencia estacional sale
-            <em>muchísimo peor</em> ($988.10$ frente a $178.21$), así que la lectura ingenua acierta por casualidad.
-            <span data-afirma="c5-m11-45">Sigue siendo inválida <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite>: se calcula sobre $467$ observaciones en vez de $455$ <cite class="cita" data-ref="cryer2008time" data-loc="p. 233"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 233)</a></cite></span>. Y el argumento que sí es
-            válido no depende de ningún criterio de información: ese modelo <strong>no pasa Ljung–Box</strong>
-            ($p &lt; 10^{-4}$). En el Ejercicio 3 los dos AICc quedan a dos puntos: allí la comparación tampoco vale, aunque el menor
-            señale el mismo modelo que el diagnóstico.</p>
+# --- (d) pronostico a 24 meses en dolares: mediana, intervalo al 95 % y media ---
+gy &lt;- Arima(y, order = c(3, 0, 0), seasonal = list(order = c(0, 1, 1), period = 12),
+            include.drift = TRUE, lambda = 0)
+med &lt;- forecast(gy, h = 24, level = 95); med_ &lt;- forecast(gy, h = 24, level = 95, biasadj = TRUE)
+h &lt;- c(12, 24)
+round(data.frame(h = h, inferior = med$lower[h] / 1e6, mediana = med$mean[h] / 1e6,
+                 superior = med$upper[h] / 1e6, media = med_$mean[h] / 1e6), 2)   # millones de dolares
+#&gt;    h inferior mediana superior media
+#&gt; 1 12    20.93   23.87    27.22 23.92
+#&gt; 2 24    23.32   26.76    30.71 26.82</code></pre>
+          <p><strong>Lo que hay que entender.</strong> <strong>(a)</strong> <code>BoxCox.lambda()</code> da $0.131$, cerca de $0$: logaritmo. Las dos pruebas de <code>nsdiffs()</code> discrepan, y la ACF de la serie sin tendencia desempata: $0.820$, $0.699$ y $0.637$ en $12$, $24$ y $36$, decayendo despacio. $D = 1$. Sobre $\nabla_{12}\log y$, <code>ndiffs()</code> devuelve $0$: $d = 0$, con deriva.</p>
+          <p><strong>(b)</strong> De los $48$ modelos, el mejor es el ($3,0,0$)($1,1,1$)$_{12}$, y otros dos quedan a menos de dos puntos de él —la distancia que el curso toma por convención como indistinguible—: el ($3,0,1$)($1,1,1$)$_{12}$ y el ($3,0,0$)($0,1,1$)$_{12}$, este a $1.24$ puntos. Los tres pasan Ljung–Box($24$), algo que solo consiguen seis de los $48$; el ($3,0,0$)($0,1,1$)$_{12}$ tiene menos parámetros que los otros dos y el mejor BIC, y es el que se elige. Su $\hat\Theta = -0.7378$ (e.e. $0.0659$) queda a $3.98$ errores estándar de $-1$: no hay señal de que sobre la diferencia estacional.</p>
+          <p><strong>(c)</strong> El <em>airline</em> tiene $d = 1$: su AICc ($-504.3667$) se calcula sobre $191$ observaciones de otra serie diferenciada y no se compara con el de la rejilla, que usa $192$. Lo que decide es el diagnóstico: el <em>airline</em> no pasa Ljung–Box($24$) ($p &lt; 10^{-4}$), y el modelo elegido sí.</p>
+          <p style="margin-bottom:0;"><strong>(d)</strong> A $12$ meses, la mediana es de $23.87$ millones de dólares, con un intervalo de $20.93$ a $27.22$, y la media, $23.92$; a $24$ meses, $26.76$ millones, de $23.32$ a $30.71$, con media $26.82$. Como en el Módulo 7, el intervalo es más largo por arriba.</p>
         </div>
       </div>
 
       <div class="ejercicio-guiado">
-        <p class="ejercicio-enunciado"><span class="ejercicio-numero">2.</span>Sobre <code>USAccDeaths</code>, decide
-          $d$ y $D$ de <strong>dos formas</strong>: (a) llamando primero a <code>ndiffs()</code> y luego a
-          <code>nsdiffs()</code> sobre el resultado; (b) al revés. Ajusta el modelo al que lleva cada camino, con
-          $q = Q = 1$ en ambos. ¿Producen la misma serie diferenciada? ¿Y el mismo modelo? Justifica cuál es el bueno
-          <strong>sin usar el AICc</strong>.</p>
+        <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><span class="ejercicio-numero">2.</span>Una serie simulada de la que conoces el modelo —un <em>airline</em> con $\theta = -0.4$ y $\Theta = -0.6$, $96$ meses—: <code>set.seed(11); e &lt;- rnorm(109); w &lt;- e[14:109] - 0.4 * e[13:108] - 0.6 * e[2:97] + 0.24 * e[1:96]; y &lt;- ts(diffinv(diffinv(w, lag = 1), lag = 12, xi = 100 + 10 * sin(2 * pi * (1:12) / 12))[-(1:13)], start = c(2017, 1), frequency = 12)</code>. Decide $d$ y $D$ de dos formas: llamando primero a <code>ndiffs()</code> y luego a <code>nsdiffs()</code>, y al revés. Entrega:</p>
+        <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+          <li>Lo que da cada camino.</li>
+          <li>El modelo al que lleva cada uno, con $q = Q = 1$, y cuál es el bueno, justificado <strong>sin usar el AICc</strong>.</li>
+          <li>Si la serie diferenciada depende del orden en que se aplican las dos diferencias, y por qué entonces los dos caminos no llegan al mismo modelo.</li>
+        </ol>
         <div class="ejercicio-acciones">
           <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5e2-pista">
             <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -728,73 +792,66 @@ round(cbind(coef = coef(conD), ee = sqrt(diag(conD$var.coef)),
           </button>
         </div>
         <div class="ejercicio-panel pista" id="c5e2-pista" hidden>
-          <p style="margin:0;">La primera pregunta tiene truco: los <em>operadores</em> conmutan, así que $\nabla$ y
-            $\nabla_{12}$ aplicados en cualquier orden dan la misma serie. Lo que no conmuta es la <em>decisión</em>.
-            Y sobre por qué el AICc no sirve para elegir entre los dos modelos resultantes: mira su $d$.</p>
+          <p style="margin:0;">Para (b), haz Ljung–Box con los rezagos que admite una serie de $96$ datos. Para (c), calcula <code>diff(diff(y, lag = 12))</code> y <code>diff(diff(y), lag = 12)</code> antes de contestar.</p>
         </div>
         <div class="ejercicio-panel solucion" id="c5e2-sol" hidden>
-          <p><strong>Respuesta: los dos caminos dan modelos distintos —($0,0,1$)($0,1,1$)$_{12}$ y
-            ($0,1,1$)($0,1,1$)$_{12}$— y solo el segundo pasa el diagnóstico. <span data-afirma="c5-m11-46">Sus AICc no se pueden comparar porque
+          <p><strong>Respuesta: con <code>ndiffs()</code> primero sale $d = 0$ y $D = 1$; con <code>nsdiffs()</code> primero, $D = 1$ y $d = 1$, que es el modelo verdadero. Solo el segundo pasa el diagnóstico. <span data-afirma="c5-m11-46">Sus AICc no se pueden comparar porque
             tienen distinto $d$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite></span>.</strong></p>
           <pre><code class="language-r">library(forecast)
-ua &lt;- USAccDeaths
+# La serie del enunciado: un airline simulado, theta = -0.4 y Theta = -0.6, ocho anios de meses
+set.seed(11)
+e &lt;- rnorm(96 + 13)
+w &lt;- e[14:109] - 0.4 * e[13:108] - 0.6 * e[2:97] + 0.24 * e[1:96]   # (1 - 0.4B)(1 - 0.6B^12) e_t
+y &lt;- diffinv(diffinv(w, lag = 1), lag = 12, xi = 100 + 10 * sin(2 * pi * (1:12) / 12))
+y &lt;- ts(y[-(1:13)], start = c(2017, 1), frequency = 12)
+c(n = length(y), tope_T5 = floor(length(y) / 5))
+#&gt;       n tope_T5
+#&gt;      96      19
 
-# (a) Camino equivocado: ndiffs primero
-d_a &lt;- ndiffs(ua); d_a
+# (a) camino 1: ndiffs primero, nsdiffs despues
+d_a &lt;- ndiffs(y); d_a
 #&gt; [1] 0
-D_a &lt;- nsdiffs(ua); D_a          # sobre la serie sin diferenciar, porque d = 0
+D_a &lt;- nsdiffs(y); D_a              # sobre la serie sin diferenciar, porque d_a = 0
 #&gt; [1] 1
+# (a) camino 2: nsdiffs primero, ndiffs sobre la serie ya diferenciada estacionalmente
+D_b &lt;- nsdiffs(y); d_b &lt;- ndiffs(diff(y, lag = 12)); c(D_b = D_b, d_b = d_b)
+#&gt; D_b d_b
+#&gt;   1   1
 
-# (b) Camino correcto: nsdiffs primero
-D_b &lt;- nsdiffs(ua); D_b
-#&gt; [1] 1
-d_b &lt;- ndiffs(diff(ua, lag = 12)); d_b
-#&gt; [1] 1
-
-# ¿La serie diferenciada es la misma? Los OPERADORES conmutan:
-max(abs(diff(diff(ua, lag = 12)) - diff(diff(ua), lag = 12)))
-#&gt; [1] 0
-# pero (a) llega a d = 0 y (b) a d = 1, asi que ni siquiera diferencian lo mismo.
-
-fa &lt;- Arima(ua, order = c(0, d_a, 1), seasonal = list(order = c(0, D_a, 1), period = 12))
-fb &lt;- Arima(ua, order = c(0, d_b, 1), seasonal = list(order = c(0, D_b, 1), period = 12))
-
-# El criterio VALIDO: el diagnostico
-round(c(a = Box.test(residuals(fa), lag=24, type="Ljung-Box", fitdf=2)$p.value,
-        b = Box.test(residuals(fb), lag=24, type="Ljung-Box", fitdf=2)$p.value), 4)
+# (b) los dos modelos, con q = Q = 1, y lo que si se puede comparar: el diagnostico
+fa &lt;- Arima(y, order = c(0, d_a, 1), seasonal = list(order = c(0, D_a, 1), period = 12))
+fb &lt;- Arima(y, order = c(0, d_b, 1), seasonal = list(order = c(0, D_b, 1), period = 12))
+round(c(a = Box.test(residuals(fa), lag = 19, type = "Ljung-Box", fitdf = 2)$p.value,
+        b = Box.test(residuals(fb), lag = 19, type = "Ljung-Box", fitdf = 2)$p.value), 4)
 #&gt;      a      b
-#&gt; 0.0000 0.2477
+#&gt; 0.0000 0.9042
+# con deriva, que es lo que pide d + D = 1 en el camino (a), tampoco pasa
+fa2 &lt;- Arima(y, order = c(0, d_a, 1), seasonal = list(order = c(0, D_a, 1), period = 12), include.drift = TRUE)
+signif(Box.test(residuals(fa2), lag = 19, type = "Ljung-Box", fitdf = 2)$p.value, 3)
+#&gt; [1] 2.22e-13
+round(rbind(a = coef(fa), b = coef(fb)), 4)
+#&gt;       ma1    sma1
+#&gt; a  0.4404 -0.5332
+#&gt; b -0.6600 -0.6507
+round(c(aicc_a = fa$aicc, nobs_a = fa$nobs, aicc_b = fb$aicc, nobs_b = fb$nobs), 2)
+#&gt; aicc_a nobs_a aicc_b nobs_b
+#&gt; 258.21  84.00 226.11  83.00
 
-# El criterio INVALIDO, para verlo: distinto d, distinto n efectivo
-round(c(aicc_a = fa$aicc, nobs_a = fa$nobs, aicc_b = fb$aicc, nobs_b = fb$nobs), 3)
-#&gt;  aicc_a  nobs_a  aicc_b  nobs_b
-#&gt; 905.963  60.000 857.316  59.000
-
-as.character(auto.arima(ua, stepwise = FALSE, approximation = FALSE))
-#&gt; [1] "ARIMA(0,1,1)(0,1,1)[12]"
-round(coef(fb), 4)
-#&gt;     ma1    sma1
-#&gt; -0.4303 -0.5528
-
-# Y las pruebas de nsdiffs pueden discrepar:
-c(seas = nsdiffs(ua), ocsb = nsdiffs(ua, test = "ocsb"))
-#&gt; seas ocsb
-#&gt;    1    0</code></pre>
-          <p><strong>Lo que hay que entender.</strong> $\nabla$ y $\nabla_{12}$ conmutan como operadores, pero el
-            camino (a) nunca llega a aplicar $\nabla$: <span data-afirma="c5-m11-47"><code>ndiffs()</code> sobre la serie cruda ve $0$ porque la
-            varianza estacional impide ver la raíz unitaria regular</span>. El modelo resultante deja estructura en los residuales
-            ($p &lt; 10^{-4}$). Y ojo con el último bloque: las pruebas de <code>nsdiffs()</code> pueden discrepar. <span data-afirma="c5-m11-91">La de
-            por defecto, <code>"seas"</code>, mide la fuerza estacional y pide diferenciar si pasa de $0.64$ <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m11-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>; con
-            <code>ocsb</code> se habría respondido $D = 0$.</p>
+# (c) la serie diferenciada no depende del orden de las restas
+max(abs(diff(diff(y, lag = 12)) - diff(diff(y), lag = 12)))
+#&gt; [1] 0</code></pre>
+          <p><strong>Lo que hay que entender.</strong> Restadas en cualquier orden, las dos diferencias dan la misma serie: la diferencia máxima es $0$. Lo que no conmuta es la decisión. Con la estacionalidad dentro, <code>ndiffs()</code> devuelve $0$, y el camino (a) nunca llega a aplicar $\nabla$; quitada la estación —con $\nabla_{12}$, o desestacionalizando con STL—, la misma prueba pide una diferencia.</p>
+          <p style="margin-bottom:0;">El modelo de (a) deja estructura en los residuales: con $96$ datos, $T/5$ deja $19$ rezagos, y Ljung–Box($19$) da $p &lt; 10^{-4}$, también con la deriva que pide $d + D = 1$ ($p$ del orden de $10^{-13}$). El de (b) la pasa ($p = 0.9042$), con $\hat\theta = -0.6600$ y $\hat\Theta = -0.6507$ frente a los $-0.4$ y $-0.6$ verdaderos. La semilla está elegida para que salga la trampa: con el mismo generador aparece en $99$ de las semillas $1$ a $400$.</p>
         </div>
       </div>
 
       <div class="ejercicio-guiado">
-        <p class="ejercicio-enunciado"><span class="ejercicio-numero">3.</span>Dos partes. <strong>(a)</strong> Da
-          <span data-afirma="c5-m11-48"><strong>tres evidencias de tipos distintos</strong> de que la TRM mensual no tiene estacionalidad</span>; una de ellas
-          tiene que ser un ajuste, no una prueba automática. <strong>(b)</strong> Sobre <code>co2</code>, ajusta la
-          regresión armónica con $K = 1, \dots, 6$ y compárala con el <em>airline</em> del Ejercicio 1. <span data-afirma="c5-m11-49">El mejor
-          armónico y el <em>airline</em> quedan a menos de dos puntos de AICc —la distancia que este capítulo toma por convención como insuficiente para distinguir modelos—</span>: ¿cuál eliges y por qué?</p>
+        <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><span class="ejercicio-numero">3.</span>En <code>aus_retail</code>, del paquete <code>tsibbledata</code>, la serie de Australia Meridional del sector «Cafes, restaurants and takeaway food services» (cafés, restaurantes y comida para llevar) es la facturación mensual, en millones de dólares australianos, de abril de 1982 a diciembre de 2018. Trabaja con su logaritmo y entrega:</p>
+        <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+          <li>Para $D = 0$ y para $D = 1$, el $d$ que da el orden del Módulo 3 y el mejor modelo por AICc de cada rejilla —$p, q \le 2$; $P, Q \le 1$—, con su $n$ efectivo y su Ljung–Box($24$).</li>
+          <li>Cuál eliges y por qué. Un compañero se queda con el de $D = 0$, que le saca unos $23$ puntos de AICc al otro: ¿qué le contestas?</li>
+          <li>Los dos ganadores, comparados fuera de muestra: entrena hasta diciembre de 2016 y mide el RMSE de los $24$ meses siguientes, en millones de dólares. ¿Qué añade esa comparación?</li>
+        </ol>
         <div class="ejercicio-acciones">
           <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5e3-pista">
             <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -804,90 +861,68 @@ c(seas = nsdiffs(ua), ocsb = nsdiffs(ua, test = "ocsb"))
           </button>
         </div>
         <div class="ejercicio-panel pista" id="c5e3-pista" hidden>
-          <p style="margin:0;">Para (a), el correlograma tiene que ser el de $\nabla\text{TRM}$, no el de la serie en
-            niveles —en niveles cualquier serie con tendencia tiene $\hat\rho_{12}$ grande—. Para (b), la pregunta no
-            es cuál tiene el AICc menor: es si esa comparación se puede hacer. Apunta el $n$ efectivo de los dos antes
-            de responder, y busca un criterio que no dependa de él.</p>
+          <p style="margin:0;">Para (a), en las dos rejillas sale $d + D = 1$: con deriva. Para (b), el Módulo 6 tiene las dos herramientas que hacen falta, y mira también los coeficientes estacionales del ganador de $D = 0$. Para (c), con <code>lambda = 0</code> el pronóstico ya vuelve a la escala original.</p>
         </div>
         <div class="ejercicio-panel solucion" id="c5e3-sol" hidden>
-          <p><strong>Respuesta: (a) las tres evidencias coinciden en que no hay estacionalidad. (b) El
-            <em>airline</em>, pero no por el AICc: esos dos AICc no son comparables. Dentro de muestra, el
-            diagnóstico inclina la balanza sin cerrarla: el <em>airline</em> pasa Ljung–Box con holgura y los armónicos
-            quedan en el borde; la decisión firme se toma fuera de muestra.</strong></p>
+          <p><strong>Respuesta: con $D = 0$ el orden da $d = 1$ y gana el ($2,1,0$)($1,0,1$)$_{12}$; con $D = 1$ da $d = 0$ y gana el ($1,0,2$)($1,1,1$)$_{12}$. Se elige el segundo, y no por el AICc: el de $D = 0$ deja estructura en los residuales. Fuera de muestra pronostican casi igual, porque son casi el mismo modelo.</strong></p>
           <pre><code class="language-r">library(forecast)
-# TRM mensual: promedio de cada mes de la TRM diaria (Superintendencia
-# Financiera, publicada en datos.gov.co), de enero de 2015 a junio de 2026.
-# Copia fija de los 138 meses con que se calcularon estas cifras, la misma de
-# los capitulos 2 a 4: se lee de la carpeta de trabajo si el archivo ya esta
-# ahi; si no, de la pagina del curso.
-archivo &lt;- "trm_mensual_2015-01_2026-06.csv"
-if (!file.exists(archivo))
-  archivo &lt;- paste0("https://jotamao1985.github.io/Series-de-Tiempo_Un_Bosque/datos/", archivo)
-trm &lt;- ts(read.csv(archivo)$trm, start = c(2015, 1), frequency = 12)
+library(fpp3)                                   # aus_retail viene en tsibbledata, que carga fpp3
+s &lt;- aus_retail |&gt; filter(State == "South Australia",
+                          Industry == "Cafes, restaurants and takeaway food services")
+y &lt;- ts(s$Turnover, start = c(1982, 4), frequency = 12)   # millones de dolares australianos
+z &lt;- log(y); length(z)
+#&gt; [1] 441
 
-# --- (a) Tres evidencias ----------------------------------------------------
-# 1. prueba automatica (con las dos versiones disponibles)
-c(seas = nsdiffs(trm), ocsb = nsdiffs(trm, test = "ocsb"))
-#&gt; seas ocsb
-#&gt;    0    0
-
-# 2. correlograma de la serie SIN tendencia
-a &lt;- Acf(diff(trm), lag.max = 36, plot = FALSE)$acf
-round(c(r12 = a[13], r24 = a[25], r36 = a[37], banda = 1.96/sqrt(length(trm)-1)), 4)
-#&gt;     r12     r24     r36   banda
-#&gt; -0.0025 -0.0672  0.0714  0.1675      ninguno fuera de banda
-
-# 3. AJUSTE forzado: el estadistico t del parametro estacional
-g &lt;- Arima(trm, order = c(0,1,0), seasonal = list(order = c(1,0,0), period = 12))
-round(c(Phi = coef(g)[1], ee = sqrt(diag(g$var.coef))[1],
-        t = coef(g)[1]/sqrt(diag(g$var.coef))[1]), 4)
-#&gt; Phi.sar1  ee.sar1   t.sar1
-#&gt;   0.0013   0.0899   0.0146
-round(c(forzado = g$aicc, simple = Arima(trm, order=c(0,1,0))$aicc), 3)
-#&gt;  forzado   simple
-#&gt; 1708.001 1705.941      aqui SI se comparan: los dos tienen d=1, D=0
-
-# --- (b) Armonicos sobre co2 ------------------------------------------------
-mods &lt;- list()
-for (K in 1:6) {
-  xr &lt;- fourier(co2, K = K)
-  f &lt;- mods[[K]] &lt;- auto.arima(co2, xreg = xr, seasonal = FALSE, stepwise = FALSE, approximation = FALSE)
-  cat(sprintf("K=%d  terminos=%2d  n_ef=%d  AICc=%8.3f  LB=%.4f\n", K, ncol(xr), f$nobs,
-      f$aicc, Box.test(residuals(f), lag=24, type="Ljung-Box", fitdf=sum(f$arma[1:4]))$p.value))
+# (a) d en el orden del Modulo 3, para cada D; y la rejilla de cada uno (d + D = 1: con deriva)
+c(d_si_D0 = ndiffs(z), d_si_D1 = ndiffs(diff(z, lag = 12)))
+#&gt; d_si_D0 d_si_D1
+#&gt;       1       0
+rejilla &lt;- function(d, D) {
+  r &lt;- data.frame()
+  for (p in 0:2) for (q in 0:2) for (P in 0:1) for (Q in 0:1) {
+    f &lt;- tryCatch(Arima(z, order = c(p, d, q), seasonal = list(order = c(P, D, Q), period = 12),
+                        include.drift = TRUE, method = "ML"), error = function(e) NULL)
+    if (is.null(f)) next
+    r &lt;- rbind(r, data.frame(modelo = sprintf("(%d,%d,%d)(%d,%d,%d)", p, d, q, P, D, Q), AICc = round(f$aicc, 2),
+      nobs = f$nobs, LB24 = round(Box.test(residuals(f), lag = 24, type = "Ljung-Box", fitdf = p + q + P + Q)$p.value, 4)))
+  }
+  r[order(r$AICc), ]
 }
-#&gt; K=1  terminos= 2  n_ef=467  AICc= 435.509  LB=0.0000
-#&gt; K=2  terminos= 4  n_ef=467  AICc= 268.475  LB=0.0000
-#&gt; K=3  terminos= 6  n_ef=467  AICc= 223.402  LB=0.0000
-#&gt; K=4  terminos= 8  n_ef=467  AICc= 180.200  LB=0.0439
-#&gt; K=5  terminos=10  n_ef=467  AICc= 181.494  LB=0.0516
-#&gt; K=6  terminos=11  n_ef=467  AICc= 183.624  LB=0.0515
+r0 &lt;- rejilla(1, 0); r1 &lt;- rejilla(0, 1)
+head(r0, 3); head(r1, 3)
+#&gt;            modelo     AICc nobs   LB24
+#&gt; 28 (2,1,0)(1,0,1) -1426.52  440 0.0367
+#&gt; 12 (0,1,2)(1,0,1) -1425.21  440 0.0182
+#&gt; 32 (2,1,1)(1,0,1) -1424.89  440 0.0276
+#&gt;            modelo     AICc nobs   LB24
+#&gt; 24 (1,0,2)(1,1,1) -1403.56  429 0.2564
+#&gt; 20 (1,0,1)(1,1,1) -1403.40  429 0.1694
+#&gt; 36 (2,0,2)(1,1,1) -1403.18  429 0.2793
+c(pasan_LB_D0 = sum(r0$LB24 &gt; 0.05), de = nrow(r0))
+#&gt; pasan_LB_D0          de
+#&gt;           0          36
 
-airline &lt;- Arima(co2, order=c(0,1,1), seasonal=list(order=c(0,1,1), period=12))
-round(c(armonico_K4 = mods[[4]]$aicc, n_armonico = mods[[4]]$nobs,
-        airline = airline$aicc, n_airline = airline$nobs), 3)
-#&gt; armonico_K4  n_armonico     airline   n_airline
-#&gt;     180.200     467.000     178.209     455.000
+# (b) por que el ganador con D = 0 se parece tanto al de D = 1: su Phi estacional
+f0 &lt;- Arima(z, order = c(2, 1, 0), seasonal = list(order = c(1, 0, 1), period = 12), include.drift = TRUE)
+round(c(Phi = coef(f0)[["sar1"]], ee = sqrt(f0$var.coef["sar1", "sar1"]),
+        distancia_a_1 = (1 - coef(f0)[["sar1"]]) / sqrt(f0$var.coef["sar1", "sar1"])), 4)
+#&gt;           Phi            ee distancia_a_1
+#&gt;        0.9936        0.0035        1.8545
 
-# Lo que si se puede mirar en las dos familias: el diagnostico (no depende del n
-# efectivo). No ordena modelos: dice si en los residuales queda estructura.
-round(c(armonico_K4 = Box.test(residuals(mods[[4]]), lag = 24, type = "Ljung-Box",
-                               fitdf = sum(mods[[4]]$arma[1:4]))$p.value,
-        airline = Box.test(residuals(airline), lag = 24, type = "Ljung-Box", fitdf = 2)$p.value), 4)
-#&gt; armonico_K4     airline
-#&gt;      0.0439      0.4081</code></pre>
-          <p><strong>Lo que hay que entender.</strong> En (a), tres caminos distintos —una prueba, un correlograma y
-            un ajuste— dan la misma respuesta, y <span data-afirma="c5-m11-51">esa concordancia es lo que hace sólida la conclusión</span>;
-            <code>auto.arima</code> lo remata devolviendo un ARIMA($0,1,0$). En (b), <span data-afirma="c5-m11-92">la comparación de AICc
-            hay que <strong>rechazarla</strong> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.9"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.9)</a></cite>: $180.200$ y $178.209$ están a dos puntos, pero uno se calcula sobre
-            $467$ observaciones y el otro sobre $455$ <cite class="cita" data-ref="cryer2008time" data-loc="p. 233"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 233)</a></cite></span>. Que el menor sea el del <em>airline</em> no la arregla: si el
-            armónico hubiera quedado dos puntos por debajo, la misma lectura lo habría elegido con el mismo error. Lo
-            que sí se puede mirar en las dos familias es <span data-afirma="c5-m11-93">el diagnóstico, que no depende del $n$ efectivo de la
-            verosimilitud <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span>: el <em>airline</em> pasa Ljung–Box sin apuros ($p = 0.4081$), y los armónicos quedan en el
-            borde —el $K=4$, el de menor AICc, lo rechaza al $5\,\%$ ($p = 0.0439$), y los $K=5$ y $K=6$ lo pasan
-            por poco ($p = 0.0516$ y $0.0515$)—. <span data-afirma="c5-m11-94">Ese $p$-valor no ordena modelos: solo dice si en los residuales queda
-            estructura <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span>. Con lo que hay dentro de muestra, el <em>airline</em> —dos parámetros y residuales sin
-            estructura— es la elección prudente; decidir de verdad entre las dos familias exige compararlas fuera de
-            muestra, que es el Capítulo 6.</p>
+# (c) los dos ganadores, fuera de muestra: entrenar hasta 2016-12, medir 2017-2018
+tr &lt;- window(y, end = c(2016, 12)); te &lt;- window(y, start = c(2017, 1))
+p0 &lt;- forecast(Arima(tr, order = c(2, 1, 0), seasonal = list(order = c(1, 0, 1), period = 12),
+                     include.drift = TRUE, lambda = 0), h = length(te))
+p1 &lt;- forecast(Arima(tr, order = c(1, 0, 2), seasonal = list(order = c(1, 1, 1), period = 12),
+                     include.drift = TRUE, lambda = 0), h = length(te))
+round(c(meses = length(te), RMSE_D0 = sqrt(mean((te - p0$mean)^2)), RMSE_D1 = sqrt(mean((te - p1$mean)^2))), 2)
+#&gt;   meses RMSE_D0 RMSE_D1
+#&gt;   24.00   14.90   15.49</code></pre>
+          <p><strong>Lo que hay que entender.</strong> En (a), <code>ndiffs()</code> pide $d = 1$ sobre la serie sin diferencia estacional y $d = 0$ sobre $\nabla_{12}\log y$: los dos modelos difieren en $d$ y en $D$. En (b), <span data-afirma="c5-m11-92">la comparación de AICc hay que <strong>rechazarla</strong> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.9"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.9)</a></cite>: $-1426.52$ y $-1403.56$ están a $22.96$ puntos, pero uno se calcula sobre $440$ observaciones de $\nabla\log y$ y el otro sobre $429$ de $\nabla_{12}\log y$ <cite class="cita" data-ref="cryer2008time" data-loc="p. 233"><a href="#ref-m11-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 233)</a></cite></span>. Aquí la lectura ingenua sí engaña: elige el modelo de $D = 0$, que no pasa el diagnóstico. Lo que sí se puede mirar en los dos es <span data-afirma="c5-m11-93">el diagnóstico, que no depende del $n$ efectivo de la
+            verosimilitud <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span>: ninguno de los $36$ modelos de $D = 0$ pasa Ljung–Box($24$) —el mejor da $p = 0.0367$—, y el ganador de $D = 1$ lo pasa con $0.2564$. <span data-afirma="c5-m11-94">Ese $p$-valor no ordena modelos: solo dice si en los residuales queda
+            estructura <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m11-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span>. Por eso la respuesta no es «el de $D = 1$ porque su $p$ es mayor», sino «el de $D = 0$ no, porque le queda estructura por modelar».</p>
+          <p>Hay una razón para que los dos se parezcan tanto: el ganador de $D = 0$ estima $\hat\Phi = 0.9936$, a $1.85$ errores estándar de $1$. Es casi una diferencia estacional escrita como un AR, y con ella el modelo de $D = 0$ es casi el de $D = 1$.</p>
+          <p style="margin-bottom:0;"><strong>(c)</strong> Entrenando hasta 2016 y midiendo los $24$ meses de 2017 y 2018, el RMSE es de $14.90$ millones con $D = 0$ y de $15.49$ con $D = 1$: en esta partición gana, por poco, el que se descarta. Repetido desde $133$ orígenes, de diciembre de 2006 a diciembre de 2017, con el error de los $12$ meses siguientes, el RMSE medio es de $8.16$ con $D = 0$ y de $7.94$ con $D = 1$, y cada uno gana en la mitad de los orígenes: los dos pronostican igual. Lo que añade la comparación fuera de muestra es una medida en la misma escala, que el AICc no podía dar; lo que no hace es darle la razón a uno. La elección del de $D = 1$ se apoya en el diagnóstico —al de $D = 0$ le queda estructura—, no en que pronostique mejor.</p>
         </div>
       </div>
 

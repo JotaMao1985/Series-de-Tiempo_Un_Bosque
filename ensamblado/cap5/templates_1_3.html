@@ -206,6 +206,62 @@ print(round(1.96 / np.sqrt(len(ap)), 4))
         <p><strong>Lo que este módulo deja montado.</strong> <span data-afirma="c5-m1-16">Un criterio de mirada: $3m$ rezagos, y de preferencia sobre la serie sin tendencia. Con eso ya se puede distinguir "hay estacionalidad" de "hay tendencia"</span>. Lo que falta es el lenguaje para escribirla, y de eso va el
           módulo siguiente.</p>
       </div>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>Seatbelts</code>, del paquete <code>datasets</code>, reúne varias series mensuales de Gran Bretaña de enero de 1969 a diciembre de 1984. Dos de sus columnas son <code>kms</code>, la distancia recorrida, y <code>PetrolPrice</code>, el precio de la gasolina. ¿Cuál de las dos tiene estacionalidad? Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>$\hat\rho_1$, $\hat\rho_{12}$, $\hat\rho_{24}$ y $\hat\rho_{36}$ de cada serie, en niveles y sobre $\nabla y$, con la banda que corresponde a cada caso.</li>
+            <li>Tu respuesta, diciendo qué fila de esa tabla engañaría si se leyera sola.</li>
+            <li>Cuántos rezagos dibujan <code>acf()</code> y <code>Acf()</code> si no se les pide nada, y qué no se podría saber con ellos.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m1-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m1-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m1-pista" hidden>
+            <p style="margin:0;"><code>Acf()</code> con <code>lag.max = 36</code> y <code>plot = FALSE</code> devuelve todos los valores de una vez; el primero es el rezago $0$. Para (c), mira la longitud de lo que devuelve cada función cuando no le das <code>lag.max</code>.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m1-sol" hidden>
+            <p><strong>Respuesta: <code>kms</code> es estacional y <code>PetrolPrice</code> no. En niveles las dos tienen $\hat\rho_{12}$ fuera de la banda; sobre $\nabla y$, solo la primera lo conserva.</strong></p>
+            <pre><code class="language-r">library(forecast)
+kms &lt;- Seatbelts[, "kms"]           # distancia recorrida
+pp  &lt;- Seatbelts[, "PetrolPrice"]   # precio de la gasolina
+length(kms); start(kms); end(kms)
+#&gt; [1] 192
+#&gt; [1] 1969    1
+#&gt; [1] 1984   12
+
+# (a) la ACF en 1, 12, 24 y 36, en niveles y sobre la serie diferenciada
+firma &lt;- function(y) round(Acf(y, lag.max = 36, plot = FALSE)$acf[c(2, 13, 25, 37)], 3)
+tabla &lt;- rbind(kms = firma(kms), "diff(kms)" = firma(diff(kms)),
+               precio = firma(pp), "diff(precio)" = firma(diff(pp)))
+colnames(tabla) &lt;- c("r1", "r12", "r24", "r36")
+tabla
+#&gt;                 r1    r12   r24    r36
+#&gt; kms          0.896  0.807 0.658  0.521
+#&gt; diff(kms)    0.174  0.733 0.643  0.590
+#&gt; precio       0.962  0.498 0.012 -0.286
+#&gt; diff(precio) 0.026 -0.034 0.013  0.066
+round(c(banda_niveles = 1.96 / sqrt(length(kms)), banda_diff = 1.96 / sqrt(length(kms) - 1)), 3)
+#&gt; banda_niveles    banda_diff
+#&gt;         0.141         0.142
+
+# (c) cuantos rezagos dibujan acf() y Acf() si no se les pide nada
+c(acf = length(acf(kms, plot = FALSE)$acf) - 1, Acf = length(Acf(kms, plot = FALSE)$acf) - 1)
+#&gt; acf Acf
+#&gt;  22  24</code></pre>
+            <p><strong>(a)</strong> En niveles, las dos series pasan de la banda de $0.141$ en el rezago $12$: $0.807$ y $0.498$. Sobre $\nabla y$, con la banda de $0.142$, <code>kms</code> conserva $0.733$, $0.643$ y $0.590$ en los tres múltiplos de $12$, y el precio se queda en $-0.034$, $0.013$ y $0.066$, todos dentro.</p>
+            <p><strong>(b)</strong> La fila que engaña es la del precio en niveles. Su $\hat\rho_1 = 0.962$ dice que la serie se mueve despacio, y esa persistencia empuja también al $\hat\rho_{12}$; pero no es una fila de picos que decaen, como la de <code>kms</code>: en el $24$ vale $0.012$ y en el $36$, $-0.286$, el dibujo de una serie que sube y baja en ondas de varios años. Quitada esa persistencia con $\nabla$, en los múltiplos de $12$ no queda nada. En <code>kms</code> pasa lo contrario: $\nabla$ baja $\hat\rho_1$ a $0.174$ y deja en pie los picos estacionales, que decaen despacio. Es la lectura que la tabla del módulo hace con la TRM.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> Con $192$ datos, <code>acf()</code> llega al rezago $22$ y <code>Acf()</code> al $24$. Con el primero solo se ve el pico del $12$; con el segundo, el del $12$ y el del $24$. Dos picos no bastan para saber si la serie de picos decae o se corta, que es lo que el Módulo 4 necesita para elegir $P$ y $Q$: por eso hay que pedir al menos $3m = 36$.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->
@@ -761,6 +817,66 @@ print(round(float(psi[12]), 5), round(phi**12 + Phi, 5))
         satélites que no cuestan parámetros y momentos que se calculan sobre la serie ya diferenciada. Falta decidir
         cuántas diferencias lleva —el $(1-B)^d$ y el $(1-B^m)^D$ de la definición— y en qué orden: es el
         Módulo 3.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;">La columna <code>rear</code> de <code>Seatbelts</code> cuenta cada mes los pasajeros del asiento trasero muertos o heridos graves en Gran Bretaña. Ajústale un SARIMA($1,0,1$)($0,1,1$)$_{12}$ y entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El modelo estimado, escrito con el operador $B$ y con cada uno de sus factores.</li>
+            <li>Los dos lados del igual ya multiplicados: qué rezagos toca cada uno, con qué coeficiente, y cuáles de esos coeficientes se estiman y cuáles salen del producto.</li>
+            <li>Cuántos parámetros estima el modelo, hasta qué rezago llega su ecuación y sobre cuántas observaciones se evalúa la verosimilitud.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m2-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m2-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m2-pista" hidden>
+            <p style="margin:0;">Escribe primero cada factor por separado, con su signo, como en la definición del módulo, y multiplica después los dos de cada lado. Para (c), <code>length(coef(f))</code> y <code>f$nobs</code> dan las cifras que tu cuenta tiene que reproducir.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m2-sol" hidden>
+            <p><strong>Respuesta: $(1-0.9697B)(1-B^{12})\,y_t = (1-0.8139B)(1-0.8477B^{12})\,\varepsilon_t$: tres parámetros, y cada lado toca los rezagos $1$, $12$ y $13$.</strong></p>
+            <pre><code class="language-r">library(forecast)
+rear &lt;- Seatbelts[, "rear"]   # pasajeros del asiento trasero muertos o heridos graves
+f &lt;- Arima(rear, order = c(1, 0, 1), seasonal = list(order = c(0, 1, 1), period = 12))
+round(rbind(coef = coef(f), ee = sqrt(diag(f$var.coef))), 4)
+#&gt;         ar1     ma1    sma1
+#&gt; coef 0.9697 -0.8139 -0.8477
+#&gt; ee   0.0282  0.0656  0.0684
+round((1 - coef(f)[["ar1"]]) / sqrt(f$var.coef["ar1", "ar1"]), 2)   # distancia de phi a 1, en e.e.
+#&gt; [1] 1.07
+
+# (b) multiplicar los polinomios: coeficiente de cada rezago, de 0 a 13
+mult &lt;- function(a, b) {                      # producto de dos polinomios en B
+  r &lt;- numeric(length(a) + length(b) - 1)
+  for (i in seq_along(a)) r[i:(i + length(b) - 1)] &lt;- r[i:(i + length(b) - 1)] + a[i] * b
+  r
+}
+B12 &lt;- c(1, rep(0, 11), -1)                   # 1 - B^12
+lado_y &lt;- mult(c(1, -coef(f)[["ar1"]]), B12)  # (1 - phi B)(1 - B^12)
+lado_e &lt;- mult(c(1, coef(f)[["ma1"]]), c(1, rep(0, 11), coef(f)[["sma1"]]))   # (1 + theta B)(1 + Theta B^12)
+k &lt;- which(lado_y != 0 | lado_e != 0) - 1     # rezagos que toca alguno de los dos lados
+data.frame(rezago = k, lado_y = round(lado_y[k + 1], 4), lado_e = round(lado_e[k + 1], 4))
+#&gt;   rezago  lado_y  lado_e
+#&gt; 1      0  1.0000  1.0000
+#&gt; 2      1 -0.9697 -0.8139
+#&gt; 3     12 -1.0000 -0.8477
+#&gt; 4     13  0.9697  0.6900
+
+# (c) parametros estimados, rezago mas lejano y observaciones que cuenta la verosimilitud
+c(parametros = length(coef(f)), rezago_max = max(k), n = length(rear), nobs = f$nobs)
+#&gt; parametros rezago_max          n       nobs
+#&gt;          3         13        192        180</code></pre>
+            <p><strong>(a)</strong> Con $\hat\phi = 0.9697$, $\hat\theta = -0.8139$ y $\hat\Theta = -0.8477$ los cuatro factores son $(1 - 0.9697B)$ y $(1 - B^{12})$ a la izquierda, y $(1 - 0.8139B)$ y $(1 - 0.8477B^{12})$ a la derecha. No hay $(1 - B)$: el modelo tiene $d = 0$. Pero $\hat\phi = 0.9697$, con error estándar $0.0282$, queda a $1.07$ errores estándar de $1$: si eso pide una diferencia regular es la pregunta del Módulo 3.</p>
+            <p><strong>(b)</strong> Multiplicados, $1 - 0.9697B - B^{12} + 0.9697B^{13}$ y $1 - 0.8139B - 0.8477B^{12} + 0.6900B^{13}$, que es la tabla del bloque. Despejando $y_t$, $y_t = 0.9697\,y_{t-1} + y_{t-12} - 0.9697\,y_{t-13} + \varepsilon_t - 0.8139\,\varepsilon_{t-1} - 0.8477\,\varepsilon_{t-12} + 0.6900\,\varepsilon_{t-13}$. Se estiman los coeficientes de los rezagos $1$ a cada lado y el del $12$ de la derecha; el $1$ del rezago $12$ de la izquierda lo pone la diferencia, y los dos del rezago $13$ son productos: $\hat\phi$ por el $1$ de la diferencia a la izquierda, $\hat\theta\hat\Theta = 0.6900$ a la derecha.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> Tres parámetros gobiernan cinco coeficientes —el sexto, el $-1$ del rezago $12$, lo fija la diferencia—, y la ecuación llega al rezago $13$. La diferencia estacional cuesta $12$ observaciones: de las $192$ quedan las $180$ del <code>nobs</code>.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->
@@ -1041,6 +1157,8 @@ print(cuadricula(y2.diff(12).diff()))
         </div>
       </div>
 
+      <p>Las tres cuadrículas de la tienda están hechas con fórmulas en la hoja «M3 Diferenciar» del libro de Excel del capítulo: el <a class="underline font-semibold" style="color:#c2410c;" href="ejercicios/capitulo-5-sarima-ejercicio.xlsx" download>libro del estudiante</a>, con las rejillas en blanco, y <a class="underline font-semibold" style="color:#c2410c;" href="ejercicios/capitulo-5-sarima-solucion.xlsx" download>la solución</a>. El Módulo 11 presenta el libro entero.</p>
+
       <h3>Las cuatro combinaciones</h3>
 
       <p>Con datos reales las celdas no salen constantes, pero cada diferencia hace lo mismo que en la tienda. Sobre
@@ -1250,6 +1368,72 @@ print(round(kpss(diferenciar(uad, 1, 1), regression="c", nlags=4)[0], 4))
 
       <p>Con $D$ y $d$ decididos queda una serie estacionaria, que se identifica como cualquier ARMA con una
         salvedad: los órdenes estacionales se leen en los rezagos $m, 2m, 3m$. Es el Módulo 4.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>ny_childcare</code>, del paquete <code>fpp3</code>, es el número de empleados, en miles, de los servicios de guardería infantil de la ciudad de Nueva York, mes a mes de enero de 1990 a abril de 2024. Decide sus diferencias en el orden del módulo y entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>$D$, con las dos pruebas de <code>nsdiffs()</code> y la ACF de la serie sin tendencia en $12$, $24$ y $36$. Si las pruebas no coinciden, di a qué haces caso.</li>
+            <li>$d$, decidido después de $D$.</li>
+            <li>Un SARIMA($1,d,1$)($0,D,1$)$_{12}$ con tu $D$ —con deriva si $d + D = 1$— y otro con una diferencia estacional más: $\hat\Theta$, su error estándar y su distancia a $-1$ en errores estándar. ¿Qué dice cada uno?</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m3-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m3-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m3-pista" hidden>
+            <p style="margin:0;">Para (a), repasa qué mide cada prueba de <code>nsdiffs()</code> en el aviso del final del módulo. Para (c), el error estándar de $\hat\Theta$ está en la diagonal de <code>$var.coef</code>.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m3-sol" hidden>
+            <p><strong>Respuesta: $D = 1$ y $d = 0$, con deriva. Con una diferencia estacional más, $\hat\Theta$ se pega a $-1$.</strong></p>
+            <pre><code class="language-r">library(forecast)
+library(fpp3)                                  # ny_childcare viene en fpp3
+y &lt;- ts(ny_childcare$Count, start = c(1990, 1), frequency = 12)   # miles de empleados
+length(y)
+#&gt; [1] 412
+
+# (a) D: las dos pruebas de nsdiffs() y la ACF de la serie ya sin tendencia
+c(seas = nsdiffs(y), ocsb = nsdiffs(y, test = "ocsb"))
+#&gt; seas ocsb
+#&gt;    1    0
+round(Acf(diff(y), lag.max = 36, plot = FALSE)$acf[c(13, 25, 37)], 3)   # rezagos 12, 24 y 36
+#&gt; [1] 0.541 0.523 0.563
+round(1.96 / sqrt(length(y) - 1), 3)                                     # banda
+#&gt; [1] 0.097
+
+# (b) d, sobre la serie ya diferenciada estacionalmente
+ndiffs(diff(y, lag = 12))
+#&gt; [1] 0
+round(mean(diff(y, lag = 12)), 2)   # la tendencia, convertida en una constante: la deriva
+#&gt; [1] 0.83
+
+# (c) el mismo modelo con D = 1 (con deriva, porque d + D = 1) y con D = 2: distancia de Theta a -1, en e.e.
+for (D in 1:2) {
+  f &lt;- Arima(y, order = c(1, 0, 1), seasonal = list(order = c(0, D, 1), period = 12), include.drift = (D == 1))
+  Th &lt;- coef(f)[["sma1"]]; ee &lt;- sqrt(diag(f$var.coef))[["sma1"]]
+  print(round(c(D = D, Theta = Th, ee = ee, distancia = (Th + 1) / ee, nobs = f$nobs), 4))
+}
+#&gt;         D     Theta        ee distancia      nobs
+#&gt;    1.0000   -0.8397    0.0267    6.0075  400.0000
+#&gt;         D     Theta        ee distancia      nobs
+#&gt;     2.000    -1.000     0.023     0.000   388.000
+# sin la deriva, con D = 1: el AR la imita con un phi casi 1, y el AICc empeora (mismos d y D: se compara)
+f1 &lt;- Arima(y, order = c(1, 0, 1), seasonal = list(order = c(0, 1, 1), period = 12), include.drift = TRUE)
+f1s &lt;- Arima(y, order = c(1, 0, 1), seasonal = list(order = c(0, 1, 1), period = 12))
+round(c(phi_con_deriva = coef(f1)[["ar1"]], phi_sin_deriva = coef(f1s)[["ar1"]], AICc_sin_menos_con = f1s$aicc - f1$aicc), 4)
+#&gt;     phi_con_deriva     phi_sin_deriva AICc_sin_menos_con
+#&gt;             0.9504             0.9934             5.7420</code></pre>
+            <p><strong>(a)</strong> Las pruebas no coinciden: <code>"seas"</code> pide una diferencia estacional y <code>"ocsb"</code> ninguna. La ACF de $\nabla y$ desempata: $0.541$, $0.523$ y $0.563$ en $12$, $24$ y $36$, muy por encima de la banda de $0.097$ y sin decaer. Falta $\nabla_{12}$: $D = 1$.</p>
+            <p><strong>(b)</strong> Sobre $\nabla_{12}y$, <code>ndiffs()</code> devuelve $0$: $d = 0$, porque $\nabla_{12}$ contiene a $\nabla$, como dice el desarrollo del principio del módulo. Pero la diferencia estacional no se llevó la tendencia: la convirtió en una constante, la media de $\nabla_{12}y$, unos $0.83$ miles de empleados por año, como las $12$ unidades por año de la tienda. El modelo la tiene que llevar: con $d = 0$ y $D = 1$, <code>include.drift = TRUE</code>.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> Con $D = 1$ y deriva, $\hat\Theta = -0.8397$ queda a $6.01$ errores estándar de $-1$. Con $D = 2$, $\hat\Theta = -1.000$ queda a $0.000$: el MA estacional cancela la diferencia estacional que sobra. Es la señal del módulo, y aquí apunta a donde ya apuntaban la ACF y la prueba: la segunda diferencia estacional sobra. Sin la deriva, con $D = 1$, el AR la imita con $\hat\phi = 0.9934$ en lugar de $0.9504$ y el AICc empeora $5.74$ puntos —los dos modelos tienen los mismos $d$ y $D$, así que aquí sí se comparan—; la lectura de $\hat\Theta$ no cambia.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->

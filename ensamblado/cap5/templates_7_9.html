@@ -314,8 +314,65 @@ print(round(float(np.exp(f.predicted_mean.iloc[-1] + sigma_h**2 / 2)), 2))
         </div>
       </div>
 
+      <p>La hoja «M7 Pronóstico» del mismo libro de Excel —el <a class="underline font-semibold" style="color:#c2410c;" href="ejercicios/capitulo-5-sarima-ejercicio.xlsx" download>libro del estudiante</a> y <a class="underline font-semibold" style="color:#c2410c;" href="ejercicios/capitulo-5-sarima-solucion.xlsx" download>la solución</a>— rehace este pronóstico a $24$ meses celda a celda: la recursión del <em>airline</em> en logaritmos, las bandas con $\sigma_h$ y la vuelta a pasajeros con $\exp$.</p>
+
       <p>Una serie y un modelo no prueban que el recorrido funcione siempre. El Módulo 8 lo repite en una serie
         donde las pruebas engañan y en otra que no tiene estación.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>wineind</code>, del paquete <code>forecast</code>, son las ventas totales de vino de los productores australianos en botellas de hasta un litro, de enero de 1980 a agosto de 1994. Ajusta el <em>airline</em> con el logaritmo dentro del modelo (<code>lambda = 0</code>), comprueba su diagnóstico y entrega, en la escala de la serie:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El intervalo del $95\,\%$ a $12$ y a $24$ meses, y cuánto queda por debajo y cuánto por encima del pronóstico central.</li>
+            <li>Qué es ese pronóstico central, y cuánto vale la media a esos dos horizontes.</li>
+            <li>La media exacta, calculada desde la escala logarítmica, frente a la que da <code>biasadj = TRUE</code>.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m7-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m7-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m7-pista" hidden>
+            <p style="margin:0;">Con <code>lambda = 0</code>, <code>forecast()</code> deshace el logaritmo por ti: el recuadro del módulo sobre $\exp$ dice qué devuelve. Para (c), $\sigma_h$ sale del ancho del intervalo en la escala logarítmica.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m7-sol" hidden>
+            <p><strong>Respuesta: a $12$ meses el intervalo va de $21\,537$ a $31\,587$ alrededor de $26\,082$, que es la mediana; la media es $26\,207$.</strong></p>
+            <pre><code class="language-r">library(forecast)
+y &lt;- wineind                        # ventas de vino en botellas de hasta un litro (la ayuda no da la unidad)
+f &lt;- Arima(y, order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 12), lambda = 0)
+round(coef(f), 4)
+#&gt;     ma1    sma1
+#&gt; -0.8924 -0.6529
+round(Box.test(residuals(f), lag = 24, type = "Ljung-Box", fitdf = 2)$p.value, 4)
+#&gt; [1] 0.068
+
+# (a) y (b) el pronostico a 12 y 24 meses: mediana, intervalo al 95 % y media
+med &lt;- forecast(f, h = 24, level = 95)                 # deshace el logaritmo: mediana
+med_ &lt;- forecast(f, h = 24, level = 95, biasadj = TRUE) # aproximacion de la media
+h &lt;- c(12, 24)
+round(data.frame(h = h, inferior = med$lower[h], mediana = med$mean[h], superior = med$upper[h],
+                 abajo = med$mean[h] - med$lower[h], arriba = med$upper[h] - med$mean[h],
+                 media = med_$mean[h]))
+#&gt;    h inferior mediana superior abajo arriba media
+#&gt; 1 12    21537   26082    31587  4545   5505 26207
+#&gt; 2 24    20822   26093    32697  5270   6604 26266
+
+# (c) la media exacta, desde la escala logaritmica: exp(mu + sigma_h^2 / 2)
+fl &lt;- forecast(Arima(log(y), order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 12)),
+               h = 24, level = 95)
+s_h &lt;- (fl$upper[, 1] - fl$mean) / qnorm(0.975)
+round(exp(fl$mean[h] + s_h[h]^2 / 2))
+#&gt; [1] 26207 26266</code></pre>
+            <p><strong>(a)</strong> El <em>airline</em> pasa Ljung–Box($24$) por poco ($p = 0.068$). A $12$ meses el intervalo deja $4\,545$ por debajo del centro y $5\,505$ por encima; a $24$, $5\,270$ y $6\,604$. Por arriba es un $21\,\%$ más largo a $12$ meses: es la asimetría que produce $\exp$, no un defecto del modelo.</p>
+            <p><strong>(b)</strong> El centro es $\exp$ del pronóstico en logaritmos: la mediana. La media es algo mayor, $26\,207$ a $12$ meses y $26\,266$ a $24$.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> La media exacta, $e^{\mu + \sigma_h^2/2}$, da las mismas cifras que <code>biasadj = TRUE</code> redondeadas a la unidad: la aproximación $1 + \sigma_h^2/2$ basta con estas $\sigma_h$. Cuál de las dos, mediana o media, conviene informar depende de cómo se vaya a medir el error, que es del Capítulo 6.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->
@@ -540,6 +597,63 @@ print(f.mle_retvals["converged"], g.mle_retvals["converged"])
       <p>Descartar la estacionalidad cuando no está es la mitad del oficio; la otra mitad es reconocer lo que la
         estacionalidad no puede absorber aunque esté. El Módulo 9 se ocupa de los efectos del calendario que cambian
         de posición de un año a otro.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;">En <code>us_employment</code>, del paquete <code>fpp3</code>, la serie «Mining and Logging: Coal Mining» es el empleo mensual en la minería del carbón de Estados Unidos; tiene datos desde enero de 1985. Es una serie mensual. ¿Tiene estacionalidad? Aplícale las comprobaciones de la TRM y entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>La prueba automática, con las dos versiones de <code>nsdiffs()</code>.</li>
+            <li>El correlograma de la serie sin tendencia en $12$, $24$ y $36$, con su banda.</li>
+            <li>Un SAR($1$)$_{12}$ forzado sobre la caminata: su $t$ y su AICc frente al modelo sin parte estacional. Y qué elige <code>auto.arima()</code> con búsqueda exhaustiva.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m8-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m8-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m8-pista" hidden>
+            <p style="margin:0;">Sigue la tabla del apartado de la TRM fila por fila; el ajuste forzado es el ARIMA($0,1,0$) con un SAR($1$)$_{12}$ añadido.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m8-sol" hidden>
+            <p><strong>Respuesta: no tiene estacionalidad: las comprobaciones van todas en la misma dirección.</strong></p>
+            <pre><code class="language-r">library(forecast)
+library(fpp3)                                   # us_employment viene en fpp3
+s &lt;- us_employment |&gt; filter(Title == "Mining and Logging: Coal Mining", !is.na(Employed))
+y &lt;- ts(s$Employed, start = c(1985, 1), frequency = 12)
+length(y); s$Month[c(1, nrow(s))]
+#&gt; [1] 417
+#&gt; &lt;yearmonth[2]&gt;
+#&gt; [1] "1985 Jan" "2019 Sep"
+
+# (a) la prueba automatica, con las dos versiones
+c(seas = nsdiffs(y), ocsb = nsdiffs(y, test = "ocsb"))
+#&gt; seas ocsb
+#&gt;    0    0
+# (b) el correlograma de la serie sin tendencia
+round(Acf(diff(y), lag.max = 36, plot = FALSE)$acf[c(13, 25, 37)], 4)   # rezagos 12, 24, 36
+#&gt; [1] -0.0084  0.0458 -0.0062
+round(1.96 / sqrt(length(y) - 1), 4)                                     # banda
+#&gt; [1] 0.0961
+# (c) el ajuste forzado: un SAR(1) sobre la caminata, su t y su AICc
+g &lt;- Arima(y, order = c(0, 1, 0), seasonal = list(order = c(1, 0, 0), period = 12))
+round(c(Phi = coef(g)[[1]], ee = sqrt(g$var.coef[1, 1]), t = coef(g)[[1]] / sqrt(g$var.coef[1, 1])), 4)
+#&gt;    Phi     ee      t
+#&gt; 0.0117 0.0490 0.2395
+round(c(forzado = g$aicc, sin_parte_estacional = Arima(y, order = c(0, 1, 0))$aicc), 2)
+#&gt;              forzado sin_parte_estacional
+#&gt;              1764.99              1763.03
+as.character(auto.arima(y, stepwise = FALSE, approximation = FALSE))
+#&gt; [1] "ARIMA(2,1,1) with drift"</code></pre>
+            <p><strong>(a)</strong> <code>nsdiffs()</code> devuelve $0$ con <code>"seas"</code> y con <code>"ocsb"</code>.</p>
+            <p><strong>(b)</strong> Sobre $\nabla y$, los rezagos $12$, $24$ y $36$ valen $-0.0084$, $0.0458$ y $-0.0062$, muy dentro de la banda de $0.0961$.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> El SAR($1$)$_{12}$ forzado da $\hat\Phi = 0.0117$ con error estándar $0.0490$: $t = 0.2395$. Y su AICc, $1764.99$, es peor que el del modelo sin parte estacional, $1763.03$; los dos tienen $d = 1$ y $D = 0$ y se evalúan sobre las mismas $416$ observaciones, así que aquí sí se comparan. <code>auto.arima()</code> devuelve un ARIMA($2,1,1$) con deriva, sin nada estacional. Como en la TRM, las comprobaciones no son independientes —salen de los mismos meses—; lo que pesa es que ninguna deja resquicio.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->
@@ -793,6 +907,63 @@ print(rmse_fuera(None), rmse_fuera(X))
 
       <p>Calendario aparte, todo lo anterior ha funcionado porque $m = 12$ es pequeño. El Módulo 10 mira qué se
         rompe cuando no lo es, y qué se usa entonces.</p>
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>canadian_gas</code>, del paquete <code>fpp3</code>, es la producción mensual de gas de Canadá, en miles de millones de metros cúbicos, de enero de 1960 a febrero de 2005. Si la producción de cada día fuera parecida, la del mes sería proporcional a sus días. Sobre su logaritmo, con errores <em>airline</em>, añade $\log(\text{días del mes})$ como regresor y entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>$\hat\beta$, su error estándar y los dos estadísticos $t$: contra $\beta = 0$ y contra $\beta = 1$.</li>
+            <li>Lo que cambia el AICc al añadir el regresor, y por qué aquí sí se puede comparar.</li>
+            <li>Qué concluyes sobre la proporcionalidad, y si la conclusión depende del modelo que se elija para el error.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m9-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c5m9-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c5m9-pista" hidden>
+            <p style="margin:0;"><code>monthdays()</code> da los días de cada mes, y el regresor entra con <code>xreg</code>. Para (c), mira el diagnóstico del modelo y vuelve a estimar $\beta$ con el error que elija <code>auto.arima()</code>.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c5m9-sol" hidden>
+            <p><strong>Respuesta: el regresor aporta ($t = 4.01$ contra $0$) y la proporcionalidad no se rechaza ($t = -0.96$ contra $1$), pero los datos admiten un intervalo ancho para $\beta$.</strong></p>
+            <pre><code class="language-r">library(forecast)
+library(fpp3)                                   # canadian_gas viene en fpp3
+y &lt;- ts(canadian_gas$Volume, start = c(1960, 1), frequency = 12)   # miles de millones de m3
+x &lt;- log(monthdays(y))                          # log(dias del mes)
+airline &lt;- list(order = c(0, 1, 1), period = 12)
+f0 &lt;- Arima(log(y), order = c(0, 1, 1), seasonal = airline)
+f1 &lt;- Arima(log(y), order = c(0, 1, 1), seasonal = airline, xreg = x)
+
+# (a) el coeficiente y sus dos contrastes
+b &lt;- coef(f1)[["xreg"]]; ee &lt;- sqrt(diag(f1$var.coef))[["xreg"]]
+round(c(beta = b, ee = ee, t_beta0 = b / ee, t_beta1 = (b - 1) / ee), 4)
+#&gt;    beta      ee t_beta0 t_beta1
+#&gt;  0.8073  0.2012  4.0126 -0.9577
+# (b) el AICc, comparable: mismos d y D
+round(c(sin_dias = f0$aicc, con_dias = f1$aicc, mejora = f0$aicc - f1$aicc), 2)
+#&gt; sin_dias con_dias   mejora
+#&gt; -2080.12 -2093.89    13.76
+# (c) el diagnostico, y el mismo beta con otro modelo para el error
+signif(Box.test(residuals(f1), lag = 24, type = "Ljung-Box", fitdf = 2)$p.value, 3)
+#&gt; [1] 2.35e-13
+as.character(auto.arima(log(y), xreg = x))     # el error que elige auto.arima() con el regresor
+#&gt; [1] "Regression with ARIMA(2,1,1)(2,1,1)[12] errors"
+g &lt;- Arima(log(y), order = c(2, 1, 1), seasonal = list(order = c(2, 1, 1), period = 12), xreg = x)
+round(c(beta = coef(g)[["xreg"]], ee = sqrt(diag(g$var.coef))[["xreg"]]), 4)
+#&gt;   beta     ee
+#&gt; 0.7967 0.2019
+signif(Box.test(residuals(g), lag = 24, type = "Ljung-Box", fitdf = 6)$p.value, 3)
+#&gt; [1] 1.09e-09</code></pre>
+            <p><strong>(a)</strong> $\hat\beta = 0.8073$ con error estándar $0.2012$: $t = 4.0126$ contra $0$ y $t = -0.9577$ contra $1$.</p>
+            <p><strong>(b)</strong> El AICc pasa de $-2080.12$ a $-2093.89$: mejora $13.76$ puntos (el bloque hace la resta con los valores sin redondear). Se puede comparar porque los dos modelos tienen los mismos $d = 1$ y $D = 1$ y se evalúan sobre los mismos datos; solo cambia el regresor.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> No rechazar $\beta = 1$ no es confirmarlo: el intervalo del $95\,\%$, $\hat\beta \pm 1.96$ errores estándar, va de $0.413$ a $1.202$. Además, Ljung–Box($24$) rechaza ($p$ del orden de $10^{-13}$): el <em>airline</em> no recoge toda la estructura de esta serie, y los errores estándar dependen de ese modelo. Con el error que elige <code>auto.arima()</code> con el regresor, un SARIMA($2,1,1$)($2,1,1$)$_{12}$, $\hat\beta = 0.7967$ con error estándar $0.2019$: $\hat\beta$ apenas se mueve. Pero ese modelo tampoco pasa Ljung–Box ($p$ del orden de $10^{-9}$), así que los errores estándar de los dos son aproximados. Lo que se sostiene es que $\hat\beta$ ronda $0.8$ y que estos datos no separan $0.8$ de $1$.</p>
+          </div>
+        </div>
+      </div>
+
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
         <h4>Fuentes citadas en este módulo</h4>
         <!--FUENTES-MODULO:inicio-->

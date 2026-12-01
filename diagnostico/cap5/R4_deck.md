@@ -102,3 +102,52 @@ Archivos tocados: `fuentes/capitulo_5.md`, `fuentes/verificacion/verifica_cifras
 4. Se dejan como en el capítulo: «22 o 23 laborables» (abierto en `R4_cambios.md`), el divisor del M5 («aparece una y
    otra vez», como el objetivo del módulo) y el argumento del arbitraje de la TRM, que el capítulo conserva.
 5. `verifica_directo_cap5.R` no se ejecutó: ningún claim nuevo lo necesita.
+
+## R5 · el deck tras la ronda de práctica del capítulo (2026-11-30)
+
+La R5 del capítulo (`R5_cambios.md`, con su §11) rehízo la autoevaluación (de 8 a 11 preguntas, una por módulo,
+con otras series), los ejercicios 1 a 3 (PBS A10, un *airline* simulado, `aus_retail`) y añadió diez «Para
+practicar». Antes de alinear, el verificador daba 837 de 842: cinco claims buscaban el quiz o el E2 antiguos.
+
+| comprobación | resultado |
+|---|---|
+| `construir.py` | 84 diapositivas; avisos de ritmo y de palabras solo orientativos (ninguna lámina nueva) |
+| `verifica_cifras_cap5.py` | **849 claims, 849 verificados**, 0 no coinciden, 3 `[SIN VERIFICAR]`; código R 2/2, 4/4, 4/4, 2/2 |
+| `revisar.py … --capturas diagnostico/cap5/capturas/r5deck` | 84 diapositivas, todas ≥ 88 % |
+| `sin_literales_diagnostico.py` | 0 |
+
+Criterio: las preguntas del deck que copiaban el quiz antiguo siguen siendo buenas preguntas sobre la materia de
+su módulo (sus cifras siguen en la prosa), así que se quedan como **preguntas propias de la presentación**, con el
+módulo como fuente; las notas remiten a la pregunta nueva de la autoevaluación que trata lo mismo, sin copiar sus
+cifras.
+
+| diapositiva | antes → después | respaldo en el capítulo |
+|---|---|---|
+| «Cuatro series conducen el capítulo…» | co2, «Qué ilustra»: «Los ejercicios» → «Una tendencia que aplasta todo» (ya no sale en los ejercicios) | tabla del M1; ejercicios nuevos del M11 |
+| Pregunta «¿Es estacional una serie con ρ̂₁₂ = 0.636…?» | «C autoevaluación, pregunta 1» → «C Módulo 1»; notas: pregunta propia (la P1 nueva usa las llegadas desde la India) | prosa del M1 («la TRM tiene ρ̂₁₂ = 0.636…»); P1 |
+| Pregunta «En un SARIMA(1,0,0)(1,0,0)₁₂…» | fuente → «C Módulo 2»; notas: pregunta propia (la P2 nueva es un (1,0,0)(0,0,1)₁₂); fuera la referencia a «ρ₂ = ρ₁² ≈ 0.36» de la explicación antigua | M2; P2 |
+| Pregunta «`ndiffs()` da 0… ¿qué significa?» | opción 3 y respuesta: «la varianza estacional impide ver la raíz unitaria regular» (frase del E2 antiguo, que ya no existe) → lo que dice la prosa del M8: la estacionalidad concentra la mayor parte de la varianza y la prueba no ve la tendencia por debajo; fuente → «C Módulos 3 y 8»; notas: el quiz ya no trae USAccDeaths | prosa del M8 (c5-m8-02) |
+| Idea «Primero D, después d», notas | «el ejercicio 2 la pone a prueba resolviendo la serie por los dos caminos» → «con un *airline* simulado, decidiendo d y D en los dos órdenes» | E2 nuevo |
+| Pregunta «Picos de 0.80, 0.64 y 0.51…» | fuente «C autoevaluación, pregunta 5 (Φ = 0.8 en lugar de 0.7)» → «C Módulo 4 (tabla de identificación)»; notas: la P4 nueva hace la lectura con un gráfico y Φ negativo | M4; P4 |
+| Pregunta «Un *airline* sobre 96 meses…» | fuente «C autoevaluación, pregunta 3 (respuesta numérica: 83)» → «C Módulos 2 y 3»; notas: la P3 nueva hace la cuenta con una serie trimestral | M3; P3 |
+| «Para la próxima clase» | + «Los “Para practicar” de los Módulos 1 a 5»; «ejercicio 2: USAccDeaths por los dos caminos» → «un *airline* simulado, decidiendo d y D en los dos órdenes»; fuente al día | «Para practicar» c5m1–c5m5; E2 nuevo |
+| «USAccDeaths vuelve a elegir el *airline*…», notas | «por el camino “d primero” se llega a (0,0,1)(0,1,1)₁₂, que no pasa Ljung–Box (ejercicio 2)» → «`ndiffs()` sobre la serie cruda habría dado d = 0 (tabla del Módulo 3)» | el E2 antiguo, que lo resolvía, ya no existe |
+| Pregunta «¿Cuánto vale el t de H₀: β = 1?» | fuente «C autoevaluación, pregunta 7» → «C Módulo 9»; notas: pregunta propia (la P9 nueva hace los dos contrastes con los cafés de Victoria), 0.1883 y 0.1882 como cuenta de la diapositiva | M9; P9 |
+| Pregunta «Regresión armónica con AICc −521.2…» | fuente «C autoevaluación, pregunta 6» → «C Módulo 10, “La trampa de esta tabla”»; notas: la P6 nueva plantea la misma trampa con otra serie | M10; P6 |
+| Pregunta «Con los últimos 24 meses como prueba…», notas | «así lo plantea también la pregunta 8» → la pregunta 11 parte de este cuarto puesto (43.18) frente al primero desde 61 orígenes (16.81) | P11 |
+| «Con 61 orígenes…», notas | «como en el capítulo y en su autoevaluación» → «como en el capítulo» | prosa del M11 |
+| «Para seguir: tres ejercicios y las lecturas» | E1 «co2…» → «PBS, grupo A10 (antidiabéticos): el ciclo completo, hasta el pronóstico en dólares»; E2 «USAccDeaths por los dos caminos» → «Un *airline* simulado: d y D en los dos órdenes; ¿cuál es el bueno, sin el AICc?»; E3 «TRM… y la armónica de co2» → «Cafés y restaurantes de Australia Meridional: D = 0 frente a D = 1, y un compañero que elige por AICc»; notas: series nuevas y los diez «Para practicar» | ejercicios 1–3 del M11 |
+
+Claims (842 → 849):
+
+- **Sustituidos** (los cinco que fallaban): «0.636» con `CHQ_` del quiz viejo → `CH_` de la prosa del M1;
+  «raíz regular» → «concentra la varianza», con la prosa del M8 y la comprobación de que el quiz ya no trae
+  USAccDeaths; «0.1883» queda con su `CALC_` (fuera el `CHQ_` del quiz viejo); «pregunta 8» → «pregunta 11», con el
+  enunciado de la P11; «22.38» queda con `CH_("$22.38$")` (fuera el `CHQ_` del quiz viejo).
+- **Retirados por vacíos:** `CHQ_("0.36")` y `CH_("83")`, que casaban con cualquier aparición de esas cifras en el
+  HTML; el 0.36 ya no se muestra y el 83 queda con su `CALC_` (96 − 1 − 12).
+- **Añadidos:** el enunciado de las preguntas nuevas a las que remiten las notas (P1, P3, P9, P11), 61 y 16.81 en
+  la diapositiva de la partición, co2 con la tabla del M1, los diez «Para practicar» (ids `c5m1-sol` … `c5m10-sol`)
+  y el E2 en «Para la próxima clase», y los tres ejercicios y las «Once preguntas» en «Para seguir».
+- Ninguna clave cambió: no se tocó ningún título. `OBSERVACIONES`: una entrada nueva de la R5, y las de las
+  antiguas preguntas 2 y 6 pasan a «Resuelta en la R5».

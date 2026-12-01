@@ -14,7 +14,7 @@ la prosa, con sus fuentes contrastadas y con práctica en cada módulo. Es la qu
 [[PLAN_Mejora_Cap1]] a [[PLAN_Mejora_Cap4]]: cinco rondas, un redactor por ronda, verificadores
 independientes sobre el diff y la sesión maestra volviendo a medir en R.
 
-**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24; R4 publicada el 2026-11-30**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
+**Estado: APROBADO por Javier el 2026-11-23; R1, R2 y R3 publicadas el 2026-11-24; R4 publicada y R5 hecha el 2026-11-30**, con D1–D11 y las recomendaciones de las preguntas 1, 2, 3,
 4 y 6 de §7. El diagnóstico es del mismo día; las rondas se registrarán en §4.
 
 ## 1. El hueco — diagnóstico del 2026-11-23
@@ -291,6 +291,31 @@ Cada una lleva mi recomendación; las decide Javier.
     errores.
   - **Para la R5:** el 0.1883 del quiz frente al 0.1882 del bloque, el Ljung–Box(24) del E2, «tapa la tendencia»
     en la pregunta 4 y 26 notas en `para_r5`.
+
+- **R5 (práctica) — hecha el 2026-11-30, sin publicar.** Redactor: `diagnostico/cap5/R5_cambios.md`.
+  Verificadores independientes: `R5_verificacion_A.md` (los diez «Para practicar») y `R5_verificacion_B.md`
+  (ejercicios, quiz, portada y registro). Deck: sección «R5» de `R4_deck.md`.
+  - **Diez «Para practicar», uno por módulo del M1 al M10**, sobre series que no salen en ningún otro sitio
+    (`Seatbelts`, `ny_childcare`, una simulada, `woolyrnq`, `souvenirs`, `wineind`, el carbón de `us_employment`,
+    `canadian_gas`, `us_gasoline`), cada uno con su solución en R bajo `#>`.
+  - **Ejercicios:**
+    - E1, el ciclo completo con A10 de `PBS`;
+    - E2, la trampa del orden con un *airline* simulado;
+    - E3, los cafés de Australia Meridional, donde la trampa del AICc entre distintos $D$ muerde; fuera de muestra,
+      los dos modelos pronostican igual y se elige por el diagnóstico.
+  - **Quiz:** de 8 a 11 preguntas, una por módulo; la más larga acierta 1 de 8.
+  - **Excel:** se anuncia en M3 y M7. Su generador se corrige donde decidía con la varianza.
+  - **Minutos y portada:** minutos medidos; portada y README con 64 preguntas y 59 ejercicios.
+  - **Registro:** se retiran 8 entradas (las frases desaparecieron con los ejercicios viejos) y se vuelven a firmar 3;
+    232/232 firmadas.
+  - **Lo que hallaron los verificadores:**
+    - A: 3 medios y 10 bajos;
+    - B: un error (el anuncio del Excel enlazaba una hoja que decidía con la varianza), una clave del quiz (la P9
+      nombraba otra industria), 4 de peso medio y 5 menores.
+
+    Se corrigió todo salvo un menor: la P10 repite el ejemplo del M10.
+  - **Verificaciones:** bloques 2073/2073, `verifica_todo` 11 en verde, deck 849/849, HTTP sin errores.
+  - **Pendiente:** el Excel con Excel real (no se pudo).
 
 ## 5. Criterios de aceptación
 
