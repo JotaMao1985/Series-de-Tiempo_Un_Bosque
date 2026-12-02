@@ -1,0 +1,352 @@
+{
+ "auditoria": [
+  {
+   "instrumento": "auditoria",
+   "n": 1,
+   "linea_bloque": 8591,
+   "tipo": "multiple",
+   "modulo": 11,
+   "pregunta": "Los diez pasos de este flujo se ejecutan sin errores ni avisos. ¿Cuáles producen un número engañoso?",
+   "pista": "Ninguno falla al ejecutarse. Pregúntate en cada uno: ¿qué datos vio el modelo?, ¿son comparables las cantidades que se ponen en la misma tabla?, ¿tiene sentido el denominador?",
+   "respuesta": null,
+   "tolerancia": null,
+   "unidad": null,
+   "retroAcierto": "Los seis son 2 (AICc entre distintos d: el n efectivo baja de 100 a 98), 3 (ADF con k = 5 5 (residuales presentados como pronóstico: 10.155 frente a 18.92), 6 (validación cruzada aleatoria: 0.1351 prometido frente a 12.8984 real), 8 ( as.numeric() cambia la escala del MASE: 2.4935 frente a 3.2153) y 9 (MAPE sobre una serie que cruza el cero: 1093,% mientras el MASE dice 0.6062). Los cuatro restantes son correctos; el 10 está incompleto —falta medir la cobertura— pero no engaña.",
+   "retroFallo": null,
+   "opciones": [
+    {
+     "texto": "1. plot(nilo); acf(nilo, lag.max = 24) — mirar la serie y su correlograma antes de ajustar nada.",
+     "largo": 96,
+     "correcta": false,
+     "retro": "Correcto tal cual está: es el primer paso del ciclo de Box–Jenkins del Capítulo 4, y no produce ninguna cifra que se pueda malinterpretar."
+    },
+    {
+     "texto": "2. Ajustar la rejilla expand.grid(p = 0:2, d = 0:2, q = 0:2) y quedarse con el mínimo de AICc, que resulta ser un (1,2,2).",
+     "largo": 122,
+     "correcta": true,
+     "retro": "Fallo. El AICc no es comparable entre modelos con distinto d: cada diferencia cuesta una observación y el n efectivo baja de 100 a 99 y a 98. El «mejor» global tiene AICc 1264.60 sobre 98 observaciones y el mejor con d=1 tiene 1267.51 sobre 99. Hay que agrupar por d."
+    },
+    {
+     "texto": "3. adf.test(log(ap)) devuelve p = 0.01 y se concluye que la serie es estacionaria.",
+     "largo": 82,
+     "correcta": true,
+     "retro": "Fallo. adf.test usa por defecto k = x(n-1)1/3x = 5 rezagos, menos que el periodo estacional m = 12, y por eso rechaza la raíz unitaria en una serie con tendencia y estacionalidad evidentes. Con k = 12 el p-valor pasa a 0.7711."
+    },
+    {
+     "texto": "4. checkresiduals(fit) para comprobar que los residuales son ruido blanco.",
+     "largo": 74,
+     "correcta": false,
+     "retro": "Correcto. Aquí los residuales sí sirven, que es exactamente para lo que valen: diagnosticar si el modelo dejó estructura sin capturar (tabla del Módulo 1)."
+    },
+    {
+     "texto": "5. accuracy(fit)[, \"RMSE\"] da 10.155 y se reporta como «el modelo pronostica con un error de unos 10 pasajeros».",
+     "largo": 112,
+     "correcta": true,
+     "retro": "Fallo. Eso son residuales: el modelo se estimó con esos mismos datos. Evaluado por origen móvil el RMSE real es 18.92, casi el doble. La fila Training set nunca habla de pronóstico."
+    },
+    {
+     "texto": "6. pliegues <- sample(rep(1:5, length.out = nrow(X))) para validar de forma cruzada la matriz de rezagos.",
+     "largo": 105,
+     "correcta": true,
+     "retro": "Fallo. El reparto aleatorio deja los vecinos temporales de cada punto de prueba dentro del entrenamiento. Con un modelo que interpole en el tiempo el optimismo es enorme: un polinomio de grado 8 prometía 0.1351 y su error real era 12.8984."
+    },
+    {
+     "texto": "7. Partir con window(ap, end = c(1958,12)) y reajustar el modelo usando solo el entrenamiento.",
+     "largo": 94,
+     "correcta": false,
+     "retro": "Correcto. Partición temporal, sin mezclar, y el modelo no ve el conjunto de prueba. Es el mínimo honesto del Módulo 6."
+    },
+    {
+     "texto": "8. accuracy(fc, as.numeric(te))[, \"MASE\"] para obtener el MASE del conjunto de prueba.",
+     "largo": 86,
+     "correcta": true,
+     "retro": "Fallo. as.numeric() le quita la frecuencia al conjunto de prueba y entonces accuracy escala el MASE con el naïve simple en vez del estacional. Sobre el naïve estacional el mismo cambio lleva el MASE de 2.4935 a 3.2153, un 28.9,% de diferencia sin ningún aviso."
+    },
+    {
+     "texto": "9. El MAPE sobre los log-retornos de la TRM da 1093,% y se concluye que el modelo no sirve.",
+     "largo": 91,
+     "correcta": true,
+     "retro": "Fallo. La serie de retornos cruza el cero: un mes con retorno -0.0029,% aporta él solo un error porcentual de 16,092,%. El MASE del mismo pronóstico es 0.6062, es decir, mejor que la referencia."
+    },
+    {
+     "texto": "10. forecast(fit, h = 12, level = c(80, 95)) y dibujar el abanico en el informe.",
+     "largo": 80,
+     "correcta": false,
+     "retro": "Correcto en lo que hace. Está incompleto —falta comprobar la cobertura empírica del Módulo 9—, pero el número que produce no engaña a nadie. Es el paso que casi nadie da, no un error."
+    }
+   ]
+  }
+ ],
+ "cap6": [
+  {
+   "instrumento": "cap6",
+   "n": 1,
+   "linea_bloque": 8723,
+   "tipo": "opcion",
+   "modulo": 1,
+   "pregunta": "Un informe dice: «el modelo pronostica con un RMSE de 10.16 pasajeros», y ese número viene de accuracy(fit) sobre el modelo ajustado con toda la serie. ¿Qué hay que responder?",
+   "pista": "Pregúntate qué datos vio el modelo cuando produjo las predicciones que entran en ese número.",
+   "respuesta": null,
+   "tolerancia": null,
+   "unidad": null,
+   "retroAcierto": null,
+   "retroFallo": null,
+   "opciones": [
+    {
+     "texto": "Que el RMSE no es la métrica adecuada y habría que usar MASE.",
+     "largo": 61,
+     "correcta": false,
+     "retro": "Cambiar de métrica no arregla nada: el MASE de esos mismos residuales es 0.2297 y es igual de engañoso. El problema no es qué se mide sino sobre qué datos se mide."
+    },
+    {
+     "texto": "Que falta indicar el horizonte al que se pronostica.",
+     "largo": 52,
+     "correcta": false,
+     "retro": "Es una observación correcta y aparte —el error sí depende de h, y por eso el Módulo 7 insiste en declararlo—, pero aquí el problema es anterior: ese número no corresponde a ningún horizonte de pronóstico, son ajustes de un paso dentro de la muestra."
+    },
+    {
+     "texto": "Que ese número son residuales y no dice nada sobre pronóstico: evaluado fuera de muestra, el mismo modelo da 18.92.",
+     "largo": 115,
+     "correcta": true,
+     "retro": "accuracy() con un solo argumento devuelve la fila Training set, calculada sobre datos que el modelo usó para estimarse. La razón entre los dos números es 1.86 en este caso, y depende del tramo: en los once cortes medidos va de 0.85 a 4.07."
+    },
+    {
+     "texto": "Que hay que comprobar antes que los residuales pasen Ljung–Box.",
+     "largo": 63,
+     "correcta": false,
+     "retro": "También es buena práctica, y de hecho este modelo la pasa. Pero un modelo puede tener residuales perfectamente blancos y pronosticar mal: el diagnóstico y la evaluación responden preguntas distintas (tabla del Módulo 1)."
+    }
+   ]
+  },
+  {
+   "instrumento": "cap6",
+   "n": 2,
+   "linea_bloque": 8723,
+   "tipo": "numerica",
+   "modulo": 5,
+   "pregunta": "Una serie mensual tiene, en su conjunto de entrenamiento, un MAE del naïve estacional de Q = 25. Un modelo comete un MAE de 20 sobre el conjunto de prueba. ¿Cuánto vale su MASE?",
+   "pista": "El MASE es el MAE del método dividido por la escala Q, que se calcula sobre el entrenamiento y no sobre la prueba.",
+   "respuesta": 0.8,
+   "tolerancia": 0.01,
+   "unidad": "",
+   "retroAcierto": "20/25 = 0.8. Al ser menor que 1, el modelo comete menos error pronosticando que el naïve estacional prediciendo un paso dentro del entrenamiento. Es la única de las métricas del capítulo cuyo valor se puede leer sin saber nada de las unidades de la serie.",
+   "retroFallo": "El MASE es MAE/Q = 20/25 = 0.8. Cuidado con invertir la división: 25/20 = 1.25 diría lo contrario. Y cuidado también con calcular Q sobre el conjunto de prueba, que es el error que hace que el MASE deje de ser comparable entre particiones.",
+   "opciones": []
+  },
+  {
+   "instrumento": "cap6",
+   "n": 3,
+   "linea_bloque": 8723,
+   "tipo": "multiple",
+   "modulo": 4,
+   "pregunta": "Sobre los log-retornos de la TRM, el MAPE de un pronóstico da 1093,% y su MASE 0.6062. ¿Cuáles de estas afirmaciones son ciertas?",
+   "pista": "Mira qué hay en el denominador de cada métrica y qué le pasa a ese denominador en una serie de retornos.",
+   "respuesta": null,
+   "tolerancia": null,
+   "unidad": null,
+   "retroAcierto": null,
+   "retroFallo": null,
+   "opciones": [
+    {
+     "texto": "Bastaría con quitar los meses cercanos a cero para que el MAPE fuera válido.",
+     "largo": 76,
+     "correcta": false,
+     "retro": "No: eso es elegir qué observaciones entran en la evaluación según su valor, que sesga la métrica y la vuelve incomparable. Además hay 6 meses con |x| < 0.1,% en esta serie, y el problema reaparecería con cualquier corte."
+    },
+    {
+     "texto": "El 1093,% no mide la calidad del pronóstico sino la cercanía de la serie al cero.",
+     "largo": 81,
+     "correcta": true,
+     "retro": "Sí. Un solo mes con retorno -0.0029,% aporta un error porcentual de 16,092,%; la mediana de los |pi| es 116.73,%, diez veces menor que la media."
+    },
+    {
+     "texto": "El sMAPE resolvería el problema porque su denominador es simétrico.",
+     "largo": 67,
+     "correcta": false,
+     "retro": "No lo resuelve. Sobre estos mismos datos el sMAPE da 121.80,%: un número más cómodo pero igual de arbitrario, porque su denominador |y|+|x y| también se acerca a cero."
+    },
+    {
+     "texto": "El MASE < 1 indica que el pronóstico le gana al método de referencia.",
+     "largo": 69,
+     "correcta": true,
+     "retro": "Es la conclusión útil: la misma predicción que el MAPE declara catastrófica es mejor que la referencia."
+    }
+   ]
+  },
+  {
+   "instrumento": "cap6",
+   "n": 4,
+   "linea_bloque": 8723,
+   "tipo": "opcion",
+   "modulo": 6,
+   "pregunta": "Un compañero aplica validación cruzada de 5 pliegues aleatorios a una regresión sobre los rezagos 1 a 13 de una serie, y obtiene un RMSE de 0.0476. Sobre un bloque final intacto el error real es 0.0391. ¿Qué se concluye?",
+   "pista": "Compara la dirección del error: ¿el procedimiento prometió más o menos error del que hubo?",
+   "respuesta": null,
+   "tolerancia": null,
+   "unidad": null,
+   "retroAcierto": null,
+   "retroFallo": null,
+   "opciones": [
+    {
+     "texto": "Que la validación cruzada aleatoria siempre sobrestima el desempeño en series de tiempo, y aquí hay un error de cálculo.",
+     "largo": 120,
+     "correcta": false,
+     "retro": "La afirmación «siempre» es la que este módulo desmiente midiendo. No hay error de cálculo: los cinco montajes del simulador se evalúan con el mismo código y solo tres de los cinco muestran optimismo."
+    },
+    {
+     "texto": "Que el bloque final es demasiado pequeño para concluir nada.",
+     "largo": 60,
+     "correcta": false,
+     "retro": "Son 24 observaciones, pocas para una estimación precisa, pero el fenómeno que se está comparando es de otro orden: en el montaje del polinomio la diferencia es de 0.1351 frente a 12.8984, un factor de 95 que ningún tamaño de muestra razonable explicaría."
+    },
+    {
+     "texto": "Que hay que usar TimeSeriesSplit de sklearn, que sí respeta el orden.",
+     "largo": 69,
+     "correcta": false,
+     "retro": "Respeta el orden, sí, y es preferible al k-fold aleatorio. Pero su ventana de prueba crece de tamaño y no fija el horizonte h, así que no responde «¿cuánto me equivoco a 12 meses vista?». Para eso hay que construir el origen móvil (Módulo 7)."
+    },
+    {
+     "texto": "Que en este montaje concreto el k-fold aleatorio no sobrestimó el desempeño: se quedó corto, que es el lado seguro.",
+     "largo": 115,
+     "correcta": true,
+     "retro": "Es la parte del eslogan que conviene matizar. Con rezagos como únicos predictores, el reparto al azar no regala información porque los rezagos ya contienen a los vecinos. El optimismo aparece cuando el modelo interpola en el tiempo: con 3 vecinos más cercanos sube al 58,% y con un polinomio de grado 8 al 99,%."
+    }
+   ]
+  },
+  {
+   "instrumento": "cap6",
+   "n": 5,
+   "linea_bloque": 8723,
+   "tipo": "numerica",
+   "modulo": 7,
+   "pregunta": "Una serie mensual tiene n = 144 observaciones. Se evalúa por origen móvil con ventana expansiva, primer origen T0 = 72 y horizonte h = 12, exigiendo que todos los orígenes tengan los 12 horizontes completos. ¿Cuántos orígenes salen?",
+   "pista": "El último origen válido es aquel al que todavía le quedan h observaciones por delante.",
+   "respuesta": 61,
+   "tolerancia": 0.5,
+   "unidad": "orígenes",
+   "retroAcierto": "Los orígenes van de T0 = 72 a n - h = 132, es decir 132 - 72 + 1 = 61, y producen 61 x 12 = 732 errores de pronóstico frente a los 24 de una partición única.",
+   "retroFallo": "Los orígenes van de T0 a n - h, ambos incluidos: 132 - 72 + 1 = 61. Si te salió 60, probablemente olvidaste incluir uno de los extremos —es el mismo desfase por el que tsCV con initial = 72 empieza en el origen 73 y con window = 72 empieza en el 72—.",
+   "opciones": []
+  },
+  {
+   "instrumento": "cap6",
+   "n": 6,
+   "linea_bloque": 8723,
+   "tipo": "grafico",
+   "modulo": 9,
+   "pregunta": "El gráfico muestra la cobertura empírica del intervalo del naïve estacional en los doce horizontes, con el nivel nominal del 80,% marcado. Sabiendo que al 95,% ese mismo método cubre un correcto 93.4,%, ¿cuál es el diagnóstico?",
+   "pista": "Un intervalo demasiado estrecho fallaría en los dos niveles. Piensa qué otra cosa puede desplazar sistemáticamente el intervalo respecto del valor observado.",
+   "respuesta": null,
+   "tolerancia": null,
+   "unidad": null,
+   "retroAcierto": null,
+   "retroFallo": null,
+   "opciones": [
+    {
+     "texto": "El intervalo es demasiado estrecho y hay que ensancharlo.",
+     "largo": 57,
+     "correcta": false,
+     "retro": "Si fuera demasiado estrecho fallaría también al 95,%, y ahí cubre 93.4,%, prácticamente lo prometido. El problema no es el ancho sino dónde está el centro."
+    },
+    {
+     "texto": "El pronóstico está sesgado: su centro está desplazado casi una desviación típica, así que la banda estrecha se queda del lado equivocado y la ancha todavía alcanza.",
+     "largo": 164,
+     "correcta": true,
+     "retro": "El sesgo medio del naïve estacional en estos orígenes es +38.68 frente a un RMSE de 42.55: una razón de 0.909. La banda de 1.28x no llega y la de 1.96x sí. Comprobar solo el 95,% habría dado el intervalo por bueno."
+    },
+    {
+     "texto": "Los residuales no son normales y por eso los cuantiles están mal.",
+     "largo": 65,
+     "correcta": false,
+     "retro": "La no normalidad afectaría sobre todo a los niveles altos, que son los que dependen de las colas, y aquí el 95,% es el que funciona. Además el patrón es plano en los doce horizontes, lo que apunta a un desplazamiento constante y no a la forma de la distribución."
+    },
+    {
+     "texto": "Con 61 orígenes solapados la cobertura no se puede estimar.",
+     "largo": 59,
+     "correcta": false,
+     "retro": "El solape afecta a la precisión de la estimación, no la invalida. Una cobertura del 46,% frente a un 80,% nominal, sostenida en los doce horizontes, no se explica por el solape."
+    }
+   ]
+  },
+  {
+   "instrumento": "cap6",
+   "n": 7,
+   "linea_bloque": 8723,
+   "tipo": "opcion",
+   "modulo": 8,
+   "pregunta": "En la tabla de backtesting, el SARIMA tiene un RMSE de 18.92 y auto.arima de 20.63. La prueba de Diebold–Mariano entre los dos da p = 0.9662, 0.4245 y 0.2744 en h = 1, 6 y 12, y el SARIMA gana solo en el 45.9,% de los orígenes. ¿Qué se reporta?",
+   "pista": "Fíjate en que el porcentaje de orígenes ganados está por debajo del 50,% y que la tabla agregada dice lo contrario.",
+   "respuesta": null,
+   "tolerancia": null,
+   "unidad": null,
+   "retroAcierto": null,
+   "retroFallo": null,
+   "opciones": [
+    {
+     "texto": "Que los dos son indistinguibles, y entonces se elige por otro criterio: aquí, que uno tarda 0.44 s y el otro 118.61.",
+     "largo": 116,
+     "correcta": true,
+     "retro": "La diferencia de 1.71 en el RMSE agregado cabe dentro del ruido, y de hecho auto.arima gana en más orígenes de los que pierde. Cuando dos métodos empatan estadísticamente, deciden el costo, la simplicidad y la interpretabilidad."
+    },
+    {
+     "texto": "Que el SARIMA es mejor, porque su RMSE es menor sobre los mismos 61 orígenes.",
+     "largo": 77,
+     "correcta": false,
+     "retro": "Es lo que dice el agregado y es justo lo que el contraste desmiente. Con errores tan correlacionados entre métodos —los dos se equivocan en los mismos tramos difíciles— una diferencia de RMSE puede venir de unos pocos orígenes."
+    },
+    {
+     "texto": "Que hay que aumentar el número de orígenes hasta que el p-valor baje de 0.05.",
+     "largo": 77,
+     "correcta": false,
+     "retro": "Eso es buscar la significancia hasta encontrarla, y sobre esta serie ni siquiera es posible: los 61 orígenes son todos los que caben con T0 = 72 y h = 12. Un p alto es un resultado, no un problema que arreglar."
+    },
+    {
+     "texto": "Que el contraste no es aplicable porque los orígenes se solapan.",
+     "largo": 64,
+     "correcta": false,
+     "retro": "Diebold–Mariano está diseñado precisamente para errores autocorrelacionados: por eso lleva el argumento h y la corrección de Harvey–Leybourne–Newbold. Lo que sí hay que vigilar es que el estimador de varianza por defecto no salga negativo."
+    }
+   ]
+  },
+  {
+   "instrumento": "cap6",
+   "n": 8,
+   "linea_bloque": 8723,
+   "tipo": "opcion",
+   "modulo": 10,
+   "pregunta": "Sobre el Nilo, la partición única del Capítulo 4 ordena deriva (122.28) < naïve (123.06) < ARIMA(1,1,1) (125.05); con 36 orígenes el orden es ARIMA (121.37) < media (132.51) < naïve (157.69) < deriva (161.27). ¿Qué explica la inversión?",
+   "pista": "Piensa cuántos números independientes hay detrás de cada una de las dos evaluaciones, y qué tramo concreto de la serie cubre la primera.",
+   "respuesta": null,
+   "tolerancia": null,
+   "unidad": null,
+   "retroAcierto": null,
+   "retroFallo": null,
+   "opciones": [
+    {
+     "texto": "Que el horizonte cambia de 20 a 5, y la deriva empeora con horizontes cortos.",
+     "largo": 77,
+     "correcta": false,
+     "retro": "El horizonte sí cambia y sí influye, pero en la dirección contraria: extrapolar una tendencia se vuelve más arriesgado cuanto más lejos se mira, no menos. Si el horizonte fuera la explicación, la deriva debería salir mejor con h = 5."
+    },
+    {
+     "texto": "Que el ARIMA(1,1,1) está sobreajustado y por eso gana en la evaluación con más datos.",
+     "largo": 85,
+     "correcta": false,
+     "retro": "Un modelo sobreajustado gana dentro de la muestra y pierde fuera; aquí pasa lo contrario. Además el origen móvil reajusta el modelo en cada origen, así que un sobreajuste se penalizaría, no se premiaría."
+    },
+    {
+     "texto": "Que la partición mide el comportamiento en un tramo, y ese tramo empieza justo después del escalón de 1899, donde una recta descendente parece razonable.",
+     "largo": 153,
+     "correcta": true,
+     "retro": "Con 20 observaciones de un solo tramo, qué tramo toque pesa más que la diferencia entre métodos. Promediando sobre 36 orígenes el efecto se diluye y aparece lo que el Capítulo 4 ya había concluido por otras vías: la caída del caudal fue un cambio de nivel, no una pendiente."
+    },
+    {
+     "texto": "Que hay un error en una de las dos evaluaciones, porque el mismo código no puede dar órdenes opuestos.",
+     "largo": 102,
+     "correcta": false,
+     "retro": "Sí puede, y ese es el punto del módulo. Las dos evaluaciones están bien calculadas: responden preguntas distintas. La primera dice «qué pasó en 1951–1970» y la segunda «qué pasa en promedio», y solo la segunda sirve para elegir un método."
+    }
+   ]
+  }
+ ]
+}

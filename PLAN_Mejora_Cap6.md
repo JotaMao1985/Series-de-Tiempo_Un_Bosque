@@ -1,0 +1,220 @@
+---
+tipo: plan
+curso: "[[20948 Series de Tiempo]]"
+capitulo: "[[20948-06 Pronóstico y evaluación]]"
+fecha: 2026-12-01
+estado: PROPUESTO (2026-12-01) — sin aprobar
+---
+
+# Plan — Mejora del capítulo 6 · Pronóstico y evaluación (Fase 6)
+
+**Objetivo:** dejar el capítulo 6 correcto y coherente con el 4 y el 5 recién revisados, con lo que usa
+presentado antes de usarlo, con simuladores que digan lo que dice la prosa, con sus fuentes contrastadas, con
+práctica en cada módulo y con un taller que enseñe lo que su propio capítulo enseña. Es la sexta aplicación del
+molde de [[PLAN_Mejora_Cap1]] a [[PLAN_Mejora_Cap5]]: cinco rondas, un redactor por ronda, verificadores
+independientes sobre el diff y la sesión maestra volviendo a medir en R.
+
+**Estado: PROPUESTO el 2026-12-01, sin aprobar.** El diagnóstico es del mismo día; las rondas se registrarán en §4.
+
+## 1. El hueco — diagnóstico del 2026-12-01
+
+Cinco lecturas independientes sobre `c537b0a`, cada una con su lente y sin conocer las conclusiones de las
+otras. El detalle, con línea y evidencia, está en `diagnostico/cap6/`; mis comprobaciones, en
+`diagnostico/cap6/comprobaciones/maestra_diagnostico.R` (`.out`) y `maestra_datos.py` (`.out`).
+
+| # | Lente | Qué se encontró | Detalle |
+|---|---|---|---|
+| C1 | Corrección | **7 errores, 4 cifras incorrectas, 13 imprecisiones, 13 menores.** Los 25 bloques (14 de R, 11 de Python) corren en este equipo; las 19 cifras que el verificador no halla (415/434) son de dos bloques de Python y vienen de la versión de statsmodels, no de un error de la prosa; pero uno de esos bloques **no converge** y el texto no lo dice (el cap. 5 ya lo corrigió en los suyos), y **seis bloques no corren a un estudiante**: cinco leen `salidas/datos_series.json`, que solo existe en el precálculo, y el del taller llama a `adf.test` sin `library(tseries)`. El verificador tampoco lee las marcas `#>` en línea, por donde se coló el sMAPE mal. Errores: el sMAPE «no es asimétrico en una sola observación» (M4); el optimismo atribuido al *k*-fold aleatorio cuando el origen móvil es igual de optimista (M6 y quiz); «`auto.arima` es el mismo modelo» que el *airline* (M8); el ejemplo de Diebold–Mariano en Python, donde el término común no se cancela y con el $h$ que corresponde no detecta nada (M8); la escala del MASE de la TRM (M10); la celda vacía de Diebold–Mariano atribuida a los pocos orígenes (M10); la prueba del Nilo «justo después del escalón» de 1899 (M10 y clave del quiz). Además, `biasadj` **multiplica** por $(1+\sigma_h^2/2)$, no suma $\sigma_h^2/2$, y la conclusión que se saca (con MAE, activarlo empeora) no se cumple ni en la partición ni en los 61 orígenes | `par_academico.md` |
+| C2 | Fuentes | **273 afirmaciones exigen fuente**: 121 de prioridad alta, 104 media, 48 baja; 37 atribuciones. **Ninguna cita marcada** (la sección 0 de `ensambla_cap6.py` lo impide). En la búsqueda, 70 respaldadas en lo leído, 27 parciales, 56 con matiz o tensión, 8 que discrepan o son error (5 hallazgos), 44 no halladas, 19 no comprobables (obra sin texto), 4 cifras sin generador y 45 propias. **El núcleo teórico no tiene texto en disco:** Diebold y Mariano (1995), Harvey et al. (1997) y Hyndman y Koehler (2006) tienen alta pero no texto; se respaldan de segunda mano (la ayuda y el código de `dm.test`, FPP3 §5.8). Lo que más pesa: la regla para elegir la métrica «por el costo del error» (MAE si el daño es lineal, RMSE si es más que lineal), que el estudiante aplica en el proyecto, no está en ninguna fuente leída; la tesis del M6 («la validación aleatoria miente solo si el modelo interpola») sale de cinco montajes en R y, según la lectura, contradice al sílabo del curso; `TimeSeriesSplit` descrito al revés en el código y en un distractor del quiz; las Lecturas dan FPP3 §5.8 por los métodos de referencia (son §5.2) y Shumway §3.5 por el pronóstico ARIMA (es §3.7 en la 3.ª); una frase entrecomillada del sílabo que solo está en un borrador; todo lo que el taller afirma de los asistentes de IA, sin obra; el Nilo atribuido a Cobb (1978), cuando `?Nile` da Durbin y Koopman | `fuentes.md`, `bibliografia/contraste/cap6_inventario.tsv` | `fuentes.md`, `bibliografia/contraste/cap6_inventario.tsv` |
+| C3 | Hilo | **Los términos llegan antes que su definición:** RMSE, MAE, MAPE y MASE se usan en el M1 y el M2; «origen» desde el M3; cobertura, Winkler y `dm.test` en el ciclo del M7 y la tabla del M8. **El resumen está a la mitad** (el ciclo del M7) y no hay uno al final. **El MASE se enseña con una regla que su primer ejemplo contradice** (MASE $< 1$ es mejor, y el naïve estacional sale con $2.49$; la aclaración llega cinco módulos después) y con una escala que cambia sin decirlo ($Q = 28.57$ en el M5, $23.02$ en M7–M10). **Lo que el M10 atribuye al cap. 4 sobre el Nilo no está en el 4** (la deriva «coronada» por su partición), y la duda que el 4 dejó al 6 —diferenciar o modelar el escalón— no se contesta. 24 de 67 grupos de cifras de la prosa no salen de ningún bloque (el caso de la TRM entero). **Tiempo verbal:** la semana 15, el proyecto y la guía, en presente de algo ya pasado; «260 cifras contrastadas» frente a las 434 de hoy. **Minutos sin calibrar:** M1–M12 declaran 192 y miden 127.6 de lectura (+22.1 de los dos quiz); el cap. 5 declara lo medido | `lector_estudiante.md` |
+| C4 | Gráficas | **37 problemas: 4 Altas**, 17 Medias, 16 Bajas, en 14 simuladores, 2 tablas ordenables y el gráfico del quiz, a 1200, 800 y 375 px (345 estados). Ninguna excepción, NaN ni guion; nada depende de la red. Altas: M4 `mape-cero`, el deslizador del tope no cambia la escala y la lectura dice que «16 barras se salen» cuando no se sale ninguna; M6 `fuga-cv`, la escala logarítmica viene activada y la barra más larga es el RMSE menor (el dibujo se lee al revés); M7 `origen-movil`, la intro manda mirar una «zona sombreada» que no existe; M8, la prosa dice $118.61$ s frente a $0.44$ s («270 veces») y la tabla, $110.94$ y $0.42$. **Causas comunes:** siete gráficos pasan `scales` propios y pierden los ejes legibles del armazón; ningún `aria-label` cambia con el estado; áreas de dibujo de 53–142 px; `crearGraficoBarras` (armazón, cadena 2 → 6) trata `min`/`max` como sugeridos; dos iconos que Font Awesome 6.0.0 no tiene; el color de un método cambia de un simulador a otro; seis intros describen elementos que no se dibujan | `graficas.md`, `capturas/` (fuera de git) |
+| C5 | Práctica | **Ninguna clave al revés, pero el quiz enseña cosas falsas en sus retros**: la Q3 da «sMAPE 121.80 %» (es el error porcentual de un mes; el sMAPE es 168.30) y marca correcta una opción («MASE $< 1$ → vence a la referencia») que el M10 desmiente; la Q4 dice «tres de los cinco montajes» y son cuatro; la clave de la Q8, «justo después del escalón de 1899». **0 «Para practicar»** (el cap. 5 tiene 10): la primera tarea llega en la l. 4926, tras 8 201 palabras. Quiz: la opción más larga acierta 4 de 5; las 8 pistas dan el criterio; 7 de 8 ítems repiten un caso con sus cifras en pantalla; M2 y M3 sin ítem. **El taller del M11 hay que rehacerlo:** marca como fallo un paso (6) que el M6 y la Q4 dicen que no lo es; marca como correcto el que la guía del proyecto pone como el fallo principal (una sola partición, paso 7); falta el de los grados de libertad de Ljung–Box que la guía también nombra; anuncia cuatro veces que son seis y las seis están impresas debajo; puntúa todo o nada. E1 (USAccDeaths), E2 (`co2`) y E3 (Nilo) **se pueden mejorar**: repiten series de la práctica anterior, E1 tiene 25 orígenes cuando el proyecto pide al menos $3h = 36$, y sus pistas dan la conclusión | `ejercicios.md` |
+
+### Lo que una lente vio y otra no, o vieron dos por su lado
+
+| Línea | Módulo | Qué dice | Qué es | Lo vio |
+|---|---|---|---|---|
+| 4741–4742; quiz 8920 | M10, Q8 | La partición de veinte años del Nilo «empezaba justo después del escalón» | La prueba es 1951–1970; el escalón es de 1899, 52 años antes (medias 1097.8 / 839.6 / 877.0) ✔ | par, práctica |
+| 4215–4216, 4280; quiz 8882 | M8, Q7 | $118.61$ s frente a $0.44$ s, «270 veces» | Los datos y la tabla dan $110.94$ y $0.42$ (264). Los tiempos dependen de la máquina: cada vez que corre `genera_cap6.R` cambian ✔ | par, gráficas, lector |
+| 3468; quiz 8782 | M4, Q3 | sMAPE $121.80$ % | $121.80$ es el error porcentual de un mes; el sMAPE de esos datos es $168.30$ ✔ | par, práctica |
+| 8800 | Q4 | «tres de los cinco montajes» son optimistas | Cuatro ✔ | par, práctica |
+| 3715–3719, 3688–3692; quiz 8815 | M6, Q4 | El *k*-fold aleatorio «miente» cuando el modelo interpola | El origen móvil es igual de optimista o más en tres de los cinco montajes (13.6 frente a −21.8; 42.9 frente a 40.0; 38.2 frente a 37.0): la causa es que el bloque final cae en niveles que nadie vio. El generador calcula la columna del origen móvil y el capítulo no la muestra; su propia nota dice que el optimismo del *k*-fold «no es automático» ✔ | par |
+| 4243, 4278–4280 | M8 | `auto.arima` «es el mismo modelo con otro nombre» | En los 61 orígenes elige el *airline* 17 veces y un $(2,0,0)(0,1,1)_{12}$ las otras 44 ✔ | par |
+| 4716–4721 | M10 | Los MASE de la TRM pasan de 1 porque se comparan contra el naïve **a un paso** | La escala es la del naïve **estacional**: $Q = 258.45$ (a un paso sería $82.97$) ✔ | par (el lector vio el $Q$ distinto entre módulos) |
+| 4697–4702 | M10 | La celda vacía de Diebold–Mariano es por «pocos orígenes y horizontes largos» | Con $h = m = 12$ el naïve estacional pronostica $y_T$, **lo mismo que el naïve**: $d_i \equiv 0$ ✔ | par |
+| 3170–3175 | M3 | `biasadj = TRUE` «le suma $\sigma_h^2/2$» | Multiplica por $(1 + \sigma_h^2/2)$ (con $\lambda = 0$; la fórmula general lleva $(1-\lambda)$) ✔ | par |
+| 4726–4742, 4776–4779; 8535, 8906 | M10 | «El Capítulo 4 comparó modelos sobre el Nilo»: naïve 123.06, ARIMA 125.05 «y la deriva le gana a los dos» | La tabla del 4 (l. 5186–5199) no tiene deriva, y sí los dos modelos del escalón, que el 6 no evalúa; el 4 (l. 5880) dejó al 6 la duda de diferenciar o modelar el escalón ✔ | lector |
+| 4943–5050; 8591 | M11 | Taller: paso 6 marcado como fallo; paso 7 como correcto | El paso 6 (validación aleatoria sobre la matriz de rezagos) no es fallo según el M6 y la Q4; el 7 (una partición) es el fallo que la guía del proyecto dice que el taller recorre | práctica |
+| 3907, 3910 | M7 | «zona sombreada» | No se dibuja ✔ (captura) | gráficas |
+| 3804; quiz 8808 | M6, Q4 | `TimeSeriesSplit` «hace crecer la ventana de prueba» | Crece el entrenamiento; la prueba tiene tamaño fijo y `test_size` la fija (scikit-learn 1.7.2) ✔ | fuentes |
+| 5411 | M12 | Lecturas: FPP3 «5.8 (métodos de referencia…)» | Los métodos de referencia son §5.2; §5.8 es la exactitud del pronóstico puntual ✔ | fuentes |
+| 2939 | M1 | Con $k = 20$ y $n = 60$, $(1+k/n)/(1-k/n)$ «vale 1.5» | Vale 2.0 ✔ | par, fuentes |
+
+✔ = comprobado por mí (`maestra_diagnostico.out`, `maestra_datos.out`, `maestra_tsplit.out`, o por lectura del HTML del 4 y del 6 y de la caché de FPP3).
+
+Lo del sílabo (la frase que solo está en el borrador, y que el M6 contradiga lo que el sílabo dice de la validación
+aleatoria) lo leyó la lectura de fuentes en documentos fuera del repo; no lo he comprobado.
+
+## 2. Restricciones verificadas antes de planear
+
+- **El capítulo 6 se ensambla** desde `ensamblado/cap6/` (`templates_1_3.html`, `templates_4_6.html`,
+  `templates_7_9.html`, `templates_10_12.html`, `chapter.js`) con `ensambla_cap6.py`, **a partir del HTML del 5**.
+  Es el último de la cadena. **Se edita la fuente, nunca el HTML final.**
+- **La sección 0 de `ensambla_cap6.py`** retira el CSS de las citas, el pie generado y los `data-afirma` que hereda
+  del 5 (la puso la R4 del cap. 5); la R4 de este capítulo tiene que adaptarla para dejar pasar los suyos.
+- **El armazón de gráficos y el motor del quiz vienen del cap. 2** por la cadena 2 → 6. Lo que se arregle allí
+  (la escala estricta de `crearGraficoBarras`, los iconos de Font Awesome) cambia los caps. 2 a 6 y, si toca el CSS,
+  la plantilla y la guía del proyecto (`ensambla_proyecto.py`). Lo propio del 6 (los `scales` de sus simuladores, su
+  `fmt()`, los `aria-label`, los colores por método) está en `ensamblado/cap6/chapter.js`.
+- **Los datos** salen de `precalculo/genera_cap6.R` → `precalculo/salidas/cap6_{datos.js,evaluacion,pronostico}.json`,
+  generados el 2026-09-22. **Los tiempos de cómputo cambian en cada corrida** (el backtest mide segundos): una cifra
+  de tiempo en la prosa o en el quiz no es reproducible; se generan una vez y se leen de los datos, o se dicen sin
+  decimales.
+- **La guía del proyecto** (`proyecto-pronostico-corte-iii.html`, publicada) dice qué fallos recorre el taller del M11.
+  Rehacer el taller sin tocarla las deja contradiciéndose; tocarla obliga a `ensambla_proyecto.py` y a
+  `audita_proyecto.py`.
+- **El proyecto del Corte III ya se entregó** (16–21 nov) y el semestre 2026-II está cerrado: corregir no cambia nada
+  en evaluación. Lo que se arregle llega a 2027-I.
+- **No hay diapositivas, ni Excel, ni simulacro** del cap. 6.
+- **No se renumeran módulos ni se cambian sus títulos sin necesidad**: la portada, la guía y el cap. 5 los citan.
+- **Series ya usadas en la práctica** (no repetirlas): las de los caps. 1 a 5, medidas por la lectura de práctica en
+  `diagnostico/cap6/diag/ejercicios_series_usadas.out`; las candidatas para cada módulo sin práctica, en
+  `ejercicios_series_candidatas.out`.
+- Cambiar el número de ejercicios mueve las cifras de la portada y del README (`cuenta_sitio.py`).
+- **Fuentes sin texto en disco:** Diebold y Mariano (1995), Harvey, Leybourne y Newbold (1997) y Hyndman y Koehler
+  (2006), con alta en la biblioteca; la 4.ª de Shumway y Stoffer. **Sin alta**, aunque las fuentes leídas las nombran:
+  Winkler (1972), Armstrong (1978), Gneiting y Katzfuss (2014), Brockwell y Davis (1991), Durbin y Koopman (2001). **Sin
+  obra identificable:** la función de pérdida como criterio para elegir la métrica, la validación cruzada con modelos
+  autorregresivos, la partición en tres conjuntos y lo que el taller dice de los asistentes de IA. La documentación de
+  scikit-learn y statsmodels no está en la caché.
+
+## 3. Decisiones propuestas
+
+Cada una lleva mi recomendación; las decide Javier.
+
+- **D1 · Las mismas cinco rondas, en el mismo orden:** R1 errores → R2 gráficas → R3 estructura → R4 fuentes →
+  R5 práctica, cada una con `verifica_todo.py`, el verificador de bloques, revisión visual por HTTP, verificadores
+  independientes sobre el diff, commit y tu visto bueno. *Recomendado: aquí, como en el 4 y el 5, varios errores los
+  vio una lente que no era la del par.*
+- **D2 · Bloques que corran a un estudiante:** la TRM se lee de la copia publicada
+  (`datos/trm_mensual_2015-01_2026-06.csv`, idéntica a la del precálculo) y el Nilo de `datasets`, como en los caps. 2
+  a 5; el taller carga `tseries`. Los bloques de statsmodels comprueban la convergencia en vez de callarla, como en el
+  5. El verificador de bloques aprende a leer las marcas `#>` en línea. *Recomendado.*
+- **D3 · Los errores de §1, con lo que dan los números:** el sMAPE asimétrico en una observación; el optimismo de la
+  fuga atribuido a lo que lo causa (extrapolar), con la columna del origen móvil que el generador ya calcula; `auto.arima`
+  como un modelo distinto e indistinguible; el ejemplo de Diebold–Mariano en Python, rehecho con el $h$ que
+  corresponde o retirado; la escala del MASE de la TRM; la celda vacía por $d_i \equiv 0$; las fechas del Nilo;
+  `biasadj` como factor, y la conclusión sobre MAE reescrita con lo que muestran la partición y los 61 orígenes.
+- **D4 · El Nilo del M10, empalmado con el 4:** lo que se atribuye al 4 se ajusta a lo que el 4 dice, y la duda que el
+  4 dejó al 6 —diferenciar o modelar el escalón— se contesta: los dos modelos del escalón entran en la comparación de
+  los 36 orígenes (nuevo cálculo en `genera_cap6.R`). *Recomendado. Ver §7, pregunta 2.*
+- **D5 · Un solo MASE:** la escala se declara una vez (naïve estacional en el primer entrenamiento, para las series
+  mensuales) y se usa igual del M5 al M12; la regla «$< 1$ es mejor» se presenta con su condición (a $h = 1$ y con la
+  escala dentro de muestra) en el propio M5, no cinco módulos después.
+- **D6 · Lo que tiene arreglo en el armazón, en el armazón, y lo del 6 en el 6:** en `cap6/chapter.js`, los ejes
+  (`tituloX`/`tituloY` en vez de `scales` propios), `aria-label` que cambian con el estado (un ayudante propio, porque
+  el 6 no tiene correlogramas), un color fijo por método, marcos que dejen al menos 144 px de dibujo, la escala
+  logarítmica apagada al abrir y las intros revisadas frente al dibujo. En el armazón, una opción de escala estricta
+  para `crearGraficoBarras` (sin cambiar el comportamiento de quien no la pida) y los dos iconos. *Recomendado. Ver §7,
+  pregunta 3.*
+- **D7 · Orden sin renumerar:** RMSE, MAE, MAPE, MASE, «origen», cobertura, Winkler y `dm.test` se anuncian en una
+  frase donde aparecen por primera vez; el resumen del capítulo va al final del M10 (el ciclo del M7 queda como
+  protocolo); cada módulo cierra apuntando al siguiente; las cifras de la prosa salen de un bloque o de los datos.
+- **D8 · Tiempo sin fecha:** lo que habla del semestre 2026-II en presente (la semana 15, la entrega, el calendario)
+  pasa a una forma que sirva a cualquier cohorte. *Recomendado. Ver §7, pregunta 4.*
+- **D9 · Minutos medidos**, con los paneles abiertos, como en los caps. 2 a 5.
+- **D10 · Fuentes:** contrastar las 121 afirmaciones de prioridad alta y las de media con texto en caché,
+  reutilizando las ya registradas en los caps. 1 a 5; marcar, citar y registrar; pie generado. Lo que pide decisión:
+  la regla de la métrica «por el costo del error» y la tesis del M6, declaradas criterio del curso (`propia`, con la
+  demostración en R que ya tienen) salvo que aparezca una fuente; lo del taller sobre la IA, reducido a lo que el
+  capítulo muestra; el Nilo, con la fuente que da `?Nile`; las Lecturas, con localizadores leídos; las afirmaciones
+  sobre Diebold–Mariano, Harvey et al. y Hyndman y Koehler, `pendiente` o respaldadas en lo que sí está en disco.
+  *Recomiendo, como en el 4 y el 5, no cerrar la R4 con toda la media. Ver §7, pregunta 5.*
+- **D11 · Práctica:** un «Para practicar» corto en cada módulo del M1 al M10, sobre series que no estén en la práctica
+  anterior, con solución calculada en R bajo `#>`; E1–E3 rehechos con otras series, con al menos $3h$ orígenes como
+  pide el proyecto y pistas que digan por dónde entrar; quiz con un ítem por módulo, longitudes igualadas, retros sin
+  cifras falsas y sin adelantar otro ítem.
+- **D12 · El taller del M11, rehecho:** que muestre el análisis que dice auditar; que sus fallos lo sean según el
+  propio capítulo (fuera el paso 6 tal como está; dentro la partición única y los grados de libertad de Ljung–Box que
+  la guía del proyecto nombra); sin anunciar cuántos son ni imprimirlos debajo; y la guía, ajustada a lo que el taller
+  recorre. *Recomendado. Ver §7, pregunta 1.*
+
+## 4. Tareas
+
+| # | Ronda | Tarea | Tam. | Depende |
+|---|---|---|---|---|
+| T1.1 | R1 | Los errores y cifras de §1 (D3), cada uno con su comprobación en R en `diagnostico/cap6/comprobaciones/`, editando `ensamblado/cap6/` y, si hace falta, `genera_cap6.R` | M | — |
+| T1.2 | R1 | Bloques que corran (D2); convergencia en Python; el verificador de bloques con marcas en línea; las imprecisiones y menores del par | M | — |
+| T1.3 | R1 | El Nilo del M10 frente al 4 (D4), con el escalón en los 36 orígenes; tiempos del backtest leídos de los datos | M | §7.2 |
+| T2.1 | R2 | `cap6/chapter.js`: ejes, `aria-label`, colores por método, marcos, escala logarítmica, intros (D6); capturas a 1200, 800 y 375 px | M | R1 |
+| T2.2 | R2 | Armazón: escala estricta opcional de `crearGraficoBarras` y los iconos, con los caps. 2–5 idénticos salvo eso | S | §7.3 |
+| T3.1 | R3 | Orden (D7) sin renumerar; un solo MASE (D5); el resumen al final | M | R1 |
+| T3.2 | R3 | Tiempo sin fecha (D8); minutos medidos (D9) | S | §7.4 |
+| T4.1 | R4 | Biblioteca: textos de Diebold y Mariano, Harvey et al. y Hyndman y Koehler si los consigues (§7.5); altas de Winkler (1972) y Durbin y Koopman (2001) solo si se leen; ayudas de `dm.test`, `tsCV` y `accuracy` a la caché | S | Javier |
+| T4.2 | R4 | Contrastar, marcar, citar y registrar (D10); pie generado; sección 0 de `ensambla_cap6.py` adaptada | L | R3, T4.1 |
+| T5.1 | R5 | Los «Para practicar» de M1–M10 (D11), con solución calculada en R bajo `#>` | L | R3 |
+| T5.2 | R5 | Ejercicios 1, 2 y 3; quiz; el taller del M11 y la guía del proyecto (D12) | M | R3, §7.1 |
+
+### Registro de rondas
+
+*(vacío hasta que se apruebe el plan)*
+
+## 5. Criterios de aceptación
+
+- [ ] Los errores y cifras incorrectas de §1 tienen su comprobación en R y dejan de reproducirse; el cap. 6 no
+      contradice al 4 ni al 5.
+- [ ] `verifica_bloques_cap6.py --html` sobre el capítulo 6 da 0 discrepancias (hoy 415/434), leyendo también las
+      marcas en línea; todos los bloques corren a un estudiante con los datos publicados; los de statsmodels
+      convergen o lo dicen.
+- [ ] Cada término, función y prueba se presenta donde se usa por primera vez; ninguna remisión rota; ninguna
+      cifra de la prosa sin un bloque o un generador; un solo MASE.
+- [ ] Los lienzos se leen a 1200, 800 y 375 px, con al menos 144 px de dibujo; ninguna intro ni lectura que el
+      dibujo contradiga; los `aria-label` cambian con el estado.
+- [ ] `audita_citas.py --cierre` en verde para lo registrado, con las afirmaciones de prioridad alta registradas.
+- [ ] Cada módulo del M1 al M10 tiene al menos una práctica; la opción más larga no acierta más de 1 de 5;
+      ninguna retro adelanta un ejercicio ni da una cifra falsa; el taller marca como fallo solo lo que el capítulo
+      enseña que lo es.
+- [ ] La duración declarada de cada módulo dista menos de 3 min de la medida.
+- [ ] `verifica_todo.py` en verde, el capítulo 6 reproducible byte a byte, los caps. 2–5 idénticos salvo lo que la
+      ronda quería, y la guía del proyecto con `audita_proyecto.py` en verde.
+
+## 6. Riesgos
+
+- **Editar el HTML final en vez de la fuente**: el siguiente reensamblado lo borra. Cada encargo lo dice y la
+  comprobación de reproducibilidad lo atrapa.
+- **El armazón compartido**: un cambio en `crearGraficoBarras` o en el CSS llega a los caps. 2 a 5, a la plantilla y
+  a la guía; por eso la escala estricta es opcional y cada ronda compara los otros capítulos byte a byte.
+- **Reejecutar `genera_cap6.R`**: cambia los tiempos y, si cambió algo del entorno, otras cifras; una ronda que lo
+  reejecute compara los datos antes y después y no deja ninguna cifra a mano.
+- **La guía del proyecto** está publicada y la cita la portada: tocarla se consulta en la ronda.
+- **Sesiones concurrentes**: commits por archivo y fusión probada antes de cada publicación.
+
+## 7. Preguntas abiertas
+
+1. **El taller del M11.** Tal como está enseña lo contrario que el M6 en un paso, da por bueno el fallo que la guía
+   le encarga y anuncia cuántos son. ¿Lo rehago (D12), con un análisis a la vista y la guía ajustada, o lo arreglo
+   solo en sus claves? *Recomiendo rehacerlo: es el cierre práctico del curso.*
+2. **El escalón del Nilo.** El cap. 4 prometió que el 6 diría si conviene diferenciar o modelar el escalón, y el 6 no
+   lo evalúa. ¿Lo añado a los 36 orígenes del M10 (un cálculo nuevo en `genera_cap6.R`) o retiro la promesa del 4?
+   *Recomiendo añadirlo: la pregunta del 4 es buena y el 6 tiene el instrumento.*
+3. **El armazón.** La escala de `crearGraficoBarras` y los iconos se arreglan en el cap. 2 y llegan a todos. ¿Lo hago
+   así (opcional, sin cambiar lo que ya se ve en los caps. 2–5) o lo arreglo solo en el 6? *Recomiendo el armazón,
+   con la opción.*
+4. **Las fechas del semestre.** El M11 y el M12 hablan en presente de la semana 15, del proyecto y de su entrega. ¿Los
+   paso a una forma sin fecha que sirva a 2027-I, o espero a que tengas el calendario nuevo? *Recomiendo la forma sin
+   fecha; el calendario vive en la portada y en la guía.*
+5. **Los textos que solo consigues tú**, con el acceso institucional: Diebold y Mariano (1995), Harvey, Leybourne y
+   Newbold (1997) y Hyndman y Koehler (2006) —el núcleo del M5, el M8 y las Lecturas— y la 4.ª de Shumway y Stoffer.
+   Sin ellos, lo que dependa solo de ellos queda `pendiente` o se respalda en lo que dicen FPP3 y la ayuda de `dm.test`.
+6. **El sílabo.** Según la lectura de fuentes, el M6 refuta como «afirmación de manual» lo que el sílabo vigente dice
+   de la validación cruzada aleatoria, y el M11 cita una frase que solo está en un borrador. ¿Cuál rige, y lo cita el
+   capítulo? *Recomiendo citar el vigente solo donde haga falta y que el M6 diga «una afirmación frecuente», no del
+   sílabo.*
+
+## 8. Enlaces
+
+- Plan del curso: [[PLAN_Material_Series_de_Tiempo]]
+- Fase 0: [[PLAN_Gestion_Documental]] · Fases 1–5: [[PLAN_Mejora_Cap1]] · [[PLAN_Mejora_Cap2]] · [[PLAN_Mejora_Cap3]] · [[PLAN_Mejora_Cap4]] · [[PLAN_Mejora_Cap5]]
+- Capítulo: [[20948-06 Pronóstico y evaluación]]
+- Criterio: [[Criterio de contenido]] · [[Capa de fuentes]]
+- Bitácora: [[2026-12-01]]

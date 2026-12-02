@@ -1,0 +1,68 @@
+R4.6.0 · forecast 9.0.2
+
+== 1. M8: ¿auto.arima(lambda = 0) elige siempre el airline en los 61 orígenes? ==
+orígenes: 61 
+ordenes
+0,1,1,0,1,1,12 2,0,0,0,1,1,12 
+            17             44 
+airline (0,1,1,0,1,1,12): 17 
+
+== 2. M10: escala del MASE de la TRM (primer entrenamiento, T0 = 90) ==
+columnas: mes, trm | filas: 138 
+Q estacional (m = 12): 258.45 | Q a un paso (m = 1): 82.97
+
+== 3. M10: a h = 12, ¿naïve y naïve estacional pronostican lo mismo? ==
+naive h=12: 336 | snaive h=12: 336 | último valor: 336 
+
+== 4. M10: el Nilo, la partición de 20 años y el escalón ==
+Nile: 1871 a 1970 | últimos 20: 1951 a 1970 
+media 1871–1898: 1097.8 | 1899–1950: 839.6 | 1951–1970: 877.0
+
+== 5. M3: qué hace biasadj con lambda = 0 ==
+{
+    if (lambda < 0) {
+        x[x > -1/lambda] <- NA
+    }
+    if (lambda == 0) {
+        out <- exp(x)
+    }
+    else {
+        xx <- x * lambda + 1
+        out <- sign(xx) * abs(xx)^(1/lambda)
+    }
+    if (!is.null(colnames(x))) {
+        colnames(out) <- colnames(x)
+    }
+    if (is.null(biasadj)) {
+        biasadj <- attr(lambda, "biasadj")
+    }
+    if (!is.logical(biasadj)) {
+        warning("biasadj information not found, defaulting to FALSE.")
+        biasadj <- FALSE
+    }
+    if (biasadj) {
+        if (is.null(fvar)) {
+            stop("fvar must be provided when biasadj=TRUE")
+        }
+        if (is.list(fvar)) {
+            level <- max(fvar$level)
+            if (NCOL(fvar$upper) > 1 && NCOL(fvar$lower)) {
+                i <- match(level, fvar$level)
+                fvar$upper <- fvar$upper[, i]
+                fvar$lower <- fvar$lower[, i]
+            }
+            if (level > 1) {
+                level <- level/100
+            }
+            level <- mean(c(level, 1))
+            fvar <- as.numeric((fvar$upper - fvar$lower)/stats::qnorm(level)/2)^2
+        }
+        if (NCOL(fvar) > 1) {
+            fvar <- diag(fvar)
+        }
+        out <- out * (1 + 0.5 * as.numeric(fvar) * (1 - lambda)/(out)^(2 * 
+            lambda))
+    }
+    out
+}
+h = 12: sin ajuste 362.9435 | biasadj 364.4397 | exp(m)(1+s2/2) 364.4397 | exp(m + s2/2) 364.4427 | exp(m) + s2/2 362.9476

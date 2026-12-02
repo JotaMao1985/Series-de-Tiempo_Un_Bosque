@@ -1,0 +1,40 @@
+R version 4.6.0 (2026-04-24) · forecast 9.0.2 
+
+== M1 (l. 2777-2781): accuracy(fit) con un solo argumento devuelve una fila «Training set»; con prueba, dos filas
+filas de accuracy(fit): Training set 
+filas de accuracy(fc, te): Training set | Test set 
+
+== M5 (l. 3543-3549): el MASE de accuracy() depende de frequency() del conjunto de prueba
+código de accuracy.forecast, línea que decide la escala (d = frecuencia 1; D = frecuencia > 1):
+            d <- as.numeric(frequency(x) == 1)
+            D <- as.numeric(frequency(x) > 1) 
+MASE con ts = 2.4935 · con as.numeric = 3.2153 · razón = 1.2895
+con d = 1, D = 0 explícitos sobre el vector: 3.2153
+
+== M2 (l. 3001-3005): naive = ARIMA(0,1,0); snaive = ARIMA(0,0,0)(0,1,0)m (ayuda de rwf, en la caché)
+pronóstico naive == Arima(0,1,0) sin constante: TRUE 
+pronóstico snaive == Arima(0,0,0)(0,1,0)12: TRUE 
+a h = 12 con m = 12, naive y snaive coinciden: TRUE (el naive es constante e igual a y_T; snaive(h = 12) es y_T)
+   los errores de naive y snaive a h = 12 son idénticos en tsCV: TRUE 
+
+== M3 (l. 3170-3175): biasadj multiplica por 1 + sigma_h^2/2 (c5-m7-60); aquí solo se comprueba que existe y mueve el pronóstico
+mediana 348.5842 · con biasadj 348.8338 · cociente 1.000716
+
+== M7 (l. 4076-4080): initial y window no cuentan igual en tsCV
+primer origen con initial = 72: 73 · con window = 72: 72 
+
+== M6 (l. 3837-3846): poly() de R devuelve polinomios ortogonales, no potencias centradas y escaladas
+poly(): columnas ortogonales entre sí (max |cor| fuera de la diagonal): 2.218854e-16 
+potencias centradas y escaladas: max |cor| fuera de la diagonal: 0.9165576 
+
+== M1 (l. 2907-2912): accuracy(fit) promedia los 144 residuales, también los 13 del arranque del filtro
+longitud de residuals(fit): 144 · NA: 0 
+RMSE con los 144 (residuals en escala original, via fitted): 10.1550 · accuracy(): 10.1550
+RMSE sin los 13 primeros: 10.6455
+
+== M1 (l. 2938-2939): razones (1 + k/n)/(1 - k/n) con k = 2, n = 144 y con k = 20, n = 60
+k = 2, n = 144: 1.0282 · k = 20, n = 60: 2.0000
+
+== M3 (l. 3181-3183): proporción 10 de 61 =  16.4 % 
+== M8 (l. 4215-4216): 118.61 / 0.44 =  269.6 
+== M5 (l. 3548): 3.2153 / 2.4935 - 1 =  28.9 % 

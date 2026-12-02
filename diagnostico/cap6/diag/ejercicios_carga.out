@@ -1,0 +1,82 @@
+Mód      líneas palabras código simul tabs rank dur.decl min@150 min@200
+  1  2733-2960      1069     67     1    2    0       14     7.1     5.3
+  2  2962-3123       541     63     1    2    0       12     3.6     2.7
+  3  3125-3289       553     56     1    2    0       14     3.7     2.8
+  4  3291-3481       661     68     2    2    0       14     4.4     3.3
+  5  3483-3644       452     65     1    2    0       12     3.0     2.3
+  6  3646-3852       817     78     2    2    0       18     5.4     4.1
+  7  3854-4174      1200     73     2    2    0       18     8.0     6.0
+  8  4176-4375       741     73     1    2    1       18     4.9     3.7
+  9  4377-4599       756     88     2    2    0       16     5.0     3.8
+ 10  4601-4892      1233     99     1    2    1       20     8.2     6.2
+ 11  4894-5052       578     64     0    2    0       16     3.9     2.9
+ 12  5054-5426      1669    142     0    0    0       20    11.1     8.3
+
+Primera tarea con respuesta comprobable: quiz «auditoria» en la línea 4926 (M11); quiz cap6 en 5128 (M12); ejercicios en [5143, 5233, 5297]
+«Para practicar» en el capítulo: 0 []
+Enlaces a .xlsx: []; líneas con «simulacro»: []
+Prosa antes de esa tarea: M1-M10 8023 palabras + M11 hasta el quiz 178 = 8201
+  a 150 ppm: 55 min; a 200 ppm: 41 min
+  duración declarada M1-M10: 156 min; M11 entero: 16 min; M12: 20 min
+  líneas de código M1-M10: 730; simuladores M1-M10: 14
+M12 hasta el quiz cap6: 411 palabras
+
+Consignas de los simuladores (párrafo simulador-intro) por módulo:
+  M1 l.2791 [residual-vs-error]: Mueve el corte de entrenamiento. A la izquierda de la línea naranja el modelo está describiendo datos que usó para estimarse; a la derecha está pronosticando. Fíjate en que el error de la izquierda apenas se mueve —oscila entre $7.7$ y $9.0$ en todos los cortes— mientras que el de la derecha va de $6.8$ a $32.0$. Esa estabilidad engañosa es justo lo que hace tan atractivo el número equivocado.
+  M2 l.3008 [benchmarks]: Entrenamiento hasta diciembre de 1958 ($n = 120$), prueba los veinticuatro meses siguientes. Enciende y apaga métodos y cambia la métrica del ranking. La forma de cada pronóstico dice de inmediato qué supone el método: la media es una recta horizontal a la altura equivocada, el naïve una recta horizontal a la altura del último dato, la deriva una recta inclinada, y solo el naïve estacional tiene forma de año.
+  M3 l.3184 [rmse-vs-mae]: Recorre los orígenes con el deslizador. Las barras son los doce errores de cada método en ese origen. Marca la casilla para saltar solo a los $10$ orígenes en conflicto: verás siempre el mismo patrón —la deriva acumula muchos errores pequeños y unos pocos grandes, el naïve estacional los reparte parejos—. El MAE, que suma valores absolutos, premia a la deriva; el RMSE, que suma cuadrados, castiga sus picos y premia al naïve estacional.
+  M4 l.3333 [sesgo-mape]: Las tres curvas son el valor esperado de cada métrica en función del pronóstico $f$. El RMSE se minimiza en $150$, la media de la distribución. El MAE es plano entre $100$ y $200$: cualquier punto del intervalo es una mediana válida. Y el MAPE tiene su mínimo en $\mathbf{100}$, el valor más bajo posible. Mueve el deslizador y compara el MAPE en $100$ ($25\,\%$) con el de $200$ ($50\,\%$): predecir alto cuesta el doble que predecir bajo.
+  M4 l.3374 [mape-cero]: Cada barra es el error porcentual absoluto de un mes de prueba. Ajusta el umbral de la escala para poder ver algo: con la escala completa, un único mes hace invisibles a los otros veintitrés. Ese mes tuvo un retorno de $-0.0029\,\%$ —la TRM se movió casi nada— y basta para llevar el MAPE de la serie a cuatro cifras.
+  M5 l.3529 [cambio-escala]: El deslizador cambia el factor de escala de la serie (de miles de pasajeros a pasajeros, a decenas...). Las barras son cada métrica dividida por su valor original: las que se quedan en $1$ son las que se pueden comparar entre series distintas. El RMSE y el MAE se van con el factor; el MAPE, el sMAPE, el MASE y el RMSSE no se mueven.
+  M6 l.3686 [fuga-cv]: Las tres barras de cada modelo son el RMSE que estima el $k$-fold aleatorio, el que estima el origen móvil, y el real medido sobre el bloque final. Cuando la barra del $k$-fold es mucho más baja que la del bloque final, el método está prometiendo un error que no va a ocurrir. Fíjate en que con la regresión sobre rezagos no pasa: el $k$-fold da $0.0476$ frente a un error real de $0.0391$, es decir, se queda corto en la dirección segura.
+  M6 l.3736 [seleccion-prueba]: Cada punto es uno de los $36$ modelos: en el eje horizontal, su RMSE sobre el conjunto con el que se eligió; en el vertical, su RMSE sobre un bloque posterior que no vio nadie. Si seleccionar por el primero sirviera, los puntos estarían sobre la diagonal. El modelo que gana en validación —marcado en naranja— promete $16.20$ y de verdad da $\mathbf{75.21}$: un optimismo del $\mathbf{364\,\%}$. Pulsa el interruptor para marcar el que gana por AICc, que promete menos y cumple mejor.
+  M7 l.3905 [origen-movil]: Mueve el deslizador para avanzar el origen. La zona sombreada es el entrenamiento de ese origen; las líneas de la derecha, los doce meses pronosticados por cada método frente a lo que de verdad ocurrió. El interruptor cambia entre ventana expansiva y deslizante de $72$ meses: fíjate en cómo se encoge la zona sombreada y en qué le pasa al error.
+  M7 l.3940 [error-por-horizonte]: RMSE por horizonte, de $h=1$ a $h=12$, para los métodos que elijas. Es la lectura que un promedio único esconde: el SARIMA pasa de $10.35$ a $22.61$, mientras que el naïve estacional se queda casi plano —de $41.74$ a $42.65$— porque su error no depende de lo lejos que mire. Por eso a horizontes largos la ventaja del modelo se estrecha, y por eso hay que decir siempre a qué horizonte se ha medido.
+  M8 l.4237 [diebold-mariano]: Elige el rival y el horizonte. Las barras son las diferencias de pérdida $d_i$ en cada uno de los $61$ orígenes: si estuvieran repartidas alrededor de cero, los dos métodos serían indistinguibles. El resultado más instructivo es auto.arima: el SARIMA le gana en la tabla agregada, pero solo en el $45.9\,\%$ de los orígenes, y el contraste no rechaza a ningún horizonte ($p = 0.9662$, $0.4245$ y $0.2744$). Son el mismo modelo con distinto nombre.
+  M9 l.4421 [winkler]: El valor observado está fijo en $100$. Mueve el centro y el ancho del intervalo del $95\,\%$. Mientras el observado quede dentro, el puntaje es simplemente el ancho —así que conviene apretar—; en cuanto se sale, el puntaje se dispara con pendiente $2/\alpha = 40$. El mínimo está justo en el borde, y esa es toda la intuición: el intervalo óptimo es el más estrecho que todavía acierta.
+  M9 l.4436 [cobertura]: La línea de puntos es el nivel prometido. Cambia el nivel y los métodos mostrados. Ningún método está sobre la línea en todos los horizontes, y las desviaciones tienen dos formas distintas: los métodos sesgados se quedan cortos a todos los horizontes, y los que sobrestiman su propia incertidumbre se pasan por arriba.
+  M10 l.4623 [tres-casos]: Elige la serie y la métrica. Las barras son el resultado de la evaluación por origen móvil de cada método. Cambiar de serie cambia el ganador y cambia la lección, con el mismo código y el mismo procedimiento en los tres casos.
+
+Preguntas (¿…?) en la prosa por módulo (fuera de <pre>):
+  M1: 4
+  M2: 0
+  M3: 0
+  M4: 0
+  M5: 0
+  M6: 0
+  M7: 3
+  M8: 3
+  M9: 0
+  M10: 1
+  M11: 0
+  M12: 9
+
+Imperativos dirigidos al lector fuera de los simuladores (calcula, comprueba, intenta, antes de seguir, apunta, predice):
+  M1: 3
+     · Pregunta Se responde con Herramienta ¿El modelo capturó la
+     · 03$ que predice la fórmula con $k = 2$
+     · Por eso la corrección no se calcula: se mide, reservando datos
+  M2: 0
+  M3: 1
+     · Cada una apunta a un resumen distinto de la distribución La diferencia de fondo no es
+  M4: 1
+     · a, está lejos del cero, y quien recibe el informe piensa en porcentajes
+  M5: 3
+     · Internamente decide la escala con frequency(x) : si el conjunto de prueba es un ts men
+     · Comprueba siempre que tu conjunto de prueba conserva la frecuencia
+     · MAPE % Sí Solo si $y \gg 0$ Informe a quien piensa en % sMAPE % Sí Con reservas Compatibilidad con competicion
+  M6: 0
+  M7: 1
+     · Objetivo Construir la evaluación que sí decide: muchas particiones en vez de una, ventana expansiva o deslizante
+  M8: 1
+     · stinguible del azar? La prueba de Diebold–Mariano responde exactamente a eso
+  M9: 0
+  M10: 1
+     · peor por ser innecesariamente ancho sobre un pronóstico que apunta en la dirección equivocada
+  M11: 0
+  M12: 5
+     · Autoevaluación Comprueba lo que te llevas Ocho preguntas sobre los doce módulos
+     · o2 ($n = 468$), reserva los últimos $24$ meses y calcula RMSE, MAE, MAPE y MASE para cinco métodos: media, naïve, naïve estaci
+     · Solución Calcula el rango de la serie y divídelo por su mínimo
+     · ¿Cumplen lo que prometen? Comprueba antes si el supuesto de normalidad de los residuales se sostiene, y explica el
+     · Después calcula la cobertura nivel por nivel y resta el nominal: si todos los exces

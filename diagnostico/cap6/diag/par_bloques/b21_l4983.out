@@ -1,0 +1,26 @@
+> library(forecast)
+> 
+> # Los seis fallos, cada uno con la comprobacion que lo destapa.
+> 
+> # 1. Residual presentado como error de pronostico
+> fit <- Arima(AirPassengers, order = c(0,1,1), seasonal = c(0,1,1), lambda = 0)
+> round(accuracy(fit)[1, "RMSE"], 4)                        #> [1] 10.155
+[1] 10.155
+> # ...frente al 18.9154 del origen movil del Modulo 7. Factor 1.86.
+> 
+> # 2. AICc comparado entre distintos d: mirar SIEMPRE el n efectivo
+> sapply(0:2, function(d) Arima(Nile, order = c(1, d, 1))$nobs)
+[1] 100  99  98
+> #> [1] 100  99  98
+> round(sapply(0:2, function(d) Arima(Nile, order = c(1, d, 1))$aicc), 4)
+[1] 1282.499 1267.507 1276.951
+> #> [1] 1282.499 1267.507 1276.951
+> # El "mejor" global de la rejilla completa es un (1,2,2) con AICc 1264.6024,
+> # calculado sobre 98 observaciones: no es comparable con los otros dos.
+> 
+> # 3. ADF sobre una serie estacional cruda
+> round(c(defecto = suppressWarnings(adf.test(log(AirPassengers)))$p.value,
++         k12     = suppressWarnings(adf.test(log(AirPassengers), k = 12))$p.value), 4)
+Error in adf.test(log(AirPassengers)) : 
+  could not find function "adf.test"
+Execution halted

@@ -1,0 +1,314 @@
+TRM del CSV publicado == TRM de datos_series.json: TRUE 
+
+====================  M1 · residual frente a error  ====================
+RMSE residuales 144: 10.155 | sin los 13 primeros: 10.6455 
+coeficientes R (6 dec): -0.401828 -0.556945 
+razon 18.9154/10.155: 1.8627 
+k=2 n=144: (1+k/n)/(1-k/n) = 1.0282 ; su raiz (razon de RMSE) = 1.0140
+k=20 n=60: (1+k/n)/(1-k/n) = 2.0000 ; su raiz (razon de RMSE) = 1.4142
+        T dentro   fuera  razon
+ [1,]  72 7.7194 17.2298 2.2320
+ [2,]  78 7.9042  9.3537 1.1834
+ [3,]  84 8.0919  6.8409 0.8454
+ [4,]  90 8.0370 14.9416 1.8591
+ [5,]  96 7.8973  8.1967 1.0379
+ [6,] 102 7.8488 31.9634 4.0724
+ [7,] 108 7.8562 30.1158 3.8334
+ [8,] 114 8.1335 13.3581 1.6424
+ [9,] 120 8.8353 31.5684 3.5730
+[10,] 126 9.0329 17.8676 1.9781
+[11,] 132 9.0008 18.5936 2.0658
+rango dentro: 7.7194 9.0329 | rango fuera: 6.8409 31.9634 | rango razon: 0.8454 4.0724 | cortes con razon < 1: 1 de 11 
+
+====================  M2 · metodos de referencia como ARIMA  ====================
+meanf == ARIMA(0,0,0)+media (puntual): TRUE 
+semiancho 95 % meanf h=1,12,24: 188.777 188.777 188.777 | ARIMA(0,0,0): 186.083 186.083 186.083 
+rwf(drift) puntual == ARIMA(0,1,0)+deriva: TRUE 
+semiancho 95 % rwf(drift) h=1,12,24: 56.641 205.005 302.908 | ARIMA(0,1,0)+deriva: 56.404 195.39 276.323 
+naive: semiancho95(h)/semiancho95(1) en h=4,9,16: 2 3 4 
+
+====================  M3 · biasadj en forecast  ====================
+Cuerpo de forecast::InvBoxCox:
+{
+    if (lambda < 0) {
+        x[x > -1/lambda] <- NA
+    }
+    if (lambda == 0) {
+        out <- exp(x)
+    }
+    else {
+        xx <- x * lambda + 1
+        out <- sign(xx) * abs(xx)^(1/lambda)
+    }
+    if (!is.null(colnames(x))) {
+        colnames(out) <- colnames(x)
+    }
+    if (is.null(biasadj)) {
+        biasadj <- attr(lambda, "biasadj")
+    }
+    if (!is.logical(biasadj)) {
+        warning("biasadj information not found, defaulting to FALSE.")
+        biasadj <- FALSE
+    }
+    if (biasadj) {
+        if (is.null(fvar)) {
+            stop("fvar must be provided when biasadj=TRUE")
+        }
+        if (is.list(fvar)) {
+            level <- max(fvar$level)
+            if (NCOL(fvar$upper) > 1 && NCOL(fvar$lower)) {
+                i <- match(level, fvar$level)
+                fvar$upper <- fvar$upper[, i]
+                fvar$lower <- fvar$lower[, i]
+            }
+            if (level > 1) {
+                level <- level/100
+            }
+            level <- mean(c(level, 1))
+            fvar <- as.numeric((fvar$upper - fvar$lower)/stats::qnorm(level)/2)^2
+        }
+        if (NCOL(fvar) > 1) {
+            fvar <- diag(fvar)
+        }
+        out <- out * (1 + 0.5 * as.numeric(fvar) * (1 - lambda)/(out)^(2 * 
+            lambda))
+    }
+    out
+}
+Cuerpo de forecast:::InvBoxCoxf:
+{
+    message("Deprecated, use InvBoxCox instead")
+    if (is.null(lambda)) {
+        stop("Must specify lambda using lambda=numeric(1)")
+    }
+    if (is.null(fvar)) {
+        level <- max(x$level)
+        if (NCOL(x$upper) > 1 && NCOL(x$lower)) {
+            i <- match(level, x$level)
+            x$upper <- x$upper[, i]
+            x$lower <- x$lower[, i]
+        }
+        if (level > 1) {
+            level <- level/100
+        }
+        level <- mean(c(level, 1))
+        fvar <- ((x$upper - x$lower)/stats::qnorm(level)/2)^2
+    }
+    else {
+        x <- list(mean = x)
+    }
+    if (is.matrix(fvar)) {
+        fvar <- diag(fvar)
+    }
+    x$mean * (1 + 0.5 * fvar * (1 - lambda)/(x$mean)^(2 * lambda))
+}
+h=1,12,24  mediana exp(mu): 348.5842 362.9435 388.1479 
+           biasadj=TRUE   : 348.8338 364.4397 392.9111 
+           exp(mu)*(1+s2/2): 348.8338 364.4397 392.9111 
+           exp(mu+s2/2)    : 348.8339 364.4427 392.9405 
+           exp(mu)+s2/2    : 348.5849 362.9476 388.1602 
+lambda = 0.5 : biasadj/mediana en h=1,12: 1.000265 1.00178 
+Particion 1959-60 · MAE mediana 39.4473 | MAE con biasadj 37.1037 | RMSE mediana 43.1837 | RMSE biasadj 40.5912 
+61 origenes · MAE mediana 14.2936 | MAE biasadj 14.329 | RMSE mediana 18.9154 | RMSE biasadj 19.0495 
+origenes en que biasadj baja el MAE del origen: 26 de 61
+
+====================  M3 · RMSE frente a MAE en 61 origenes (snaive vs deriva)  ====================
+conflictos: 10 de 61 ( 16.4 % )
+  origen rmse_sn rmse_dr mae_sn mae_dr gana_rmse gana_mae
+ 1955-01   46.21   50.82  45.42  39.41    snaive   deriva
+ 1955-10   46.65   59.05  46.00  43.42    snaive   deriva
+ 1955-12   45.18   58.58  44.25  42.92    snaive   deriva
+ 1956-01   44.44   56.00  43.33  40.70    snaive   deriva
+ 1956-03   42.19   45.62  40.75  37.49    snaive   deriva
+ 1956-04   41.48   46.58  40.00  37.39    snaive   deriva
+ 1956-05   40.53   46.12  39.08  37.69    snaive   deriva
+ 1959-03   51.66   64.43  49.92  47.38    snaive   deriva
+ 1959-04   53.18   69.60  51.33  48.15    snaive   deriva
+ 1959-05   52.75   62.92  50.92  50.32    snaive   deriva
+
+====================  M4 · TRM log-retornos y sMAPE  ====================
+n retornos: 137 | sMAPE (200 media |e|/(|y|+|f|)): 168.2965 
+MASE con Q naive (m=1): 0.6062 | con Q naive estacional (m=12): 0.6116 
+accuracy(meanf, ts de prueba) MASE: 0.6116 
+sMAPE una observacion y=100: f=50 -> 66.6667 | f=150 -> 40 
+MAPE una observacion y=100: f=50 -> 50 | f=150 -> 50 
+min(AirPassengers): 104 | min de la prueba 1959-60: 342 
+
+====================  M5 · como decide accuracy() la escala del MASE  ====================
+ [1] "            d <- as.numeric(frequency(x) == 1)"                                      
+ [2] "            D <- as.numeric(frequency(x) > 1)"                                       
+ [3] "                d <- as.numeric(frequency(object$mean) == 1)"                        
+ [4] "                D <- as.numeric(frequency(object$mean) > 1)"                         
+ [5] "                d <- as.numeric(frequency(y) == 1)"                                  
+ [6] "                D <- as.numeric(frequency(y) > 1)"                                   
+ [7] "            d <- as.numeric(frequency(object) == 1)"                                 
+ [8] "            D <- as.numeric(frequency(object) > 1)"                                  
+ [9] "        end <- min(tspf[2], tspx[2])"                                                
+[10] "        end <- max(start, end)"                                                      
+[11] "                nsd <- diff(dx, lag = round(tspdx[3L]), differences = D)"            
+[12] "                nsd <- dx"                                                           
+[13] "                nd <- diff(nsd, differences = d)"                                    
+[14] "                nd <- nsd"                                                           
+[15] "            scale <- mean(abs(nd), na.rm = TRUE)"                                    
+[16] "            scale <- mean(abs(dx - mean(dx, na.rm = TRUE)), na.rm = TRUE)"           
+[17] "        mase <- mean(abs(error/scale), na.rm = TRUE)"                                
+[18] "            r1 <- acf(error, plot = FALSE, lag.max = 2, na.action = na.pass)$acf[2, "
+Q seasonal tr: 28.5741 | Q no estacional: 22.1597 
+
+====================  M6 · fuga: k-fold, origen movil de un paso y bloque final  ====================
+               kfold origen_movil_1paso bloque_final bloque_final_mes1a6 bloque_final_mes19a24 optimismo_kfold optimismo_origen_movil
+rezagos       0.0476             0.0337       0.0391              0.0351                0.0269        -21.8086                13.6210
+vecinos1      0.1092             0.1040       0.1821              0.1052                0.2304         40.0471                42.8932
+vecinos3      0.0805             0.0993       0.1917              0.1055                0.2454         57.9951                48.2153
+tendencia_mes 0.0587             0.0576       0.0931              0.1002                0.0903         36.9831                38.2064
+polinomio8    0.1351             0.2511      12.8984              0.7785               23.7725         98.9525                98.0534
+Seleccion sobre la prueba (36 SARIMA, d=D=1):
+gana validacion: 0,0,0,0 val 16.2007 test 75.2126 | (test/val - 1)*100 = 364.26 | 1 - val/test = 78.46 
+gana AICc: 0,1,0,1 test 43.1837 | media test 36: 47.597 
+
+====================  M7 · tsCV, ventanas, horizontes  ====================
+initial=72 · errores por columna: 71 70 69 68 67 66 65 64 63 62 61 60 
+initial=72 · RMSE sin filtrar: 18.7674 | balanceado: 18.9422 | origenes completos: 60 
+o_sar : RMSE 18.9154 MAE 14.2936 MASE(Q de y1..72) 0.621 RMSE h1 10.3506 h12 22.6138 
+o_desl : RMSE 20.0956 MAE 15.2642 MASE(Q de y1..72) 0.6632 RMSE h1 10.3105 h12 24.8919 
+snaive RMSE por h: 41.74 41.93 41.56 42.19 42.37 42.89 43.43 43.12 42.95 42.97 42.74 42.65 
+MASE de un origen con Q de su propio entrenamiento (expansiva) · Q en T=72 y T=132: 23.017 30.45 
+
+====================  M8/M9 · backtesting de 8 metodos sobre 61 origenes  ====================
+           rmse      mae    mape   smape   mase       me   cob80   cob95       w95  ancho95 fallos sesgo_rel segundos
+media  168.0888 155.0876 39.5953 50.1267 6.7381 155.0876 16.1202 59.4262 1278.0617 308.8153      0    0.9227   0.0077
+naive   82.0426  63.7705 16.3458 16.9045 2.7706  21.2432 61.8852 78.5519  509.1525 234.4213      0    0.2589   0.0275
+snaive  42.5500  38.6831 10.4008 11.0967 1.6807  38.6831 46.0383 93.4426  134.9568 124.7920      0    0.9091   0.0249
+deriva  80.7855  62.4932 16.2957 16.2085 2.7151   5.6648 63.3880 79.5082  485.4792 243.0106      0    0.0701   0.0473
+ets     23.1706  17.4761  4.6442  4.5767 0.7593  -2.5420 82.5137 94.2623  119.9811  98.7695      0   -0.1097  13.8653
+stl     23.6322  17.8183  4.6990  4.6333 0.7741  -2.4880 81.1475 93.5792  117.4453  96.7268      0   -0.1053   1.3031
+sarima  18.9154  14.2936  3.8054  3.7624 0.6210  -1.6640 91.6667 98.3607  104.1382 101.5337      0   -0.0880   0.4610
+auto    20.6335  15.6149  4.1504  4.0670 0.6784  -4.8476 82.6503 92.0765  110.9321  84.4389      0   -0.2349 122.1615
+orden rmse : sarima auto ets stl snaive deriva naive media 
+orden mae : sarima auto ets stl snaive deriva naive media 
+orden mape : sarima auto ets stl snaive deriva naive media 
+orden smape : sarima auto ets stl snaive deriva naive media 
+orden mase : sarima auto ets stl snaive deriva naive media 
+orden w95 : sarima auto stl ets snaive deriva naive media 
+orden |cob95-95| : ets stl snaive auto sarima deriva naive media 
+razon segundos auto/sarima: 265 
+cob80 por h del snaive: 45.9 45.9 47.54 45.9 45.9 45.9 45.9 45.9 45.9 44.26 45.9 47.54 
+snaive: sigma media de su intervalo (h=1..12 promediado): 31.835 | sesgo medio 38.683 | sd de los errores 17.736 | sesgo/sigma_intervalo 1.215 
+% de origenes que gana el SARIMA (RMSE del origen):
+ media  naive snaive deriva    ets    stl   auto 
+100.00 100.00  88.52 100.00  91.80  91.80  45.90 
+Diebold-Mariano SARIMA contra cada rival (avisos capturados):
+  snaive  h= 1 acf: DM=-10.7738 p=0.000000 | bartlett: DM=-10.7738 p=0.000000
+  snaive  h= 6 acf: DM= -3.0093 p=0.003825 | bartlett: DM= -3.6859 p=0.000492
+  snaive  h=12 acf: DM= -1.9172 p=0.059983 | bartlett: DM= -2.1222 p=0.037957
+  deriva  h= 1 acf: DM= -5.9857 p=0.000000 | bartlett: DM= -5.9857 p=0.000000
+  deriva  h= 6 acf: DM=-14.8736 p=0.000000 | bartlett: DM= -8.1389 p=0.000000
+  deriva  h=12 acf: DM=  0.3547 p=0.724083 | bartlett: DM=  0.3934 p=0.695382
+  ets     h= 1 acf: DM= -3.3882 p=0.001248 | bartlett: DM= -3.3882 p=0.001248
+  ets     h= 6 acf: DM=-19.6719 p=0.000000 | bartlett: DM= -4.3875 p=0.000047
+  ets     h=12 acf: DM=  3.5558 p=0.000743 | bartlett: DM=  1.1576 p=0.251625
+  stl     h= 1 acf: DM= -3.3676 p=0.001329 | bartlett: DM= -3.3676 p=0.001329
+  stl     h= 6 acf: DM=-10.1444 p=0.000000 | bartlett: DM= -4.1969 p=0.000091
+  stl     h=12 acf: DM=  1.6515 p=0.103858 | bartlett: DM=  1.1720 p=0.245821
+  auto    h= 1 acf: DM= -0.0425 p=0.966229 | bartlett: DM= -0.0425 p=0.966229
+  auto    h= 6 acf: DM= -0.8042 p=0.424474 | bartlett: DM= -0.9880 p=0.327141
+  auto    h=12 acf: DM= -1.1030 p=0.274413 | bartlett: DM= -1.2700 p=0.208972
+RMSE a h=12: sarima 22.6138 deriva 20.3438 
+Modelos que elige auto.arima en los 61 origenes:
+ords
+2,0,0,0,1,1,12 0,1,1,0,1,1,12 
+            44             17 
+Cuerpo relevante de dm.test:
+ [1] "        stop(\"h must be at least 1\")"                                                              
+ [2] "        stop(\"h cannot be longer than the number of forecast errors\")"                             
+ [3] "        d.var <- sum(c(d.cov[1], 2 * d.cov[-1]))/n"                                                  
+ [4] "        d.var <- sum(c(d.cov[1], 2 * (1 - seq_len(h - 1)/h) * "                                      
+ [5] "    dv <- d.var"                                                                                     
+ [6] "        stop(\"Variance of DM statistic is zero\")"                                                  
+ [7] "        warning(\"Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1.\")"
+ [8] "    k <- ((n + 1 - 2 * h + (h/n) * (h - 1))/n)^(1/2)"                                                
+ [9] "    PVAL <- switch(alternative, two.sided = 2 * pt(-abs(STATISTIC), "                                
+[10] "        df = n - 1), less = pt(STATISTIC, df = n - 1), greater = pt(STATISTIC, "                     
+
+====================  M9 · normalidad  ====================
+airline n=144 shapiro p=0.1674 curtosis=3.8762 asimetria=0.0350 fuera(+-1.96)=6.2500 % fuera(+-2.576)=2.0833 % primer residual=0.0027
+nilo    n=100 shapiro p=0.7312 curtosis=2.9246 asimetria=-0.1007 fuera(+-1.96)=6.0000 % fuera(+-2.576)=1.0000 % primer residual=1.1200
+trm     n=138 shapiro p=0.0006 curtosis=5.0532 asimetria=0.7560 fuera(+-1.96)=3.6232 % fuera(+-2.576)=2.1739 % primer residual=2.4010
+
+====================  M10 · TRM, 37 origenes, h=12  ====================
+           rmse      mae    mape   smape   mase        me   cob80   cob95      w95  ancho95 fallos mase_Q_m1
+naive  379.2960 303.1939  7.3781  7.1681 1.1731 -110.2074 70.4955 89.6396 1708.573 1188.527      0    3.6544
+media  792.4570 718.7423 16.9042 18.7584 2.7809  718.5450 63.0631 84.4595 4777.538 2266.515      0    8.6631
+deriva 456.8127 354.2546  8.7166  8.2357 1.3707 -224.8521 63.0631 82.6577 2351.239 1222.554      0    4.2699
+snaive 534.6589 449.4351 10.8299 10.6225 1.7389  -63.7504 60.1351 79.0541 2601.443 1611.581      0    5.4171
+ets    382.8626 307.1018  7.4768  7.2587 1.1882 -114.1385 84.4595 97.0721 1693.419 1468.827      0    3.7016
+auto   444.5278 340.2065  8.3084  7.9318 1.3163 -162.4000 66.8919 82.4324 2587.859 1180.311      0    4.1006
+Q estacional (m=12) sobre 1..90: 258.4537 | Q naive (m=1): 82.9657 | origenes: 37 
+MASE del naive por horizonte (Q m=1): 1.331 1.978 2.471 2.943 3.447 3.807 4.1 4.426 4.678 4.781 4.895 4.996 
+MASE del naive por horizonte (Q m=12): 0.427 0.635 0.793 0.945 1.107 1.222 1.316 1.421 1.502 1.535 1.571 1.604 
+naive y snaive identicos a h=12: TRUE | max |d_i| a h=12: 0 
+  naive vs media   h= 1 acf: DM= -7.1143 p=0.000000 | bartlett: DM= -7.1143 p=0.000000
+  naive vs media   h= 6 acf: DM= -2.0279 p=0.050019 | bartlett: DM= -2.3455 p=0.024632
+  naive vs media   h=12 acf: DM= -1.2730 p=0.211170 | bartlett: DM= -0.8500 p=0.400920
+  naive vs snaive  h= 1 acf: DM= -6.0678 p=0.000001 | bartlett: DM= -6.0678 p=0.000001
+  naive vs snaive  h= 6 acf: DM= -1.7427 p=0.089931 | bartlett: DM= -1.5105 p=0.139634
+  naive vs snaive  h=12 acf: ERROR: Variance of DM statistic is zero | bartlett: ERROR: Variance of DM statistic is zero
+  naive vs deriva  h= 1 acf: DM= -0.3599 p=0.721033 | bartlett: DM= -0.3599 p=0.721033
+  naive vs deriva  h= 6 acf: DM= -1.0173 p=0.315797 | bartlett: DM= -1.1563 p=0.255175
+  naive vs deriva  h=12 acf: DM= -1.6468 p=0.108300 | bartlett: DM= -1.5008 p=0.142122
+  naive vs ets     h= 1 acf: DM= -0.9994 p=0.324258 | bartlett: DM= -0.9994 p=0.324258
+  naive vs ets     h= 6 acf: DM= -1.0318 p=0.309052 | bartlett: DM= -0.9349 p=0.356077
+  naive vs ets     h=12 acf: DM= -1.2979 p=0.202574 | bartlett: DM= -0.8601 p=0.395404
+  naive vs auto    h= 1 acf: DM= -1.2419 p=0.222300 | bartlett: DM= -1.2419 p=0.222300
+  naive vs auto    h= 6 acf: DM= -0.9532 p=0.346837 | bartlett: DM= -1.0435 p=0.303684
+  naive vs auto    h=12 acf: DM= -1.1997 p=0.238073 | bartlett: DM= -1.2287 p=0.227170
+
+====================  M10 · Nilo  ====================
+particion (entrena 1871 - 1950 , prueba 1951 - 1970 ) RMSE:
+arima111    naive    media   deriva     auto 
+125.0452 123.0624 133.3132 122.2814 125.0452 
+auto.arima sobre 1871-1950: 1 1 1 
+             rmse      mae    mape   smape   mase       me   cob80 cob95       w95   ancho95 fallos
+arima111 121.3709  95.7709 11.1370 11.0178 0.6454  11.3736 87.7778   100  631.1552  631.1552      0
+naive    157.6873 127.1333 14.9369 14.5361 0.8568  -2.3333 96.1111   100 1138.3547 1138.3547      0
+media    132.5134 107.6600 13.3274 12.2645 0.7255 -65.1159 91.6667   100  717.9188  717.9188      0
+deriva   161.2700 130.6475 15.2599 15.0376 0.8804   7.7542 96.1111   100 1171.2399 1171.2399      0
+auto     123.9108  97.7293 11.3438 11.2621 0.6586  13.7110 86.6667   100  629.6426  629.6426      0
+origenes: 36 primero: 1930 ultimo: 1965 
+  arima111 vs naive  h=1 acf: DM= -2.4092 p=0.021384
+  arima111 vs naive  h=3 acf: DM= -2.1389 p=0.039499
+  arima111 vs naive  h=5 acf: DM= -3.0520 p=0.004320
+  arima111 vs media  h=1 acf: DM= -1.2428 p=0.222208
+  arima111 vs media  h=3 acf: DM= -0.7918 p=0.433840
+  arima111 vs media  h=5 acf: DM= -0.5668 p=0.574446
+  arima111 vs deriva h=1 acf: DM= -2.4905 p=0.017650
+  arima111 vs deriva h=3 acf: DM= -2.2953 p=0.027824
+  arima111 vs deriva h=5 acf: DM= -3.5000 p=0.001289
+  arima111 vs auto   h=1 acf: DM= -1.2819 p=0.208291
+  arima111 vs auto   h=3 acf: DM= -0.9994 p=0.324481
+  arima111 vs auto   h=5 acf: DM= -0.8864 p=0.381465
+modelos de auto.arima en los 36 origenes del Nilo:
+
+0,1,1 0,1,2 1,1,1 
+    1     2    33 
+pendiente de la deriva con entrenamiento 1871-1950: -2.911 | media 1951-1970 menos ultimo valor 1950: -12.95 
+medias por tramo 1871-1898 / 1899-1950 / 1951-1970: 1097.8 839.6 877 
+coef ARIMA(1,1,1) Nilo completo: 0.2544 -0.8741 
+
+====================  M11 · rejilla AICc del Nilo y ADF  ====================
+     p d q     aicc nobs
+[1,] 1 2 2 1264.602   98
+[2,] 0 2 2 1266.001   98
+[3,] 2 2 2 1266.299   98
+[4,] 1 1 1 1267.507   99
+[5,] 0 1 2 1268.210   99
+[6,] 0 1 1 1269.216   99
+mejor con d = 0 : 1 0 1 AICc 1282.499 nobs 100 
+mejor con d = 1 : 1 1 1 AICc 1267.507 nobs 99 
+mejor con d = 2 : 1 2 2 AICc 1264.602 nobs 98 
+ADF log(AP) defecto: k = 5 p = 0.01 | k=12 p = 0.7711 
+Warning message:
+In adf.test(log(ap)) : p-value smaller than printed p-value
+
+FIN
+exit 0

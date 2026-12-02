@@ -1,0 +1,57 @@
+== M1 · residual-vs-error ==
+cortes: 11; rmse_dentro de 7.72 a 9.03 (prosa: 7.7 a 9.0); rmse_fuera de 6.84 a 31.96 (prosa: 6.8 a 32.0); razon < 1 en 1 de 11 (prosa: 1 de 11; minimo 0.845, maximo 4.072)
+El simulador llama «corte» a lo que el resto del capitulo llama «origen»; el primer corte es T = 72 (1954-12), el T0 del M7.
+
+== M3 · rmse-vs-mae ==
+orígenes en conflicto: 10 de 61: 1955-01, 1955-10, 1955-12, 1956-01, 1956-03, 1956-04, 1956-05, 1959-03, 1959-04, 1959-05
+la tabla del M3 (3199-3212) lista 4: 1955-01, 1955-10, 1955-12, 1956-01; sin decir que son 4 de los 10 ni que los 10 son tres racimos contiguos (1955-01 a 1956-05 con huecos, y 1959-03 a 1959-05); no son 10 comparaciones independientes.
+
+== M8 · tabla de backtesting (ordenable) frente a la prosa ==
+metodos en la tabla: 8 ['Media', 'Naive', 'Naive estacional', 'Deriva', 'ETS sobre log', 'STL + ARIMA', 'SARIMA airline', 'auto.arima']
+ordenes por metrica:
+   rmse       ['sarima', 'auto', 'ets', 'stl', 'snaive', 'deriva', 'naive', 'media']
+   mae        ['sarima', 'auto', 'ets', 'stl', 'snaive', 'deriva', 'naive', 'media']
+   mape       ['sarima', 'auto', 'ets', 'stl', 'snaive', 'deriva', 'naive', 'media']
+   mase       ['sarima', 'auto', 'ets', 'stl', 'snaive', 'deriva', 'naive', 'media']
+   smape      ['sarima', 'auto', 'ets', 'stl', 'snaive', 'deriva', 'naive', 'media']
+   cob95      ['ets', 'stl', 'snaive', 'auto', 'sarima', 'deriva', 'naive', 'media']
+   winkler95  ['sarima', 'auto', 'stl', 'ets', 'snaive', 'deriva', 'naive', 'media']
+   segundos   ['media', 'naive', 'snaive', 'deriva', 'sarima', 'stl', 'ets', 'auto']
+las cinco metricas puntuales dan el mismo orden: True (prosa 4206-4209: si)
+cobertura 95: orden ['ets', 'stl', 'snaive', 'auto', 'sarima', 'deriva', 'naive', 'media']; el SARIMA es el puesto 5 (prosa: quinto)
+Winkler 95: primero sarima (prosa 4483: el SARIMA)
+segundos en la tabla ordenable: auto.arima 110.94, SARIMA 0.42 -> 264 veces
+segundos en la prosa (4215, 4279-4280) y en la opcion 1 de la pregunta 7 de la autoevaluacion: auto.arima 118.61, SARIMA 0.44 -> 270 veces (prosa «270 veces»). Ni 118.61 ni 0.44 estan en el JSON: False False
+tiempos en origen_movil.tiempos: {'sarima': 0.42, 'media': 0.01, 'naive': 0.02, 'snaive': 0.02, 'deriva': 0.04, 'ets': 12.4, 'stl': 1.13, 'auto': 110.94}
+
+% de origenes en que el SARIMA gana (tabla: columna «% de origenes que gana», 4254-4262; prosa 45.9 %) frente a los orígenes con d_i < 0 por horizonte (lectura del simulador diebold-mariano):
+   Naive estacional   tabla  88.5 % | simulador: h=1: 55 de 61 (90.2 %), h=6: 53 de 61 (86.9 %), h=12: 49 de 61 (80.3 %)
+   Deriva             tabla 100.0 % | simulador: h=1: 54 de 61 (88.5 %), h=6: 57 de 61 (93.4 %), h=12: 36 de 61 (59.0 %)
+   ETS sobre log      tabla  91.8 % | simulador: h=1: 41 de 61 (67.2 %), h=6: 42 de 61 (68.9 %), h=12: 21 de 61 (34.4 %)
+   STL + ARIMA        tabla  91.8 % | simulador: h=1: 41 de 61 (67.2 %), h=6: 44 de 61 (72.1 %), h=12: 23 de 61 (37.7 %)
+   auto.arima         tabla  45.9 % | simulador: h=1: 20 de 61 (32.8 %), h=6: 23 de 61 (37.7 %), h=12: 23 de 61 (37.7 %)
+   (la tabla agrega los 12 horizontes por origen; el simulador cuenta un solo horizonte; la prosa no dice cual es cual)
+deriva en h = 12: RMSE SARIMA 22.6138 frente a deriva 20.3438 (prosa 4271: 20.34 frente a 22.61), p 0.7241
+
+== M7 · ventanas ==
+expansiva: rmse 18.9154 mae 14.2936 mase 0.621 | deslizante_72: rmse 20.0956 mae 15.2642 mase 0.6632
+h=12: 24.8919 / 22.6138 = 1.101 (prosa: 10 %)
+h=1: expansiva 10.3506 deslizante 10.3105 (prosa: la deslizante gana por 0.04)
+naive estacional por horizonte: de 41.7408 a 42.6543 (simulador-intro 3943-3944: de 41.74 a 42.65)
+
+== M9 · cobertura (simulador) y tabla del M9 ==
+metodos en el JSON: 8 ['media', 'naive', 'snaive', 'deriva', 'ets', 'stl', 'sarima', 'auto'] | filas de la tabla del M9 (4455-4461): 7 (falta la deriva) | encabezado 4434: «los ocho metodos»
+naive estacional, cob80 por horizonte: de 44.3 a 47.5 (prosa 4475: entre 44 y 48)
+SARIMA cob80 91.6667 cob95 98.3607 winkler95 104.1382; 
+
+== M10 · casos ==
+TRM: T0 90 primer origen 2022-06 | MASE de todas las filas > 1: True [1.1731, 2.7809, 1.3707, 1.7389, 1.1882, 1.3163]
+TRM orden por RMSE: ['naive', 'ets', 'auto', 'deriva', 'snaive', 'media'] | orden por Winkler: ETS primero
+TRM: ¿hay un bloque de codigo en el capitulo que produzca esta tabla?  no (el bloque R de M10 solo corre el Nilo)
+Nilo: metodos en la tabla ordenable: ['ARIMA(1,1,1)', 'Naive', 'Media', 'Deriva', 'auto.arima'] | metodos en el bloque R (4793-4808): arima111, naive, deriva, media
+Nilo: particion unica (JSON): [('deriva', 122.2814), ('naive', 123.0624), ('arima111', 125.0452), ('auto', 125.0452), ('media', 133.3132)]
+Nilo: el modelo del escalon de 1899 (cap. 4) no esta en ninguna de las dos tablas ni en el bloque
+
+== Simulador tres-casos ==
+Nota del Nilo en el simulador (8532): «La particion unica del Capitulo 4 coronaba a la deriva, que aqui es la ultima» (el cap. 4 coronaba al naive; ver lector_empalme.out A10).
+Con la metrica MASE el simulador dibuja la linea «MASE = 1» (8561) sobre tres series: TRM tiene los seis MASE > 1; la nota de M10 4717-4721 dice que a h > 1 leer el 1 como frontera no vale.

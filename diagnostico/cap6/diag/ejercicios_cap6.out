@@ -1,0 +1,138 @@
+R version 4.6.0 (2026-04-24) | forecast 9.0.2 | tseries 0.10.62 
+¿Las series de datasets coinciden con datos_series.json? AP TRUE | USAccDeaths TRUE | co2 TRUE | Nile TRUE | TRM n 138 
+
+================ EJERCICIO 1 · USAccDeaths ================
+orígenes completos por método: 25 25 25 25 | errores: 300 300 300 300 
+(a) RMSE origen móvil:
+  snaive     auto  airline    media 
+331.3329 417.3851 434.9200 942.4677 
+    bucle propio, máx |tsCV − bucle|: 0 
+(b) RMSE partición única:
+ airline     auto   snaive    media 
+288.8282 288.8282 341.1639 946.1645 
+    auto.arima sobre los 60 de entrenamiento elige: ARIMA(0,1,1)(0,1,1)[12] 
+(c) DM airline vs snaive:
+    h =  1  DM =  0.0638  p = 0.9497
+    h =  6  DM =  0.9115  p = 0.3711
+    h = 12  DM =  1.2659  p = 0.2177
+    p por h: 0.9497 0.5757 0.9859 0.4014 0.9218 0.3711 0.0641 0.2751 0.2874 0.2016 0.1677 0.2177 
+    menor p: 0.0641 en h = 7 
+    MASE:
+ snaive    auto airline   media 
+ 0.4004  0.5012  0.5210  1.1517 
+    Q = 659.9 
+ 1974  1975  1976  1977  1978 
+933.2 386.6 334.3 272.6 259.5 
+    % de orígenes en que el airline gana al snaive (RMSE del origen): 36 
+    n efectivo del airline en el primer origen (36 − 13): 23 
+
+================ EJERCICIO 2 · co2 ================
+       minimo        maximo variacion_pct 
+       313.18        366.84         17.13 
+Q = 1.2559 
+           RMSE     MAE   MAPE    MASE
+media   27.6893 27.6147 7.5992 21.9883
+naive    3.2306  2.7471 0.7538  2.1874
+snaive   2.4333  2.3379 0.6433  1.8616
+deriva   2.4794  2.1479 0.5902  1.7103
+airline  0.3541  0.2767 0.0761  0.2203
+razón peor/mejor MAPE 99.808 | MASE 99.8027 
+orden por métrica:
+    RMSE : airline snaive deriva naive media 
+    MAE : airline deriva snaive naive media 
+    MAPE : airline deriva snaive naive media 
+    MASE : airline deriva snaive naive media 
+MAPE de la media sobre la prueba de AirPassengers (M2, 15.52 del snaive): 44.2346 
+
+================ EJERCICIO 3 · Nile ================
+Shapiro p (residuales del ARIMA(1,1,1) con toda la serie): 0.7312 | theta -0.8741 | phi 0.2544 
+                [,1]    [,2]    [,3] [,4] [,5]
+nominal      50.0000 80.0000 90.0000   95   99
+arima        63.8889 87.7778 97.2222  100  100
+naive        79.4444 96.1111 99.4444  100  100
+exceso_arima 13.8889  7.7778  7.2222    5    1
+exceso_naive 29.4444 16.1111  9.4444    5    1
+orígenes: 36 
+ancho medio 95 %: arima 631.1552 naive 1138.355 
+      sigma error   h1   h2   h3   h4   h5
+arima 148.3 112.3 58.3 66.7 66.7 66.7 61.1
+naive 173.2 136.7 55.6 77.8 86.1 91.7 86.1
+d_1872_1930 d_1931_1970 
+      186.9       138.1 
+Winkler 95 %: arima 631.1552 naive 1138.355 
+Nile: ¿la respuesta está ya en el M10? (5 métodos, 36 orígenes, h = 5) cobertura 95 % de media, deriva, auto.arima:
+ media deriva   auto 
+   100    100    100 
+
+================ QUIZ cap6 ================
+--- Q1 (M1) ---
+   RMSE     MAE    MAPE    MASE 
+10.1550  7.3576  2.6236  0.2297 
+orígenes 61 | RMSE origen móvil 18.9154 | razón con 10.155: 1.8627 
+razón fuera/dentro en los 11 cortes: 2.232 1.1834 0.8454 1.8591 1.0379 4.0724 3.8334 1.6424 3.573 1.9781 2.0658 
+   mín 0.8454 máx 4.0724 | cortes < 1: 1 
+Ljung-Box del airline completo (p, lag 24, df 2): 0.233 
+--- Q2 (M5) --- 20/25 = 0.8 | inversa 25/20 = 1.25 
+--- Q3 (M4) · TRM log-retornos, media, 24 de prueba ---
+n retornos 137 | MAPE 1093.288 | mediana APE 116.729 | APE máx 16091.65 en retorno -0.0029 
+MAE 2.1698 | RMSE 2.6375 | MASE (Q naive no estacional del entrenamiento) 0.6062 | sMAPE 168.2965 
+meses con |ret| < 0.1 en toda la serie: 6 | en la prueba: 2 
+Naive de verdad sobre la misma prueba (último retorno del entrenamiento): MAE 5.4848 → la media le gana al naive fuera de muestra: TRUE 
+MASE con escala estacional (m = 12): 0.6116 
+--- Q4 (M6) · k-fold aleatorio frente a bloque final, log(AP), rezagos 1..13 ---
+   rezagos      k-fold 0.0476  bloque final 0.0391  optimismo -21.8 %
+   vecinos1     k-fold 0.1092  bloque final 0.1821  optimismo +40.0 %
+   vecinos3     k-fold 0.0805  bloque final 0.1917  optimismo +58.0 %
+   estacionales k-fold 0.0587  bloque final 0.0931  optimismo +37.0 %
+   polinomio    k-fold 0.1351  bloque final 12.8984  optimismo +99.0 %
+   (el paso 6 del taller valida «la matriz de rezagos» con sample(): con regresión lineal sobre rezagos el k-fold NO es optimista)
+   regresión sobre rezagos, 200 semillas: optimismo mín -33.0478 máx -13.9112 | semillas con optimismo > 0: 0 
+--- Q5 (M7) --- orígenes: 61 
+--- Q6 (M9) y Q7 (M8) · backtest AirPassengers, 61 orígenes ---
+snaive: ME 38.6831 | RMSE 42.55 | ME/RMSE 0.9091 | cob80 global 46.0383 | cob95 93.4426 
+snaive cob80 por h: 45.9 45.9 47.5 45.9 45.9 45.9 45.9 45.9 45.9 44.3 45.9 47.5 
+auto.arima: segundos 124.2 
+RMSE SARIMA 18.9154 | auto.arima 20.6335 | diferencia 1.7181 
+   DM SARIMA vs auto.arima h =  1  DM = -0.0425  p = 0.9662
+   DM SARIMA vs auto.arima h =  6  DM = -0.8042  p = 0.4245
+   DM SARIMA vs auto.arima h = 12  DM = -1.1030  p = 0.2744
+   % orígenes que gana el SARIMA: 45.9016 
+   % orígenes que gana el SARIMA al snaive: 88.5246 
+--- Q8 (M10) · Nilo ---
+partición (1871–1950 / 1951–1970), RMSE:
+  deriva    naive arima111     auto    media 
+  122.28   123.06   125.05   125.05   133.31 
+origen móvil (T0 = 60, h = 5, 36 orígenes), RMSE:
+arima111     auto    media    naive   deriva 
+  121.37   123.91   132.51   157.69   161.27 
+Pendiente lineal de 1951–1970 (prueba de la partición): -3.1827 | pendiente de la deriva (1871–1950): -2.9114 
+Media 1871–1898: 1097.75 | 1899–1950: 839.5577 | 1951–1970: 877.05 
+Años entre el escalón (1899) y el inicio de la prueba (1951): 52 
+
+================ TALLER M11 · quiz «auditoria» ================
+--- Paso 2: rejilla p, d, q en 0:2 sobre el Nilo ---
+ p d q     aicc nobs
+ 1 2 2 1264.602   98
+ 0 2 2 1266.001   98
+ 2 2 2 1266.299   98
+ 1 1 1 1267.507   99
+ 0 1 2 1268.210   99
+ 0 1 1 1269.216   99
+ 2 1 1 1269.322   99
+ 1 1 2 1269.348   99
+modelos que no ajustan: 0 
+   mejor con d = 0: (1,0,1) AICc 1282.4986, nobs 100
+   mejor con d = 1: (1,1,1) AICc 1267.5074, nobs 99
+   mejor con d = 2: (1,2,2) AICc 1264.6024, nobs 98
+   AICc de (1,d,1), d = 0,1,2: 1282.499 1267.507 1276.951 
+   (1,2,2): coeficientes 0.2611 -1.8707 0.8729 | |raíz MA| mínima 1.0209 
+--- Paso 3: ADF sobre log(AirPassengers) ---
+   k por defecto: 5 | p defecto 0.01 | p k = 12 0.7711 | p k = 13 0.5152 
+   (adf.test incluye tendencia: rechazar H0 = estacionaria ALREDEDOR DE UNA TENDENCIA, no «estacionaria»)
+   ndiffs(log AP): 1 | nsdiffs: 1 
+--- Paso 5: accuracy(fit) ---  RMSE 10.155 frente al origen móvil 18.9154 
+--- Paso 8: MASE con ts y con as.numeric ---
+   ts 2.4935 | numeric 3.2153 | diferencia % 28.9463 
+--- Paso 9: MAPE de la TRM (ver Q3) ---
+--- Paso 7: una sola partición frente al origen móvil (¿«correcto»?) ---
+   RMSE de la partición única 1959–1960: 43.1837 | origen móvil: 18.9154 

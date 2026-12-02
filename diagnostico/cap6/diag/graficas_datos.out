@@ -1,0 +1,144 @@
+
+## M1 residual-vs-error · intro «oscila entre 7.7 y 9.0 … de 6.8 a 32.0»; prosa «1955-12 … 0.845», «1 de los 11»
+rmse_dentro 7.7194 9.0329
+rmse_fuera  6.8409 31.9634
+cortes con razón < 1: [('1955-12', 0.8454)] de 11
+corte inicial del simulador (floor(11/2)=5): 1957-06 4.0724
+
+## M2 benchmarks · tabla de la prosa (RMSE/MAE/MAPE) frente a BENCH.metodos
+Media              rmse 219.44 mae 206.34 mape 44.23 mase 7.221  pron[0..2] [245.91, 245.91, 245.91] li95[0] 57.13 ls95[-1] 434.68
+Naive              rmse 137.33 mae 115.25 mape 23.58 mase 4.033  pron[0..2] [337, 337, 337] li95[0] 280.71 ls95[-1] 612.76
+Naive estacional   rmse 76.99 mae 71.25 mape 15.52 mase 2.494  pron[0..2] [340, 318, 362] li95[0] 276.29 ls95[-1] 427.1
+Deriva             rmse 115.70 mae 91.62 mape 18.41 mase 3.206  pron[0..2] [338.89, 340.78, 342.67] li95[0] 282.25 ls95[-1] 685.29
+observado 342 622
+rango de todas las bandas 95 %: 57.13 685.29
+
+## M3 rmse-vs-mae · «10 orígenes en conflicto», «el MAE premia a la deriva; el RMSE … al naïve estacional»
+conflictos 10 de 61
+  1955-01 RMSE→snaive MAE→deriva  max|e| snaive 62.0 deriva 111.2
+  1955-10 RMSE→snaive MAE→deriva  max|e| snaive 59.0 deriva 121.0
+  1955-12 RMSE→snaive MAE→deriva  max|e| snaive 59.0 deriva 121.0
+  1956-01 RMSE→snaive MAE→deriva  max|e| snaive 59.0 deriva 116.7
+  1956-03 RMSE→snaive MAE→deriva  max|e| snaive 59.0 deriva 86.5
+  1956-04 RMSE→snaive MAE→deriva  max|e| snaive 59.0 deriva 93.1
+  1956-05 RMSE→snaive MAE→deriva  max|e| snaive 59.0 deriva 90.3
+  1959-03 RMSE→snaive MAE→deriva  max|e| snaive 68.0 deriva 140.9
+  1959-04 RMSE→snaive MAE→deriva  max|e| snaive 68.0 deriva 153.8
+  1959-05 RMSE→snaive MAE→deriva  max|e| snaive 68.0 deriva 131.6
+max |e| por origen (61): fuera de ±140 en 28 orígenes; máximo 244.62
+
+## M4 sesgo-mape · curvas normalizadas por su mínimo; marca del deslizador
+mape mín 25 en f = [100] … máx normalizado 2.6
+mae mín 50 en f = [100, 102, 104] … máx normalizado 1.4
+rmse mín 50 en f = [150] … máx normalizado 1.72
+MAPE en 100/150/200: [25, 37.5, 50]
+la marca del deslizador es un único valor no nulo (2.2) con pointRadius 0 → no dibuja nada
+
+## M4 mape-cero · tope del deslizador frente a las barras
+ape mayores [16091.6483, 7733.8588, 218.3397, 174.7931] · ape > 400: 2 · mediana 116.729
+observado_del_maximo -0.0029 (la lectura le añade « %»)
+
+## M5 cambio-escala
+original {'me': 71.25, 'rmse': 76.9946, 'mae': 71.25, 'mpe': 15.5234, 'mape': 15.5234, 'smape': 17.0126, 'mase': 2.4935, 'rmsse': 2.3686}
+
+## M6 fuga-cv · escala log10: signo de las barras
+  rezagos      kfold 0.0476 om 0.0337 final 0.0391 log10 [-1.322, -1.472, -1.408] optimismo -21.8086
+  vecinos1     kfold 0.1092 om 0.104 final 0.1821 log10 [-0.962, -0.983, -0.74] optimismo 40.0471
+  vecinos3     kfold 0.0805 om 0.0993 final 0.1917 log10 [-1.094, -1.003, -0.717] optimismo 57.9951
+  estacionales kfold 0.0587 om 0.0576 final 0.0931 log10 [-1.231, -1.24, -1.031] optimismo 36.9831
+  polinomio    kfold 0.1351 om 0.2511 final 12.8984 log10 [-0.869, -0.6, 1.111] optimismo 98.9525
+  → en log10, 14 de 15 barras son negativas: cuelgan del 0 y la más larga es la del RMSE MENOR
+
+## M6 seleccion-prueba
+puntos 36 · en el conjunto «Los 36 modelos»: 34 · ganadores (0,1,0)(0,1,0)[12] (0,1,1)(0,1,1)[12]
+validación {'modelo': '(0,1,0)(0,1,0)[12]', 'aicc': -258.3337, 'rmse_validacion': 16.2007, 'rmse_prueba': 75.2126} 
+AICc {'modelo': '(0,1,1)(0,1,1)[12]', 'aicc': -291.2222, 'rmse_validacion': 28.7673, 'rmse_prueba': 43.1837}
+modelos con rmse_validacion < 30: [(16.2, '(0,1,0)(0,1,0)[12]'), (19.87, '(1,1,0)(0,1,0)[12]'), (19.98, '(2,1,0)(0,1,0)[12]'), (21.5, '(0,1,1)(0,1,0)[12]'), (22.02, '(0,1,2)(0,1,0)[12]')]
+
+## M7 origen-movil · ventanas
+expansiva rmse 18.9154 mase 0.621 rmse_h[0], [11] 10.3506 22.6138
+deslizante_72 rmse 20.0956 mase 0.6632 rmse_h[0], [11] 10.3105 24.8919
+ventana_desl [72] · primer/último origen 1954-12 1959-12
+
+## M7 error-por-horizonte · «SARIMA de 10.35 a 22.61; naïve estacional de 41.74 a 42.65»
+  [0] Media              h1 149.55 h12 185.16  min 149.55 max 185.16
+  [1] Naive              h1 41.03 h12 42.65  min 41.03 max 101.72
+  [2] Naive estacional   h1 41.74 h12 42.65  min 41.56 max 43.43
+  [3] Deriva             h1 41.12 h12 20.34  min 20.34 max 102.03
+  [4] ETS sobre log      h1 13.39 h12 20.92  min 13.39 max 27.21
+  [5] STL + ARIMA        h1 13.48 h12 21.24  min 13.48 max 27.65
+  [6] SARIMA airline     h1 10.35 h12 22.61  min 10.35 max 22.61
+  [7] auto.arima         h1 10.37 h12 25.30  min 10.37 max 25.30
+
+## M8 tabla-ranking backtest · «las cinco métricas puntuales dan el mismo orden», «por cobertura cae al quinto», «por segundos auto.arima último»
+  rmse      sarima(18.9154) > auto(20.6335) > ets(23.1706) > stl(23.6322) > snaive(42.55) > deriva(80.7855) > naive(82.0426) > media(168.0888)
+  mae       sarima(14.2936) > auto(15.6149) > ets(17.4761) > stl(17.8183) > snaive(38.6831) > deriva(62.4932) > naive(63.7705) > media(155.0876)
+  mape      sarima(3.8054) > auto(4.1504) > ets(4.6442) > stl(4.699) > snaive(10.4008) > deriva(16.2957) > naive(16.3458) > media(39.5953)
+  mase      sarima(0.621) > auto(0.6784) > ets(0.7593) > stl(0.7741) > snaive(1.6807) > deriva(2.7151) > naive(2.7706) > media(6.7381)
+  cob95     ets(94.2623) > stl(93.5792) > snaive(93.4426) > auto(92.0765) > sarima(98.3607) > deriva(79.5082) > naive(78.5519) > media(59.4262)
+  winkler95 sarima(104.1382) > auto(110.9321) > stl(117.4453) > ets(119.9811) > snaive(134.9568) > deriva(485.4792) > naive(509.1525) > media(1278.0617)
+  segundos  media(0.01) > naive(0.02) > snaive(0.02) > deriva(0.04) > sarima(0.42) > stl(1.13) > ets(12.4) > auto(110.94)
+  segundos sarima/auto [('sarima', 0.42), ('auto', 110.94)] → razón 264.1
+  la prosa (HTML l. 4215-4216, 4280) y el quiz (l. 8882) dicen 118.61 s frente a 0.44 s, «270 veces»
+
+## M8 diebold-mariano · «45.9 % de los orígenes», p = 0.9662/0.4245/0.2744
+  snaive  h= 1 d<0 55/61 (90.2 %) max|d| 4574.1 DM -10.7738 p 0 sig True
+  snaive  h= 6 d<0 53/61 (86.9 %) max|d| 4188.7 DM -3.0093 p 0.0038 sig True
+  snaive  h=12 d<0 49/61 (80.3 %) max|d| 5105.0 DM -1.9172 p 0.06 sig False
+  deriva  h= 1 d<0 54/61 (88.5 %) max|d| 9888.7 DM -5.9857 p 0 sig True
+  deriva  h= 6 d<0 57/61 (93.4 %) max|d| 41123.9 DM -14.8736 p 0 sig True
+  deriva  h=12 d<0 36/61 (59.0 %) max|d| 2521.5 DM 0.3547 p 0.7241 sig False
+  ets     h= 1 d<0 41/61 (67.2 %) max|d| 748.7 DM -3.3882 p 0.0012 sig True
+  ets     h= 6 d<0 42/61 (68.9 %) max|d| 3211.4 DM -19.6719 p 0 sig True
+  ets     h=12 d<0 21/61 (34.4 %) max|d| 1511.1 DM 3.5558 p 0.0007 sig True
+  stl     h= 1 d<0 41/61 (67.2 %) max|d| 669.3 DM -3.3676 p 0.0013 sig True
+  stl     h= 6 d<0 44/61 (72.1 %) max|d| 3085.5 DM -10.1444 p 0 sig True
+  stl     h=12 d<0 23/61 (37.7 %) max|d| 1122.5 DM 1.6515 p 0.1039 sig False
+  auto    h= 1 d<0 20/61 (32.8 %) max|d| 402.5 DM -0.0425 p 0.9662 sig False
+  auto    h= 6 d<0 23/61 (37.7 %) max|d| 1297.7 DM -0.8042 p 0.4245 sig False
+  auto    h=12 d<0 23/61 (37.7 %) max|d| 1493.8 DM -1.103 p 0.2744 sig False
+  gana_por_origen: [{"id": "media", "metodo": "Media", "gana_sarima": 100, "n": 61}, {"id": "naive", "metodo": "Naive", "gana_sarima": 100, "n": 61}, {"id": "snaive", "metodo": "Naive estacional", "gana_sarima": 88.5246, "n": 61}, {"id": "deriva", "metodo": "Deriva", "gana_sarima": 100, "n": 61}, {"id": "ets", "metodo": "ETS sobre log", "gana_sarima": 91.8033, "n": 61}, {"id": "stl", "metodo": "STL + ARIMA", "gana_s
+
+## M9 winkler
+  centro 60: ancho óptimo 80, puntaje mín 80, máx 1524, pendiente inicial frente al ancho -19.0
+  centro 80: ancho óptimo 40, puntaje mín 40, máx 724, pendiente inicial frente al ancho -19.0
+  centro 100: ancho óptimo 4, puntaje mín 4, máx 120, pendiente inicial frente al ancho 1.0
+  centro 120: ancho óptimo 40, puntaje mín 40, máx 724, pendiente inicial frente al ancho -19.0
+  centro 140: ancho óptimo 80, puntaje mín 80, máx 1524, pendiente inicial frente al ancho -19.0
+
+## M9 cobertura · intro «los métodos sesgados se quedan cortos a todos los horizontes; los que sobrestiman … se pasan por arriba»
+  Media              80: debajo 12, encima  0, igual 0  [11.5, 24.6]
+  Media              95: debajo 12, encima  0, igual 0  [49.2, 70.5]
+  Naive              80: debajo 10, encima  2, igual 0  [41.0, 100.0]
+  Naive              95: debajo 10, encima  2, igual 0  [60.7, 100.0]
+  Naive estacional   80: debajo 12, encima  0, igual 0  [44.3, 47.5]
+  Naive estacional   95: debajo  8, encima  4, igual 0  [90.2, 96.7]
+  Deriva             80: debajo  9, encima  3, igual 0  [44.3, 100.0]
+  Deriva             95: debajo  9, encima  3, igual 0  [63.9, 100.0]
+  ETS sobre log      80: debajo  5, encima  7, igual 0  [68.9, 91.8]
+  ETS sobre log      95: debajo  6, encima  6, igual 0  [86.9, 100.0]
+  STL + ARIMA        80: debajo  5, encima  7, igual 0  [68.9, 91.8]
+  STL + ARIMA        95: debajo  8, encima  4, igual 0  [86.9, 100.0]
+  SARIMA airline     80: debajo  0, encima 12, igual 0  [86.9, 96.7]
+  SARIMA airline     95: debajo  0, encima 12, igual 0  [96.7, 100.0]
+  auto.arima         80: debajo  3, encima  9, igual 0  [78.7, 91.8]
+  auto.arima         95: debajo 10, encima  2, igual 0  [86.9, 98.4]
+
+## M10 tres-casos · notas fijas por serie frente al orden por cada métrica
+  airpassengers rmse sarima(18.9154) < auto(20.6335) < ets(23.1706) < stl(23.6322) < snaive(42.55) < deriva(80.7855) < naive(82.0426) < media(168.0888)
+  airpassengers mae  sarima(14.2936) < auto(15.6149) < ets(17.4761) < stl(17.8183) < snaive(38.6831) < deriva(62.4932) < naive(63.7705) < media(155.0876)
+  airpassengers mape sarima(3.8054) < auto(4.1504) < ets(4.6442) < stl(4.699) < snaive(10.4008) < deriva(16.2957) < naive(16.3458) < media(39.5953)
+  airpassengers mase sarima(0.621) < auto(0.6784) < ets(0.7593) < stl(0.7741) < snaive(1.6807) < deriva(2.7151) < naive(2.7706) < media(6.7381)
+  trm           rmse naive(379.296) < ets(382.8626) < auto(444.5278) < deriva(456.8127) < snaive(534.6589) < media(792.457)
+  trm           mae  naive(303.1939) < ets(307.1018) < auto(340.2065) < deriva(354.2546) < snaive(449.4351) < media(718.7423)
+  trm           mape naive(7.3781) < ets(7.4768) < auto(8.3084) < deriva(8.7166) < snaive(10.8299) < media(16.9042)
+  trm           mase naive(1.1731) < ets(1.1882) < auto(1.3163) < deriva(1.3707) < snaive(1.7389) < media(2.7809)
+  nilo          rmse arima111(121.3709) < auto(123.9108) < media(132.5134) < naive(157.6873) < deriva(161.27)
+  nilo          mae  arima111(95.7709) < auto(97.7293) < media(107.66) < naive(127.1333) < deriva(130.6475)
+  nilo          mape arima111(11.137) < auto(11.3438) < media(13.3274) < naive(14.9369) < deriva(15.2599)
+  nilo          mase arima111(0.6454) < auto(0.6586) < media(0.7255) < naive(0.8568) < deriva(0.8804)
+  nilo partición: [('arima111', 125.0452), ('naive', 123.0624), ('media', 133.3132), ('deriva', 122.2814), ('auto', 125.0452)]
+  nilo cob95: [('arima111', 100), ('naive', 100), ('media', 100), ('deriva', 100), ('auto', 100)]
+
+## M11 quiz · gráfico del naïve estacional al 80 %
+  cob80_h [45.9016, 45.9016, 47.541, 45.9016, 45.9016, 45.9016, 45.9016, 45.9016, 45.9016, 44.2623, 45.9016, 47.541] · cob95 93.4426
