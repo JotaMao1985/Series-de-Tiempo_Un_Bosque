@@ -257,4 +257,4 @@ dependa solo de ellos queda `pendiente` o se respalda en lo que hay en disco.
 - Fase 0: [[PLAN_Gestion_Documental]] · Fases 1–5: [[PLAN_Mejora_Cap1]] · [[PLAN_Mejora_Cap2]] · [[PLAN_Mejora_Cap3]] · [[PLAN_Mejora_Cap4]] · [[PLAN_Mejora_Cap5]]
 - Capítulo: [[20948-06 Pronóstico y evaluación]]
 - Criterio: [[Criterio de contenido]] · [[Capa de fuentes]]
-- Bitácora: [[2026-12-01]]
+- Bitácora: [[2026-12-01]] · [[2026-12-02]]
