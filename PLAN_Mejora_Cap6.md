@@ -3,7 +3,7 @@ tipo: plan
 curso: "[[20948 Series de Tiempo]]"
 capitulo: "[[20948-06 Pronóstico y evaluación]]"
 fecha: 2026-12-01
-estado: PROPUESTO (2026-12-01) — sin aprobar
+estado: APROBADO (2026-12-01) — D1–D12 y las recomendaciones de §7.1–§7.4 y §7.6
 ---
 
 # Plan — Mejora del capítulo 6 · Pronóstico y evaluación (Fase 6)
@@ -14,7 +14,8 @@ práctica en cada módulo y con un taller que enseñe lo que su propio capítulo
 molde de [[PLAN_Mejora_Cap1]] a [[PLAN_Mejora_Cap5]]: cinco rondas, un redactor por ronda, verificadores
 independientes sobre el diff y la sesión maestra volviendo a medir en R.
 
-**Estado: PROPUESTO el 2026-12-01, sin aprobar.** El diagnóstico es del mismo día; las rondas se registrarán en §4.
+**Estado: APROBADO por Javier el 2026-12-01**, con D1–D12 y las recomendaciones de las preguntas 1, 2, 3, 4 y 6 de §7.
+El diagnóstico es del mismo día; las rondas se registrarán en §4.
 
 ## 1. El hueco — diagnóstico del 2026-12-01
 
@@ -157,7 +158,7 @@ Cada una lleva mi recomendación; las decide Javier.
 
 ### Registro de rondas
 
-*(vacío hasta que se apruebe el plan)*
+*(ninguna ronda todavía)*
 
 ## 5. Criterios de aceptación
 
@@ -190,6 +191,12 @@ Cada una lleva mi recomendación; las decide Javier.
 - **Sesiones concurrentes**: commits por archivo y fusión probada antes de cada publicación.
 
 ## 7. Preguntas abiertas
+
+Resueltas el 2026-12-01: Javier aprobó D1–D12 y las recomendaciones de las preguntas 1, 2, 3, 4 y 6 (el taller del
+M11 se rehace y la guía del proyecto se ajusta; el escalón del Nilo entra en los 36 orígenes; la escala estricta va al
+armazón como opción; lo del semestre pasa a una forma sin fecha; el M6 no atribuye al sílabo la afirmación que refuta
+y el capítulo cita el sílabo vigente solo donde haga falta). La 5 sigue abierta: mientras no estén esos textos, lo que
+dependa solo de ellos queda `pendiente` o se respalda en lo que hay en disco.
 
 1. **El taller del M11.** Tal como está enseña lo contrario que el M6 en un paso, da por bueno el fallo que la guía
    le encarga y anuncia cuántos son. ¿Lo rehago (D12), con un análisis a la vista y la guía ajustada, o lo arreglo
