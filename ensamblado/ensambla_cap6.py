@@ -20,6 +20,7 @@ taller necesita.
 Uso:  python3 ensambla_cap6.py       (desde ensamblado/)
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -304,7 +305,8 @@ ETAPAS_CICLO = [
                         "es sobre todos los errores o sobre los RMSE de cada origen: no dan lo mismo.</p>"),
         ],
         "vuelta": "<p>Si la cobertura del $80\\,\\%$ falla y la del $95\\,\\%$ no, hay <strong>sesgo</strong> "
-                  "y el problema está en el modelo, no en el intervalo: vuelve a la etapa 2.</p>",
+                  "y el problema está en el modelo, no en el intervalo: vuelve al modelo (Capítulos 4 "
+                  "y 5) antes de repetir las etapas 3 y 4.</p>",
     },
     {
         "clave": "contrastar",
@@ -358,6 +360,34 @@ plantillas_nuevas = plantillas_nuevas.replace(
                "que falla solo en el nivel estrecho no se arregla tocando el intervalo, se "
                "arregla volviendo al modelo.",
                sangria="      ").rstrip("\n"), 1)
+
+# Cifras de la prosa que cambian cada vez que corre el generador (R1 del cap. 6):
+# los segundos del backtest dependen de la máquina. No se escriben a mano en las
+# plantillas: se leen de los datos generados, con los mismos decimales que la
+# tabla ordenable que el estudiante tiene al lado. Se leen del MISMO `DATOS_CAP6`
+# que se incrusta en el capítulo (cap6_datos.js), el que leen la tabla y el quiz:
+# así la prosa y la tabla no pueden dar segundos distintos.
+def _datos_cap6():
+    # Sin rebanadas con dos puntos entre corchetes: Tailwind lee este archivo y las
+    # tomaría por clases arbitrarias (cambiaría la hoja de todas las páginas).
+    t = lee(SALIDAS / "cap6_datos.js")
+    return json.loads(t.split("const DATOS_CAP6 = ", 1)[1].split(";\nconst SERIES_CAP6 = ", 1)[0])
+
+
+_ev = _datos_cap6()
+_seg = {z["id"]: z["segundos"] for z in _ev["backtest"]["tabla"]}
+if "auto" not in _seg or "sarima" not in _seg:
+    raise SystemExit("ABORTA [datos de la prosa]: faltan los segundos de auto o sarima en DATOS_CAP6")
+DATOS_PROSA = {
+    "seg_auto": f"{_seg['auto']:.2f}",
+    "seg_sarima": f"{_seg['sarima']:.2f}",
+    "razon_seg": f"{round(_seg['auto'] / _seg['sarima'])}",
+}
+for clave, valor in DATOS_PROSA.items():
+    plantillas_nuevas = plantillas_nuevas.replace(f"<!--DATO:{clave}-->", valor)
+_sueltos = re.findall(r"<!--DATO:[^>]*-->", plantillas_nuevas)
+if _sueltos:
+    raise SystemExit(f"ABORTA [datos de la prosa]: marcadores sin valor {sorted(set(_sueltos))}")
 
 html = una_vez(html, plantillas_viejas, plantillas_nuevas, "plantillas de módulo")
 
@@ -539,6 +569,18 @@ for k in (1, 2, 3):
 n_botones_ej = html.count('class="ejercicio-boton"')
 if n_botones_ej != 6:
     fallos.append(f"hay {n_botones_ej} botones de ejercicio, se esperaban 6")
+
+# Ningún marcador de datos puede llegar al HTML, venga de las plantillas, de
+# chapter.js o de cualquier otra región (R1 del cap. 6).
+_sueltos_html = sorted(set(re.findall(r"<!--DATO[^>]*-->", html)))
+if _sueltos_html:
+    fallos.append(f"marcadores de datos sin sustituir en el HTML final: {_sueltos_html}")
+# La prosa y la tabla leen el mismo dato: el DATOS_CAP6 incrustado es el que se leyó.
+if json.loads(html.split("const DATOS_CAP6 = ", 1)[1].split(";\n", 1)[0]) != _ev:
+    fallos.append("el DATOS_CAP6 incrustado no es el que se usó para los datos de la prosa")
+for _clave in ("seg_auto", "seg_sarima"):
+    if DATOS_PROSA[_clave] not in html:
+        fallos.append(f"el dato {_clave} = {DATOS_PROSA[_clave]} no aparece en la prosa")
 
 if fallos:
     print("ABORTA: el resultado no pasa las comprobaciones\n")

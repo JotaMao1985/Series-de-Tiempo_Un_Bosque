@@ -173,14 +173,33 @@ m_stl     <- function(tr, h) desde_log(forecast(
 
 # auto.arima con la búsqueda escalonada (stepwise), que es la que usa un
 # estudiante por defecto y la que cuesta un tiempo razonable en 61 orígenes.
-m_auto    <- function(tr, h) envuelve(forecast(
-  auto.arima(tr, lambda = 0), h = h, level = NIVELES))
+# Devuelve además el modelo que eligió en ese origen (R1 del cap. 6): el capítulo
+# decía que era «el mismo modelo» que el airline y no lo es en todos los orígenes.
+orden_de <- function(fit) paste(arimaorder(fit), collapse = ",")
+m_auto    <- function(tr, h) {
+  fit <- auto.arima(tr, lambda = 0)
+  c(envuelve(forecast(fit, h = h, level = NIVELES)), list(modelo = orden_de(fit)))
+}
 
 # Versiones sin logaritmo, para las series que no lo admiten o no lo necesitan
 m_arima_n <- function(tr, h) envuelve(forecast(
   Arima(tr, order = c(1, 1, 1)), h = h, level = NIVELES))
-m_auto_n  <- function(tr, h) envuelve(forecast(auto.arima(tr), h = h, level = NIVELES))
+m_auto_n  <- function(tr, h) {
+  fit <- auto.arima(tr)
+  c(envuelve(forecast(fit, h = h, level = NIVELES)), list(modelo = orden_de(fit)))
+}
 m_ets_n   <- function(tr, h) envuelve(forecast(ets(tr), h = h, level = NIVELES))
+
+# Los dos modelos del escalón de 1899 del Capítulo 4 (Módulo 8), con la misma
+# especificación: d = 0, media y un regresor que vale 1 desde 1899, solo o con
+# un AR(1). El capítulo 4 dejó al 6 la duda de diferenciar o modelar el escalón.
+escalon_1899 <- function(y) as.numeric(time(y) >= 1899)
+m_escalon     <- function(tr, h) envuelve(forecast(
+  Arima(tr, order = c(0, 0, 0), xreg = escalon_1899(tr)),
+  xreg = rep(1, h), level = NIVELES))
+m_escalon_ar1 <- function(tr, h) envuelve(forecast(
+  Arima(tr, order = c(1, 0, 0), xreg = escalon_1899(tr)),
+  xreg = rep(1, h), level = NIVELES))
 
 # ----------------------------------------------------------------------------
 # 3. Motor de origen móvil
@@ -197,12 +216,14 @@ origen_movil <- function(y, metodo, T0, h = H, ventana = NULL) {
   pron <- matrix(NA_real_, length(origenes), h)
   li80 <- ls80 <- li95 <- ls95 <- pron
   reales <- pron
+  modelos <- rep(NA_character_, length(origenes))
   for (i in seq_along(origenes)) {
     Tt <- origenes[i]
     desde <- if (is.null(ventana)) 1 else max(1, Tt - ventana + 1)
     tr <- subset(y, start = desde, end = Tt)
     fc <- try(metodo(tr, h), silent = TRUE)
     if (inherits(fc, "try-error")) next
+    if (!is.null(fc$modelo)) modelos[i] <- fc$modelo
     pron[i, ] <- fc$media
     li80[i, ] <- fc$li80; ls80[i, ] <- fc$ls80
     li95[i, ] <- fc$li95; ls95[i, ] <- fc$ls95
@@ -210,7 +231,13 @@ origen_movil <- function(y, metodo, T0, h = H, ventana = NULL) {
   }
   list(origenes = origenes, pron = pron, reales = reales,
        li80 = li80, ls80 = ls80, li95 = li95, ls95 = ls95,
-       error = reales - pron)
+       error = reales - pron, modelos = modelos)
+}
+
+# Cuántas veces elige cada modelo un método que lo selecciona en cada origen
+recuento_modelos <- function(om) {
+  t <- sort(table(om$modelos), decreasing = TRUE)
+  lapply(names(t), function(k) list(orden = k, n = as.integer(t[[k]])))
 }
 
 # Resumen de un origen móvil: métricas agregadas sobre TODOS los errores, y el
@@ -459,6 +486,8 @@ mape_cero <- list(
   ape_maximo = r4(max(ape_ret)),
   observado_del_maximo = r4(te_ret[which.max(ape_ret)]),
   mae = r4(mean(abs(te_ret - fc_ret$media))),
+  # el naive (último valor del entrenamiento) sobre la misma prueba (R1)
+  mae_naive = r4(mean(abs(te_ret - as.numeric(tail(tr_ret, 1))))),
   rmse = r4(sqrt(mean((te_ret - fc_ret$media)^2))),
   mase = r4(mean(abs(te_ret - fc_ret$media)) / escala_mase(tr_ret, 1))
 )
@@ -480,6 +509,9 @@ cambio_escala <- list(
                mape = r4(esc_b$mape / esc_a$mape), smape = r4(esc_b$smape / esc_a$smape),
                mase = r4(esc_b$mase / esc_a$mase), rmsse = r4(esc_b$rmsse / esc_a$rmsse))
 )
+# Con ventana expansiva la escala del MASE cambia con el entrenamiento (R1)
+escala_por_entrenamiento <- lapply(c(72, 120, 132), function(Tt) list(
+  T = Tt, q = r4(escala_mase(subset(ap, start = 1, end = Tt), M))))
 cat("   cambio de unidades x1000 -> razón RMSE", cambio_escala$razon$rmse,
     "| MASE", cambio_escala$razon$mase, "\n")
 
@@ -555,6 +587,15 @@ montajes <- list(
                  function(tr, te) predict(lm(y ~ poly(t, 8), data = tr), te), TRUE)
 )
 
+# Qué pide el bloque final (R1): cuántos de sus meses superan el máximo de su
+# propio mes en el desarrollo, y cuántos el máximo global del desarrollo
+mes_de <- function(t) ((t - 1) %% 12) + 1
+max_mes_dev <- tapply(dev_f$y, mes_de(dev_f$t), max)
+bloque_final_vs_desarrollo <- list(
+  n = nrow(fin_f),
+  sobre_maximo_de_su_mes = sum(fin_f$y > max_mes_dev[as.character(mes_de(fin_f$t))]),
+  sobre_maximo_global = sum(fin_f$y > max(dev_f$y)))
+
 fuga_cv <- list(
   descripcion = paste0("log(AirPassengers): ", nrow(X_fuga), " filas con los rezagos ",
                        "1..", P, ". Las últimas ", n_fin, " se reservan como bloque final ",
@@ -562,6 +603,7 @@ fuga_cv <- list(
                        " restantes se estima el error de dos maneras."),
   p = P, k = K, n_filas = nrow(X_fuga), n_desarrollo = nrow(dev_f), n_final = n_fin,
   escala = "logaritmos", montajes = montajes,
+  bloque_final_vs_desarrollo = bloque_final_vs_desarrollo,
   nota = paste0("El optimismo del k-fold aleatorio NO es automático. Aparece ",
                 "cuando el modelo interpola en el tiempo, porque el reparto al ",
                 "azar deja los vecinos de cada punto de prueba dentro del ",
@@ -718,10 +760,17 @@ dm_de <- function(id_a, id_b, h, fuente = oms) {
     est <- "bartlett"
   }
   if (inherits(p, "try-error")) return(NULL)
+  # R1 del cap. 6: el resultado a h grande depende del estimador de la varianza
+  # (con n = 61 y h = 12 el rectangular usa 11 rezagos). Se guarda también el de
+  # Bartlett, siempre, para poder decir cuándo una conclusión no es robusta.
+  pb <- suppressWarnings(try(dm.test(ea[ok], eb[ok], alternative = "two.sided", h = h,
+                                     power = 2, varestimator = "bartlett"), silent = TRUE))
   list(a = id_a, b = id_b, h = h, n = sum(ok), varestimator = est,
        rmse_a = r4(sqrt(mean(ea[ok]^2))), rmse_b = r4(sqrt(mean(eb[ok]^2))),
        estadistico = r4(p$statistic), p = r4(p$p.value),
-       significativo = p$p.value < 0.05)
+       significativo = p$p.value < 0.05,
+       estadistico_bartlett = if (inherits(pb, "try-error")) NA else r4(pb$statistic),
+       p_bartlett = if (inherits(pb, "try-error")) NA else r4(pb$p.value))
 }
 dm_pruebas <- list()
 for (id in c("snaive", "deriva", "ets", "stl", "auto")) {
@@ -743,6 +792,34 @@ gana_por_origen <- lapply(metodos_bt, function(mt) {
        gana_sarima = r4(100 * mean(a[ok] < b[ok])), n = sum(ok))
 })
 gana_por_origen <- Filter(Negate(is.null), gana_por_origen)
+
+# Qué modelo elige auto.arima en cada origen (R1 del cap. 6)
+modelos_auto <- recuento_modelos(oms[["auto"]])
+cat("   auto.arima elige:", paste(sapply(modelos_auto, function(z)
+  sprintf("(%s) %d", z$orden, z$n)), collapse = " | "), "\n")
+
+# --- biasadj: la mediana o la media de la predictiva (módulo 3, R1) --------
+# forecast() con lambda = 0 devuelve la mediana exp(mu); biasadj = TRUE la
+# multiplica por (1 + sigma_h^2 / 2). Se mide qué hace con el MAE y el RMSE en
+# la partición 1959-1960 y en los 61 orígenes, en vez de afirmarlo.
+m_sarima_ba <- function(tr, h) envuelve(forecast(
+  Arima(tr, order = c(0, 1, 1), seasonal = c(0, 1, 1), lambda = 0),
+  h = h, level = NIVELES, biasadj = TRUE))
+om_sarima_ba <- origen_movil(ap, m_sarima_ba, T0 = T0_AP)
+tr_ba <- subset(ap, start = 1, end = 120); te_ba <- as.numeric(ap)[121:144]
+p_sin <- m_sarima(tr_ba, 24)$media; p_con <- m_sarima_ba(tr_ba, 24)$media
+biasadj_med <- list(
+  particion = list(mae_sin = r4(mean(abs(te_ba - p_sin))), mae_con = r4(mean(abs(te_ba - p_con))),
+                   rmse_sin = r4(sqrt(mean((te_ba - p_sin)^2))),
+                   rmse_con = r4(sqrt(mean((te_ba - p_con)^2)))),
+  origenes = list(n = length(om_sarima_ba$origenes),
+                  mae_sin = r4(mean(abs(om_sarima_exp$error))),
+                  mae_con = r4(mean(abs(om_sarima_ba$error))),
+                  rmse_sin = r4(sqrt(mean(om_sarima_exp$error^2))),
+                  rmse_con = r4(sqrt(mean(om_sarima_ba$error^2))))
+)
+cat("   biasadj: partición MAE", biasadj_med$particion$mae_sin, "->", biasadj_med$particion$mae_con,
+    "| 61 orígenes MAE", biasadj_med$origenes$mae_sin, "->", biasadj_med$origenes$mae_con, "\n")
 
 # Datos para la animación del origen móvil: tres métodos, todos los orígenes.
 animacion <- list(
@@ -800,7 +877,12 @@ intervalos <- list(
          cob95_h = cobertura_por_h(om, 95),
          winkler80 = r4(mean(winkler(om$reales[ok], om$li80[ok], om$ls80[ok], 80))),
          winkler95 = r4(mean(winkler(om$reales[ok], om$li95[ok], om$ls95[ok], 95))),
-         ancho95 = r4(mean(om$ls95[ok] - om$li95[ok])))
+         ancho95 = r4(mean(om$ls95[ok] - om$li95[ok])),
+         # sigma implícita de la banda del 95 % (semiancho / 1.96), promedio
+         # sobre todos los pronósticos: la escala en la que leer el sesgo (R1)
+         sigma95 = r4(mean((om$ls95[ok] - om$li95[ok]) / (2 * qnorm(0.975)))),
+         sesgo_en_sigma95 = r4(mean(om$error[ok]) /
+                                 mean((om$ls95[ok] - om$li95[ok]) / (2 * qnorm(0.975)))))
   }),
   nominal80 = 80, nominal95 = 95
 )
@@ -822,7 +904,9 @@ normalidad <- lapply(list(
        asimetria = r4(mean(((r - mean(r)) / sd(r))^3)),
        # cuántos residuales estandarizados caen fuera de +-1.96, si fueran
        # normales serían el 5 %
-       fuera_196 = r4(100 * mean(abs((r - mean(r)) / sd(r)) > 1.96)))
+       fuera_196 = r4(100 * mean(abs((r - mean(r)) / sd(r)) > 1.96)),
+       # y fuera de +-2.576, que con normalidad serían el 1 % (R1)
+       fuera_2576 = r4(100 * mean(abs((r - mean(r)) / sd(r)) > qnorm(0.995))))
 })
 cat("   normalidad (Shapiro p):",
     paste(sapply(normalidad, function(z) sprintf("%s=%.4f", z$id, z$shapiro_p)),
@@ -877,6 +961,24 @@ for (id in setdiff(sapply(metodos_trm, function(z) z$id), "naive")) {
 cat("   TRM, Diebold-Mariano:", sum(sapply(dm_trm, function(z) z$significativo)),
     "de", length(dm_trm), "significativas\n")
 
+# R1: la escala del MASE de esta tabla es la del naive ESTACIONAL sobre el primer
+# entrenamiento (resume_om con m = 12), no la del naive a un paso.
+entrena_trm <- subset(trm, start = 1, end = T0_TRM)
+q_trm <- escala_mase(entrena_trm, M); q_trm_1 <- escala_mase(entrena_trm, 1)
+mase_naive_h_trm <- r4(colMeans(abs(oms_trm[["naive"]]$error), na.rm = TRUE) / q_trm)
+# R1: la celda vacía de Diebold-Mariano (naive frente a naive estacional, h = 12).
+# Con h = m = 12 el naive estacional pronostica y_T, lo mismo que el naive: la
+# diferencia de pérdidas es idénticamente cero y la prueba no se puede calcular.
+d_vacia <- oms_trm[["naive"]]$error[, 12]^2 - oms_trm[["snaive"]]$error[, 12]^2
+escala_trm <- list(q_estacional = r4(q_trm), q_un_paso = r4(q_trm_1),
+                   mase_naive_h = mase_naive_h_trm)
+dm_trm_vacias <- list(list(a = "naive", b = "snaive", h = 12,
+                           max_abs_d = r4(max(abs(d_vacia), na.rm = TRUE)),
+                           max_abs_dif_pronostico = r4(max(abs(
+                             oms_trm[["naive"]]$pron[, 12] - oms_trm[["snaive"]]$pron[, 12]), na.rm = TRUE))))
+cat("   TRM: Q estacional", r4(q_trm), "| Q a un paso", r4(q_trm_1),
+    "| max |d| naive-snaive h=12:", dm_trm_vacias[[1]]$max_abs_d, "\n")
+
 # --- I2. Nilo: la partición única corona al naive; el origen móvil no ------
 # Se replica EXACTAMENTE la partición del capítulo 4 (corte en 1950, 80 de
 # entrenamiento, h = 20), para que las cifras enlacen con las que ya publicó
@@ -889,7 +991,9 @@ nilo_particion <- lapply(list(
   list(id = "naive",    nombre = "Naive",        f = m_naive),
   list(id = "media",    nombre = "Media",        f = m_media),
   list(id = "deriva",   nombre = "Deriva",       f = m_deriva),
-  list(id = "auto",     nombre = "auto.arima",   f = m_auto_n)
+  list(id = "auto",     nombre = "auto.arima",   f = m_auto_n),
+  list(id = "escalon",     nombre = "Escalón",          f = m_escalon),
+  list(id = "escalon_ar1", nombre = "Escalón + AR(1)",  f = m_escalon_ar1)
 ), function(mt) {
   fc <- mt$f(tr_nilo, h_nilo)
   c(list(id = mt$id, metodo = mt$nombre,
@@ -905,7 +1009,9 @@ tabla_nilo <- lapply(list(
   list(id = "naive",    nombre = "Naive",        f = m_naive),
   list(id = "media",    nombre = "Media",        f = m_media),
   list(id = "deriva",   nombre = "Deriva",       f = m_deriva),
-  list(id = "auto",     nombre = "auto.arima",   f = m_auto_n)
+  list(id = "auto",     nombre = "auto.arima",   f = m_auto_n),
+  list(id = "escalon",     nombre = "Escalón",          f = m_escalon),
+  list(id = "escalon_ar1", nombre = "Escalón + AR(1)",  f = m_escalon_ar1)
 ), function(mt) {
   om <- origen_movil(nilo, mt$f, T0 = T0_NILO, h = H_NILO)
   oms_nilo[[mt$id]] <<- om
@@ -926,7 +1032,7 @@ orden_nilo <- sapply(tabla_nilo, function(z) z$id)[order(sapply(tabla_nilo, func
 # pregunta que sigue es si esa inversión es distinguible del azar. Aquí el
 # horizonte es 5, así que se contrasta en 1, 3 y 5.
 dm_nilo <- list()
-for (id in c("naive", "media", "deriva", "auto")) {
+for (id in c("naive", "media", "deriva", "auto", "escalon", "escalon_ar1")) {
   for (h in c(1, 3, 5)) {
     z <- dm_de("arima111", id, h, fuente = oms_nilo)
     if (!is.null(z)) dm_nilo[[length(dm_nilo) + 1]] <- z
@@ -937,6 +1043,21 @@ cat("   Nilo, Diebold-Mariano:", sum(sapply(dm_nilo, function(z) z$significativo
 cat("   Nilo (partición) RMSE:",
     paste(sapply(nilo_particion, function(z) sprintf("%s=%.2f", z$id, z$rmse)), collapse = " | "), "\n")
 cat("   Nilo (origen móvil) orden:", paste(orden_nilo, collapse = " > "), "\n")
+modelos_auto_nilo <- recuento_modelos(oms_nilo[["auto"]])
+# Los escalones frente al naive y la deriva (R1): ¿los superan de forma significativa?
+dm_nilo_escalon <- list()
+for (a in c("escalon", "escalon_ar1")) for (b in c("naive", "deriva")) for (h in c(1, 3, 5)) {
+  z <- dm_de(a, b, h, fuente = oms_nilo)
+  if (!is.null(z)) dm_nilo_escalon[[length(dm_nilo_escalon) + 1]] <- z
+}
+# En la partición 1951-1970, cuánto le gana la deriva al naive (R1)
+rmse_part <- setNames(sapply(nilo_particion, function(z) z$rmse), sapply(nilo_particion, function(z) z$id))
+particion_deriva_frente_naive_pct <- r4(100 * (1 - rmse_part[["deriva"]] / rmse_part[["naive"]]))
+# Fechas de la partición, para no tener que contarlas a mano (R1)
+nilo_fechas <- list(entrenamiento = c(start(tr_nilo)[1], end(tr_nilo)[1]),
+                    prueba = c(floor(time(nilo)[n_nilo - h_nilo + 1]), floor(time(nilo)[n_nilo])),
+                    escalon = 1899,
+                    primer_origen_movil = floor(time(nilo)[T0_NILO]))
 
 # ============================================================================
 # SECCIÓN J — Las cifras del taller de auditoría de IA  (módulo 11)
@@ -1035,7 +1156,9 @@ datos <- list(
                        por_origen = errores_por_origen),
     sesgo_mape = sesgo_mape,
     mape_cero = mape_cero,
-    cambio_escala = cambio_escala
+    cambio_escala = cambio_escala,
+    escala_por_entrenamiento = escala_por_entrenamiento,
+    biasadj = biasadj_med
   ),
   fuga = list(cv = fuga_cv, seleccion = seleccion_sobre_prueba),
   origen_movil = list(ventanas = ventanas, T0 = T0_AP,
@@ -1043,17 +1166,20 @@ datos <- list(
                       tiempos = tiempos, animacion = animacion),
   backtest = list(tabla = tabla_backtest, ordenes = ordenes,
                   dm = dm_pruebas, dm_diferencias = dm_diferencias,
-                  gana_por_origen = gana_por_origen,
+                  gana_por_origen = gana_por_origen, modelos_auto = modelos_auto,
                   reconciliacion_cap5 = recon),
   intervalos = intervalos,
   normalidad = normalidad,
   winkler_demo = winkler_demo,
   casos = list(
     trm = list(T0 = T0_TRM, primer_origen = etiqueta_fecha(trm, T0_TRM),
-               tabla = tabla_trm, orden = orden_trm, dm = dm_trm),
+               tabla = tabla_trm, orden = orden_trm, dm = dm_trm,
+               escala_mase = escala_trm, dm_sin_varianza = dm_trm_vacias),
     nilo = list(particion = nilo_particion, h_particion = h_nilo,
                 T0 = T0_NILO, h = H_NILO, tabla = tabla_nilo, orden = orden_nilo,
-                dm = dm_nilo)
+                dm = dm_nilo, modelos_auto = modelos_auto_nilo, fechas = nilo_fechas,
+                dm_escalon = dm_nilo_escalon,
+                particion_deriva_frente_naive_pct = particion_deriva_frente_naive_pct)
   ),
   auditoria_ia = auditoria_ia
 )

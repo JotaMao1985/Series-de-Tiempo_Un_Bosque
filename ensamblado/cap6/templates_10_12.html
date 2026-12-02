@@ -37,8 +37,9 @@
       <p>Es el caso desarrollado en los Módulos 7 a 9. El SARIMA <em>airline</em> gana en las cinco métricas puntuales
         con un MASE de $0.621$ —comete un $38\,\%$ menos de error que el naïve estacional dentro de la muestra— y le
         gana al naïve estacional en el $88.5\,\%$ de los orígenes. Los matices ya están dichos: a $h = 12$ la ventaja
-        deja de ser significativa, sus intervalos son los peor calibrados, y <code>auto.arima</code> llega
-        estadísticamente al mismo sitio tardando $270$ veces más.</p>
+        deja de ser clara, sus intervalos son los peor calibrados, y <code>auto.arima</code> llega
+        estadísticamente al mismo sitio tardando unas $<!--DATO:razon_seg-->$ veces más (en la medición de la tabla
+        del Módulo 8: los segundos cambian de una máquina a otra).</p>
 
       <h3>Caso 2 · TRM: nadie vence al naïve</h3>
 
@@ -87,7 +88,9 @@
           </tbody>
         </table>
         <p style="margin-bottom:0;">El titular se sostiene, pero hay que leerlo en los dos sentidos. El naïve solo
-          gana <strong>de forma significativa</strong> a la media y al naïve estacional, y solo a un mes vista.
+          gana <strong>de forma significativa</strong> a la media y al naïve estacional, y con claridad solo a un mes
+          vista: a seis meses, frente a la media, el $p$ queda en el borde ($0.0500$ con el estimador de defecto,
+          $0.0246$ con el de Bartlett).
           Frente a los tres que de verdad compiten —deriva, ETS y <code>auto.arima</code>— ninguna diferencia es
           distinguible de cero a ningún horizonte. Nadie vence al naïve <em>y el naïve tampoco vence a nadie</em>:
           ordenar por RMSE seis métodos que empatan es justo lo que este capítulo enseña a no confundir con un
@@ -95,11 +98,11 @@
       </div>
 
       <div class="note">
-        <p><strong>El hueco de la tabla no es un olvido.</strong> Con $37$ orígenes y $h = 12$, la varianza estimada
-          de la diferencia de pérdidas entre el naïve y el naïve estacional sale <em>negativa</em> con el estimador
-          por defecto y exactamente <em>cero</em> con el de Bartlett: la prueba no se puede calcular y
-          <code>dm.test()</code> devuelve error. Con pocos orígenes y horizontes largos, Diebold–Mariano también se
-          queda sin datos, y eso se reporta en vez de rellenarse.</p>
+        <p><strong>El hueco de la tabla no es un olvido.</strong> A $h = 12$ con $m = 12$, el naïve estacional
+          pronostica $y_{T+12-12} = y_T$: <em>lo mismo que el naïve</em> (fórmula del Módulo 2). Los errores de los
+          dos métodos son idénticos en los $37$ orígenes, la diferencia de pérdidas vale exactamente $0$, su varianza
+          también, y <code>dm.test()</code> no puede calcular el estadístico con ningún estimador. No hay nada que
+          contrastar: es el mismo pronóstico, y eso se reporta en vez de rellenarse.</p>
       </div>
 
       <div class="warning">
@@ -114,27 +117,46 @@
       </div>
 
       <div class="note">
-        <p><strong>Los MASE de esta tabla son todos mayores que $1$, y no es una contradicción.</strong> El MASE
-          compara el error a $h$ pasos contra el error a <em>un</em> paso del naïve dentro del entrenamiento. Con
-          $h$ hasta $12$ y una caminata aleatoria, cuya incertidumbre crece como $\sigma\sqrt{h}$, es normal que la
-          razón supere $1$: no significa «peor que el naïve», significa «peor que pronosticar a un mes vista», que es
-          otra cosa. Comparar MASE entre sí sigue siendo válido; leer el $1$ como frontera solo lo es a $h = 1$.</p>
+        <p><strong>Los MASE de esta tabla son todos mayores que $1$, y no es una contradicción.</strong> La escala
+          es la del naïve <em>estacional</em> dentro del primer entrenamiento, como en el resto del capítulo: el MAE
+          de las diferencias a doce meses dentro del entrenamiento (enero de 2015 a junio de 2022), $Q = 258.45$ (la del naïve a un paso
+          sería $82.97$). En una caminata aleatoria el error del naïve a $h$ meses es una diferencia a $h$ meses, así
+          que su MASE crece con el horizonte: aquí va de $0.43$ en $h = 1$ a $1.60$ en $h = 12$, y pasa de $1$ desde
+          $h = 5$. Que a doce meses llegue a $1.60$ y no ronde el $1$ dice además que en los años evaluados la TRM se
+          movió más que en el entrenamiento. Ninguna de las dos cosas significa «peor que el naïve»: comparar MASE
+          entre métodos sigue siendo válido; leer el $1$ como frontera, no.</p>
       </div>
 
       <h3>Caso 3 · Nilo: la partición única corona al método que resulta ser el peor</h3>
 
-      <p>El Capítulo 4 comparó modelos sobre el Nilo con una partición: entrenamiento hasta 1950 ($n = 80$), prueba
-        los $20$ años siguientes. Con esa partición el naïve ($123.06$) le gana al ARIMA$(1,1,1)$ ($125.05$), y la
-        deriva le gana a los dos ($122.28$). Repitiendo la evaluación sobre $36$ orígenes con $h = 5$, el orden se
-        deshace. Pulsa las cabeceras de la tabla para verlo:</p>
+      <p>El Capítulo 4 comparó cinco modelos sobre el Nilo con una partición: entrenamiento hasta 1950 ($n = 80$),
+        prueba los $20$ años siguientes, 1951–1970. Ganó el naïve ($123.06$), por delante del ARIMA$(1,1,1)$
+        ($125.05$) y de los dos modelos del escalón de 1899 ($127.99$ y $128.31$), y aquel capítulo advirtió que con
+        diferencias tan pequeñas no había que sobreinterpretarlo y dejó para este la duda de fondo: diferenciar la
+        serie o modelar el escalón. Este capítulo añade la deriva, que con esa misma partición queda primera
+        ($122.28$). Repitiendo la evaluación sobre $36$ orígenes con $h = 5$, el orden se deshace. Pulsa las cabeceras
+        de la tabla para verlo:</p>
 
       <!--RANKING:nilo|El Nilo: una partición frente a treinta y seis orígenes|-->
 
-      <p>La <strong>deriva pasa del primer puesto al último</strong>. El ARIMA$(1,1,1)$ pasa del tercero al primero.
-        Y el orden por origen móvil coincide con lo que el Capítulo 4 había concluido por otras vías: el modelo con
-        el escalón de 1899 describe mejor la serie que una tendencia lineal, porque la caída del caudal fue un cambio
-        de nivel y no una pendiente. La partición de veinte años empezaba justo después del escalón, en un tramo en el
-        que una recta descendente parecía razonable.</p>
+      <p>La <strong>deriva pasa del primer puesto al último</strong>. Los dos modelos del escalón pasan del quinto y
+        el sexto puesto a los dos primeros ($116.65$ y $117.14$), y el ARIMA$(1,1,1)$ queda tercero ($121.37$). La
+        partición de veinte años empezaba en 1951, $52$ años después del escalón, y en ese único tramo la deriva le
+        gana al naïve por un $0.63\,\%$: una diferencia que no dice nada. Con un solo tramo de veinte años la
+        partición no puede decidir entre métodos tan cercanos; con treinta y seis orígenes la deriva queda última,
+        porque la caída del caudal fue un cambio de nivel y no una pendiente.</p>
+
+      <p><strong>La duda que dejó el Capítulo 4 tiene aquí su respuesta fuera de muestra.</strong> Modelar el escalón
+        pronostica algo mejor que diferenciar —$116.65$ y $117.14$ frente a $121.37$, con la ventaja concentrada en
+        los horizontes largos: a $h = 5$, $120.08$ y $119.96$ frente a $130.43$—, pero la diferencia no es
+        significativa a ningún horizonte (la tabla de Diebold–Mariano de abajo da $p$ entre $0.39$ y $0.86$). Con
+        estos datos las dos lecturas pronostican igual de bien. Los dos modelos del escalón tienen menos error que
+        el naïve y que la deriva, pero frente a ellos el contraste solo es claro a $h = 5$ ($p$ entre $0.0187$ y
+        $0.0377$); a $h = 1$ y $h = 3$ va de $0.0473$ a $0.1287$, y solo uno de esos ocho contrastes queda por debajo
+        de $0.05$ (el escalón con AR(1) frente a la deriva, a $h = 1$). El ARIMA$(1,1,1)$, en cambio, los supera a
+        los tres horizontes. Lo que decide entre ellas no es el error de pronóstico sino lo que se sabe de la serie: el escalón
+        explica la caída con un solo parámetro y su banda no se ensancha con el horizonte, y el ARIMA$(1,1,1)$ la
+        absorbe con una raíz unitaria que el Capítulo 4 sospechó que sobraba.</p>
 
       <div class="definition">
         <h4><i class="fas fa-scale-balanced mr-2" aria-hidden="true"></i>La inversión, contrastada</h4>
@@ -151,27 +173,32 @@
             <tr><td>Naïve</td><td>$0.0214$ ✓</td><td>$0.0395$ ✓</td><td>$0.0043$ ✓</td></tr>
             <tr><td>Media</td><td>$0.2222$</td><td>$0.4338$</td><td>$0.5744$</td></tr>
             <tr><td><code>auto.arima</code></td><td>$0.2083$</td><td>$0.3245$</td><td>$0.3815$</td></tr>
+            <tr><td>Escalón 1899</td><td>$0.7941$</td><td>$0.7815$</td><td>$0.3928$</td></tr>
+            <tr><td>Escalón 1899 + AR(1)</td><td>$0.8575$</td><td>$0.7751$</td><td>$0.3970$</td></tr>
           </tbody>
         </table>
         <p style="margin-bottom:0;">El ARIMA le gana a la deriva y al naïve <strong>de forma significativa a los
-          tres horizontes</strong>, y la ventaja se agranda al alejarse. Frente a la media y a
-          <code>auto.arima</code> —que acaba eligiendo un modelo muy parecido— no hay diferencia apreciable. Así que
+          tres horizontes</strong>, y la ventaja se agranda al alejarse. Frente a la media, a <code>auto.arima</code>
+          —que elige el mismo ARIMA$(1,1,1)$ en $33$ de los $36$ orígenes— y a los dos modelos del escalón no hay
+          diferencia apreciable. Así que
           esto no es un cambio de orden cualquiera: el método que la partición única coronaba es, con treinta y seis
           orígenes, <strong>significativamente peor</strong>. Compárese con el caso de la TRM, donde ninguna
           diferencia entre los rivales serios resistió la misma prueba: aquí la hay, y allí no.</p>
       </div>
 
-      <p>La tabla trae además la columna de Winkler, y conviene leerla junto a la de cobertura. Los cinco métodos
-        cubren el $100\,\%$: con $h = 5$ y bandas anchas, la cobertura no distingue absolutamente nada, que es lo
-        que el Módulo 9 avisaba. Winkler sí los separa —de $629.64$ a $1171.24$— y los ordena igual que el RMSE,
-        salvo los dos primeros, que se intercambian por un $0.2\,\%$. El intervalo de la deriva no es peor por
+      <p>La tabla trae además la columna de Winkler, y conviene leerla junto a la de cobertura. Cinco de los siete
+        métodos cubren el $100\,\%$ y los dos del escalón el $97.2\,\%$: con $h = 5$ y bandas anchas, la cobertura
+        casi no distingue nada, que es lo que el Módulo 9 avisaba. Winkler sí los separa —de $591.89$ a $1171.24$— y
+        los ordena igual que el RMSE, salvo el ARIMA$(1,1,1)$ y <code>auto.arima</code>, que se intercambian por un
+        $0.2\,\%$. El intervalo de la deriva no es peor por
         fallar: es peor por ser innecesariamente ancho sobre un pronóstico que apunta en la dirección equivocada.</p>
 
       <div class="warning">
-        <p><strong>Qué habría pasado si el Capítulo 4 hubiera decidido con su partición.</strong> Habría concluido que
-          para el Nilo lo mejor es extrapolar una tendencia lineal —que es exactamente el diagnóstico contrario al que
-          soporta la serie— y lo habría hecho con un número real, bien calculado y honestamente reportado. No hay
-          ningún error de cálculo que detectar: el error es haber decidido con $20$ observaciones de un solo tramo.</p>
+        <p><strong>Qué habría pasado si se hubiera decidido con una partición.</strong> Con la de 1951–1970 gana la
+          deriva: se habría concluido que para el Nilo lo mejor es extrapolar una tendencia lineal —el diagnóstico
+          contrario al que soporta la serie—, y con un número real, bien calculado y honestamente reportado. No hay
+          ningún error de cálculo que detectar: el error sería decidir con $20$ observaciones de un solo tramo, que es
+          justo lo que el Capítulo 4 se negó a hacer.</p>
       </div>
 
       <div class="code-tabs">
@@ -218,18 +245,42 @@ err &lt;- function(f) completos(tsCV(Nile, f, h = 5, initial = 59))
 ea &lt;- err(function(x, h) forecast(Arima(x, order = c(1,1,1)), h = h))
 eb &lt;- err(function(x, h) rwf(x, h = h, drift = TRUE))
 sapply(c(1, 3, 5), function(h)
-  round(dm.test(ea[, h], eb[, h], h = h, power = 2)$p.value, 4))
-#&gt; [1] 0.0176 0.0278 0.0013     significativo a los tres horizontes</code></pre>
+  round(unname(dm.test(ea[, h], eb[, h], h = h, power = 2)$p.value), 4))
+#&gt; [1] 0.0176 0.0278 0.0013     significativo a los tres horizontes
+
+# Y la duda del Capitulo 4: diferenciar (el ARIMA(1,1,1)) o modelar el
+# escalon de 1899, con la misma especificacion que alli: d = 0 y un regresor
+# que vale 1 desde 1899 (en el pronostico, siempre 1)
+escalon &lt;- function(x) as.numeric(time(x) &gt;= 1899)
+esc &lt;- function(p) function(x, h)
+  forecast(Arima(x, order = c(p, 0, 0), xreg = escalon(x)), xreg = rep(1, h))
+ee  &lt;- err(esc(0))     # el escalon solo
+ee1 &lt;- err(esc(1))     # el escalon con un AR(1)
+round(c(arima111 = sqrt(mean(ea^2)), escalon = sqrt(mean(ee^2)),
+        escalon_ar1 = sqrt(mean(ee1^2))), 4)
+#&gt;    arima111     escalon escalon_ar1
+#&gt;    121.3709    117.1427    116.6520
+# Diebold-Mariano del ARIMA(1,1,1) contra cada escalon, en h = 1, 3 y 5
+sapply(list(escalon = ee, escalon_ar1 = ee1), function(e) sapply(c(1, 3, 5), function(h)
+  round(unname(dm.test(ea[, h], e[, h], h = h, power = 2)$p.value), 4)))
+#&gt;      escalon escalon_ar1
+#&gt; [1,]  0.7941      0.8575
+#&gt; [2,]  0.7815      0.7751
+#&gt; [3,]  0.3928      0.3970     ninguna diferencia significativa</code></pre>
         </div>
         <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
-          <pre><code class="language-python">import numpy as np, json
+          <pre><code class="language-python">import numpy as np
 from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.datasets import get_rdataset
 
-nilo = np.asarray(json.load(open("salidas/datos_series.json"))["nilo"]["valores"],
-                  dtype=float)
+nilo = get_rdataset("Nile").data["value"].to_numpy(dtype=float)
 
+no_convergen = []          # se comprueba cada ajuste, no se da por hecho
 def arima111(tr, h):
-    return ARIMA(tr, order=(1, 1, 1)).fit().forecast(h)
+    f = ARIMA(tr, order=(1, 1, 1)).fit()
+    if not f.mle_retvals["converged"]:
+        no_convergen.append(len(tr))
+    return f.forecast(h)
 
 def naive(tr, h):   return np.repeat(tr[-1], h)
 def media(tr, h):   return np.repeat(tr.mean(), h)
@@ -279,8 +330,11 @@ print([round(float(dm(ea[:, h - 1], eb[:, h - 1], h)), 4) for h in (1, 3, 5)])
 # 0.0011 en vez de 0.0013.
 
 # El veredicto se invierte con el mismo codigo y los mismos datos.
-print("deriva: puesto", 1, "->", 4)
-#&gt; deriva: puesto 1 -> 4</code></pre>
+orden_una, orden_movil = sorted(una, key=una.get), sorted(movil, key=movil.get)
+print("deriva: puesto", orden_una.index("deriva") + 1, "->", orden_movil.index("deriva") + 1)
+#&gt; deriva: puesto 1 -> 4
+print("ajustes del ARIMA que no convergieron:", len(no_convergen))
+#&gt; ajustes del ARIMA que no convergieron: 0</code></pre>
         </div>
       </div>
     </div>
@@ -314,14 +368,15 @@ print("deriva: puesto", 1, "->", 4)
         <p><strong>Por qué estos seis errores y no otros.</strong> Los seis que siguen no son inventados para el
           ejercicio: son los seis que la construcción de <em>este material</em> encontró auditando su propio código, y
           están documentados en los Capítulos 2, 4, 5 y en los módulos anteriores de este. Todos comparten la misma
-          propiedad incómoda: <strong>el código corre, no emite ningún aviso, y produce un número que parece
-          razonable</strong>. Ninguno se detecta leyendo el código; todos se detectan comprobando el número.</p>
+          propiedad incómoda: <strong>el código corre sin errores, ningún aviso señala el problema, y produce un
+          número que parece razonable</strong>. Ninguno se detecta leyendo el código; todos se detectan comprobando el número.</p>
       </div>
 
       <div class="quiz" data-quiz="auditoria">
         <h4><i class="fas fa-magnifying-glass mr-2" aria-hidden="true"></i>Encuentra los seis fallos</h4>
         <p>Abajo hay un flujo de trabajo completo, del tipo que produce un asistente cuando se le pide «modela y
-          pronostica esta serie en R». Los diez pasos se ejecutan sin ningún error ni aviso. Marca los que producen
+          pronostica esta serie en R». Los diez pasos se ejecutan sin ningún error, y el único aviso (el del paso 3,
+          que dice que el $p$-valor real es aún menor que el impreso) no señala ningún problema. Marca los que producen
           un número engañoso: hay <strong>seis</strong>. Cada opción explica, al corregir, con qué cifra se detecta
           y en qué módulo se trató.</p>
         <div class="quiz-progreso" role="presentation"><div class="quiz-progreso-barra"></div></div>
@@ -357,8 +412,9 @@ print("deriva: puesto", 1, "->", 4)
           <code>#&gt; AICc = 1264.60</code> junto a una llamada está prediciendo la salida, no leyéndola, salvo que
           alguien haya ejecutado el código. Al construir este capítulo se escribieron a mano $22$ cifras en los
           comentarios de los bloques; al ejecutarlos, <strong>$11$ estaban mal</strong>, algunas por un factor de dos.
-          El material se publica con las $260$ cifras contrastadas contra la salida real por un script
-          (<code>precalculo/verifica_bloques_cap6.py</code>), porque la comprobación a ojo no funciona.</p>
+          Por eso las cifras de los comentarios de este material se contrastan contra la salida real con un script
+          (<code>precalculo/verifica_bloques_cap6.py</code>), que lee también las marcas <code>#&gt;</code> puestas al
+          final de una línea de código: la comprobación a ojo no funciona.</p>
       </div>
 
       <h3>Lo que sí conviene delegar</h3>
@@ -376,6 +432,7 @@ print("deriva: puesto", 1, "->", 4)
         </div>
         <div class="code-tab-panel active" data-lang="r" role="tabpanel">
           <pre><code class="language-r">library(forecast)
+library(tseries)     # adf.test
 
 # Los seis fallos, cada uno con la comprobacion que lo destapa.
 
@@ -424,19 +481,19 @@ nilo = get_rdataset("Nile").data["value"].to_numpy(dtype=float)
 # parece comparable cuando no lo es.
 for d in (0, 1, 2):
     f = SARIMAX(nilo, order=(1, d, 1)).fit(disp=False)
-    print(f"d={d}  nobs={f.nobs}  AIC={f.aic:10.4f}")
-#&gt; d=0  nobs=100  AIC= 1287.6382
-#&gt; d=1  nobs=100  AIC= 1267.2187
-#&gt; d=2  nobs=100  AIC= 1276.8122
+    print(f"d={d}  nobs={f.nobs}  AIC={f.aic:10.4f}  convergio={f.mle_retvals['converged']}")
+#&gt; d=0  nobs=100  AIC= 1287.6382  convergio=True
+#&gt; d=1  nobs=100  AIC= 1267.2187  convergio=True
+#&gt; d=2  nobs=100  AIC= 1276.8122  convergio=True
 
 # En R el nobs baja a 100, 99 y 98 y el problema salta a la vista; aqui hay
 # que saberlo. Con simple_differencing=True si lo descuenta:
 for d in (0, 1, 2):
     f = SARIMAX(nilo, order=(1, d, 1), simple_differencing=True).fit(disp=False)
-    print(f"d={d}  nobs={f.nobs}")
-#&gt; d=0  nobs=100
-#&gt; d=1  nobs=99
-#&gt; d=2  nobs=98
+    print(f"d={d}  nobs={f.nobs}  convergio={f.mle_retvals['converged']}")
+#&gt; d=0  nobs=100  convergio=True
+#&gt; d=1  nobs=99  convergio=True
+#&gt; d=2  nobs=98  convergio=True
 
 # Regla practica, valida en los dos lenguajes: antes de leer una tabla de
 # AIC/AICc/BIC, comprobar que la columna del numero de observaciones es
@@ -557,8 +614,9 @@ for d in (0, 1, 2):
             parámetros con poco más de veinte datos efectivos.</p>
         </div>
         <div class="ejercicio-panel solucion" id="c6e1-sol" hidden>
-          <p><strong>Respuesta: no coinciden, y se invierte el podio. La partición única corona al <em>airline</em>
-            (RMSE $288.83$) y el origen móvil corona al naïve estacional ($331.33$ frente a $434.92$). Diebold–Mariano
+          <p><strong>Respuesta: no coinciden, y se invierte el podio. La partición única pone primero al
+            <em>airline</em> (RMSE $288.83$), empatado con <code>auto.arima</code>, que en esa partición elige ese mismo
+            modelo; el origen móvil corona al naïve estacional ($331.33$ frente a $434.92$). Diebold–Mariano
             añade lo que ninguno de los dos órdenes dice: la diferencia no es significativa a ningún horizonte, así
             que lo honesto es quedarse con el método más simple.</strong></p>
           <pre><code class="language-r">library(forecast)
@@ -803,16 +861,18 @@ round(c(d_1872_1930 = sd(diff(x[1:60])), d_1931_1970 = sd(diff(x[60:100]))), 1)
         <p style="margin-bottom:0.4rem;"><strong>Para este capítulo:</strong></p>
         <ul style="margin-bottom:0.6rem;">
           <li>Hyndman &amp; Athanasopoulos, <em>Forecasting: Principles and Practice</em> (3.ª ed.), secciones
-            <strong>5.8</strong> (métodos de referencia y errores de pronóstico), <strong>5.9</strong> (evaluación de
-            intervalos y puntaje de Winkler) y <strong>5.10</strong> (validación cruzada de series de tiempo). Acceso
-            abierto en <code>otexts.com/fpp3</code>.</li>
+            <strong>5.2</strong> (métodos de referencia), <strong>5.8</strong> (exactitud del pronóstico puntual),
+            <strong>5.9</strong> (evaluación de intervalos y puntaje de Winkler) y <strong>5.10</strong> (validación
+            cruzada de series de tiempo). Acceso abierto en <code>otexts.com/fpp3</code>.</li>
           <li>Hyndman &amp; Koehler (2006), «Another look at measures of forecast accuracy», <em>International Journal
             of Forecasting</em> 22(4). Es el artículo que introduce el MASE y el que argumenta contra el MAPE.</li>
           <li>Diebold &amp; Mariano (1995), «Comparing predictive accuracy», <em>Journal of Business &amp; Economic
             Statistics</em> 13(3); y Harvey, Leybourne &amp; Newbold (1997) para la corrección de muestra pequeña que
             aplica <code>dm.test</code>.</li>
-          <li>Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em> (4.ª ed.), sección 3.5 sobre
-            pronóstico con ARIMA.</li>
+          <li>Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em> (4.ª ed., 2017): el pronóstico
+            con modelos ARMA y el de los modelos integrados para series no estacionarias. En la 3.ª edición (2011),
+            capítulo 3, son las secc. 3.5 (pronóstico) y 3.7 (modelos integrados para datos no estacionarios); la
+            numeración de la 4.ª puede ser otra.</li>
         </ul>
         <p style="margin-bottom:0;">Con esto termina el material. El siguiente paso es el proyecto: una serie propia,
           el recorrido de los seis capítulos, y un informe que resista la lista de verificación del Módulo 11.</p>

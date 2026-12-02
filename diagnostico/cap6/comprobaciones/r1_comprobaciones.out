@@ -1,0 +1,110 @@
+R version 4.6.0 (2026-04-24) · forecast 9.0.2 · tseries 0.10.62 
+TRM del CSV publicado idéntica a la de datos_series.json: TRUE 
+
+== M1 · paso 4 y 5 de la derivación ==
+k = 2, n = 144: 1.0282 (raíz 1.0140) | k = 20, n = 60: 2.0000
+razón medida de RMSE 18.9154 / 10.155 = 1.8627
+
+== M2 · la media y la deriva como ARIMA, y sus intervalos ==
+meanf frente a Arima(0,0,0) con media, h = 1 y h = 24: 188.78 188.78 | 186.08 186.08
+rwf(drift) frente a Arima(0,1,0) con deriva, semiancho 95% a h = 24: 302.91 | 276.32
+puntuales iguales (media): TRUE 
+
+== M3 · biasadj multiplica por (1 + sigma^2/2) ==
+h = 1: mediana 348.5842 | biasadj 348.8338 | exp(mu)(1+s2/2) 348.8338 | exp(mu)+s2/2 348.5849
+partición 1959-60: MAE 39.4473 -> 37.1037 | RMSE 43.1837 -> 40.5912
+61 orígenes (61): MAE 14.2936 -> 14.3290 | RMSE 18.9154 -> 19.0495
+
+== M4 · sMAPE de los log-retornos de la TRM y su asimetría ==
+sMAPE 168.2965 | MAPE 1093.2882 | APE del 7.º mes 121.8299
+una observación y = 100: f = 50 -> sMAPE 66.6667, MAPE 50.0000 | f = 150 -> sMAPE 40.0000, MAPE 50.0000
+pares intercambiados (100, 200) y (200, 100): 66.6667 66.6667
+MASE de los retornos con m = 1: 0.6062 | con m = 12: 0.6116
+fuera de muestra: MAE de la media 2.1698 | del naive (último valor) 5.4848
+
+== M5 · Q depende del entrenamiento ==
+Q con y1..y72: 23.0167 | con y1..y120: 28.5741 | con y1..y132: 30.4500
+serie no constante que se repite cada 12: Q = 0 
+
+== M6 · el optimismo del k-fold y el del origen móvil (datos del generador) ==
+rezagos       k-fold  -21.8 % | origen móvil  +13.6 %
+vecinos1      k-fold  +40.0 % | origen móvil  +42.9 %
+vecinos3      k-fold  +58.0 % | origen móvil  +48.2 %
+estacionales  k-fold  +37.0 % | origen móvil  +38.2 %
+polinomio     k-fold  +99.0 % | origen móvil  +98.1 %
+montajes con optimismo del k-fold > 0: 4 de 5 
+montajes en que el origen móvil es tan optimista o más que el k-fold: 3 
+
+== M7 · tsCV con initial = 71 y 72: errores por horizonte ==
+initial = 71: 72 61 | initial = 72: 71 60 
+
+== M8 · auto.arima en los 61 orígenes, DM con dos estimadores ==
+ords
+2,0,0,0,1,1,12 0,1,1,0,1,1,12 
+            44             17 
+SARIMA vs ETS              h =  6  acf: DM -19.6719 p 0.0000 | bartlett: DM  -4.3875 p 0.0000
+SARIMA vs ETS              h = 12  acf: DM   3.5558 p 0.0007 | bartlett: DM   1.1576 p 0.2516
+SARIMA vs naive estacional h =  6  acf: DM  -3.0093 p 0.0038 | bartlett: DM  -3.6859 p 0.0005
+SARIMA vs naive estacional h = 12  acf: DM  -1.9172 p 0.0600 | bartlett: DM  -2.1222 p 0.0380
+tiempos del JSON (los publicados): auto 123.96 s, sarima 0.45 s, razón 275.5
+
+== M9 · colas de la TRM y sesgo del naive estacional en sigmas ==
+fuera de +-1.96: 3.6232 % (nominal 5) | fuera de +-2.576: 2.1739 % (nominal 1)
+naive estacional: sesgo 38.6831 | RMSE 42.5500 | sesgo/RMSE 0.9091 | sigma media 31.8353 | sesgo/sigma 1.2151
+
+== M10 · TRM: escala del MASE y la celda vacía ==
+Q estacional 258.4537 | Q a un paso 82.9657
+orígenes: 37 | MASE del naive (escala estacional): 1.1731 | con la escala a un paso: 3.6544 
+MASE del naive por h: 0.43 0.63 0.79 0.94 1.11 1.22 1.32 1.42 1.5 1.53 1.57 1.6 
+primer h con MASE > 1: 5 
+max |d| naive - snaive a h = 12: 0 
+  acf -> avisos: Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. | resultado: error: Variance of DM statistic is zero 
+  bartlett -> avisos: Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. | resultado: error: Variance of DM statistic is zero 
+naive vs media h = 6 (acf): p = 0.050019
+naive vs media h = 6 (bartlett): p = 0.024632
+
+== M10 · Nilo: fechas de la partición y medias por tramo ==
+años: 1871 a 1970 | prueba: 1951 a 1970 
+medias 1871-1898 1097.8 | 1899-1950 839.6 | 1951-1970 877.0
+años entre el escalón y el inicio de la prueba: 52 
+pendiente de la deriva (1871-1950): -2.9114 | pendiente lineal de 1951-1970: -3.1827
+
+== M10 · Nilo: los dos modelos del escalón del Capítulo 4 ==
+partición (RMSE):
+   arima111     escalon escalon_ar1       naive       media      deriva 
+     125.05      127.99      128.31      123.06      133.31      122.28 
+36 orígenes, h = 5 (RMSE): 36 orígenes
+escalon_ar1     escalon    arima111       media       naive      deriva 
+   116.6520    117.1427    121.3709    132.5134    157.6873    161.2700 
+RMSE por horizonte:
+    arima111 escalon escalon_ar1  naive  media deriva
+h=1   112.31  114.03      111.34 136.72 129.59 137.66
+h=2   116.39  114.77      114.78 155.86 126.97 158.26
+h=3   119.32  117.08      117.02 147.62 131.22 150.99
+h=4   127.46  119.75      119.81 166.48 135.23 171.07
+h=5   130.43  119.96      120.08 178.43 139.21 184.34
+ARIMA(1,1,1) vs escalon      h = 1  DM -0.2629  p 0.7941
+ARIMA(1,1,1) vs escalon      h = 3  DM  0.2795  p 0.7815
+ARIMA(1,1,1) vs escalon      h = 5  DM  0.8652  p 0.3928
+ARIMA(1,1,1) vs escalon_ar1  h = 1  DM  0.1809  p 0.8575
+ARIMA(1,1,1) vs escalon_ar1  h = 3  DM  0.2879  p 0.7751
+ARIMA(1,1,1) vs escalon_ar1  h = 5  DM  0.8575  p 0.3970
+auto.arima en los 36 orígenes del Nilo:
+nords
+1,1,1 0,1,2 0,1,1 
+   33     2     1 
+
+== M11 · paso 3: adf.test avisa ==
+
+	Augmented Dickey-Fuller Test
+
+data:  log(AirPassengers)
+Dickey-Fuller = -6.4215, Lag order = 5, p-value = 0.01
+alternative hypothesis: stationary
+
+aviso: p-value smaller than printed p-value 
+
+== M12 · ejercicio 1: la partición única empata airline y auto.arima ==
+auto.arima elige: 0,1,1,0,1,1,12 
+RMSE airline 288.8282 | auto 288.8282
+exit 0

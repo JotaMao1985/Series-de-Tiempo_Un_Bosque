@@ -76,7 +76,7 @@
             <tr><td>Mayor $|p_i|$ individual</td><td>$\mathbf{16\,091.65\,\%}$</td><td>El mes con retorno $-0.0029\,\%$</td></tr>
             <tr><td>MAE</td><td>$2.1698$ puntos porcentuales</td><td>Interpretable</td></tr>
             <tr><td>RMSE</td><td>$2.6375$ puntos porcentuales</td><td>Interpretable</td></tr>
-            <tr><td><strong>MASE</strong></td><td>$\mathbf{0.6062}$</td><td>Interpretable y comparable</td></tr>
+            <tr><td><strong>MASE</strong> (escala: naïve a un paso, $m = 1$)</td><td>$\mathbf{0.6062}$</td><td>Interpretable y comparable</td></tr>
           </tbody>
         </table>
       </div>
@@ -130,8 +130,13 @@ round(c(mape_en_100 = mape[f == 100], mape_en_150 = mape[f == 150],
 
 # Fallo 2: la misma metrica sobre una serie que cruza el cero
 library(forecast)
-serie &lt;- jsonlite::fromJSON("salidas/datos_series.json")$trm
-trm &lt;- ts(serie$valores, start = serie$inicio, frequency = 12)
+# TRM mensual: copia fija de los 138 meses del curso, la misma de los
+# Capitulos 2 a 5: de la carpeta de trabajo si el archivo ya esta ahi; si no,
+# de la pagina del curso.
+archivo &lt;- "trm_mensual_2015-01_2026-06.csv"
+if (!file.exists(archivo))
+  archivo &lt;- paste0("https://jotamao1985.github.io/Series-de-Tiempo_Un_Bosque/datos/", archivo)
+trm &lt;- ts(read.csv(archivo)$trm, start = c(2015, 1), frequency = 12)
 ret &lt;- diff(log(trm)) * 100          # log-retornos mensuales, en %
 
 n &lt;- length(ret)
@@ -152,7 +157,8 @@ sum(abs(as.numeric(ret)) &lt; 0.1)      # meses con retorno casi nulo
 #&gt; [1] 6</code></pre>
         </div>
         <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
-          <pre><code class="language-python">import numpy as np, json
+          <pre><code class="language-python">import os
+import numpy as np, pandas as pd
 
 # Fallo 1
 f = np.arange(80, 221, 2, dtype=float)
@@ -161,9 +167,13 @@ rmse = np.sqrt(0.5 * (100 - f) ** 2 + 0.5 * (200 - f) ** 2)
 print("f optimo MAPE:", f[mape.argmin()], "| f optimo RMSE:", f[rmse.argmin()])
 #&gt; f optimo MAPE: 100.0 | f optimo RMSE: 150.0
 
-# Fallo 2
-serie = json.load(open("salidas/datos_series.json"))["trm"]["valores"]
-ret = np.diff(np.log(np.asarray(serie, dtype=float))) * 100
+# Fallo 2. La TRM mensual, la misma copia fija de 138 meses que lee R: de la
+# carpeta de trabajo si el archivo ya esta ahi; si no, de la pagina del curso.
+archivo = "trm_mensual_2015-01_2026-06.csv"
+if not os.path.exists(archivo):
+    archivo = "https://jotamao1985.github.io/Series-de-Tiempo_Un_Bosque/datos/" + archivo
+serie = pd.read_csv(archivo)["trm"].to_numpy(dtype=float)
+ret = np.diff(np.log(serie)) * 100
 tr, te = ret[:-24], ret[-24:]
 p = np.repeat(tr.mean(), 24)
 
@@ -175,16 +185,17 @@ print("mes culpable:", round(te[ape.argmax()], 4))  #&gt; mes culpable: -0.0029
 
 # El sMAPE tampoco: mismo pronostico, valor comodo y sin sentido igual
 smape = 200 * np.mean(np.abs(te - p) / (np.abs(te) + np.abs(p)))
-print("sMAPE  :", round(smape, 4))               #&gt; sMAPE  : 121.7959
+print("sMAPE  :", round(smape, 4))               #&gt; sMAPE  : 168.2965
 
-# Y su asimetria, en el escenario del fallo 1: predecir 200 cuando el valor
-# real es 100 no cuesta lo mismo que predecir 100 cuando el real es 200
-alto = 200 * abs(100 - 200) / (100 + 200)
-bajo = 200 * abs(200 - 100) / (200 + 100)
-print("sMAPE arriba / abajo:", round(alto, 4), round(bajo, 4))
-#&gt; sMAPE arriba / abajo: 66.6667 66.6667
-# Aqui si empatan; la asimetria del sMAPE aparece al PROMEDIAR sobre una
-# distribucion, igual que la del MAPE, no en una sola observacion.</code></pre>
+# Y su asimetria se ve en UNA sola observacion: con el valor real fijo en 100,
+# quedarse 50 por debajo cuesta mas que pasarse 50 por arriba
+abajo = 200 * abs(100 - 50) / (100 + 50)
+arriba = 200 * abs(100 - 150) / (100 + 150)
+print("sMAPE abajo / arriba:", round(abajo, 4), round(arriba, 4))
+#&gt; sMAPE abajo / arriba: 66.6667 40.0
+# El MAPE da 50 en los dos casos. Lo que el sMAPE si trata igual es el par
+# intercambiado (real 100 y pronostico 200, o al reves), que no es lo que
+# decide quien pronostica: el valor real no lo elige el.</code></pre>
         </div>
       </div>
     </div>
@@ -210,8 +221,8 @@ print("sMAPE arriba / abajo:", round(alto, 4), round(bajo, 4))
 
       <p>Hyndman y Koehler (2006) propusieron dividir el error no por el valor observado —que puede ser cero— sino por
         el error que habría cometido el método de referencia <strong>sobre el conjunto de entrenamiento</strong>. La
-        división sigue quitando las unidades, pero el denominador ya no puede acercarse a cero salvo que la serie sea
-        constante.</p>
+        división sigue quitando las unidades, pero el denominador ya no puede acercarse a cero salvo que el
+        entrenamiento se repita exactamente cada $m$ periodos (una serie constante es el caso extremo).</p>
 
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: MASE y RMSSE</h4>
@@ -227,8 +238,11 @@ print("sMAPE arriba / abajo:", round(alto, 4), round(bajo, 4))
       <div class="note">
         <p><strong>Por qué el denominador va sobre el entrenamiento y no sobre la prueba.</strong> Si $Q$ se calculara
           sobre el conjunto de prueba, cambiaría con cada partición y el MASE dejaría de ser comparable entre orígenes:
-          justo lo que se necesita para promediarlo en el Módulo 7. Fijándolo en el entrenamiento, $Q$ es una constante
-          de la serie y el MASE de todos los métodos y de todos los orígenes vive en la misma escala.</p>
+          justo lo que se necesita para promediarlo en el Módulo 7. Fijándolo en el entrenamiento, $Q$ depende solo de
+          los datos con que se entrena; pero con ventana expansiva el entrenamiento crece de un origen a otro y $Q$
+          también: en AirPassengers vale $23.02$ con los $72$ primeros meses y $30.45$ con los $132$ primeros. Por eso,
+          cuando promedia el MASE sobre muchos orígenes, este capítulo usa la $Q$ del <em>primer</em> entrenamiento,
+          la misma para todos los métodos y todos los orígenes: así viven en la misma escala.</p>
       </div>
 
       <h3>Qué sobrevive a un cambio de unidades</h3>
@@ -375,8 +389,7 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
       <p>La partición mínima honesta es la <strong>temporal</strong>: entrenamiento $y_1,\dots,y_T$, prueba
         $y_{T+1},\dots,y_{T+h}$, sin mezclar. Es lo que se ha usado en los módulos anteriores. La pregunta de este
         módulo es qué pasa si en lugar de eso se aplica la receta de la ciencia de datos general —repartir las
-        observaciones al azar en $k$ pliegues— y por qué ese reparto es el que menciona el syllabus del curso como
-        conexión con la ciencia de datos.</p>
+        observaciones al azar en $k$ pliegues— y qué es, exactamente, lo que la hace fallar cuando falla.</p>
 
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: fuga de información</h4>
@@ -388,7 +401,7 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
 
       <h3>La versión medida, que es más fina que el eslogan</h3>
 
-      <p>La afirmación de manual es que la validación cruzada aleatoria «sobrestima el desempeño» en series de tiempo.
+      <p>Una afirmación frecuente es que la validación cruzada aleatoria sobrestima el desempeño en series de tiempo.
         Antes de repetirla conviene medirla. Sobre $\log(\text{AirPassengers})$, con $131$ filas de rezagos $1$ a $13$,
         se reservan las últimas $24$ como bloque final —que nadie toca— y sobre las $107$ restantes se estima el error
         de dos maneras: $5$ pliegues aleatorios y origen móvil de un paso. Con cinco modelos distintos:</p>
@@ -396,10 +409,10 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
       <div class="simulador" data-simulador="fuga-cv">
         <h4><i class="fas fa-shuffle" aria-hidden="true"></i> Cuándo miente el $k$-fold aleatorio</h4>
         <p class="simulador-intro">Las tres barras de cada modelo son el RMSE que estima el $k$-fold aleatorio, el que
-          estima el origen móvil, y el real medido sobre el bloque final. Cuando la barra del $k$-fold es mucho más
-          baja que la del bloque final, el método está prometiendo un error que no va a ocurrir. Fíjate en que <em>con
-          la regresión sobre rezagos no pasa</em>: el $k$-fold da $0.0476$ frente a un error real de $0.0391$, es
-          decir, se queda corto en la dirección segura.</p>
+          estima el origen móvil, y el real medido sobre el bloque final. Cuando un procedimiento estima un RMSE mucho
+          menor que el del bloque final, está prometiendo un error que no va a ocurrir. Compara las dos primeras
+          barras de cada modelo: allí donde el $k$-fold promete de más, el origen móvil de un paso también. Y fíjate en que <em>con la regresión sobre rezagos no pasa</em>: el $k$-fold da $0.0476$ frente a un
+          error real de $0.0391$, es decir, se queda corto en la dirección segura.</p>
         <div class="simulador-controles"></div>
         <div class="grafico-wrapper" style="height:260px;">
           <canvas aria-label="RMSE estimado por tres procedimientos, para cinco modelos" role="img"></canvas>
@@ -407,33 +420,42 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
         <div class="simulador-lectura"></div>
       </div>
 
+      <p>En la tabla, el <strong>optimismo</strong> de un procedimiento es $1 - \text{RMSE estimado}/\text{RMSE
+        real}$: positivo cuando promete menos error del que hubo en el bloque final.</p>
+
       <div class="diagram">
         <table>
           <thead>
-            <tr><th>Modelo</th><th>$k$-fold</th><th>Origen móvil</th><th>Bloque final (real)</th><th>Optimismo del $k$-fold</th></tr>
+            <tr><th>Modelo</th><th>$k$-fold</th><th>Origen móvil</th><th>Bloque final (real)</th><th>Optimismo del $k$-fold</th><th>Optimismo del origen móvil</th></tr>
           </thead>
           <tbody>
-            <tr><td>Regresión sobre rezagos $1..13$</td><td>$0.0476$</td><td>$0.0337$</td><td>$0.0391$</td><td>$\mathbf{-21.8\,\%}$</td></tr>
-            <tr><td>$1$ vecino más cercano</td><td>$0.1092$</td><td>$0.1040$</td><td>$0.1821$</td><td>$+40.0\,\%$</td></tr>
-            <tr><td>$3$ vecinos más cercanos</td><td>$0.0805$</td><td>$0.0993$</td><td>$0.1917$</td><td>$+58.0\,\%$</td></tr>
-            <tr><td>Tendencia $+$ indicadoras de mes</td><td>$0.0587$</td><td>$0.0576$</td><td>$0.0931$</td><td>$+37.0\,\%$</td></tr>
-            <tr><td>Polinomio de grado $8$ en $t$</td><td>$0.1351$</td><td>$0.2511$</td><td>$\mathbf{12.8984}$</td><td>$\mathbf{+99.0\,\%}$</td></tr>
+            <tr><td>Regresión sobre rezagos $1..13$</td><td>$0.0476$</td><td>$0.0337$</td><td>$0.0391$</td><td>$\mathbf{-21.8\,\%}$</td><td>$+13.6\,\%$</td></tr>
+            <tr><td>$1$ vecino más cercano</td><td>$0.1092$</td><td>$0.1040$</td><td>$0.1821$</td><td>$+40.0\,\%$</td><td>$+42.9\,\%$</td></tr>
+            <tr><td>$3$ vecinos más cercanos</td><td>$0.0805$</td><td>$0.0993$</td><td>$0.1917$</td><td>$+58.0\,\%$</td><td>$+48.2\,\%$</td></tr>
+            <tr><td>Tendencia $+$ indicadoras de mes</td><td>$0.0587$</td><td>$0.0576$</td><td>$0.0931$</td><td>$+37.0\,\%$</td><td>$+38.2\,\%$</td></tr>
+            <tr><td>Polinomio de grado $8$ en $t$</td><td>$0.1351$</td><td>$0.2511$</td><td>$\mathbf{12.8984}$</td><td>$\mathbf{+99.0\,\%}$</td><td>$\mathbf{+98.1\,\%}$</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p>El patrón es nítido y no es el del eslogan. El $k$-fold aleatorio miente <strong>cuando el modelo interpola en
-        el tiempo</strong>: si la predicción de un punto se apoya en sus vecinos temporales —vecinos más cercanos, una
-        tendencia paramétrica, indicadoras de mes—, repartir al azar deja esos vecinos dentro del entrenamiento y el
-        modelo resuelve un problema mucho más fácil que el real. Con una regresión sobre rezagos no ocurre: los rezagos
-        <em>ya contienen</em> a los vecinos, así que el reparto aleatorio no regala nada nuevo.</p>
+      <p>El patrón no es el del eslogan. El $k$-fold aleatorio promete de más en cuatro de los cinco modelos, pero el
+        origen móvil —que solo entrena con el pasado y no mezcla nada— también promete de más en esos cuatro, entre
+        un $38\,\%$ y un $98\,\%$, y en dos de ellos más que el $k$-fold. Así que lo que engaña no es el reparto
+        al azar: es que el bloque final, 1959–1960, pide <strong>extrapolar</strong>. Sus $24$ meses quedan por encima de lo que ese mismo mes había alcanzado en todo
+        el desarrollo ($6$ de ellos, por encima de cualquier valor anterior), y un modelo que solo sabe interpolar
+        —vecinos en el espacio de los rezagos, una tendencia con indicadoras, un polinomio— no sabe llegar hasta ahí.
+        Las dos validaciones prueban cada punto a un paso de lo ya visto, y por eso ninguna de las dos lo avisa. Con
+        una regresión sobre rezagos el problema es mucho menor: el $k$-fold se queda corto y el origen móvil promete
+        de más solo un $13.6\,\%$, porque el modelo pronostica a partir del nivel reciente y lo sigue cuando sube.</p>
 
       <div class="warning">
         <p><strong>El caso del polinomio merece mirarse dos veces.</strong> Un polinomio de grado $8$ en el índice de
           tiempo da un RMSE de $0.1351$ en validación cruzada —un ajuste aparentemente decente— y de
           $\mathbf{12.8984}$ sobre los veinticuatro meses siguientes: casi <strong>cien veces peor</strong>. Interpolar
-          un polinomio es fácil y extrapolarlo es catastrófico, y el $k$-fold aleatorio solo mide lo primero. Es la
-          demostración más limpia de por qué «probé validación cruzada y salió bien» no es un argumento.</p>
+          un polinomio es fácil y extrapolarlo es catastrófico, y una validación que no se aleja de los datos tanto como
+          el pronóstico solo mide lo primero: el $k$-fold aleatorio, pero también el origen móvil de un paso, que
+          promete $0.2511$. Es la demostración más limpia de por qué «probé validación cruzada y salió bien» no es un
+          argumento: hay que probar el modelo tan lejos como se le va a pedir que pronostique.</p>
       </div>
 
       <h3>La otra fuga: elegir el modelo mirando la prueba</h3>
@@ -448,7 +470,8 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
         <p class="simulador-intro">Cada punto es uno de los $36$ modelos: en el eje horizontal, su RMSE sobre el
           conjunto con el que se eligió; en el vertical, su RMSE sobre un bloque posterior que no vio nadie. Si
           seleccionar por el primero sirviera, los puntos estarían sobre la diagonal. El modelo que gana en validación
-          —marcado en naranja— promete $16.20$ y de verdad da $\mathbf{75.21}$: un optimismo del $\mathbf{364\,\%}$.
+          —marcado en naranja— promete $16.20$ y de verdad da $\mathbf{75.21}$: un error real un
+          $\mathbf{364\,\%}$ mayor que el prometido.
           Pulsa el interruptor para marcar el que gana por AICc, que promete menos y cumple mejor.</p>
         <div class="simulador-controles"></div>
         <div class="grafico-wrapper" style="height:270px;">
@@ -510,10 +533,12 @@ round(unname(evalua(polinomio)[2] / evalua(polinomio)[1]), 2)
 from sklearn.model_selection import KFold, TimeSeriesSplit   # solo ilustrativo
 from statsmodels.datasets import get_rdataset
 
-# ADVERTENCIA sobre sklearn: KFold(shuffle=True) es lo que NO hay que usar.
-# TimeSeriesSplit si respeta el orden, pero su ventana de prueba crece de
-# tamano y no fija el horizonte h: para evaluar a h meses vista hay que
-# construir el origen movil a mano, como en el Modulo 7.
+# ADVERTENCIA sobre sklearn: KFold(shuffle=True) mezcla pasado y futuro.
+# TimeSeriesSplit si respeta el orden: el entrenamiento crece y cada bloque de
+# prueba, contiguo y posterior, tiene tamano fijo (test_size lo fija). Pero
+# avanza el origen de bloque en bloque y mezcla en cada bloque los horizontes
+# 1..test_size: para leer el error a h meses vista desde cada origen, el
+# Modulo 7 construye el origen movil a mano.
 
 ap = get_rdataset("AirPassengers").data["value"].to_numpy(dtype=float)
 y, P = np.log(ap), 13
@@ -544,7 +569,8 @@ k, f = evalua(dev_X, fin_X)
 print("rezagos   -> kfold", round(k, 4), "| bloque final", round(f, 4))
 #&gt; rezagos   -> kfold 0.047 | bloque final 0.0391
 
-# Polinomio de grado 8 en t, centrado y escalado como hace poly() de R
+# Polinomio de grado 8 en t, centrado y escalado. poly() de R usa polinomios
+# ortogonales: generan el mismo espacio y dan las mismas predicciones
 c0, s0 = dev_t.mean(), dev_t.std()
 pol = lambda tt: np.column_stack([((tt - c0) / s0) ** g for g in range(1, 9)])
 k, f = evalua(pol(dev_t), pol(fin_t))

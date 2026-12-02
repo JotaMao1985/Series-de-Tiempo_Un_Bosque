@@ -361,7 +361,7 @@
         const cortadas = MC.ape.filter(v => v > params.tope).length;
         actualizarLectura(lectura, [
           { etiqueta: 'tope de la escala', valor: fmt(params.tope, 0) + ' %' },
-          { etiqueta: 'barras que se salen del gráfico', valor: String(cortadas) },
+          { etiqueta: 'meses por encima del tope', valor: String(cortadas) },
           { etiqueta: 'MAPE', valor: fmt(MC.mape, 2) + ' %' },
           { etiqueta: 'mediana de los |pᵢ|', valor: fmt(MC.mape_mediano, 2) + ' %' },
           { etiqueta: 'mayor |pᵢ|', valor: fmt(MC.ape_maximo, 2) + ' %' },
@@ -457,9 +457,11 @@
         }];
         M.forEach(m => campos.push({
           etiqueta: m.nombre,
-          valor: `k-fold ${fmt(m.rmse_kfold, 4)} · real ${fmt(m.rmse_bloque_final, 4)} · ` +
-            `optimismo ${m.optimismo_kfold > 0 ? '+' : ''}${fmt(m.optimismo_kfold, 1)} %` +
-            (m.optimismo_kfold > 30 ? '  ⚠' : '')
+          valor: `k-fold ${fmt(m.rmse_kfold, 4)} · origen móvil ${fmt(m.rmse_origen_movil, 4)} · ` +
+            `real ${fmt(m.rmse_bloque_final, 4)} · optimismo ` +
+            `${m.optimismo_kfold > 0 ? '+' : ''}${fmt(m.optimismo_kfold, 1)} % y ` +
+            `${m.optimismo_origen_movil > 0 ? '+' : ''}${fmt(m.optimismo_origen_movil, 1)} %` +
+            (m.optimismo_kfold > 30 || m.optimismo_origen_movil > 30 ? '  ⚠' : '')
         }));
         actualizarLectura(lectura, campos);
       }
@@ -553,7 +555,7 @@
           { etiqueta: 'ganador por validación', valor: ganadorVal },
           { etiqueta: 'RMSE que se reportaría', valor: fmt(S.rmse_que_se_reporta, 2) },
           { etiqueta: 'RMSE real de ese mismo modelo', valor: fmt(S.rmse_real_del_mismo, 2) },
-          { etiqueta: 'optimismo', valor: '+' + fmt(S.optimismo, 1) + ' %' },
+          { etiqueta: 'error real sobre el prometido', valor: '+' + fmt(S.optimismo, 1) + ' %' },
           { etiqueta: 'ganador por AICc', valor: `${ganadorAicc} → RMSE real ${fmt(S.rmse_real_del_aicc, 2)}` },
           { etiqueta: 'RMSE real medio de los 36', valor: fmt(S.rmse_medio_prueba, 2) }
         ]);
@@ -888,7 +890,7 @@
         },
         nilo: {
           nombre: 'Nilo (36 orígenes, h = 5)', filas: CASOS.nilo.tabla,
-          nota: 'La partición única del Capítulo 4 coronaba a la deriva, que aquí es la última.'
+          nota: 'Con la partición de 1951–1970 ganaba la deriva, que aquí es la última; los dos modelos del escalón de 1899 quedan primeros, sin diferencia significativa con el ARIMA(1,1,1).'
         }
       };
       const params = { serie: 'airpassengers', metrica: 'rmse' };
@@ -948,7 +950,7 @@
       {
         tipo: 'multiple',
         modulo: 11,
-        pregunta: 'Los diez pasos de este flujo se ejecutan sin errores ni avisos. ¿Cuáles producen un número engañoso?',
+        pregunta: 'Los diez pasos de este flujo se ejecutan sin errores, y ningún aviso señala un problema. ¿Cuáles producen un número engañoso?',
         pista: 'Ninguno falla al ejecutarse. Pregúntate en cada uno: ¿qué datos vio el modelo?, ¿son comparables las cantidades que se ponen en la misma tabla?, ¿tiene sentido el denominador?',
         retroAcierto: 'Los seis son <strong>2</strong> (AICc entre distintos $d$: el $n$ efectivo baja de $100$ a $98$), ' +
           '<strong>3</strong> (ADF con $k = 5 < m = 12$: el $p$-valor pasa de $0.01$ a $0.7711$), ' +
@@ -987,7 +989,7 @@
           {
             texto: '<strong>6.</strong> <code>pliegues &lt;- sample(rep(1:5, length.out = nrow(X)))</code> para validar de forma cruzada la matriz de rezagos.',
             correcta: true,
-            retro: 'Fallo. El reparto aleatorio deja los vecinos temporales de cada punto de prueba dentro del entrenamiento. Con un modelo que interpole en el tiempo el optimismo es enorme: un polinomio de grado $8$ prometía $0.1351$ y su error real era $12.8984$.'
+            retro: 'Fallo. Una validación que no se aleja de los datos tanto como el pronóstico no mide lo que se le va a pedir al modelo: un polinomio de grado $8$ prometía $0.1351$ y su error real era $12.8984$. El Módulo 6 muestra que el origen móvil de un paso tampoco lo habría avisado; lo delata un bloque final que nadie tocó.'
           },
           {
             texto: '<strong>7.</strong> Partir con <code>window(ap, end = c(1958,12))</code> y reajustar el modelo usando solo el entrenamiento.',
@@ -1002,7 +1004,7 @@
           {
             texto: '<strong>9.</strong> El MAPE sobre los log-retornos de la TRM da $1093\\,\\%$ y se concluye que el modelo no sirve.',
             correcta: true,
-            retro: 'Fallo. La serie de retornos <strong>cruza el cero</strong>: un mes con retorno $-0.0029\\,\\%$ aporta él solo un error porcentual de $16\\,092\\,\\%$. El MASE del mismo pronóstico es $0.6062$, es decir, mejor que la referencia.'
+            retro: 'Fallo. La serie de retornos <strong>cruza el cero</strong>: un mes con retorno $-0.0029\\,\\%$ aporta él solo un error porcentual de $16\\,092\\,\\%$. El MASE del mismo pronóstico es $0.6062$: comete menos error que el naïve a un paso dentro del entrenamiento, que es la escala con que se calculó.'
           },
           {
             texto: '<strong>10.</strong> <code>forecast(fit, h = 12, level = c(80, 95))</code> y dibujar el abanico en el informe.',
@@ -1056,8 +1058,8 @@
           { clave: 'movil', titulo: 'RMSE origen móvil', tituloLargo: 'RMSE por origen móvil', decimales: 2, mejor: 'menor' },
           { clave: 'mase', titulo: 'MASE móvil', decimales: 3, mejor: 'menor' },
           { clave: 'cob95', titulo: 'Cob. 95 %', decimales: 1, sufijo: ' %', mejor: 'cerca', objetivo: 95 },
-          // La cobertura sola no distingue nada aquí —los cinco métodos cubren
-          // el 100 %—, y esa es justamente la razón de ser del Módulo 9.
+          // La cobertura sola casi no distingue nada aquí —cinco de los siete
+          // métodos cubren el 100 %—, y esa es justamente la razón de ser del Módulo 9.
           { clave: 'winkler95', titulo: 'Winkler 95 %', decimales: 2, mejor: 'menor' }
         ],
         filas: CASOS.nilo.tabla.map(f => ({
@@ -1135,12 +1137,12 @@
           {
             texto: 'El sMAPE resolvería el problema porque su denominador es simétrico.',
             correcta: false,
-            retro: 'No lo resuelve. Sobre estos mismos datos el sMAPE da $121.80\\,\\%$: un número más cómodo pero igual de arbitrario, porque su denominador $|y|+|\\hat y|$ también se acerca a cero.'
+            retro: 'No lo resuelve. Sobre estos mismos datos el sMAPE da $168.30\\,\\%$: un número más cómodo pero igual de arbitrario, porque su denominador $|y|+|\\hat y|$ también se acerca a cero.'
           },
           {
-            texto: 'El MASE $< 1$ indica que el pronóstico le gana al método de referencia.',
+            texto: 'El MASE $< 1$ indica menos error que el de su escala: el naïve a un paso dentro del entrenamiento.',
             correcta: true,
-            retro: 'Es la conclusión útil: la misma predicción que el MAPE declara catastrófica es mejor que la referencia.'
+            retro: 'Es la lectura exacta, y la conclusión útil: la misma predicción que el MAPE declara catastrófica comete menos error que esa escala. Aquí, además, también le gana al naïve fuera de muestra (MAE $2.17$ frente a $5.48$), pero eso lo dice la comparación directa, no el MASE solo: el Módulo 10 muestra un caso en que la escala no es la frontera.'
           }
         ]
       },
@@ -1153,7 +1155,7 @@
           {
             texto: 'Que la validación cruzada aleatoria siempre sobrestima el desempeño en series de tiempo, y aquí hay un error de cálculo.',
             correcta: false,
-            retro: 'La afirmación «siempre» es la que este módulo desmiente midiendo. No hay error de cálculo: los cinco montajes del simulador se evalúan con el mismo código y solo tres de los cinco muestran optimismo.'
+            retro: 'La afirmación «siempre» es la que este módulo desmiente midiendo. No hay error de cálculo: los cinco montajes del simulador se evalúan con el mismo código y cuatro de los cinco muestran optimismo; este no.'
           },
           {
             texto: 'Que el bloque final es demasiado pequeño para concluir nada.',
@@ -1163,12 +1165,12 @@
           {
             texto: 'Que hay que usar <code>TimeSeriesSplit</code> de sklearn, que sí respeta el orden.',
             correcta: false,
-            retro: 'Respeta el orden, sí, y es preferible al $k$-fold aleatorio. Pero su ventana de prueba crece de tamaño y no fija el horizonte $h$, así que no responde «¿cuánto me equivoco a 12 meses vista?». Para eso hay que construir el origen móvil (Módulo 7).'
+            retro: 'Respeta el orden, sí: el entrenamiento crece y cada bloque de prueba es contiguo, posterior y de tamaño fijo. Pero la pregunta no es qué herramienta usar, sino qué dicen estos números: aquí el $k$-fold aleatorio no prometió de más, y cambiar de herramienta no lo explica.'
           },
           {
             texto: 'Que en este montaje concreto el $k$-fold aleatorio no sobrestimó el desempeño: se quedó corto, que es el lado seguro.',
             correcta: true,
-            retro: 'Es la parte del eslogan que conviene matizar. Con rezagos como únicos predictores, el reparto al azar no regala información porque los rezagos ya contienen a los vecinos. El optimismo aparece cuando el modelo <em>interpola en el tiempo</em>: con $3$ vecinos más cercanos sube al $58\\,\\%$ y con un polinomio de grado $8$ al $99\\,\\%$.'
+            retro: 'Es la parte del eslogan que conviene matizar. Con rezagos como predictores, el modelo pronostica desde el nivel reciente y lo sigue cuando el bloque final sube: el $k$-fold se queda corto y el origen móvil promete de más solo un $13.6\\,\\%$. El optimismo grande aparece cuando el modelo solo sabe <em>interpolar</em> y el bloque final pide extrapolar: con un polinomio de grado $8$ el $k$-fold promete de más un $99\\,\\%$, y el origen móvil de un paso, un $98\\,\\%$. No es el reparto al azar lo que engaña, es extrapolar.'
           }
         ]
       },
@@ -1195,9 +1197,9 @@
             retro: 'Si fuera demasiado estrecho fallaría también al $95\\,\\%$, y ahí cubre $93.4\\,\\%$, prácticamente lo prometido. El problema no es el ancho sino dónde está el centro.'
           },
           {
-            texto: 'El pronóstico está <strong>sesgado</strong>: su centro está desplazado casi una desviación típica, así que la banda estrecha se queda del lado equivocado y la ancha todavía alcanza.',
+            texto: 'El pronóstico está <strong>sesgado</strong>: su centro está desplazado más de una $\\sigma$ del intervalo, así que la banda estrecha se queda del lado equivocado y la ancha todavía alcanza.',
             correcta: true,
-            retro: 'El sesgo medio del naïve estacional en estos orígenes es $+38.68$ frente a un RMSE de $42.55$: una razón de $0.909$. La banda de $\\pm 1.28\\sigma$ no llega y la de $\\pm 1.96\\sigma$ sí. Comprobar solo el $95\\,\\%$ habría dado el intervalo por bueno.'
+            retro: 'El sesgo medio del naïve estacional en estos orígenes es $+38.68$, frente a un RMSE de $42.55$ (una razón de $0.909$: casi todo su error es sesgo) y a una $\\sigma$ media de su intervalo de $31.84$: el centro está a $1.22\\sigma$. La banda de $\\pm 1.28\\sigma$ no llega y la de $\\pm 1.96\\sigma$ sí. Comprobar solo el $95\\,\\%$ habría dado el intervalo por bueno.'
           },
           {
             texto: 'Los residuales no son normales y por eso los cuantiles están mal.',
@@ -1235,9 +1237,11 @@
         pista: 'Fíjate en que el porcentaje de orígenes ganados está por debajo del $50\\,\\%$ y que la tabla agregada dice lo contrario.',
         opciones: [
           {
-            texto: 'Que los dos son indistinguibles, y entonces se elige por otro criterio: aquí, que uno tarda $0.44$ s y el otro $118.61$.',
+            // Los segundos se leen de los datos: cambian cada vez que corre el generador.
+            texto: `Que los dos son indistinguibles, y entonces se elige por otro criterio: aquí, que uno tarda $${fmt(porId(BT.tabla, 'sarima').segundos, 2)}$ s y el otro $${fmt(porId(BT.tabla, 'auto').segundos, 2)}$.`,
             correcta: true,
-            retro: 'La diferencia de $1.71$ en el RMSE agregado cabe dentro del ruido, y de hecho <code>auto.arima</code> gana en más orígenes de los que pierde. Cuando dos métodos empatan estadísticamente, deciden el costo, la simplicidad y la interpretabilidad.'
+            // La diferencia se calcula de los datos, como la tabla del Módulo 8.
+            retro: 'La diferencia de $' + fmt(porId(BT.tabla, 'auto').rmse - porId(BT.tabla, 'sarima').rmse, 2) + '$ en el RMSE agregado cabe dentro del ruido, y de hecho <code>auto.arima</code> gana en más orígenes de los que pierde. Cuando dos métodos empatan estadísticamente, deciden el costo, la simplicidad y la interpretabilidad.'
           },
           {
             texto: 'Que el SARIMA es mejor, porque su RMSE es menor sobre los mismos 61 orígenes.',
@@ -1259,7 +1263,7 @@
       {
         tipo: 'opcion',
         modulo: 10,
-        pregunta: 'Sobre el Nilo, la partición única del Capítulo 4 ordena deriva $(122.28) <$ naïve $(123.06) <$ ARIMA$(1,1,1)$ $(125.05)$; con $36$ orígenes el orden es ARIMA $(121.37) <$ media $(132.51) <$ naïve $(157.69) <$ deriva $(161.27)$. ¿Qué explica la inversión?',
+        pregunta: 'Sobre el Nilo, la partición única de 1951–1970 ordena deriva $(122.28) <$ naïve $(123.06) <$ ARIMA$(1,1,1)$ $(125.05)$; con $36$ orígenes, entre esos mismos métodos y la media, el orden es ARIMA $(121.37) <$ media $(132.51) <$ naïve $(157.69) <$ deriva $(161.27)$. ¿Qué explica la inversión?',
         pista: 'Piensa cuántos números independientes hay detrás de cada una de las dos evaluaciones, y qué tramo concreto de la serie cubre la primera.',
         opciones: [
           {
@@ -1273,9 +1277,9 @@
             retro: 'Un modelo sobreajustado gana <em>dentro</em> de la muestra y pierde fuera; aquí pasa lo contrario. Además el origen móvil reajusta el modelo en cada origen, así que un sobreajuste se penalizaría, no se premiaría.'
           },
           {
-            texto: 'Que la partición mide el comportamiento en <em>un</em> tramo, y ese tramo empieza justo después del escalón de 1899, donde una recta descendente parece razonable.',
+            texto: 'Que la partición mide el comportamiento en <em>un</em> tramo de veinte años, donde los métodos quedan demasiado cerca para que su orden signifique algo.',
             correcta: true,
-            retro: 'Con $20$ observaciones de un solo tramo, qué tramo toque pesa más que la diferencia entre métodos. Promediando sobre $36$ orígenes el efecto se diluye y aparece lo que el Capítulo 4 ya había concluido por otras vías: la caída del caudal fue un cambio de nivel, no una pendiente.'
+            retro: 'Con $20$ observaciones de un solo tramo, qué tramo toque pesa más que la diferencia entre métodos: en 1951–1970 la deriva le gana al naïve por un $' + fmt(CASOS.nilo.particion_deriva_frente_naive_pct, 2) + '\\,\\%$, una diferencia que no dice nada. Promediando sobre $36$ orígenes el azar del tramo se diluye y la deriva queda última: la caída del caudal fue un cambio de nivel, no una pendiente.'
           },
           {
             texto: 'Que hay un error en una de las dos evaluaciones, porque el mismo código no puede dar órdenes opuestos.',

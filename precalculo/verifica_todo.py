@@ -10,9 +10,9 @@ dice cuál falla y enseña las últimas líneas de su salida. No arregla nada.
 
 Solo incluye verificadores que NO escriben. Quedan fuera, a propósito:
 
-  · ensambla_cap4.py, ensambla_cap5.py, ensambla_cap6.py: son reejecutables,
-    pero escriben el capítulo. Para comprobarlos: correrlos y mirar que
-    `git status` no cambie.
+  · ensambla_cap4.py, ensambla_cap5.py, ensambla_cap6.py: escriben el capítulo.
+    Lo que sí se comprueba aquí es que se reensamblan idénticos, en una copia
+    temporal del árbol (comprueba_ensamblados.py).
   · verifica_bloques_cap6.py, verifica_cap5_python.py, verifica_excel_cap5.py:
     ejecutan R, Python y Excel de verdad y tardan minutos. Se piden con --lento.
 
@@ -44,6 +44,7 @@ RAPIDOS = [
     ("alineación de ítems y módulos", ["precalculo/audita_alineacion_modulos.py"]),
     ("Tailwind compilado al día", ["precalculo/compila_tailwind.py", "--comprobar"]),
     ("capítulo 3 reproducible", ["ensamblado/ensambla_cap3.py"]),
+    ("capítulos 4, 5 y 6 reproducibles", ["precalculo/comprueba_ensamblados.py"]),
     ("guía del proyecto reproducible", ["precalculo/ensambla_proyecto.py", "--revisar"]),
     ("auditoría de la guía del proyecto", ["proyecto/audita_proyecto.py"]),
 ]

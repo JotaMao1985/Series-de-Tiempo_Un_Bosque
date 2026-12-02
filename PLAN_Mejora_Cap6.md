@@ -158,7 +158,40 @@ Cada una lleva mi recomendación; las decide Javier.
 
 ### Registro de rondas
 
-*(ninguna ronda todavía)*
+- **R1 (errores) — hecha el 2026-12-02, sin publicar.** Redactor: `diagnostico/cap6/R1_cambios.md` (con su sección
+  «Tras los verificadores»). Dos verificadores independientes: `R1_verificacion_A.md` (el contenido, recalculado con
+  código propio) y `R1_verificacion_B.md` (bloques, verificador, generador, ensamblador y HTTP).
+  - **Los 7 errores de §1, corregidos:** sMAPE asimétrico también en una observación; la fuga atribuida a extrapolar,
+    con la columna del origen móvil (que promete de más en los mismos cuatro montajes); `auto.arima` elige el *airline*
+    en 17 de 61 orígenes; Diebold–Mariano en Python con $h = 1$ ($p = 0.1546$, igual que `dm.test`); la escala del MASE
+    de la TRM ($Q = 258.45$); la celda vacía por $d_i \equiv 0$; el Nilo probado en 1951–1970, 52 años después del
+    escalón (y la clave de la Q8). Las 4 cifras incorrectas, las imprecisiones y los menores del par, también:
+    `biasadj` como factor $(1+\sigma_h^2/2)$, $k = 20$ y $n = 60$ dan $2$, sMAPE $168.30$, «cuatro de los cinco»,
+    `TimeSeriesSplit`, Lecturas (FPP3 §5.2; Shumway con la convención de los caps. 2–5). El M6 ya no habla del sílabo.
+  - **D2:** los 25 bloques corren a un estudiante (TRM del CSV publicado, Nilo de `datasets`, `tseries` cargado); los de
+    statsmodels convergen (Nelder–Mead) y lo comprueban.
+  - **D4:** lo que el M10 atribuye al cap. 4 es lo que el 4 dice; los dos modelos del escalón entran en los 36 orígenes
+    (`genera_cap6.R`) y en un bloque de R: quedan primero y segundo (116.65 y 117.14 frente a 121.37 del ARIMA(1,1,1)),
+    sin diferencia significativa con Diebold–Mariano ($p$ de 0.39 a 0.86). Esa es la respuesta a la duda del 4.
+  - **Tiempos del backtest:** marcadores `<!--DATO:…-->` que rellena `ensambla_cap6.py` desde los datos (aborta si
+    queda alguno o si prosa y datos no casan); la Q7 los lee en ejecución.
+  - **Los verificadores hallaron 0 errores, 4 imprecisiones y unos 12 menores o de maquinaria**, todos atendidos:
+    cinco cifras nuevas escritas a mano (al generador), tres frases que decían más que los números (escalón frente al
+    naïve y la deriva, rezagos «sin problema», una comparación de pendientes que mezclaba estimadores, retirada), la
+    tabla del Nilo que desbordaba a 1200 px, el escalón sin código, y un verificador de bloques que dejaba pasar
+    cifras falsas.
+  - **`verifica_bloques_cap6.py`, reescrito:** marcas `#>` en línea, fichas completas y en orden con el redondeo
+    impreso, `ConvergenceWarning` cuenta como fallo, R `--vanilla` sin precargas, carpeta temporal vacía. Atrapa los
+    cuatro casos fabricados y destapó un error real del M7 (nombres `h=1…h=12`). Cuenta menos cifras en los caps. 2–5
+    (394, 961, 1273, 1969) porque ya no cuenta los números de los comentarios; ninguna discrepancia. Ahora necesita
+    red para la TRM.
+  - **`precalculo/comprueba_ensamblados.py`** (nuevo, en `verifica_todo.py`): los caps. 4, 5 y 6 se reensamblan
+    idénticos.
+  - **Verificaciones (maestra):** `verifica_todo.py` 12/12; bloques del cap. 6 488/488 (antes 415/434), 0 avisos;
+    por HTTP a 1200 y 375 px los doce módulos sin errores de consola, `.katex-error` ni `$` sueltos, la tabla del Nilo
+    740/740; caps. 1–5 idénticos.
+  - **Queda para otras rondas:** el paso 6 del taller sigue marcado como fallo y contradice al M6 (R5, que rehace el
+    taller); un solo MASE en la estructura (R3); las citas (R4).
 
 ## 5. Criterios de aceptación
 

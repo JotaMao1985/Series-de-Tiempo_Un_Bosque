@@ -1,0 +1,130 @@
+R 4 6.0 | forecast 9.0.2 
+
+====================  M1 · razón (1+k/n)/(1-k/n)  ====================
+k=2,n=144: 1.0282  raíz: 1.014 | k=20,n=60: 2 
+
+====================  M3 · biasadj: mecanismo y efecto  ====================
+max |f1/f0 - (1+s2/2)| : 2.22e-16  | max |f1 - (f0 + s2/2)| : 5.2572 
+partición MAE sin/con: 39.4473 37.1037 | RMSE sin/con: 43.1837 40.5912 
+61 orígenes ( 61 ) MAE sin/con: 14.2936 14.329 | RMSE sin/con: 18.9154 19.0495 
+
+====================  M2 · media y deriva como ARIMA (intervalos)  ====================
+semiancho 95 % h=1,24 meanf: 188.78 188.78 | Arima(0,0,0): 186.08 186.08 
+semiancho 95 % h=24 rwf drift: 302.91 | Arima(0,1,0)+drift: 276.32 | puntuales iguales (max dif): 0 
+
+====================  M4 · sMAPE, asimetría, MASE de los retornos de la TRM  ====================
+sMAPE retornos (200*mean|e|/(|y|+|p|)): 168.2965 
+error porcentual del mes culpable: 16091.65 | ¿121.80 es el ape de algún mes?: 121.83 121.94 
+una obs. y=100: f=50 -> 66.6667  f=150 -> 40 | par intercambiado (100,200)/(200,100): 66.6667 66.6667 
+MASE m=1: 0.6062 | MASE m=12: 0.6116 
+MAE media: 2.1698 | MAE naive (último valor, 24 meses): 5.4848 
+
+====================  M5 · Q de AirPassengers según el entrenamiento  ====================
+Q con y_1..y_ 72 : 23.0167 
+Q con y_1..y_ 132 : 30.45 
+
+====================  M6 · fuga: k-fold, origen móvil de un paso y bloque final (código propio)  ====================
+rezagos   kfold 0.0476 | om 0.0337 | final 0.0391 | opt kfold -21.8% | opt om +13.6% | om filas 54-107 (t 67-120)
+vec1      kfold 0.1092 | om 0.1040 | final 0.1821 | opt kfold +40.0% | opt om +42.9% | om filas 54-107 (t 67-120)
+vec3      kfold 0.0805 | om 0.0993 | final 0.1917 | opt kfold +58.0% | opt om +48.2% | om filas 54-107 (t 67-120)
+tend_mes  kfold 0.0587 | om 0.0576 | final 0.0931 | opt kfold +37.0% | opt om +38.2% | om filas 54-107 (t 67-120)
+poli8     kfold 0.1351 | om 0.2511 | final 12.8984 | opt kfold +99.0% | opt om +98.1% | om filas 54-107 (t 67-120)
+nivel máx. de log(ap) en desarrollo: 6.2246 | meses del bloque final por encima: 6 de 24 
+
+====================  M7/M8 · auto.arima en los 61 orígenes  ====================
+tiempo: 121.8 s
+
+2,0,0,0,1,1,12 0,1,1,0,1,1,12 
+            44             17 
+RMSE sarima/auto: 18.9154 20.6335 
+% orígenes en que gana el SARIMA (RMSE 12 h): 45.9 
+DM sarima vs auto h= 1  p= 0.9662 
+DM sarima vs auto h= 6  p= 0.4245 
+DM sarima vs auto h= 12  p= 0.2744 
+
+====================  M8 · DM SARIMA vs ETS (log) a h=12, dos estimadores  ====================
+acf DM = 3.5558 p = 7e-04 
+bartlett DM = 1.1576 p = 0.2516 
+snaive h=12 acf p = 0.06 
+snaive h=12 bartlett p = 0.038 
+h= 1 snaive p= 1.18e-15 
+h= 1 ets p= 0.00125 
+h= 6 snaive p= 0.00382 
+h= 6 ets p= 7.54e-28 
+
+====================  M9 · sigma del intervalo del naïve estacional y de la deriva  ====================
+snaive: sesgo 38.68 RMSE 42.55 sigma95 media 31.84 -> sesgo/sigma 1.215 | cob80 46 
+deriva: sesgo 5.66 sesgo/RMSE 0.07 RMSE 80.79 sigma95 61.99 cob80 63.4 cob95 79.5 ancho95 243 winkler95 485.5 
+Arima resid (n=138) : fuera 1.96 3.62 | fuera 2.576 2.17 
+diff (n=137) : fuera 1.96 3.65 | fuera 2.576 2.19 
+
+====================  M10 · TRM: escala del MASE y celda vacía  ====================
+Q estacional: 258.4537 | Q a un paso: 82.9657 | último mes del entrenamiento: 2022.417 
+orígenes: 37 | MASE naive por h: 0.43 0.63 0.79 0.94 1.11 1.22 1.32 1.42 1.5 1.53 1.57 1.6 
+MASE naive global con Qs: 1.1731 | con Q1: 3.6544 
+max |pron naive - pron snaive| a h=12: 0 
+Warning in dm.test(otn$E[, 12], ots$E[, 12], h = 12, power = 2, varestimator = v) :
+  Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1.
+acf : Variance of DM statistic is zero 
+Warning in dm.test(otn$E[, 12], ots$E[, 12], h = 12, power = 2, varestimator = v) :
+  Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1.
+bartlett : Variance of DM statistic is zero 
+cambios a 12 meses: MAE en entrenamiento 258.5 | MAE de y_{T+12}-y_T en los orígenes 414.5 
+
+====================  M10 · Nilo: fechas, pendientes, escalón en 36 orígenes  ====================
+entrenamiento 1871 - 1950 (n = 80 ) | prueba 1951 - 1970 | años del escalón al inicio de la prueba: 52 
+pendiente de la deriva (y1950-y1871)/79: -2.9114 | rwf drift coef: -2.9114 
+MCO en 1871-1950: -4.2605 | MCO en 1951-1970: -3.1827 | (y1970-y1951)/19: -0.2105 
+medias 1871-1898 / 1899-1950 / 1951-1970: 1097.8 839.6 877 
+partición arima111     RMSE 125.05
+partición naive        RMSE 123.06
+partición media        RMSE 133.31
+partición deriva       RMSE 122.28
+partición auto         RMSE 125.05
+partición escalon      RMSE 127.99
+partición escalon_ar1  RMSE 128.31
+orígenes: 36 | primer origen: 1930 | último: 1965 
+arima111     RMSE 121.3709 | RMSE h: 112.31 116.39 119.32 127.46 130.43 | cob95 100.0 | Winkler95 631.16
+naive        RMSE 157.6873 | RMSE h: 136.72 155.86 147.62 166.48 178.43 | cob95 100.0 | Winkler95 1138.35
+media        RMSE 132.5134 | RMSE h: 129.59 126.97 131.22 135.23 139.21 | cob95 100.0 | Winkler95 717.92
+deriva       RMSE 161.2700 | RMSE h: 137.66 158.26 150.99 171.07 184.34 | cob95 100.0 | Winkler95 1171.24
+auto         RMSE 123.9108 | RMSE h: 114.72 119.96 122.77 129.48 131.84 | cob95 100.0 | Winkler95 629.64
+escalon      RMSE 117.1427 | RMSE h: 114.03 114.77 117.08 119.75 119.96 | cob95 97.2 | Winkler95 592.30
+escalon_ar1  RMSE 116.6520 | RMSE h: 111.34 114.78 117.02 119.81 120.08 | cob95 97.2 | Winkler95 591.89
+auto.arima en Nilo elige:
+
+1,1,1 0,1,2 0,1,1 
+   33     2     1 
+DM arima111 vs escalon     h=1 acf      p=0.7941
+DM arima111 vs escalon     h=1 bartlett p=0.7941
+DM arima111 vs escalon     h=3 acf      p=0.7815
+DM arima111 vs escalon     h=3 bartlett p=0.7696
+DM arima111 vs escalon     h=5 acf      p=0.3928
+DM arima111 vs escalon     h=5 bartlett p=0.3401
+DM arima111 vs escalon_ar1 h=1 acf      p=0.8575
+DM arima111 vs escalon_ar1 h=1 bartlett p=0.8575
+DM arima111 vs escalon_ar1 h=3 acf      p=0.7751
+DM arima111 vs escalon_ar1 h=3 bartlett p=0.7626
+DM arima111 vs escalon_ar1 h=5 acf      p=0.3970
+DM arima111 vs escalon_ar1 h=5 bartlett p=0.3444
+¿«superan con claridad al naïve y a la deriva»? DM escalón vs naive/deriva:
+  escalon     vs naive  h=1 p=0.1024 (bartlett 0.1024)
+  escalon     vs naive  h=3 p=0.1287 (bartlett 0.1172)
+  escalon     vs naive  h=5 p=0.0375 (bartlett 0.0336)
+  escalon     vs deriva h=1 p=0.0889 (bartlett 0.0889)
+  escalon     vs deriva h=3 p=0.0959 (bartlett 0.0833)
+  escalon     vs deriva h=5 p=0.0187 (bartlett 0.0175)
+  escalon_ar1 vs naive  h=1 p=0.0559 (bartlett 0.0559)
+  escalon_ar1 vs naive  h=3 p=0.1270 (bartlett 0.1156)
+  escalon_ar1 vs naive  h=5 p=0.0377 (bartlett 0.0337)
+  escalon_ar1 vs deriva h=1 p=0.0473 (bartlett 0.0473)
+  escalon_ar1 vs deriva h=3 p=0.0945 (bartlett 0.0820)
+  escalon_ar1 vs deriva h=5 p=0.0188 (bartlett 0.0175)
+con method='ML' escalon      RMSE 117.1427
+con method='ML' escalon_ar1  RMSE 116.6519
+año del quiebre estimado con el entrenamiento de cada origen:qb
+1899 
+  36 
+¿el escalón queda dentro del entrenamiento en los 36 orígenes?: TRUE 
+¿la banda del escalón+AR(1) se ensancha con h? semiancho 95 % h=1..5 en el último origen: 249.7 252.7 252.8 252.8 252.8 | escalón solo: 251.5 251.5 251.5 251.5 251.5 
+theta del ARIMA(1,1,1) con toda la serie: -0.8741 

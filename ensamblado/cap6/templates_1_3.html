@@ -18,7 +18,7 @@
       </div>
 
       <p>Los cinco capítulos anteriores construyeron modelos. El Capítulo 4 obtuvo el intervalo de pronóstico a partir
-        de los pesos $\psi$, $\sigma_h^2 = \sigma^2\sum_{j<h}\psi_j^2$, y el Capítulo 5 lo usó para dibujar el abanico
+        de los pesos $\psi$, $\sigma_h^2 = \sigma^2\sum_{j&lt;h}\psi_j^2$, y el Capítulo 5 lo usó para dibujar el abanico
         escalonado del modelo <em>airline</em>. Lo que ninguno de los dos hizo fue preguntar si ese pronóstico y ese
         abanico son <strong>buenos</strong>. Este capítulo entero es esa pregunta, y empieza por deshacer una confusión
         de vocabulario que arruina más evaluaciones que cualquier error de cálculo.</p>
@@ -136,9 +136,11 @@ round(accuracy(fc, te)[, c("RMSE", "MAE", "MAPE", "MASE")], 4)
 # La razon entre los dos es 43.1837 / 8.8353 = 4.888.</code></pre>
         </div>
         <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
-          <pre><code class="language-python">import numpy as np, pandas as pd
+          <pre><code class="language-python">import warnings
+import numpy as np, pandas as pd
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.datasets import get_rdataset
+warnings.simplefilter("ignore", RuntimeWarning)   # avisos de numpy; los de convergencia, no
 
 ap = get_rdataset("AirPassengers").data["value"].to_numpy(dtype=float)
 idx = pd.date_range("1949-01-01", periods=len(ap), freq="MS")
@@ -147,35 +149,41 @@ y = pd.Series(ap, index=idx)
 def rmse(a, b):
     return float(np.sqrt(np.mean((np.asarray(a) - np.asarray(b)) ** 2)))
 
+# El optimizador por defecto (L-BFGS) se detiene aqui antes de converger y lo
+# avisa; con Nelder-Mead converge en los dos ajustes. Conviene mirarlo siempre.
+def airline(serie):
+    return SARIMAX(np.log(serie), order=(0, 1, 1),
+                   seasonal_order=(0, 1, 1, 12)).fit(disp=False, method="nm", maxiter=2000)
+
 # (1) Residuales: el modelo vio todos estos datos al estimarse
-fit = SARIMAX(np.log(y), order=(0, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(disp=False)
-print("coef:", np.round(fit.params[:2].to_numpy(), 4))
-#&gt; coef: [-0.4019 -0.5571]
+fit = airline(y)
+print("convergio:", fit.mle_retvals["converged"], "| coef:", np.round(fit.params[:2].to_numpy(), 4))
+#&gt; convergio: True | coef: [-0.4018 -0.5569]
 
 # R da -0.4018 y -0.5569 sobre los mismos datos: es el MISMO modelo
 print("dif. maxima en los coeficientes:",
       np.round(np.abs(fit.params[:2].to_numpy() - np.array([-0.4018, -0.5569])), 4))
-#&gt; dif. maxima en los coeficientes: [0.0001 0.0002]
+#&gt; dif. maxima en los coeficientes: [0. 0.]
 
 ajuste = np.exp(fit.fittedvalues)
 # Los 13 primeros (d + D*m) son el arranque del filtro, no residuales
 print("RMSE residuales :", round(rmse(y[13:], ajuste[13:]), 4))
-#&gt; RMSE residuales : 10.7149
+#&gt; RMSE residuales : 10.7147
 
 # (2) Error de pronostico: 1959-1960 no participo en nada
 tr, te = y[:120], y[120:]
-fit_tr = SARIMAX(np.log(tr), order=(0, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(disp=False)
+fit_tr = airline(tr)
 pred = np.exp(fit_tr.get_forecast(24).predicted_mean)
-print("RMSE pronostico :", round(rmse(te, pred), 4))
-#&gt; RMSE pronostico : 43.1888
+print("convergio:", fit_tr.mle_retvals["converged"], "| RMSE pronostico :", round(rmse(te, pred), 4))
+#&gt; convergio: True | RMSE pronostico : 43.1861
 
 print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 4))
-#&gt; discrepancia con R (%): 0.0118
+#&gt; discrepancia con R (%): 0.0055
 
-# El numero que importa coincide. El de los residuales NO (10.7149 frente al
+# El numero que importa coincide. El de los residuales NO (10.7147 frente al
 # 10.155 de R), y la causa no es el modelo sino QUE RESIDUALES SE CUENTAN:
 # accuracy() de R promedia los 144, incluidos los 13 del arranque del filtro;
-# con esos 13 fuera R da 10.6455 y Python 10.7149, un 0.65 % de diferencia.
+# con esos 13 fuera R da 10.6455 y Python 10.7147, un 0.65 % de diferencia.
 # Que el propio R pase de 10.155 a 10.6455 segun el convenio es el mejor
 # argumento para no tomarse en serio esta cifra.</code></pre>
         </div>
@@ -204,12 +212,14 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
                 haber estimado $\hat\beta$, en vez de restarse.</p></div></li>
             <li><span class="derivacion-marca">4</span>
               <div><p>La razón entre los dos es $\dfrac{1 + k/n}{1 - k/n}$, que crece con $k$ y decrece con $n$. Con
-                $k = 2$ y $n = 144$ vale $1.028$: apenas un $3\,\%$. Con $k = 20$ y $n = 60$ vale $1.5$.</p></div></li>
+                $k = 2$ y $n = 144$ vale $1.028$: apenas un $3\,\%$. Con $k = 20$ y $n = 60$ vale $2$.</p></div></li>
             <li><span class="derivacion-marca">5</span>
               <div><p>Ese cálculo es <em>optimista</em> porque supone que el modelo es correcto y que el futuro se
-                genera igual que el pasado. En AirPassengers la razón medida es $1.86$, muy por encima del $1.03$ que
-                predice la fórmula con $k = 2$. La diferencia es todo lo que la fórmula no contempla: extrapolar una
-                tendencia, un régimen que cambia, y el horizonte $h = 12$ en vez de $h = 1$.</p></div></li>
+                genera igual que el pasado. La razón es de errores <em>cuadráticos</em>; en las unidades del RMSE hay que
+                sacarle la raíz, y con $k = 2$ la fórmula predice $\sqrt{1.028} = 1.014$. En AirPassengers la razón
+                medida entre los dos RMSE es $1.86$, muy por encima. La diferencia es todo lo que la fórmula no
+                contempla: extrapolar una tendencia, un régimen que cambia, y el horizonte $h = 12$ en vez de
+                $h = 1$.</p></div></li>
           </ol>
           <p class="derivacion-resultado">Los residuales subestiman el error incluso en el mejor de los casos, y la
             fórmula que cuantifica cuánto solo vale si el modelo es correcto. Por eso la corrección no se calcula: se
@@ -219,10 +229,11 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
 
       <div class="note">
         <p><strong>El AICc hace exactamente esta corrección, y por eso tampoco basta.</strong> El término $2k$ del AIC
-          es una estimación del optimismo del paso 2 de la derivación, deducida bajo el supuesto de que el modelo es
-          correcto y para $h = 1$. Sirve para <em>ordenar modelos anidados de la misma familia</em>, que es para lo que
-          lo usaron los Capítulos 3, 4 y 5. No sirve para estimar cuánto error habrá a doce meses vista, ni para
-          comparar un ARIMA con un ETS o con una red neuronal.</p>
+          estima la distancia entre el error de una observación nueva (paso 3) y el de los residuales (paso 2),
+          deducida bajo el supuesto de que el modelo es correcto y para $h = 1$. Sirve para <em>ordenar modelos
+          ajustados sobre los mismos datos</em> —mismo $d$, mismo $D$, misma transformación—, anidados o no, que es
+          para lo que lo usaron los Capítulos 3, 4 y 5. No sirve para estimar cuánto error habrá a doce meses vista,
+          ni para comparar un ARIMA con un ETS o con una red neuronal.</p>
       </div>
     </div>
   </template>
@@ -266,11 +277,15 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
       </div>
 
       <div class="note">
-        <p><strong>No son métodos «de juguete»: tres de ellos son casos particulares de un ARIMA.</strong> El naïve es
-          exactamente un ARIMA$(0,1,0)$; la deriva, un ARIMA$(0,1,0)$ con constante; el naïve estacional, un
-          SARIMA$(0,0,0)(0,1,0)_m$. Por eso sus intervalos de pronóstico salen de la misma fórmula del Capítulo 4:
-          para el naïve todos los $\psi_j$ valen $1$ y el abanico crece como $\sigma\sqrt{h}$. La media es el único que
-          no encaja: su intervalo no se ensancha con $h$, porque el método no admite que el nivel pueda cambiar.</p>
+        <p><strong>No son métodos «de juguete»: los cuatro son casos particulares de un ARIMA.</strong> La media es un
+          ARIMA$(0,0,0)$ con constante; el naïve, exactamente un ARIMA$(0,1,0)$; la deriva, un ARIMA$(0,1,0)$ con
+          constante; el naïve estacional, un SARIMA$(0,0,0)(0,1,0)_m$. Los pronósticos puntuales coinciden, y los
+          intervalos del naïve, del naïve estacional y de la media tienen la forma que da la fórmula del Capítulo 4:
+          para el naïve todos los $\psi_j$ valen $1$ y el abanico crece como $\sigma\sqrt{h}$; para la media,
+          $\psi_j = 0$ desde $j = 1$, y por eso su intervalo no se ensancha con $h$. La media y la deriva suman
+          además la incertidumbre de haber estimado su parámetro (la media, la pendiente), así que sus intervalos
+          salen algo más anchos que los del ARIMA correspondiente; en la deriva eso cambia además la forma del
+          abanico, que se abre más deprisa que $\sigma\sqrt{h}$.</p>
       </div>
 
       <div class="simulador" data-simulador="benchmarks">
@@ -437,10 +452,14 @@ for nombre, p in ref.items():
       <div class="note">
         <p><strong>Esto explica el <code>biasadj</code> del Capítulo 5.</strong> Al deshacer un logaritmo,
           $\exp(\hat\mu_h)$ es la <em>mediana</em> de la predictiva, no la media. <code>forecast()</code> devuelve la
-          mediana salvo que se pida <code>biasadj = TRUE</code>, que le suma $\sigma_h^2/2$ para dar la media. Si se va
-          a evaluar con MAE, la mediana es la respuesta correcta y activar <code>biasadj</code> <strong>empeora</strong>
-          el resultado; si se va a evaluar con RMSE, es al revés. Las dos opciones son correctas y la pregunta es cuál
-          es la métrica.</p>
+          mediana salvo que se pida <code>biasadj = TRUE</code>, que la <strong>multiplica</strong> por
+          $(1 + \sigma_h^2/2)$ para aproximar la media. Si el modelo fuera el correcto, la mediana minimizaría el MAE
+          esperado y la media el RMSE esperado: esa es la razón para elegir según la métrica, no una garantía sobre
+          una serie concreta. En AirPassengers, en la partición 1959–1960 <code>biasadj</code> <strong>mejora</strong>
+          las dos métricas (MAE de $39.45$ a $37.10$; RMSE de $43.18$ a $40.59$), y sobre los $61$ orígenes del
+          Módulo 7 empeora las dos (MAE de $14.29$ a $14.33$; RMSE de $18.92$ a $19.05$). Las dos opciones son
+          correctas; lo que hay que decidir antes es cuál es la métrica, y lo que hay que medir después es si el
+          ajuste ayuda en esa serie.</p>
       </div>
 
       <h3>Cuándo se contradicen, medido</h3>
@@ -514,8 +533,8 @@ c(mae_snaive = mean(abs(e_sn)), mae_deriva = mean(abs(e_dr)))
 round(sort(abs(e_sn)), 2)
 #&gt;  [1] 32 34 36 42 42 45 45 49 51 53 54 62
 round(sort(abs(e_dr)), 2)
-#&gt;  [1]  10.81  15.75  16.14  20.33  20.78  21.39
-#&gt;  [7]  21.58  23.06  55.56  63.97  92.36 111.17
+#&gt;  [1]  10.81  15.75  16.14  20.33  20.78  21.39  21.58  23.06  55.56  63.97
+#&gt; [11]  92.36 111.17
 
 # Ocho de los doce errores de la deriva son MENORES que el menor del naive
 # estacional; sus cuatro ultimos, mucho mayores. El MAE promedia y gana la
