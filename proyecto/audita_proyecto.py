@@ -519,8 +519,12 @@ def frente_calendario_portada(A: Auditoria, numero_de: dict[str, int]) -> None:
         return
     P = PORTADA.read_text(encoding="utf-8")
     sec = re.search(r'<section id="calendario-proyecto".*?</section>', P, re.S)
-    A.check("A", bool(sec), "la portada tiene el calendario del proyecto")
     if not sec:
+        # Se retiró el 2026-12-03, al terminar el Corte III de 2026-II (su comentario decía
+        # que sobraba tras la semana 16). Sin calendario no hay fechas que contrastar; si
+        # vuelve para otro semestre, se revisa entero, como antes.
+        A.check("A", "data-cierre" not in P and 'class="hito' not in P and ".calendario" not in P,
+                "la portada no lleva calendario del proyecto ni restos de él (marcado, estilos o guion)")
         return
     C = sec.group(0)
     items = dict(re.findall(r'<li class="hito[^"]*" data-hito="([a-z]+)"(.*?)</li>', C, re.S))
