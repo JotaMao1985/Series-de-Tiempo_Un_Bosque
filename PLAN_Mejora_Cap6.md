@@ -280,7 +280,8 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Al publicar, copiar a la copia principal:** `bibliografia/_local/citas/cap6.yml`, `_local/herramientas/cap6/` y
     las cinco ayudas nuevas de `_local/web/hyndman2026forecast/`.
 
-- **R5 (práctica) — hecha el 2026-12-03, sin publicar.** Redactor: `diagnostico/cap6/R5_cambios.md` (cadena
+- **R5 (práctica) — hecha y PUBLICADA el 2026-12-03 (`main` `1f1f014` · gh-pages `275d5c2`).** La portada, el README,
+  los seis capítulos y la guía en vivo, idénticos al commit. Redactor: `diagnostico/cap6/R5_cambios.md` (cadena
   reejecutable: tras `r4_marca.py`, `r5_edita.py`). Verificadores independientes: `R5_verificacion_A.md` (los diez
   «Para practicar») y `R5_verificacion_B.md` (ejercicios, quiz, taller, guía, portada y registro), con segunda lectura.
   - **Diez «Para practicar», uno por módulo del M1 al M10**, con solución en R y Python bajo `#>`, sobre series que la
