@@ -255,10 +255,10 @@ ETAPAS_CICLO = [
         "campos": [
             ("Qué haces", "<p>Decides <strong>a qué horizonte</strong> hay que pronosticar y "
                           "<strong>con qué métrica</strong> se va a juzgar, antes de ver ningún "
-                          "resultado. El MASE por defecto; RMSE o MAE si el costo del error lo "
-                          "justifica; MAPE solo si la serie está lejos del cero.</p>"),
-            ("Con qué", "<p>El problema, no los datos. Si un error del doble de tamaño hace el "
-                        "doble de daño, MAE; si hace más del doble, RMSE.</p>"),
+                          "resultado: el MASE por defecto, el RMSE o el MAE si el costo del error "
+                          "lo pide, y el MAPE solo lejos del cero.</p>"),
+            ("Con qué", "<p>El problema, no los datos: cuánto daño hace un error grande frente a "
+                        "uno pequeño (Módulo 3) y si la serie se acerca al cero (Módulo 4).</p>"),
         ],
         "vuelta": "<p>Si acabas eligiendo la métrica con la que gana tu modelo, todo lo demás "
                   "sobra: es la versión pequeña de la fuga del Módulo 6.</p>",
@@ -320,8 +320,9 @@ ETAPAS_CICLO = [
                         "avise de varianza negativa; si avisa, <code>varestimator = \"bartlett\"</code>.</p>"),
         ],
         "vuelta": "<p>Si no hay diferencia significativa, no vuelvas a la tabla: elige por costo, "
-                  "simplicidad e interpretabilidad, que es lo que separa al SARIMA de "
-                  "<code>auto.arima</code>.</p>",
+                  "simplicidad e interpretabilidad. Es lo que pasa en el Módulo 8 con el SARIMA y "
+                  "<code>auto.arima</code>: no se distinguen, y la elección se hace por esas otras "
+                  "razones.</p>",
     },
 ]
 
@@ -398,18 +399,25 @@ course_viejo = entre(html, "    const courseData = {", "    };", "courseData")
 course_nuevo = """    const courseData = {
       title: "Series de Tiempo",
       modules: [
-        { id: 1, title: "Residual no es error de pronóstico", shortTitle: "Residual vs. error", duration: "14 min" },
-        { id: 2, title: "Los métodos de referencia", shortTitle: "Referencias", duration: "12 min" },
-        { id: 3, title: "RMSE y MAE: qué optimiza cada uno", shortTitle: "RMSE y MAE", duration: "14 min" },
-        { id: 4, title: "MAPE y sMAPE: los dos fallos del porcentaje", shortTitle: "MAPE", duration: "14 min" },
-        { id: 5, title: "MASE: comparar entre series", shortTitle: "MASE", duration: "12 min" },
-        { id: 6, title: "Partición temporal y fuga de información", shortTitle: "Fuga", duration: "18 min" },
-        { id: 7, title: "Validación de origen móvil", shortTitle: "Origen móvil", duration: "18 min" },
-        { id: 8, title: "Backtesting y Diebold–Mariano", shortTitle: "Backtesting", duration: "18 min" },
-        { id: 9, title: "Evaluar el intervalo: cobertura y Winkler", shortTitle: "Cobertura", duration: "16 min" },
-        { id: 10, title: "Tres casos, tres desenlaces", shortTitle: "Tres casos", duration: "20 min" },
-        { id: 11, title: "Taller: auditar un análisis asistido por IA", shortTitle: "Auditar IA", duration: "16 min" },
-        { id: 12, title: "El proyecto y cierre del curso", shortTitle: "Cierre", duration: "20 min" }
+        // `duration` son minutos de LECTURA, medidos con la fórmula de los capítulos
+        // 1 a 5 (palabras / 180 + 3 por simulador + 2 por bloque de código),
+        // leyendo también la pista y la solución de cada ejercicio. No incluyen el
+        // tiempo de resolverlos ni de ejecutar el código, el desarrollo plegado del
+        // Módulo 1 (unos 1.5 min) ni las dos autoevaluaciones: la del taller del
+        // Módulo 11 (4.6 min de lectura) y la del Módulo 12 (18.5 min).
+        // Medida: diagnostico/cap6/comprobaciones/r3_minutos.py (2026-12-02, R3; de nuevo el 2026-12-03, tras el verificador).
+        { id: 1, title: "Residual no es error de pronóstico", shortTitle: "Residual vs. error", duration: "11 min" },
+        { id: 2, title: "Los métodos de referencia", shortTitle: "Referencias", duration: "9 min" },
+        { id: 3, title: "RMSE y MAE: qué optimiza cada uno", shortTitle: "RMSE y MAE", duration: "9 min" },
+        { id: 4, title: "MAPE y sMAPE: los dos fallos del porcentaje", shortTitle: "MAPE", duration: "12 min" },
+        { id: 5, title: "MASE: comparar entre series", shortTitle: "MASE", duration: "11 min" },
+        { id: 6, title: "Partición temporal y fuga de información", shortTitle: "Fuga", duration: "15 min" },
+        { id: 7, title: "Validación de origen móvil", shortTitle: "Origen móvil", duration: "16 min" },
+        { id: 8, title: "Backtesting y Diebold–Mariano", shortTitle: "Backtesting", duration: "11 min" },
+        { id: 9, title: "Evaluar el intervalo: cobertura y Winkler", shortTitle: "Cobertura", duration: "15 min" },
+        { id: 10, title: "Tres casos, tres desenlaces", shortTitle: "Tres casos", duration: "18 min" },
+        { id: 11, title: "Taller: auditar un análisis asistido por IA", shortTitle: "Auditar IA", duration: "5 min" },
+        { id: 12, title: "El proyecto y cierre del curso", shortTitle: "Cierre", duration: "16 min" }
       ]
     };"""
 html = una_vez(html, course_viejo, course_nuevo, "courseData")

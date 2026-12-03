@@ -1,0 +1,62 @@
+[1] "en_US.UTF-8"
+Series: AP 144 | TRM 138 | Nilo 100 | USAccDeaths 72 | co2 468 
+
+A. Residual vs. error de pronóstico...
+   razón fuera/dentro: mín 0.8454  mediana 1.9781  máx 4.0724 
+B. Métodos de referencia...
+   AirPassengers (24 meses de prueba) RMSE: Media=219.44 | Naïve=137.33 | Naïve estacional=76.99 | Deriva=115.70 
+C. Verificando las métricas contra accuracy()...
+   diferencia máxima con accuracy(): 0 
+   MASE con prueba ts: 2.4935 | con as.numeric(): 3.2153 
+D. Contraejemplos de métricas...
+   orígenes donde RMSE y MAE se contradicen: 10 de 61 
+   MAPE esperado mínimo en f = 100 | RMSE mínimo en f = 150 
+   MAPE sobre log-retornos: 1093.288 % (mediana 116.729 %), APE máximo 16091.65 %
+   cambio de unidades x1000 -> razón RMSE 999.9999 | MASE 1 
+E. Fuga de información...
+   rezagos       k-fold 0.0476 | origen móvil 0.0337 | bloque final 0.0391 | optimismo -21.8 %
+   vecinos1      k-fold 0.1092 | origen móvil 0.1040 | bloque final 0.1821 | optimismo +40.0 %
+   vecinos3      k-fold 0.0805 | origen móvil 0.0993 | bloque final 0.1917 | optimismo +58.0 %
+   estacionales  k-fold 0.0587 | origen móvil 0.0576 | bloque final 0.0931 | optimismo +37.0 %
+   polinomio     k-fold 0.1351 | origen móvil 0.2511 | bloque final 12.8984 | optimismo +99.0 %
+   mejor por validación: (0,1,0)(0,1,0)[12] -> se reporta 16.2007 , de verdad 75.2126 
+F. Origen móvil (esto tarda)...
+   SARIMA expansiva RMSE 18.9154 | deslizante(72) 20.0956 | 0.5 s
+G. Backtesting multi-método...
+    media listo
+    naive listo
+    snaive listo
+    deriva listo
+    ets listo
+    stl listo
+    auto listo
+   reconciliación con el capítulo 5 (RMSE medio de los orígenes):
+      snaive   cap5   41.238 | cap6   41.238 | dif +0.0000
+      sarima   cap5   16.812 | cap6   16.812 | dif +0.0003
+      ets      cap5   21.416 | cap6   21.416 | dif +0.0000
+      stl      cap5   21.848 | cap6   21.848 | dif +0.0002
+   Diebold-Mariano: 9 de 15 comparaciones significativas
+   auto.arima elige: (2,0,0,0,1,1,12) 44 | (0,1,1,0,1,1,12) 17 
+   biasadj: partición MAE 39.4473 -> 37.1037 | 61 orígenes MAE 14.2936 -> 14.329 
+H. Cobertura y Winkler...
+   normalidad (Shapiro p): airpassengers=0.1674 | trm=0.0006 | nilo=0.7312 
+I. Los tres casos...
+   TRM, orden por RMSE: naive > ets > auto > deriva > snaive > media 
+Warning message:
+In dm.test(ea[ok], eb[ok], alternative = "two.sided", h = h, power = 2,  :
+  Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1.
+   TRM, Diebold-Mariano: 2 de 14 significativas
+   TRM: Q estacional 258.4537 | Q a un paso 82.9657 | max |d| naive-snaive h=12: 0 
+   Nilo, Diebold-Mariano: 6 de 18 significativas
+   Nilo (partición) RMSE: arima111=125.05 | naive=123.06 | media=133.31 | deriva=122.28 | auto=125.05 | escalon=127.99 | escalon_ar1=128.31 
+   Nilo (origen móvil) orden: escalon_ar1 > escalon > arima111 > auto > media > naive > deriva 
+J. Cifras del taller de auditoría...
+   AICc Nilo: mejor global (1,2,2) 1264.602 | mejor con d=1 (1,1,1) 1267.507 
+   ADF AirPassengers: k por defecto 5 p = 0.01 | k=12 p = 0.7711 
+
+=== Salidas ===
+   cap6_evaluacion.json (171.6 KB)
+   cap6_datos.js (126.8 KB)
+Listo.
+LC_ALL=en_US.UTF-8 Rscript precalculo/genera_cap6.R  157.55s user 1.05s system 98% cpu 2:40.34 total
+exit 0

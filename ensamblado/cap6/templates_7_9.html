@@ -16,11 +16,12 @@
         </div>
       </div>
 
-      <p>Una partición única produce un número con una varianza enorme. La solución es no quedarse con una: se recorre
+      <p>Una partición única produce un número con una varianza enorme: en el simulador del Módulo 1, el mismo modelo
+        dio un RMSE fuera de muestra de entre $6.8$ y $32.0$ según el origen. La solución es no quedarse con uno: se recorre
         la serie fijando un origen tras otro, se pronostica $h$ pasos desde cada uno con un modelo
         <strong>reajustado con solo el pasado de ese origen</strong>, y se acumulan todos los errores. Es la
         <strong>validación de origen móvil</strong> (<em>rolling-origin validation</em>, también <em>time series
-        cross-validation</em>), y es lo que el syllabus del curso contrapone a la validación cruzada estándar.</p>
+        cross-validation</em>), la alternativa temporal a la validación cruzada aleatoria del Módulo 6.</p>
 
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: origen móvil</h4>
@@ -73,7 +74,7 @@
       <div class="diagram">
         <table>
           <thead>
-            <tr><th>Ventana</th><th>RMSE global</th><th>MAE</th><th>MASE</th><th>RMSE en $h=1$</th><th>RMSE en $h=12$</th></tr>
+            <tr><th>Ventana</th><th>RMSE global</th><th>MAE</th><th>MASE ($Q$ del primer origen)</th><th>RMSE en $h=1$</th><th>RMSE en $h=12$</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>Expansiva</strong></td><td>$\mathbf{18.92}$</td><td>$\mathbf{14.29}$</td><td>$\mathbf{0.621}$</td><td>$10.35$</td><td>$\mathbf{22.61}$</td></tr>
@@ -101,7 +102,14 @@
         <div class="simulador-lectura"></div>
       </div>
 
-      <h3>El protocolo completo</h3>
+      <h3>El protocolo, en cinco etapas</h3>
+
+      <p>El ciclo reúne en cinco etapas el procedimiento que el resto del capítulo va completando. Las etapas 1 y 2 usan
+        los Módulos 2 a 5, y la 3 es este módulo. La 4 mide además el intervalo, con la <strong>cobertura</strong>
+        —la proporción de veces que el valor observado cae dentro— y el <strong>puntaje de Winkler</strong>, que define
+        el Módulo 9; y la 5 contrasta la diferencia entre dos métodos con la prueba de Diebold–Mariano
+        (<code>dm.test</code> en R), que es el Módulo 8. Se puede leer ahora como mapa y volver a él con el resumen del
+        capítulo, al final del Módulo 10.</p>
 
       <!--CICLO:evaluacion-honesta-->
 
@@ -113,7 +121,7 @@
           igual: <code>initial = 72</code> hace que el primer origen sea el $73$, mientras que
           <code>window = 72</code> hace que sea el $72$. Con <code>initial = 71</code> y quedándose solo con las filas
           completas, <code>tsCV</code> reproduce exactamente el $18.9154$ de la tabla; con
-          <code>initial = 72</code> da $18.9422$ y sin filtrar filas, $18.7674$.</p>
+          <code>initial = 72</code> da $18.9422$ con las filas completas, que son $60$, y $18.7674$ sin filtrarlas.</p>
       </div>
 
       <div class="note">
@@ -164,6 +172,11 @@ round(sqrt(colMeans(eb^2)), 4)                    # RMSE por horizonte
 # TRAMPA 2: initial y window no empiezan en el mismo sitio
 e72 &lt;- tsCV(AirPassengers, f_sarima, h = 12, initial = 72)
 min(which(rowSums(!is.na(e72)) &gt; 0))     #&gt; [1] 73    &lt;- initial = 72 empieza en 73
+e72b &lt;- e72[which(rowSums(!is.na(e72)) == 12), ]
+c(origenes = nrow(e72b), completas = round(sqrt(mean(e72b^2)), 4),
+  sin_filtrar = round(sqrt(mean(e72^2, na.rm = TRUE)), 4))
+#&gt;    origenes   completas sin_filtrar
+#&gt;     60.0000     18.9422     18.7674
 ew &lt;- tsCV(AirPassengers, f_sarima, h = 12, window = 72)
 min(which(rowSums(!is.na(ew)) &gt; 0))      #&gt; [1] 72    &lt;- window = 72 empieza en 72
 
@@ -215,6 +228,9 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
 # documento. Sobre 61 reajustes el efecto se diluye por completo.</code></pre>
         </div>
       </div>
+
+      <p>El origen móvil da, para cada método, un error por horizonte. Con varios métodos sobre los mismos orígenes ya
+        se pueden comparar, y preguntarse si la diferencia entre ellos es real: es el Módulo 8.</p>
     </div>
   </template>
 
@@ -238,8 +254,13 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
       </div>
 
       <p>Con el motor del módulo anterior, comparar métodos es aplicárselo a todos sobre <strong>los mismos
-        orígenes</strong>. A eso se le llama <strong>backtesting</strong>. La tabla siguiente lo hace con ocho métodos
-        sobre los $61$ orígenes de AirPassengers, $h = 12$.</p>
+        orígenes</strong>. A eso se le llama <strong>backtesting</strong>. La tabla siguiente lo hace sobre los $61$
+        orígenes de AirPassengers, $h = 12$, con ocho métodos: las cuatro referencias del Módulo 2 (media, naïve, naïve
+        estacional y deriva), el SARIMA <em>airline</em>, y tres que vienen de capítulos anteriores, el ETS sobre el
+        logaritmo (Capítulo 5, Módulo 11), STL + ARIMA (Capítulo 5, Módulo 10) y <code>auto.arima</code> (Capítulo 4,
+        Módulo 7). Las columnas de cobertura y de Winkler miden el intervalo y las define el Módulo 9; para leer esta
+        tabla basta saber que la <strong>cobertura del $95\,\%$</strong> es la proporción de valores observados que
+        cayeron dentro del intervalo del $95\,\%$, y que debería rondar ese $95\,\%$.</p>
 
       <!--RANKING:backtest|Backtesting sobre 61 orígenes (h = 12)|-->
 
@@ -291,6 +312,9 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
         </div>
         <div class="simulador-lectura"></div>
       </div>
+
+      <p>En la tabla, ✓ marca que el SARIMA gana con $p < 0.05$ y ✗ que pierde con $p < 0.05$; sin marca, la diferencia
+        no se distingue del azar a ese nivel.</p>
 
       <div class="diagram">
         <table>
@@ -448,6 +472,9 @@ for sesgo in (3, 0):
 #&gt; sesgo 0: rechaza en 93 de 2000</code></pre>
         </div>
       </div>
+
+      <p>Hasta aquí todo se ha medido sobre el pronóstico puntual. El Módulo 9 mide el intervalo, la otra mitad de lo
+        que entrega un modelo, y la que en la tabla de este módulo ya ordenaba distinto.</p>
     </div>
   </template>
 
@@ -479,7 +506,8 @@ for sesgo in (3, 0):
         <p>La <strong>cobertura empírica</strong> (<em>empirical coverage</em>) de un intervalo de nivel nominal
           $100(1-\alpha)\,\%$ es la proporción de veces que el valor observado cayó dentro:
           $$ \widehat{C} = \frac{1}{n}\sum_{i=1}^{n} \mathbb{1}\{\ell_i \le y_i \le u_i\}. $$</p>
-        <p>El <strong>puntaje de Winkler</strong> (<em>Winkler score</em>, FPP3 secc. 5.9) penaliza a la vez el ancho
+        <p>El <strong>puntaje de Winkler</strong> (<em>Winkler score</em>; FPP3, el primer texto de las Lecturas del
+          Módulo 12, secc. 5.9) penaliza a la vez el ancho
           y el fallo:</p>
         <p style="margin-bottom:0;">$$ W_i = (u_i - \ell_i) + \begin{cases}
             \dfrac{2}{\alpha}(\ell_i - y_i) & \text{si } y_i < \ell_i,\\[4pt]
@@ -530,6 +558,10 @@ for sesgo in (3, 0):
         <div class="simulador-lectura"></div>
       </div>
 
+      <p>La tabla resume los $61$ orígenes. Su segunda columna es el <strong>sesgo relativo</strong>: la media de los
+        errores dividida por su RMSE, $\overline{e}/\text{RMSE}$. Vale $0$ si los errores se compensan y se acerca a
+        $+1$ o a $-1$ cuanto más del error es un desplazamiento en un mismo sentido.</p>
+
       <div class="diagram">
         <table>
           <thead>
@@ -559,14 +591,22 @@ for sesgo in (3, 0):
         $\pm 1.28\sigma$ se queda del lado equivocado y la de $\pm 1.96\sigma$ todavía alcanza. <strong>Comprobar solo el nivel del
         $95\,\%$ habría dado por bueno un intervalo que falla estrepitosamente al $80\,\%$.</strong> Y no es un
         problema de un horizonte concreto: la cobertura al $80\,\%$ del naïve estacional se queda entre el $44\,\%$ y
-        el $48\,\%$ en los doce. Un sesgo pequeño tampoco basta: la deriva, con $+0.07$, cubre el $63.4\,\%$ al
+        el $48\,\%$ en los doce.</p>
+
+      <p>Un sesgo pequeño tampoco basta: la deriva, con $+0.07$, cubre el $63.4\,\%$ al
         $80\,\%$, porque su error (RMSE $80.79$) es mayor que la $\sigma$ que supone su intervalo ($61.99$ de media):
         no está descentrado, se queda corto.</p>
 
       <p><strong>Segundo: el mejor pronosticando es el peor calibrado.</strong> El SARIMA gana en las cinco métricas
         puntuales y sus intervalos son los <em>más desajustados</em> de los métodos serios: cubren el $98.4\,\%$
         cuando prometen el $95\,\%$ y el $91.7\,\%$ cuando prometen el $80\,\%$. Sobrestima su propia incertidumbre.
-        El mejor calibrado es el ETS ($94.3\,\%$), que pronostica claramente peor.</p>
+        El mejor calibrado es el ETS ($94.3\,\%$), que pronostica claramente peor. El Capítulo 4 advirtió que estos
+        intervalos tienden a quedar demasiado estrechos, porque no incluyen la incertidumbre de haber estimado los
+        parámetros ni la de haber elegido el modelo. Los dos niveles no lo confirman sin más: al $95\,\%$, tres de los
+        cuatro modelos quedan algo por debajo —el ETS en el $94.3\,\%$, STL + ARIMA en el $93.6\,\%$ y
+        <code>auto.arima</code> en el $92.1\,\%$— y el SARIMA se pasa ($98.4\,\%$); al $80\,\%$, los cuatro cubren
+        de más ($82.5$, $81.1$, $82.7$ y $91.7\,\%$). La advertencia dice hacia dónde puede fallar el intervalo;
+        cuánto, y en qué sentido, en una serie y a un nivel concretos, solo lo dice la cobertura medida.</p>
 
       <p><strong>Tercero, y es el que obliga a pensar: la cobertura y el Winkler no dan el mismo ganador.</strong> Por
         cobertura el SARIMA es quinto; por Winkler es <strong>primero</strong> ($104.1$ frente a $110.9$ de
@@ -647,7 +687,14 @@ round(c(airline = shapiro.test(residuals(Arima(AirPassengers, order = c(0,1,1),
         nilo = shapiro.test(residuals(Arima(Nile, order = c(1,1,1))))$p.value,
         trm  = shapiro.test(residuals(Arima(trm, order = c(0,1,0))))$p.value), 4)
 #&gt; airline    nilo     trm
-#&gt;  0.1674  0.7312  0.0006</code></pre>
+#&gt;  0.1674  0.7312  0.0006
+
+# Las colas de la TRM: curtosis (3 en una normal) y asimetria de los residuales
+r &lt;- residuals(Arima(trm, order = c(0, 1, 0)))
+z &lt;- (r - mean(r)) / sd(r)
+round(c(curtosis = mean(z^4), asimetria = mean(z^3)), 4)
+#&gt;  curtosis asimetria
+#&gt;    5.0532    0.7560</code></pre>
         </div>
         <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
           <pre><code class="language-python">import os
@@ -697,5 +744,8 @@ print("|z| maximo:", round(float(np.abs(z).max()), 4))
 # el primero de R es el arranque del filtro. La conclusion es la misma.</code></pre>
         </div>
       </div>
+
+      <p>Con el punto y el intervalo medidos sobre una serie, queda ver qué pasa al cambiar de serie. El Módulo 10
+        aplica el mismo procedimiento a tres que terminan de tres maneras distintas.</p>
     </div>
   </template>

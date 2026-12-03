@@ -1,0 +1,92 @@
+claves de primer nivel: ['descripcion', 'generado', 'generador', 'h', 'm', 'niveles', 'residual_vs_error', 'benchmarks', 'verificacion_metricas', 'contraejemplos', 'fuga', 'origen_movil', 'backtest', 'intervalos', 'normalidad', 'winkler_demo', 'casos', 'auditoria_ia']
+
+== Nilo, origen móvil (orden por cada métrica)
+  rmse      Escalón + AR(1) 116.652 < Escalón 117.1427 < ARIMA(1,1,1) 121.3709 < auto.arima 123.9108 < Media 132.5134 < Naïve 157.6873 < Deriva 161.27
+  mae       Escalón + AR(1) 92.4396 < Escalón 93.0692 < ARIMA(1,1,1) 95.7709 < auto.arima 97.7293 < Media 107.66 < Naïve 127.1333 < Deriva 130.6475
+  mase      Escalón + AR(1) 0.623 < Escalón 0.6272 < ARIMA(1,1,1) 0.6454 < auto.arima 0.6586 < Media 0.7255 < Naïve 0.8568 < Deriva 0.8804
+  cob95     Escalón 97.2222 < Escalón + AR(1) 97.2222 < ARIMA(1,1,1) 100 < Naïve 100 < Media 100 < Deriva 100 < auto.arima 100
+  winkler95 Escalón + AR(1) 591.8891 < Escalón 592.2971 < auto.arima 629.6426 < ARIMA(1,1,1) 631.1552 < Media 717.9188 < Naïve 1138.3547 < Deriva 1171.2399
+  orden json: ['escalon_ar1', 'escalon', 'arima111', 'auto', 'media', 'naive', 'deriva']
+  partición: [('ARIMA(1,1,1)', 125.0452), ('Naïve', 123.0624), ('Media', 133.3132), ('Deriva', 122.2814), ('auto.arima', 125.0452), ('Escalón', 127.9934), ('Escalón + AR(1)', 128.3144)]
+
+== M1: residual_vs_error cortes
+  n cortes: 11  rmse_dentro min/max 7.7194 9.0329  rmse_fuera min/max 6.8409 31.9634
+  razones: [2.232, 1.1834, 0.8454, 1.8591, 1.0379, 4.0724, 3.8334, 1.6424, 3.573, 1.9781, 2.0658]
+  otras claves: ['entrenamiento_completo', 'nota']
+    entrenamiento_completo {'rmse': 10.155, 'mae': 7.3576, 'mape': 2.6236, 'mase': 0.2297}
+    nota El RMSE de los residuales del modelo ajustado con toda la serie es 10.155, y el RMSE medio de sus pronósticos a 12 meses en origen móvil es varias veces mayor.
+
+== backtest: tabla
+  .backtest.tabla
+     {'id': 'media', 'metodo': 'Media', 'segundos': 0.01, 'rmse': 168.0888, 'mae': 155.0876, 'me': 155.0876, 'mase': 6.7381, 'cob80': 16.1202, 'cob95': 59.4262, 'winkler95': 1278.0617}
+     {'id': 'naive', 'metodo': 'Naïve', 'segundos': 0.03, 'rmse': 82.0426, 'mae': 63.7705, 'me': 21.2432, 'mase': 2.7706, 'cob80': 61.8852, 'cob95': 78.5519, 'winkler95': 509.1525}
+     {'id': 'snaive', 'metodo': 'Naïve estacional', 'segundos': 0.02, 'rmse': 42.55, 'mae': 38.6831, 'me': 38.6831, 'mase': 1.6807, 'cob80': 46.0383, 'cob95': 93.4426, 'winkler95': 134.9568}
+     {'id': 'deriva', 'metodo': 'Deriva', 'segundos': 0.05, 'rmse': 80.7855, 'mae': 62.4932, 'me': 5.6648, 'mase': 2.7151, 'cob80': 63.388, 'cob95': 79.5082, 'winkler95': 485.4792}
+     {'id': 'ets', 'metodo': 'ETS sobre log', 'segundos': 13.94, 'rmse': 23.1706, 'mae': 17.4761, 'me': -2.542, 'mase': 0.7593, 'cob80': 82.5137, 'cob95': 94.2623, 'winkler95': 119.9811}
+     {'id': 'stl', 'metodo': 'STL + ARIMA', 'segundos': 1.34, 'rmse': 23.6322, 'mae': 17.8183, 'me': -2.488, 'mase': 0.7741, 'cob80': 81.1475, 'cob95': 93.5792, 'winkler95': 117.4453}
+     {'id': 'sarima', 'metodo': 'SARIMA airline', 'segundos': 0.48, 'rmse': 18.9154, 'mae': 14.2936, 'me': -1.664, 'mase': 0.621, 'cob80': 91.6667, 'cob95': 98.3607, 'winkler95': 104.1382}
+     {'id': 'auto', 'metodo': 'auto.arima', 'segundos': 125.82, 'rmse': 20.6335, 'mae': 15.6149, 'me': -4.8476, 'mase': 0.6784, 'cob80': 82.6503, 'cob95': 92.0765, 'winkler95': 110.9321}
+  .casos.trm.tabla
+     {'id': 'naive', 'metodo': 'Naïve', 'rmse': 379.296, 'mae': 303.1939, 'me': -110.2074, 'mase': 3.6544, 'cob80': 70.4955, 'cob95': 89.6396, 'winkler95': 1708.5729}
+     {'id': 'media', 'metodo': 'Media', 'rmse': 792.457, 'mae': 718.7423, 'me': 718.545, 'mase': 8.6631, 'cob80': 63.0631, 'cob95': 84.4595, 'winkler95': 4777.5375}
+     {'id': 'deriva', 'metodo': 'Deriva', 'rmse': 456.8127, 'mae': 354.2546, 'me': -224.8521, 'mase': 4.2699, 'cob80': 63.0631, 'cob95': 82.6577, 'winkler95': 2351.2392}
+     {'id': 'snaive', 'metodo': 'Naïve estacional', 'rmse': 534.6589, 'mae': 449.4351, 'me': -63.7504, 'mase': 5.4171, 'cob80': 60.1351, 'cob95': 79.0541, 'winkler95': 2601.4427}
+     {'id': 'ets', 'metodo': 'ETS', 'rmse': 382.8626, 'mae': 307.1018, 'me': -114.1385, 'mase': 3.7016, 'cob80': 84.4595, 'cob95': 97.0721, 'winkler95': 1693.4189}
+     {'id': 'auto', 'metodo': 'auto.arima', 'rmse': 444.5278, 'mae': 340.2065, 'me': -162.4, 'mase': 4.1006, 'cob80': 66.8919, 'cob95': 82.4324, 'winkler95': 2587.8588}
+  .casos.nilo.tabla
+     {'id': 'arima111', 'metodo': 'ARIMA(1,1,1)', 'rmse': 121.3709, 'mae': 95.7709, 'mase': 0.6454, 'cob95': 100, 'winkler95': 631.1552}
+     {'id': 'naive', 'metodo': 'Naïve', 'rmse': 157.6873, 'mae': 127.1333, 'mase': 0.8568, 'cob95': 100, 'winkler95': 1138.3547}
+     {'id': 'media', 'metodo': 'Media', 'rmse': 132.5134, 'mae': 107.66, 'mase': 0.7255, 'cob95': 100, 'winkler95': 717.9188}
+     {'id': 'deriva', 'metodo': 'Deriva', 'rmse': 161.27, 'mae': 130.6475, 'mase': 0.8804, 'cob95': 100, 'winkler95': 1171.2399}
+     {'id': 'auto', 'metodo': 'auto.arima', 'rmse': 123.9108, 'mae': 97.7293, 'mase': 0.6586, 'cob95': 100, 'winkler95': 629.6426}
+     {'id': 'escalon', 'metodo': 'Escalón', 'rmse': 117.1427, 'mae': 93.0692, 'mase': 0.6272, 'cob95': 97.2222, 'winkler95': 592.2971}
+     {'id': 'escalon_ar1', 'metodo': 'Escalón + AR(1)', 'rmse': 116.652, 'mae': 92.4396, 'mase': 0.623, 'cob95': 97.2222, 'winkler95': 591.8891}
+['rmse_vs_mae', 'sesgo_mape', 'mape_cero', 'cambio_escala', 'escala_por_entrenamiento', 'biasadj']
+rmse_vs_mae n_origenes 61
+rmse_vs_mae n_inversiones 10
+rmse_vs_mae casos 10
+   73 1955-01 Naïve estacional Deriva
+   82 1955-10 Naïve estacional Deriva
+   84 1955-12 Naïve estacional Deriva
+   85 1956-01 Naïve estacional Deriva
+   87 1956-03 Naïve estacional Deriva
+   88 1956-04 Naïve estacional Deriva
+   89 1956-05 Naïve estacional Deriva
+   123 1959-03 Naïve estacional Deriva
+   124 1959-04 Naïve estacional Deriva
+   125 1959-05 Naïve estacional Deriva
+rmse_vs_mae por_origen [{'T': 72, 'fecha': '1954-12', 'snaive': [38, 45, 32, 42, 36, 51, 62, 54, 53, 45, 34, 49], 'deriva': [11.35, 0.7, 33.06, 33.41, 32.76, 76.11, 123.46, 
+sesgo_mape escenario El valor futuro vale 100 o 200 con probabilidad 1/2
+sesgo_mape f [80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 138, 140, 142,
+sesgo_mape mape [40, 38.5, 37, 35.5, 34, 32.5, 31, 29.5, 28, 26.5, 25, 25.5, 26, 26.5, 27, 27.5, 28, 28.5, 29, 29.5, 30, 30.5, 31, 31.5, 32, 32.5, 33, 33.5, 34, 34.5,
+sesgo_mape mae [70, 68, 66, 64, 62, 60, 58, 56, 54, 52, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 5
+sesgo_mape rmse [86.0233, 84.4038, 82.801, 81.2158, 79.6492, 78.1025, 76.5768, 75.0733, 73.5935, 72.1388, 70.7107, 69.3109, 67.9412, 66.6033, 65.2993, 64.0312, 62.801
+sesgo_mape f_optimo_mape 100
+sesgo_mape f_optimo_rmse 150
+sesgo_mape mape_en_100 25
+sesgo_mape mape_en_150 37.5
+sesgo_mape mape_en_200 50
+sesgo_mape media 150
+sesgo_mape mediana_min_mae cualquier f entre 100 y 200
+mape_cero serie Log-retornos mensuales de la TRM (%), últimos 24 meses de prueba
+mape_cero n 137
+mape_cero cercanos_a_cero 6
+mape_cero minimo_absoluto 0.0029
+mape_cero observado [-0.7136, 0.9719, 3.0878, 1.4807, 3.5546, -0.6207, -2.1267, -3.7667, -0.0029, 3.3402, -1.708, -2.1155, -1.5646, 0.0059, -3.3928, -0.8566, -2.6546, 0.4
+mape_cero pronostico [0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.4643, 0.464
+mape_cero ape [165.0544, 52.2306, 84.9651, 68.6465, 86.9396, 174.7931, 121.8299, 112.3251, 16091.6483, 86.1013, 127.1802, 121.945, 129.672, 7733.8588, 113.6835, 154
+mape_cero mape 1093.2882
+mape_cero mape_mediano 116.729
+mape_cero ape_maximo 16091.6483
+mape_cero observado_del_maximo -0.0029
+mape_cero mae 2.1698
+mape_cero mae_naive 5.4848
+mape_cero rmse 2.6375
+mape_cero mase 0.6062
+cambio_escala original {'me': 71.25, 'rmse': 76.9946, 'mae': 71.25, 'mpe': 15.5234, 'mape': 15.5234, 'smape': 17.0126, 'mase': 2.4935, 'rmsse': 2.3686}
+cambio_escala por_mil {'me': 71250, 'rmse': 76994.5886, 'mae': 71250, 'mpe': 15.5234, 'mape': 15.5234, 'smape': 17.0126, 'mase': 2.4935, 'rmsse': 2.3686}
+cambio_escala razon {'rmse': 999.9999, 'mae': 1000, 'mape': 1, 'smape': 1, 'mase': 1, 'rmsse': 1}
+biasadj particion {'mae_sin': 39.4473, 'mae_con': 37.1037, 'rmse_sin': 43.1837, 'rmse_con': 40.5912}
+biasadj origenes {'n': 61, 'mae_sin': 14.2936, 'mae_con': 14.329, 'rmse_sin': 18.9154, 'rmse_con': 19.0495}
+['ventanas', 'T0', 'primer_origen', 'tiempos', 'animacion']
+72

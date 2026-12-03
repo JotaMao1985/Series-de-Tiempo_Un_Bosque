@@ -354,7 +354,7 @@ partition_bench <- function(y, m, h_prueba, metodos, nombres) {
 bench_ap <- partition_bench(
   ap, M, 24,
   list(m_media, m_naive, m_snaive, m_deriva),
-  c("Media", "Naive", "Naive estacional", "Deriva"))
+  c("Media", "Naïve", "Naïve estacional", "Deriva"))
 
 cat("   AirPassengers (24 meses de prueba) RMSE:",
     paste(sapply(bench_ap$metodos, function(z) sprintf("%s=%.2f", z$metodo, z$rmse)),
@@ -381,7 +381,7 @@ suyas <- accuracy(fc_ver, te_ts)["Test set", ]
 # el naive simple (rezago 1). El MASE cambia sin ningún aviso.
 suyas_num <- accuracy(fc_ver, te_ap)["Test set", ]
 verificacion <- list(
-  metodo = "Naive estacional sobre AirPassengers, entrenamiento 1949-1958",
+  metodo = "Naïve estacional sobre AirPassengers, entrenamiento 1949-1958",
   mias = mias[c("me", "rmse", "mae", "mpe", "mape", "mase")],
   accuracy = list(me = r4(suyas["ME"]), rmse = r4(suyas["RMSE"]), mae = r4(suyas["MAE"]),
                   mpe = r4(suyas["MPE"]), mape = r4(suyas["MAPE"]), mase = r4(suyas["MASE"])),
@@ -421,8 +421,8 @@ for (i in seq_along(om_snaive_ap$origenes)) {
       T = om_snaive_ap$origenes[i], fecha = etiqueta_fecha(ap, om_snaive_ap$origenes[i]),
       snaive_rmse = r4(r1), deriva_rmse = r4(r2_),
       snaive_mae = r4(a1), deriva_mae = r4(a2),
-      gana_rmse = if (r1 < r2_) "Naive estacional" else "Deriva",
-      gana_mae  = if (a1 < a2)  "Naive estacional" else "Deriva")
+      gana_rmse = if (r1 < r2_) "Naïve estacional" else "Deriva",
+      gana_mae  = if (a1 < a2)  "Naïve estacional" else "Deriva")
   }
 }
 cat("   orígenes donde RMSE y MAE se contradicen:", length(inversiones),
@@ -656,6 +656,11 @@ seleccion_sobre_prueba <- list(
   mejor_por_aicc       = sel[[i_mejor_aicc]]$modelo,
   rmse_real_del_aicc   = r4(rp[i_mejor_aicc]),
   rmse_medio_prueba    = r4(mean(rp, na.rm = TRUE)),
+  # R3: los tres tramos, para que la prosa no los cuente a mano
+  periodos = list(
+    entrenamiento = c(etiqueta_fecha(ap, 1), etiqueta_fecha(ap, n_ap - n_val - n_test)),
+    validacion    = c(etiqueta_fecha(ap, n_ap - n_val - n_test + 1), etiqueta_fecha(ap, n_ap - n_test)),
+    prueba        = c(etiqueta_fecha(ap, n_ap - n_test + 1), etiqueta_fecha(ap, n_ap))),
   nota = paste0("Los ", length(sel), " modelos comparten d = 1 y D = 1: el AICc solo ",
                 "es comparable dentro del mismo orden de diferenciación.")
 )
@@ -688,8 +693,8 @@ cat("G. Backtesting multi-método...\n")
 
 metodos_bt <- list(
   list(id = "media",  nombre = "Media",            f = m_media,   ref = TRUE),
-  list(id = "naive",  nombre = "Naive",            f = m_naive,   ref = TRUE),
-  list(id = "snaive", nombre = "Naive estacional", f = m_snaive,  ref = TRUE),
+  list(id = "naive",  nombre = "Naïve",            f = m_naive,   ref = TRUE),
+  list(id = "snaive", nombre = "Naïve estacional", f = m_snaive,  ref = TRUE),
   list(id = "deriva", nombre = "Deriva",           f = m_deriva,  ref = TRUE),
   list(id = "ets",    nombre = "ETS sobre log",    f = m_ets_log, ref = FALSE),
   list(id = "stl",    nombre = "STL + ARIMA",      f = m_stl,     ref = FALSE),
@@ -932,10 +937,10 @@ cat("I. Los tres casos...\n")
 # --- I1. TRM: nadie vence al naive ----------------------------------------
 T0_TRM <- 90
 metodos_trm <- list(
-  list(id = "naive",  nombre = "Naive",            f = m_naive),
+  list(id = "naive",  nombre = "Naïve",            f = m_naive),
   list(id = "media",  nombre = "Media",            f = m_media),
   list(id = "deriva", nombre = "Deriva",           f = m_deriva),
-  list(id = "snaive", nombre = "Naive estacional", f = m_snaive),
+  list(id = "snaive", nombre = "Naïve estacional", f = m_snaive),
   list(id = "ets",    nombre = "ETS",              f = m_ets_n),
   list(id = "auto",   nombre = "auto.arima",       f = m_auto_n)
 )
@@ -943,7 +948,9 @@ oms_trm <- list()
 tabla_trm <- lapply(metodos_trm, function(mt) {
   om <- origen_movil(trm, mt$f, T0 = T0_TRM)
   oms_trm[[mt$id]] <<- om
-  c(list(id = mt$id, metodo = mt$nombre), resume_om(om, trm, T0_TRM, M))
+  # R3 (D5): la TRM no tiene estacionalidad, así que la escala del MASE es la del
+  # naïve a UN PASO en el primer entrenamiento (m = 1), la regla del Módulo 5.
+  c(list(id = mt$id, metodo = mt$nombre), resume_om(om, trm, T0_TRM, 1))
 })
 orden_trm <- sapply(tabla_trm, function(z) z$id)[order(sapply(tabla_trm, function(z) z$rmse))]
 cat("   TRM, orden por RMSE:", paste(orden_trm, collapse = " > "), "\n")
@@ -961,17 +968,18 @@ for (id in setdiff(sapply(metodos_trm, function(z) z$id), "naive")) {
 cat("   TRM, Diebold-Mariano:", sum(sapply(dm_trm, function(z) z$significativo)),
     "de", length(dm_trm), "significativas\n")
 
-# R1: la escala del MASE de esta tabla es la del naive ESTACIONAL sobre el primer
-# entrenamiento (resume_om con m = 12), no la del naive a un paso.
+# R1 la dejó en el naive ESTACIONAL; R3 (D5) la pasa al naive a UN PASO sobre el
+# primer entrenamiento (resume_om con m = 1), porque la TRM no tiene estación. Se
+# guardan las dos escalas, y el MASE del naive por horizonte con la que se usa.
 entrena_trm <- subset(trm, start = 1, end = T0_TRM)
 q_trm <- escala_mase(entrena_trm, M); q_trm_1 <- escala_mase(entrena_trm, 1)
-mase_naive_h_trm <- r4(colMeans(abs(oms_trm[["naive"]]$error), na.rm = TRUE) / q_trm)
+mase_naive_h_trm <- r4(colMeans(abs(oms_trm[["naive"]]$error), na.rm = TRUE) / q_trm_1)
 # R1: la celda vacía de Diebold-Mariano (naive frente a naive estacional, h = 12).
 # Con h = m = 12 el naive estacional pronostica y_T, lo mismo que el naive: la
 # diferencia de pérdidas es idénticamente cero y la prueba no se puede calcular.
 d_vacia <- oms_trm[["naive"]]$error[, 12]^2 - oms_trm[["snaive"]]$error[, 12]^2
 escala_trm <- list(q_estacional = r4(q_trm), q_un_paso = r4(q_trm_1),
-                   mase_naive_h = mase_naive_h_trm)
+                   m_usado = 1, mase_naive_h = mase_naive_h_trm)
 dm_trm_vacias <- list(list(a = "naive", b = "snaive", h = 12,
                            max_abs_d = r4(max(abs(d_vacia), na.rm = TRUE)),
                            max_abs_dif_pronostico = r4(max(abs(
@@ -988,7 +996,7 @@ tr_nilo <- subset(nilo, start = 1, end = n_nilo - h_nilo)
 te_nilo <- as.numeric(nilo)[(n_nilo - h_nilo + 1):n_nilo]
 nilo_particion <- lapply(list(
   list(id = "arima111", nombre = "ARIMA(1,1,1)", f = m_arima_n),
-  list(id = "naive",    nombre = "Naive",        f = m_naive),
+  list(id = "naive",    nombre = "Naïve",        f = m_naive),
   list(id = "media",    nombre = "Media",        f = m_media),
   list(id = "deriva",   nombre = "Deriva",       f = m_deriva),
   list(id = "auto",     nombre = "auto.arima",   f = m_auto_n),
@@ -1006,7 +1014,7 @@ T0_NILO <- 60; H_NILO <- 5
 oms_nilo <- list()
 tabla_nilo <- lapply(list(
   list(id = "arima111", nombre = "ARIMA(1,1,1)", f = m_arima_n),
-  list(id = "naive",    nombre = "Naive",        f = m_naive),
+  list(id = "naive",    nombre = "Naïve",        f = m_naive),
   list(id = "media",    nombre = "Media",        f = m_media),
   list(id = "deriva",   nombre = "Deriva",       f = m_deriva),
   list(id = "auto",     nombre = "auto.arima",   f = m_auto_n),
@@ -1179,7 +1187,9 @@ datos <- list(
                 T0 = T0_NILO, h = H_NILO, tabla = tabla_nilo, orden = orden_nilo,
                 dm = dm_nilo, modelos_auto = modelos_auto_nilo, fechas = nilo_fechas,
                 dm_escalon = dm_nilo_escalon,
-                particion_deriva_frente_naive_pct = particion_deriva_frente_naive_pct)
+                particion_deriva_frente_naive_pct = particion_deriva_frente_naive_pct,
+                # R3 (D5): serie anual, m = 1: la escala es el naive a un paso del primer entrenamiento
+                escala_mase = list(m_usado = 1, q = r4(escala_mase(subset(nilo, start = 1, end = T0_NILO), 1))))
   ),
   auditoria_ia = auditoria_ia
 )

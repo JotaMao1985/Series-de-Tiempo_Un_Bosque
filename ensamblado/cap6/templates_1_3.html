@@ -51,29 +51,38 @@
 
       <h3>Cuánto se diferencian, medido</h3>
 
+      <p>Para medirlo hacen falta las métricas de error, que este capítulo define una a una: el <strong>RMSE</strong>
+        (raíz del error cuadrático medio) y el <strong>MAE</strong> (error absoluto medio), en las unidades de la serie,
+        en el Módulo 3; el <strong>MAPE</strong>, en porcentaje, en el Módulo 4; y el <strong>MASE</strong>, que divide
+        el error por el de un método de referencia, en el Módulo 5. Hasta entonces basta saber que las cuatro resumen
+        en un número el tamaño típico de los errores, y que cuanto menor, mejor.</p>
+
       <p>Sobre $\log(\text{AirPassengers})$ con el modelo <em>airline</em> del Capítulo 5, el RMSE de los residuales
-        del modelo ajustado con la serie completa es $10.155$ pasajeros. El RMSE de sus pronósticos a doce meses,
-        evaluado como enseñará el Módulo 7, es $18.92$: <strong>$1.86$ veces mayor</strong>. Y esa razón no es una
-        constante que se pueda corregir con un factor; depende del tramo.</p>
+        del modelo ajustado con la serie completa es $10.155$ pasajeros. El RMSE de sus pronósticos a doce meses es
+        $18.92$: <strong>$1.86$ veces mayor</strong>. Ese $18.92$ no sale de un solo pronóstico sino de repetirlo
+        desde $61$ <strong>orígenes</strong> distintos —el <strong>origen</strong> de un pronóstico es el último
+        dato que el modelo conoce antes de pronosticar—, que es lo que enseña el Módulo 7. Y esa razón no es una
+        constante que se pueda corregir con un factor; depende del tramo. En el simulador, el origen es el final del
+        entrenamiento.</p>
 
       <div class="simulador" data-simulador="residual-vs-error">
         <h4><i class="fas fa-scissors" aria-hidden="true"></i> El mismo modelo, los dos errores</h4>
-        <p class="simulador-intro">Mueve el corte de entrenamiento. A la izquierda de la línea vertical discontinua (el
-          corte) el modelo está describiendo datos que usó para estimarse; a la derecha está pronosticando. Fíjate en que el error de la
-          izquierda apenas se mueve —oscila entre $7.7$ y $9.0$ en todos los cortes— mientras que el de la derecha va
-          de $6.8$ a $32.0$. Esa estabilidad engañosa es justo lo que hace tan atractivo el número equivocado.</p>
+        <p class="simulador-intro">Mueve el origen, el final del entrenamiento. A la izquierda de la línea vertical
+          discontinua (el origen) el modelo está describiendo datos que usó para estimarse; a la derecha está
+          pronosticando. Fíjate en que el error de la izquierda apenas se mueve —oscila entre $7.7$ y $9.0$ en todos
+          los orígenes— mientras que el de la derecha va de $6.8$ a $32.0$. Esa estabilidad engañosa es justo lo que hace tan atractivo el número equivocado.</p>
         <div class="simulador-controles"></div>
         <div class="grafico-wrapper" style="height:300px;">
-          <canvas aria-label="Serie con el corte de entrenamiento y el pronóstico" role="img"></canvas>
+          <canvas aria-label="Serie con el origen (fin del entrenamiento) y el pronóstico" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
       </div>
 
       <div class="note">
-        <p><strong>Un corte en el que el pronóstico gana.</strong> Con el corte en 1955-12 la razón vale $0.845$: el
+        <p><strong>Un origen en el que el pronóstico gana.</strong> Con el origen en 1955-12 la razón vale $0.845$: el
           error fuera de muestra fue <em>menor</em> que el de dentro. No es un fallo del método ni una casualidad
           imposible; el error de pronóstico es una variable aleatoria y con doce observaciones su varianza es enorme.
-          Que ocurra en $1$ de los $11$ cortes es exactamente el motivo por el que un capítulo entero se dedica a no
+          Que ocurra en $1$ de los $11$ orígenes es exactamente el motivo por el que un capítulo entero se dedica a no
           decidir nada con una sola partición.</p>
       </div>
 
@@ -98,10 +107,15 @@
         </table>
       </div>
 
-      <p>Las tres primeras preguntas no implican la tercera. En el Capítulo 5 el <em>airline</em> pasaba Ljung–Box y era
+      <p>Las dos primeras preguntas no responden la tercera. En el Capítulo 5 el <em>airline</em> pasaba Ljung–Box y era
         el mínimo de AICc de su familia, y aun así quedaba <strong>cuarto</strong> en la comparación sobre los últimos
         veinticuatro meses. Un modelo bien especificado puede pronosticar mal en un tramo, y un modelo mal especificado
         puede acertar en otro. Solo midiendo el error de pronóstico muchas veces se separa una cosa de la otra.</p>
+
+      <p>El bloque siguiente hace la cuenta con un solo origen —entrenamiento hasta 1958, prueba 1959–1960, hasta
+        $24$ meses vista— y da otra pareja: $8.84$ dentro frente a $43.18$ fuera, una razón de $4.89$ y no de
+        $1.86$. No se contradicen: miden tramos y horizontes distintos, y es la lección del simulador, que la razón
+        depende del tramo.</p>
 
       <div class="code-tabs">
         <div class="code-tabs-nav" role="tablist" aria-label="Residuales frente a errores de pronóstico">
@@ -202,7 +216,7 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
                 estimador $\hat\beta$ se elige, por construcción, para minimizar $\sum_t (y_t - x_t'\beta)^2$. Es decir:
                 <strong>ningún otro valor del parámetro da residuales más pequeños en esa muestra</strong>.</p></div></li>
             <li><span class="derivacion-marca">2</span>
-              <div><p>Llamemos $\sigma^2$ a la varianza verdadera del término de error. Un resultado clásico da
+              <div><p>Sea $\sigma^2$ la varianza verdadera del término de error. Un resultado clásico da
                 $$ \mathbb{E}\left[\tfrac{1}{n}\sum_t \hat\varepsilon_t^2\right] = \sigma^2\left(1 - \tfrac{k}{n}\right), $$
                 que es <em>menor</em> que $\sigma^2$. Por eso la estimación insesgada divide por $n-k$ y no por $n$.</p></div></li>
             <li><span class="derivacion-marca">3</span>
@@ -235,6 +249,9 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
           para lo que lo usaron los Capítulos 3, 4 y 5. No sirve para estimar cuánto error habrá a doce meses vista,
           ni para comparar un ARIMA con un ETS o con una red neuronal.</p>
       </div>
+
+      <p>Si los residuales no sirven para elegir, el error de pronóstico necesita algo con qué compararse. El
+        Módulo 2 empieza por lo más simple: los métodos que no estiman nada y que cualquier modelo debería batir.</p>
     </div>
   </template>
 
@@ -290,7 +307,7 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
 
       <div class="simulador" data-simulador="benchmarks">
         <h4><i class="fas fa-ruler-horizontal" aria-hidden="true"></i> Los cuatro métodos sobre AirPassengers</h4>
-        <p class="simulador-intro">Entrenamiento hasta diciembre de 1958 ($n = 120$), prueba los veinticuatro meses
+        <p class="simulador-intro">Entrenamiento hasta diciembre de 1958 ($T = 120$), prueba los veinticuatro meses
           siguientes. Enciende y apaga métodos y cambia la métrica del ranking. La forma de cada pronóstico dice de
           inmediato qué supone el método: la media es una recta horizontal a la altura equivocada, el naïve una recta
           horizontal a la altura del último dato, la deriva una recta inclinada, y solo el naïve estacional tiene
@@ -403,6 +420,9 @@ for nombre, p in ref.items():
 # tienen nada que estimar, asi que no hay optimizador que pueda discrepar.</code></pre>
         </div>
       </div>
+
+      <p>Con la referencia elegida falta decidir cómo se mide la distancia a ella. El Módulo 3 abre las métricas
+        por las dos más usadas, el RMSE y el MAE, y muestra que no premian el mismo pronóstico.</p>
     </div>
   </template>
 
@@ -424,9 +444,12 @@ for nombre, p in ref.items():
         </div>
       </div>
 
+      <p>Las dos resumen los mismos errores, de dos maneras distintas.</p>
+
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: errores dependientes de la escala</h4>
-        <p>Con errores de pronóstico $e_1,\dots,e_n$ sobre un conjunto de prueba:</p>
+        <p>Con los $n$ errores de pronóstico de un conjunto de prueba, $e_1,\dots,e_n$ (los $e_{T+h}$ del Módulo 1,
+          numerados en orden):</p>
         <p>$$ \text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |e_i|, \qquad
              \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} e_i^2}. $$</p>
         <p style="margin-bottom:0;">Se llaman <strong>dependientes de la escala</strong> (<em>scale-dependent</em>)
@@ -467,7 +490,9 @@ for nombre, p in ref.items():
 
       <p>Sobre los $61$ orígenes de AirPassengers que construye el Módulo 7, se comparan el naïve estacional y la
         deriva en cada origen por separado. En <strong>$10$ de los $61$</strong> las dos métricas nombran ganadores
-        distintos. No es un caso patológico fabricado: es el $16\,\%$ de las comparaciones sobre datos reales.</p>
+        distintos: el $16\,\%$ de los orígenes, sobre datos reales y sin fabricar nada. No son diez casos
+        independientes: siete caen entre 1955-01 y 1956-05 y tres entre 1959-03 y 1959-05, y dos orígenes vecinos
+        comparten once de sus doce meses de prueba.</p>
 
       <div class="simulador" data-simulador="rmse-vs-mae">
         <h4><i class="fas fa-balance-scale-right" aria-hidden="true"></i> El origen donde las dos métricas discrepan</h4>
@@ -483,6 +508,8 @@ for nombre, p in ref.items():
         </div>
         <div class="simulador-lectura"></div>
       </div>
+
+      <p>Los cuatro primeros de los diez orígenes en conflicto:</p>
 
       <div class="diagram">
         <table>
@@ -504,7 +531,8 @@ for nombre, p in ref.items():
           resultados, y hay que justificarla con el problema, no con el número que sale. Si un error del doble de
           tamaño hace el doble de daño —costo lineal, como un inventario que se repone—, el MAE. Si hace más del doble
           —una rotura de suministro, una penalización contractual—, el RMSE. Escoger a posteriori la métrica con la que
-          gana tu modelo tiene nombre propio y es el hermano pequeño de la fuga de información del Módulo 6.</p>
+          el modelo sale ganando es la versión pequeña de lo que el Módulo 6 llama fuga de información: dejar que el
+          resultado de la prueba decida el procedimiento.</p>
       </div>
 
       <div class="code-tabs">
@@ -539,7 +567,20 @@ round(sort(abs(e_dr)), 2)
 
 # Ocho de los doce errores de la deriva son MENORES que el menor del naive
 # estacional; sus cuatro ultimos, mucho mayores. El MAE promedia y gana la
-# deriva; el RMSE eleva al cuadrado primero, y el 111.17 basta para invertirlo.</code></pre>
+# deriva; el RMSE eleva al cuadrado primero, y el 111.17 basta para invertirlo.
+
+# La media minimiza el error cuadratico y la mediana el absoluto:
+# comprobado sobre una muestra asimetrica cualquiera
+set.seed(2026)
+Y &lt;- rlnorm(200000)
+rej &lt;- seq(0.5, 3, length.out = 501)
+f_rmse &lt;- rej[which.min(sapply(rej, function(f) mean((Y - f)^2)))]
+f_mae  &lt;- rej[which.min(sapply(rej, function(f) mean(abs(Y - f))))]
+round(c(min_rmse = f_rmse, media = mean(Y), min_mae = f_mae, mediana = median(Y)), 3)
+#&gt; min_rmse    media  min_mae  mediana
+#&gt;    1.655    1.655    1.005    1.003
+# Python sortea otra muestra y da 1.645 y 1.000: cambia la tercera cifra, no
+# la conclusion.</code></pre>
         </div>
         <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
           <pre><code class="language-python">import numpy as np, pandas as pd
@@ -573,5 +614,8 @@ print(f"minimo RMSE en {f_rmse:.3f} (media {Y.mean():.3f}) | "
 # que la eleccion de metrica cambia el pronostico optimo, no solo su nota.</code></pre>
         </div>
       </div>
+
+      <p>El RMSE y el MAE están en las unidades de la serie, y por eso no sirven para comparar entre series. El
+        Módulo 4 prueba la salida que parece obvia, el porcentaje, y muestra sus dos fallos.</p>
     </div>
   </template>

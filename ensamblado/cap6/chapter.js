@@ -32,13 +32,13 @@
       escalon_ar1: '#15803d'                // verde
     };
     // Los métodos de referencia del Módulo 2 vienen por nombre, no por id.
-    const ID_POR_NOMBRE = { 'Media': 'media', 'Naive': 'naive', 'Naive estacional': 'snaive', 'Deriva': 'deriva' };
+    const ID_POR_NOMBRE = { 'Media': 'media', 'Naïve': 'naive', 'Naïve estacional': 'snaive', 'Deriva': 'deriva' };
     function colorDe(id) { return COLOR_METODO[id] || COLOR_METODO[ID_POR_NOMBRE[id]] || COLORES_GRAFICO.gris; }
 
     // Nombre corto de cada método, para los ejes de categorías estrechos.
     const CORTO_METODO = {
       sarima: 'SARIMA', auto: 'auto.arima', ets: 'ETS', stl: 'STL', snaive: 'N. estacional',
-      deriva: 'Deriva', naive: 'Naive', media: 'Media', arima111: 'ARIMA(1,1,1)',
+      deriva: 'Deriva', naive: 'Naïve', media: 'Media', arima111: 'ARIMA(1,1,1)',
       escalon: 'Escalón', escalon_ar1: 'Escalón+AR(1)'
     };
 
@@ -301,17 +301,17 @@
 
         if (grafico) grafico.destroy();
         grafico = aLaMedida(crearGraficoLinea(canvas, ANIM.fechas, datasets, {
-          plugins: { legend: { display: true }, marcaVertical: { indice: c.T - 0.5, texto: 'corte' } }
+          plugins: { legend: { display: true }, marcaVertical: { indice: c.T - 0.5, texto: 'origen' } }
         }), [300, 330]);
 
         if (deslizador) rotulaDeslizador(deslizador.i, c.fecha);
-        ariaLienzo(canvas, `Pasajeros por mes de ${ANIM.fechas[0]} a ${ANIM.fechas[n - 1]}, con el corte de ` +
-          `entrenamiento en ${c.fecha} (T = ${c.T}) marcado por una línea vertical: a la izquierda, en verde, lo ` +
+        ariaLienzo(canvas, `Pasajeros por mes de ${ANIM.fechas[0]} a ${ANIM.fechas[n - 1]}, con el origen ` +
+          `(fin del entrenamiento) en ${c.fecha} (T = ${c.T}) marcado por una línea vertical: a la izquierda, en verde, lo ` +
           `que el modelo vio; a la derecha, en gris, lo que no vio, y en naranja discontinuo el pronóstico del ` +
-          `SARIMA a ${H6} meses desde el corte. RMSE dentro de muestra ${fmt(c.rmse_dentro, 2)}; fuera de muestra ` +
+          `SARIMA a ${H6} meses desde el origen. RMSE dentro de muestra ${fmt(c.rmse_dentro, 2)}; fuera de muestra ` +
           `${fmt(c.rmse_fuera, 2)}.`);
         actualizarLectura(lectura, [
-          { etiqueta: 'corte', valor: c.fecha + ` (T = ${c.T})` },
+          { etiqueta: 'origen', valor: c.fecha + ` (T = ${c.T})` },
           { etiqueta: 'RMSE dentro de muestra (residuales)', valor: fmt(c.rmse_dentro, 2) },
           { etiqueta: 'RMSE fuera de muestra (pronóstico)', valor: fmt(c.rmse_fuera, 2) },
           {
@@ -322,7 +322,7 @@
       }
 
       deslizador = crearControles(controles, [{
-        clave: 'i', etiqueta: 'Corte de entrenamiento  ', min: 0,
+        clave: 'i', etiqueta: 'Origen (fin del entrenamiento)  ', min: 0,
         max: cortes.length - 1, paso: 1, decimales: 0
       }], params, pintar);
 
@@ -395,7 +395,7 @@
           (activos.length ? activos.map(m => m.metodo).join(', ') : 'ningún método') + '.' + banda +
           ` Primero por ${NOMBRES[params.metrica]}: ${orden[0].metodo} (${fmt(orden[0][params.metrica], d)}).`);
         const campos = [
-          { etiqueta: 'entrena hasta', valor: BENCH.corte + ` (n = ${BENCH.n_entrena})` },
+          { etiqueta: 'entrena hasta', valor: BENCH.corte + ` (T = ${BENCH.n_entrena})` },
           { etiqueta: 'prueba', valor: BENCH.n_prueba + ' meses' }
         ];
         orden.forEach((m, i) => campos.push({
@@ -445,14 +445,14 @@
 
         if (grafico) grafico.destroy();
         grafico = aLaMedida(crearGraficoBarras(canvas, HORIZONTES, o.snaive, {
-          etiqueta: 'Naive estacional', color: colorDe('snaive'),
+          etiqueta: 'Naïve estacional', color: colorDe('snaive'),
           barrasExtra: [{ etiqueta: 'Deriva', valores: o.deriva, color: colorDe('deriva') }],
           lineas: [{ valor: 0, etiqueta: '' }],
           tituloX: TITULO_H, tituloY: 'Error (pasajeros)', min: -tope, max: tope, escalaEstricta: true
         }), [270, 300]);
 
-        const ganaR = o.snaive_rmse < o.deriva_rmse ? 'Naive estacional' : 'Deriva';
-        const ganaM = o.snaive_mae < o.deriva_mae ? 'Naive estacional' : 'Deriva';
+        const ganaR = o.snaive_rmse < o.deriva_rmse ? 'Naïve estacional' : 'Deriva';
+        const ganaM = o.snaive_mae < o.deriva_mae ? 'Naïve estacional' : 'Deriva';
         if (deslizador) rotulaDeslizador(deslizador.i, o.fecha);
         const [a, b] = rangoDe(o.snaive), [c, e] = rangoDe(o.deriva);
         ariaLienzo(canvas, `Errores de pronóstico a ${HORIZONTES[0]}–${H6} meses desde el origen ${o.fecha}, ` +
@@ -920,7 +920,7 @@
           { label: descartadosVisibles ? 'Descartado por la ventana' : '', data: ignorados, borderColor: 'rgba(148,163,184,0.55)', borderWidth: 1.6, pointRadius: 0 },
           { label: 'Observado después del origen', data: futuro, borderColor: COLORES_GRAFICO.gris, borderWidth: 2.2, pointRadius: 0 },
           { label: 'SARIMA', data: pon(sarima), borderColor: colorDe('sarima'), borderWidth: 2, borderDash: [5, 3], pointRadius: 0 },
-          { label: 'Naive estacional', data: pon(o.snaive), borderColor: colorDe('snaive'), borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 },
+          { label: 'Naïve estacional', data: pon(o.snaive), borderColor: colorDe('snaive'), borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 },
           { label: 'ETS sobre log', data: pon(o.ets), borderColor: colorDe('ets'), borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 }
         ];
         if (conBanda) {
@@ -1272,14 +1272,17 @@
       const SERIES = {
         airpassengers: {
           nombre: `AirPassengers (${BT.tabla[0].n_origenes} orígenes, h = ${H6})`, filas: BT.tabla,
+          escala: 'naïve estacional a un paso en el primer entrenamiento (m = 12)',
           nota: 'Gana el modelo: el SARIMA es primero en las cuatro métricas del selector.'
         },
         trm: {
           nombre: `TRM (${CASOS.trm.tabla[0].n_origenes} orígenes, h = ${H6})`, filas: CASOS.trm.tabla,
-          nota: 'Nadie vence al naive: no hay estructura que explotar.'
+          escala: 'naïve a un paso en el primer entrenamiento (m = 1: la serie no tiene estación)',
+          nota: 'Nadie vence al naïve: no hay estructura que explotar.'
         },
         nilo: {
           nombre: `Nilo (${CASOS.nilo.tabla[0].n_origenes} orígenes, h = ${CASOS.nilo.h})`, filas: CASOS.nilo.tabla,
+          escala: 'naïve a un paso en el primer entrenamiento (m = 1: la serie es anual)',
           nota: 'Con la partición de 1951–1970 ganaba la deriva, que aquí es la última; los dos modelos del escalón de 1899 quedan primeros, sin diferencia significativa con el ARIMA(1,1,1).'
         }
       };
@@ -1301,7 +1304,7 @@
         if (grafico) grafico.destroy();
         grafico = crearGraficoBarras(canvas, orden.map(f => f.metodo), valores, {
           etiqueta: NOMBRES[params.metrica], color: COLORES_GRAFICO.primario,
-          lineas: params.metrica === 'mase' ? [{ valor: 1, etiqueta: 'MASE = 1' }] : [],
+          lineas: params.metrica === 'mase' ? [{ valor: 1, etiqueta: 'MASE = 1 (error de la escala)' }] : [],
           tituloX: 'Método, ordenado de mejor a peor', min: 0, max: tope
         });
         aLaMedida(grafico, [300, 390],
@@ -1314,6 +1317,7 @@
           { etiqueta: 'serie', valor: S.nombre },
           { etiqueta: 'lectura', valor: S.nota }
         ];
+        if (params.metrica === 'mase') campos.push({ etiqueta: 'escala del MASE', valor: S.escala });
         orden.forEach((f, i) => campos.push({
           etiqueta: `${i + 1}. ${f.metodo}`,
           valor: fmt(f[params.metrica], d)
@@ -1436,8 +1440,9 @@
         formato: fmt,
         inicial: 'rmse',
         destacada: 'SARIMA airline',
-        pie: 'El MASE del SARIMA, $0.621$, dice que comete un $38\\,\\%$ menos de error que el ' +
-          'naive estacional de referencia. Ordenando por <em>cobertura</em> cae al quinto puesto y ' +
+        pie: 'El MASE del SARIMA, $0.621$, dice que su error es un $38\\,\\%$ menor que el del ' +
+          'naïve estacional a un paso dentro del primer entrenamiento (la escala del Módulo 5). Ordenando por ' +
+          '<em>cobertura</em> cae al quinto puesto y ' +
           'ordenando por <em>segundos</em>, <code>auto.arima</code> se hunde al último.'
       };
     };
@@ -1447,7 +1452,8 @@
       return {
         descripcion: 'El Nilo evaluado de las dos maneras: la <strong>partición única</strong> del ' +
           'Capítulo 4 (entrenamiento hasta 1950, prueba de 20 años) y el <strong>origen móvil</strong> ' +
-          'sobre 36 orígenes con $h = 5$. Pulsa una y otra columna.',
+          'sobre 36 orígenes con $h = 5$; el MASE usa el naïve a un paso, porque la serie es anual. ' +
+          'Pulsa una y otra columna.',
         columnas: [
           { clave: 'metodo', titulo: 'Método', tipo: 'texto' },
           { clave: 'particion', titulo: 'RMSE partición', tituloLargo: 'RMSE con una sola partición', decimales: 2, mejor: 'menor' },
@@ -1494,7 +1500,7 @@
           {
             texto: 'Que ese número son residuales y no dice nada sobre pronóstico: evaluado fuera de muestra, el mismo modelo da $18.92$.',
             correcta: true,
-            retro: '<code>accuracy()</code> con un solo argumento devuelve la fila <code>Training set</code>, calculada sobre datos que el modelo usó para estimarse. La razón entre los dos números es $1.86$ en este caso, y depende del tramo: en los once cortes medidos va de $0.85$ a $4.07$.'
+            retro: '<code>accuracy()</code> con un solo argumento devuelve la fila <code>Training set</code>, calculada sobre datos que el modelo usó para estimarse. La razón entre los dos números es $1.86$ en este caso, y depende del tramo: en los once orígenes medidos va de $0.85$ a $4.07$.'
           },
           {
             texto: 'Que hay que comprobar antes que los residuales pasen Ljung–Box.',
@@ -1627,7 +1633,7 @@
               borderDash: [6, 4], pointRadius: 0
             },
             {
-              label: 'Naive estacional', data: snaive.cob80_h,
+              label: 'Naïve estacional', data: snaive.cob80_h,
               borderColor: colorDe('snaive'), backgroundColor: colorDe('snaive'), borderWidth: 2.4, pointRadius: 3
             }
           ], {

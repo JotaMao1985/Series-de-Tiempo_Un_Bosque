@@ -221,6 +221,31 @@ Cada una lleva mi recomendación; las decide Javier.
     consola, `.katex-error` ni desbordes; caps. 4–6 reproducibles.
   - **Pendiente:** `.tabla-ranking` a 375 px (armazón).
 
+- **R3 (estructura) — hecha el 2026-12-03, sin publicar.** Redactor: `diagnostico/cap6/R3_cambios.md` (con «Tras el
+  verificador»; las ediciones se reaplican con `comprobaciones/r3_edita.py`); verificador independiente:
+  `R3_verificacion.md`.
+  - **Un solo MASE (D5):** el M5 declara la escala una vez —la $Q$ del primer entrenamiento, con $m = 12$ en las series
+    con estación y $m = 1$ (naïve a un paso) en las que no— y la lectura de «MASE $< 1$» con sus dos condiciones:
+    $h \le m$ con la escala estacional ($h = 1$ si $m = 1$) y un periodo de prueba no más difícil que el entrenamiento,
+    con el MASE del naïve estacional por años (1.6565 y 3.3305) y plano en $h$ en los 61 orígenes (1.645–1.711).
+    **Desviación de la letra de D5, aceptada por la maestra:** la TRM del M10 pasa a $m = 1$ (no tiene estación):
+    $Q = 82.97$ y sus MASE, unas tres veces mayores; el texto dice cuál sería con la estacional (258.45).
+  - **Orden (D7):** RMSE, MAE, MAPE y MASE anunciados en el M1, con «origen» definido; cobertura, Winkler y
+    `dm.test` señalados antes del ciclo del M7; el resumen del capítulo al final del M10; cada módulo, del M1 al M11,
+    cierra apuntando al siguiente; el simulador `tres-casos` tras los tres casos; vocabulario y voz unificados.
+  - **Tiempo sin fecha (D8):** fuera la semana 15 y la cita del borrador del sílabo; el M12 remite las fechas solo a
+    la guía del proyecto, con las modalidades (incluida la conjunta con Estadística Espacial).
+  - **Minutos (D9):** de 192 declarados a 148 medidos (abierto/declarado entre 0.97 y 1.04); las autoevaluaciones
+    (4.6 y 18.5 min), aparte.
+  - **El verificador halló 0 Altas, 4 Medias y 7 Bajas**, todas atendidas: la condición del MASE estaba mal planteada
+    («a horizontes largos también la referencia se equivoca más», falso con $m = 12$); la remisión al calendario de
+    la portada, vencido; el M9 confirmaba lo del cap. 4 mirando solo el 95 %; y la TRM con $m = 1$ frente a la letra
+    de D5 (se queda).
+  - **Verificaciones (maestra):** `verifica_todo.py` 12/12; bloques 509/509; minutos medidos 148; por HTTP a 1200 y
+    375 px sin errores; caps. 1–5 idénticos.
+  - **Queda:** las cifras de la historia del material en el M11 («22 … 11 estaban mal»), para la R5. El calendario
+    2026-II sigue en la portada aunque su comentario dice que se retiraba tras el 21 de noviembre (fuera del cap. 6).
+
 ## 5. Criterios de aceptación
 
 - [ ] Los errores y cifras incorrectas de §1 tienen su comprobación en R y dejan de reproducirse; el cap. 6 no
