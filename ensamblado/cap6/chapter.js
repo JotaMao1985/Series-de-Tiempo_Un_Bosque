@@ -1646,14 +1646,24 @@
         tipo: 'opcion',
         modulo: 8,
         pregunta: 'En la tabla de backtesting, el SARIMA tiene un RMSE de $18.92$ y <code>auto.arima</code> de $20.63$. La prueba de Diebold–Mariano entre los dos da $p = 0.9662$, $0.4245$ y $0.2744$ en $h = 1, 6$ y $12$, y el SARIMA gana solo en el $45.9\\,\\%$ de los orígenes. ¿Qué se reporta?',
-        pista: 'Fíjate en que el porcentaje de orígenes ganados está por debajo del $50\\,\\%$ y que la tabla agregada dice lo contrario.',
+        pista: 'Fíjate en los tres $p$-valores y en cuántos orígenes los dos métodos hacen el mismo pronóstico.',
         opciones: [
           {
             // Los segundos se leen de los datos: cambian cada vez que corre el generador.
             texto: `Que los dos son indistinguibles, y entonces se elige por otro criterio: aquí, que uno tarda $${fmt(porId(BT.tabla, 'sarima').segundos, 2)}$ s y el otro $${fmt(porId(BT.tabla, 'auto').segundos, 2)}$.`,
             correcta: true,
             // La diferencia se calcula de los datos, como la tabla del Módulo 8.
-            retro: 'La diferencia de $' + fmt(porId(BT.tabla, 'auto').rmse - porId(BT.tabla, 'sarima').rmse, 2) + '$ en el RMSE agregado cabe dentro del ruido, y de hecho <code>auto.arima</code> gana en más orígenes de los que pierde. Cuando dos métodos empatan estadísticamente, deciden el costo, la simplicidad y la interpretabilidad.'
+            // Las tres cuentas (gana, pierde, empata) se leen de los datos, como en el simulador del Módulo 8:
+            // el RMSE de los doce horizontes de cada origen, con la misma regla estricta.
+            retro: (() => {
+              const rA = porId(BT.tabla, 'sarima').rmse_origenes, rB = porId(BT.tabla, 'auto').rmse_origenes;
+              const gana = rA.filter((v, i) => v < rB[i]).length, pierde = rA.filter((v, i) => v > rB[i]).length;
+              const empata = rA.length - gana - pierde;
+              return 'La diferencia de $' + fmt(porId(BT.tabla, 'auto').rmse - porId(BT.tabla, 'sarima').rmse, 2) +
+                '$ en el RMSE agregado no se distingue del ruido: el SARIMA gana en $' + gana + '$ orígenes, <code>auto.arima</code> en $' +
+                pierde + '$, y en los $' + empata + '$ restantes los dos hacen el mismo pronóstico. Cuando dos métodos empatan ' +
+                'estadísticamente, deciden el costo, la simplicidad y la interpretabilidad.';
+            })()
           },
           {
             texto: 'Que el SARIMA es mejor, porque su RMSE es menor sobre los mismos 61 orígenes.',

@@ -247,6 +247,37 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Queda:** las cifras de la historia del material en el M11 («22 … 11 estaban mal»), para la R5. El calendario
     2026-II sigue en la portada aunque su comentario dice que se retiraba tras el 21 de noviembre (fuera del cap. 6).
 
+- **R4 (fuentes) — hecha el 2026-12-03 con los textos en disco, sin publicar** (Javier: «Sí, con lo que hay»).
+  Redactor: `diagnostico/cap6/R4_cambios.md` (seis lectores de solo lectura; cadena reejecutable `r4_reune.py` →
+  `r4_ediciones_maestra.py` → `r4_marca.py` → `ensambla_cap6.py` → `r4_registro.py` → `r4_firmas.py`). Dos
+  verificadores independientes: `R4_verificacion_A.md` (M1–M6) y `R4_verificacion_B.md` (M7–M12 y el armazón), con
+  segunda lectura de lo cambiado.
+  - **Registro:** 230 afirmaciones en `bibliografia/contraste/cap6.yml`, **230 firmadas**: 48 respaldadas, 67 con
+    matiz, 114 propias y 1 pendiente (Shumway 4.ª). 129 citas visibles (95 de FPP3, 19 de la ayuda de forecast, 6 de
+    Cryer y Chan, 5 de Hyndman y Khandakar, 3 de la ayuda de R, 1 de Hamilton); 239 literales, todos fuera de git.
+    De las 121 de prioridad alta: 97 registradas, 8 fuera y 16 sin marcar por motivo de sitio (taller, quiz y E2, que
+    rehace la R5; ciclo; comentarios de código; JSON). La media no queda cerrada (36 sin marcar).
+  - **Ninguna obra nueva.** Entraron a la caché las ayudas de `dm.test`, `tsCV`, `accuracy.forecast`, `meanf` y
+    `BoxCox`. Diebold y Mariano (1995), Harvey et al. (1997) y Hyndman y Koehler (2006) no se citan a la vista: lo que
+    se dice de ellos se apoya en FPP3 y en las ayudas (§7.5 sigue abierta).
+  - **D10:** la regla de la métrica por el costo del error y la tesis de la fuga del M6, `propia` y rotuladas como
+    criterio del curso; el Nilo con `?Nile` («cerca de 1898»); el sílabo no se cita.
+  - **Armazón:** la sección 0 de `ensambla_cap6.py` deja de retirar el CSS de las citas y el pie; la nueva 7b llama a
+    `genera_referencias.genera()` y comprueba que no llegue ninguna marca de otro capítulo. Caps. 1–5 sin diff.
+  - **Prosa:** 56 cambios en la redacción y unos 12 más tras los verificadores, sin cifras escritas a mano. Lo que
+    hallaron los verificadores (ningún error estricto): la tendencia con indicadoras sí extrapola (M6); un «sigue» del
+    sMAPE que contradecía al M4; el M8 con 28 ganados, 16 perdidos y 17 empates con `auto.arima`; la geometría de la
+    banda desplazada del M9; y menores (12 autocovarianzas, 11.4 % en h = 11, `dm.test` sí avisa del horizonte).
+    **El quiz del M8** decía que `auto.arima` gana más de lo que pierde: corregidas su retro (calculada de los datos) y
+    su pista, sin mover la clave.
+  - **Verificaciones (maestra):** `audita_citas.py` OK (1622 literales comprobados); `verifica_todo.py` (abajo);
+    bloques; minutos a 0.98–1.07 de lo declarado; por HTTP a 1200 y 375 px sin errores; literales en git, 0.
+  - **Para la R5:** el «eslogan» del título y de la retro del quiz del M6; «gana solo en el 45.9 %» del enunciado del
+    M8 y la retro de su opción d); la «regla del curso» sobre asistentes de IA del M11 (`c6-m11-61`); 24 notas en
+    `para_r5`.
+  - **Al publicar, copiar a la copia principal:** `bibliografia/_local/citas/cap6.yml`, `_local/herramientas/cap6/` y
+    las cinco ayudas nuevas de `_local/web/hyndman2026forecast/`.
+
 ## 5. Criterios de aceptación
 
 - [ ] Los errores y cifras incorrectas de §1 tienen su comprobación en R y dejan de reproducirse; el cap. 6 no

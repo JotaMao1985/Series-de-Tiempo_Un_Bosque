@@ -1,0 +1,61 @@
+R version 4.6.0 (2026-04-24) · forecast 9.0.2 
+
+== [m3-10] snaive frente a deriva en los 61 orígenes (T = 72..132, h = 12) ==
+orígenes: 61 · en conflicto: 10 · proporción 0.1639 
+fechas en conflicto: 1955-01 1955-10 1955-12 1956-01 1956-03 1956-04 1956-05 1959-03 1959-04 1959-05 
+en cuántos gana la deriva por MAE y el naive estacional por RMSE: 10 de 10 
+en cuántos ocurre lo contrario: 0 
+conflictos entre 1955-01 y 1956-05: 7 · entre 1959-03 y 1959-05: 3 · otros: 0 
+cuatro primeros (RMSE snaive, RMSE deriva, MAE snaive, MAE deriva):
+   fecha rmse_s rmse_d mae_s mae_d
+ 1955-01  46.21  50.82 45.42 39.41
+ 1955-10  46.65  59.05 46.00 43.42
+ 1955-12  45.18  58.58 44.25 42.92
+ 1956-01  44.44  56.00 43.33 40.70
+[1] 11
+
+== [m3-07/08/60] biasadj en forecast() con lambda = 0 ==
+forecast() sin biasadj es exp(mu) (la mediana): TRUE 
+max |biasadj - exp(mu)(1 + s2/2)| en h = 1..24: 1.14e-13 
+max |biasadj - (exp(mu) + s2/2)| (si 'sumara'): 5.26 
+max |biasadj - exp(mu + s2/2)| (media exacta lognormal): 0.0293 
+cociente biasadj / mediana: h = 1 1.000716 · h = 24 1.012272 
+partición 1959-60: MAE 39.4473 -> 37.1037 | RMSE 43.1837 -> 40.5912
+61 orígenes (61): MAE 14.2936 -> 14.3290 | RMSE 18.9154 -> 19.0495
+
+== [m3-04/05] la media minimiza el error cuadrático y la mediana el absoluto ==
+min_rmse    media  min_mae  mediana 
+   1.655    1.655    1.005    1.003 
+exp(0.5) / 1 - 1 = 0.6487 
+
+== [m4-08/09/60] escenario 100 o 200 con probabilidad 1/2 ==
+f que minimiza el MAPE: 100 · el RMSE: 150 
+MAE esperado en f = 100, 150, 200: 50 50 50 · constante en [100, 200]: TRUE · mínimo global del MAE: 50 
+MAPE esperado en f = 100, 150, 200: 25 37.5 50 
+un error de 50 sobre un real de 100: 50 % · sobre un real de 200: 25 %
+rejilla fina: mínimo del MAPE en 100 
+
+== [m4-03/04/05/06/12/13/14] MPE, sMAPE y la TRM ==
+accuracy() · MPE: 448.8 · MAPE: 1093.288 
+a mano     · MPE: 448.8 · MAPE: 1093.288 
+MPE de accuracy() = media de los errores porcentuales con signo: TRUE 
+MAPE de accuracy() = media de sus valores absolutos: TRUE 
+dos observaciones, errores +50 y -50 sobre y = 100: MPE = 0 · MAPE = 50 
+sMAPE del capítulo: 168.2965 · forma sin valores absolutos en el denominador: -96.7579 
+con y e yhat positivos las dos formas coinciden: TRUE 
+sMAPE sin valores absolutos con y = 1 y yhat = -3: -400 
+y = 100, d = 10/50/90 · subpronóstico: 10.5263 66.6667 163.6364 · sobrepronóstico: 9.5238 40 62.069 
+par intercambiado (100,200) y (200,100): 66.6667 66.6667 
+cota: max sobre una cuadrícula de pares con signo de 200|y-yh|/(|y|+|yh|): 200 
+log-retornos de la TRM: 137 · negativos: 71 · positivos: 66 · cambios de signo: 67 · |retorno| < 0.1: 6 
+
+== [m4-18] mínimo de AirPassengers y orden de las métricas ==
+mínimo de AirPassengers: 104 · mínimo del bloque de prueba 1959-60: 342 
+ metodo      rmse       mae     mape
+  media 168.08876 155.08761 39.59534
+  naive  82.04262  63.77049 16.34583
+ snaive  42.55003  38.68306 10.40077
+ deriva  80.78548  62.49320 16.29574
+orden por RMSE: snaive deriva naive media 
+orden por MAE:  snaive deriva naive media 
+orden por MAPE: snaive deriva naive media 

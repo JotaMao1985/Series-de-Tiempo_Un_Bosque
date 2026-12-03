@@ -1,0 +1,2012 @@
+[
+ {
+  "id": "c6-m1-01",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-01]]el intervalo de pronóstico a partir de los pesos $\\psi$, $\\sigma_h^2 = \\sigma^2\\sum_{j&lt;h}\\psi_j^2${{C|p. 202}}[[/]], y el Capítulo 5 lo usó"
+  ]
+ },
+ {
+  "id": "c6-m1-02",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-02]]El <strong>residual</strong> (<em>residual</em>) en el instante $t \\le T$ es $$ \\hat\\varepsilon_t = y_t - \\hat y_{t\\mid t-1}, $$ donde $\\hat y_{t\\mid t-1}$ es la predicción de un paso que produce el modelo <strong>cuyos coeficientes se estimaron usando también $y_t$</strong>{{F|§5.3}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-03",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-03]]El <strong>error de pronóstico</strong> (<em>forecast error</em>) a horizonte $h$ es $$ e_{T+h} = y_{T+h} - \\hat y_{T+h\\mid T}, $$ donde $y_{T+h}$ <strong>no participó</strong> ni en la estimación de los coeficientes ni en la elección del modelo{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-04",
+  "prosa": [
+   [
+    "y entender por qué la primera nunca puede usarse para elegir un modelo de pronóstico.",
+    "y entender por qué la primera no es una guía fiable para elegir un modelo de pronóstico.",
+    "Objetivo del módulo. «Nunca puede usarse» no se sostiene: FPP3 §5.8 dice que el tamaño de los residuales no es una indicación fiable del error de pronóstico verdadero (no que no pueda usarse), y Hyndman y Khandakar (2008, p. 8) dicen que, como suele haber pocos errores fuera de muestra, un método penalizado basado en el ajuste dentro de la muestra suele ser mejor: el propio capítulo elige con AICc (calculado dentro de la muestra) entre modelos de la misma clase."
+   ],
+   [
+    "una confusión\n        de vocabulario que arruina más evaluaciones que cualquier error de cálculo.",
+    "una confusión\n        de vocabulario.",
+    "maestra (tras los verificadores), verificador A (§3): «arruina más evaluaciones que cualquier error de cálculo» es una comparación de frecuencia sin fuente, del mismo tipo que «el error más común» que la ronda retiró en c6-m1-06"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m1-04]]Los residuales miden lo bien que el modelo describe datos que ya vio; el error de pronóstico mide lo bien que anticipa datos que no vio{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-61",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-61]]Un modelo con suficientes parámetros puede llevar los residuales tan cerca de cero como quiera y pronosticar pésimamente{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-05",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-05]]<code>accuracy(fit)</code>, con un objeto de modelo y nada más, devuelve una única fila <code>Training set</code>: son <em>residuales</em>. Solo cuando se le pasa además un conjunto de prueba, <code>accuracy(fc, prueba)</code>, aparece la fila <code>Test set</code>, que es la que habla de pronóstico{{P|§Description}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-06",
+  "prosa": [
+   [
+    "Reportar la primera como si fuera la segunda es el error más común de los informes de pronóstico, y no produce ningún mensaje de aviso.",
+    "Reportar la primera como si fuera la segunda es un error de evaluación, porque el tamaño de los residuales no indica de forma fiable cuánto fallarán los pronósticos verdaderos, y <code>accuracy()</code> no produce ningún mensaje de aviso.",
+    "«El error más común de los informes de pronóstico» es una afirmación de frecuencia que ninguna fuente leída sostiene (FPP3 §5.8 solo dice que el tamaño de los residuales no es una indicación fiable de los errores de pronóstico verdaderos). Se sustituye por lo que dice la fuente; lo de «ningún mensaje de aviso» se comprobó ejecutando (c6-m1-60)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m1-06]]Reportar la primera como si fuera la segunda es un error de evaluación, porque el tamaño de los residuales no indica de forma fiable cuánto fallarán los pronósticos verdaderos{{F|§5.8}}[[/]],"
+  ]
+ },
+ {
+  "id": "c6-m1-60",
+  "prosa": [],
+  "marcas": [
+   "y [[c6-m1-60]]<code>accuracy()</code> no produce ningún mensaje de aviso[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-65",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-65]]el <strong>origen</strong> de un pronóstico es el último dato que el modelo conoce antes de pronosticar{{C|p. 191}}[[/]]—, que es lo que enseña el Módulo 7."
+  ]
+ },
+ {
+  "id": "c6-m1-07",
+  "prosa": [
+   [
+    "el error de pronóstico es una variable aleatoria y con doce observaciones su varianza es enorme.",
+    "el error de pronóstico es una variable aleatoria y con doce observaciones fuera de muestra suele haber demasiado pocos errores para concluir con fiabilidad.",
+    "«Su varianza es enorme» es un juicio sobre las cifras del simulador que ninguna fuente leída sostiene; Hyndman y Khandakar (2008, p. 8) dicen que suele haber muy pocos errores fuera de muestra para sacar conclusiones fiables, que es lo que la frase necesita."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m1-07]]suele haber demasiado pocos errores para concluir con fiabilidad{{K|p. 8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-08",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-08]]si $\\hat\\varepsilon_t$ está autocorrelacionado, el modelo dejó estructura sin capturar y hay algo que arreglar{{F|§5.4}}[[/]],"
+  ]
+ },
+ {
+  "id": "c6-m1-10",
+  "prosa": [
+   [
+    "<td>Ljung–Box, ACF de residuales, Shapiro</td>",
+    "<td>Ljung–Box y ACF de residuales; Shapiro–Wilk, solo para la normalidad</td>",
+    "Shapiro–Wilk contrasta la normalidad (ayuda de shapiro.test, §Description), que FPP3 §5.4 llama una propiedad útil pero no necesaria de los residuales; no responde a si el modelo capturó la estructura, que lo hacen la autocorrelación (ACF, Ljung–Box). Se separa en la celda."
+   ]
+  ],
+  "marcas": [
+   "<tr[[@c6-m1-10]]><td>¿El modelo capturó la estructura?</td><td>Residuales</td><td>Ljung–Box y ACF de residuales{{F|§5.4}}; Shapiro–Wilk, solo para la normalidad{{R|§Description}}</td></tr>"
+  ]
+ },
+ {
+  "id": "c6-m1-11",
+  "prosa": [],
+  "marcas": [
+   "<tr[[@c6-m1-11]]><td>¿Es el modelo más simple que la captura?</td><td>Verosimilitud penalizada</td><td>AICc, BIC (con el mismo $d$ y $D$){{F|§9.6}}</td></tr>"
+  ]
+ },
+ {
+  "id": "c6-m1-12",
+  "prosa": [],
+  "marcas": [
+   "<tr[[@c6-m1-12]]><td><strong>¿Va a pronosticar bien?</strong></td><td><strong>Errores de pronóstico</strong></td><td><strong>Origen móvil (Módulo 7)</strong>{{F|§5.10}}</td></tr>"
+  ]
+ },
+ {
+  "id": "c6-m1-13",
+  "prosa": [],
+  "marcas": [
+   "<tr[[@c6-m1-13]]><td>¿Es fiable su intervalo?</td><td>Errores de pronóstico y bandas</td><td>Cobertura y Winkler (Módulo 9){{F|§5.9}}</td></tr>"
+  ]
+ },
+ {
+  "id": "c6-m1-14",
+  "prosa": [
+   [
+    "Las dos primeras preguntas no responden la tercera.",
+    "Las dos primeras preguntas no bastan para responder la tercera.",
+    "FPP3 §7.5 recomienda el AICc porque tiene el pronóstico por objetivo y dice que su mínimo suele ser el mejor modelo para pronosticar: «no responden» era más fuerte que eso; «no bastan» es lo que sostienen FPP3 §5.4 (comprobar los residuales no es una buena forma de elegir método) y §5.10 (la validación cruzada de series de tiempo). Misma lectura que c5-m9-13."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m1-14]]Las dos primeras preguntas no bastan para responder la tercera{{F|§5.4}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-15",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-15]]En el Capítulo 5 el <em>airline</em> pasaba Ljung–Box y era el mínimo de AICc de su familia, y aun así quedaba <strong>cuarto</strong> en la comparación sobre los últimos veinticuatro meses[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-18",
+  "prosa": [
+   [
+    "Un resultado clásico da",
+    "Con errores no correlacionados, se obtiene",
+    "«Un resultado clásico» es una atribución de estatus sin obra: ninguna fuente leída enuncia la identidad (Cryer y Chan, p. 41, solo dan el divisor n − p de la desviación típica residual). Se sustituye por la condición con que se cumple, que se comprobó (traza de I − H igual a n − k y simulación)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m1-18]]Con errores no correlacionados, se obtiene $$ \\mathbb{E}\\left[\\tfrac{1}{n}\\sum_t \\hat\\varepsilon_t^2\\right] = \\sigma^2\\left(1 - \\tfrac{k}{n}\\right), $$ que es <em>menor</em> que $\\sigma^2$[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-19",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-19]]Por eso la estimación insesgada divide por $n-k$ y no por $n${{C|p. 41}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-20",
+  "prosa": [
+   [
+    "bajo los supuestos habituales: a la varianza irreducible se le <strong>suma</strong> la incertidumbre de haber estimado $\\hat\\beta$, en vez de restarse.",
+    "aproximadamente, si $x_{n+1}$ se parece a los regresores de la muestra (el factor exacto depende del diseño y del horizonte): a la varianza irreducible se le <strong>suma</strong> la incertidumbre de haber estimado $\\hat\\beta$, en vez de restarse.",
+    "Cryer y Chan (pp. 203–204) dicen que, con parámetros de regresión estimados, la varianza correcta del error de pronóstico es γ0[1 + 1/n + c(n,l)], con c una función del tamaño muestral y del plazo l, y que depende de la tendencia: con la coseno de periodo 12 el total es 1 + 3/n (= 1 + k/n con k = 3) y con la lineal, 1 + 4/n, no 1 + 2/n. «Bajo los supuestos habituales» da por general una fórmula que solo vale para ciertos diseños."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m1-20]]el error esperado es $$ \\mathbb{E}\\left[(y_{n+1} - x_{n+1}'\\hat\\beta)^2\\right] = \\sigma^2\\left(1 + \\tfrac{k}{n}\\right) $$ aproximadamente, si $x_{n+1}$ se parece a los regresores de la muestra (el factor exacto depende del diseño y del horizonte): a la varianza irreducible se le <strong>suma</strong> la incertidumbre de haber estimado $\\hat\\beta$, en vez de restarse{{C|p. 203}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-21",
+  "prosa": [
+   [
+    "La razón entre los dos es $\\dfrac{1 + k/n}{1 - k/n}$,",
+    "Con esa aproximación, la razón entre los dos es $\\dfrac{1 + k/n}{1 - k/n}$,",
+    "Los pasos 2 y 3 dan σ²(1 − k/n) y, aproximadamente, σ²(1 + k/n) (c6-m1-18 y c6-m1-20): el cociente hereda la aproximación."
+   ]
+  ],
+  "marcas": [
+   "<p[[@c6-m1-21]]>Con esa aproximación, la razón entre los dos es $\\dfrac{1 + k/n}{1 - k/n}$, que crece con $k$ y decrece con $n$. Con $k = 2$ y $n = 144$ vale $1.028$: apenas un $3\\,\\%$. Con $k = 20$ y $n = 60$ vale $2$.</p>"
+  ]
+ },
+ {
+  "id": "c6-m1-22",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-22]]La razón es de errores <em>cuadráticos</em>; en las unidades del RMSE hay que sacarle la raíz, y con $k = 2$ la fórmula predice $\\sqrt{1.028} = 1.014$. En AirPassengers la razón medida entre los dos RMSE es $1.86$, muy por encima[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-62]]Los residuales subestiman el error incluso en el mejor de los casos{{F|§5.10}}[[/]],"
+  ]
+ },
+ {
+  "id": "c6-m1-23",
+  "prosa": [],
+  "marcas": [
+   "y [[c6-m1-23]]la fórmula que cuantifica cuánto solo vale si el modelo es correcto[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-63",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-63]]Por eso la corrección no se calcula: se mide, reservando datos{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-25",
+  "prosa": [
+   [
+    "<strong>El AICc hace exactamente esta corrección, y por eso tampoco basta.</strong> El término $2k$ del AIC estima la distancia entre el error de una observación nueva (paso 3) y el de los residuales (paso 2), deducida bajo el supuesto de que el modelo es correcto y para $h = 1$. Sirve para <em>ordenar modelos ajustados sobre los mismos datos</em> —mismo $d$, mismo $D$, misma transformación—, anidados o no, que es para lo que lo usaron los Capítulos 3, 4 y 5. No sirve para estimar cuánto error habrá a doce meses vista, ni para comparar un ARIMA con un ETS o con una red neuronal.",
+    "<strong>El AICc penaliza el número de parámetros, pero tampoco basta.</strong> El término $2k$ del AIC penaliza el ajuste de los residuales con el número de parámetros estimados, una corrección de la misma naturaleza que la de los pasos 2 y 3. Sirve para <em>ordenar modelos de la misma clase ajustados sobre los mismos datos</em> —mismo $d$, mismo $D$, misma transformación—, que es para lo que lo usaron los Capítulos 3, 4 y 5. No sirve para estimar cuánto error habrá a doce meses vista, ni para comparar un ARIMA con un ETS, ni con una red neuronal, que no se basa en un modelo estocástico bien definido.",
+    "Ninguna fuente leída dice que el AICc haga «exactamente» la corrección de los pasos 2 y 3, ni que el término 2k «estime la distancia» entre ambos errores «para h = 1»; FPP3 §7.5 y §9.6 presentan el AIC como el ajuste penalizado por el número de parámetros (y el AICc como su corrección de muestra pequeña). Se deja lo que sí consta: penaliza el número de parámetros; «una corrección de la misma naturaleza» es la lectura del capítulo (c6-m1-25, comprobada numéricamente). «Anidados o no» se retira (FPP3 §9.10 dice «de la misma clase»). «Con una red neuronal» se reescribe con lo que dice FPP3 §12.4 (c6-m1-27). Misma lectura que c5-m9-13: el AICc suele elegir bien para pronosticar y no basta para sustituir el error medido fuera de muestra."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m1-25]]El término $2k$ del AIC penaliza el ajuste de los residuales con el número de parámetros estimados{{F|§7.5}}, una corrección de la misma naturaleza que la de los pasos 2 y 3[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m1-26",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-26]]Sirve para <em>ordenar modelos de la misma clase ajustados sobre los mismos datos</em>{{F|§9.10}} —mismo $d$, mismo $D$, misma transformación{{F|§9.6}}[[/]]—, que es para lo que lo usaron los Capítulos 3, 4 y 5."
+  ]
+ },
+ {
+  "id": "c6-m1-64",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-64]]No sirve para estimar cuánto error habrá a doce meses vista[[/]], ni"
+  ]
+ },
+ {
+  "id": "c6-m1-27",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m1-27]]para comparar un ARIMA con un ETS{{F|§9.10}}, ni con una red neuronal, que no se basa en un modelo estocástico bien definido{{F|§12.4}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m2-01",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m2-01]]aceptar la regla incómoda: un modelo que no les gana no vale la pena{{F|§5.2}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m2-62",
+  "prosa": [
+   [
+    "El Módulo 3 abre las métricas por las dos más usadas, el RMSE y el MAE,",
+    "El Módulo 3 abre las métricas por las dos más usadas entre las que conservan las unidades de la serie, el RMSE y el MAE,",
+    "FPP3 §5.8 dice que las dos medidas de error con escala más usadas son el MAE y el RMSE; «las dos más usadas» sin más choca con el Módulo 4, que llama al MAPE la métrica más usada (c6-m4-01)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m2-62]]El Módulo 3 abre las métricas por las dos más usadas entre las que conservan las unidades de la serie, el RMSE y el MAE{{F|§5.8}}[[/]],"
+  ]
+ },
+ {
+  "id": "c6-m2-02",
+  "prosa": [
+   [
+    "no tienen parámetros que estimar, se calculan en una línea, y proporcionan la escala en la que leer cualquier otro número.",
+    "apenas estiman nada —el naïve y el naïve estacional ningún parámetro, la media y la deriva uno solo—, se calculan en una línea, y proporcionan la escala en la que leer cualquier otro número.",
+    "FPP3 §5.3 dice que la media y la deriva sí tienen un parámetro que se estima con los datos (la media; la pendiente), y que solo el naïve y el naïve estacional no involucran ningún parámetro. «No tienen parámetros que estimar» era cierto de dos de los cuatro. Se repite en un comentario del bloque de Python (c6-m2-18, ver observaciones)."
+   ],
+   [
+    "# Coinciden con R hasta el ultimo decimal impreso: estos cuatro metodos no\n# tienen nada que estimar, asi que no hay optimizador que pueda discrepar.",
+    "# Coinciden con R hasta el ultimo decimal impreso: estos cuatro metodos se\n# calculan en forma cerrada (la media y la deriva estiman un numero), asi que no\n# hay optimizador que pueda discrepar.",
+    "redactor, c6-m2-18 (comentario de código, observación del lector A): la media y la deriva sí estiman un parámetro (FPP3 §5.3, como c6-m2-02), aunque en forma cerrada y sin optimizador, que es lo que explica la coincidencia entre R y Python"
+   ],
+   [
+    "Módulo 2 empieza por lo más simple: los métodos que no estiman nada y que cualquier modelo debería batir.",
+    "Módulo 2 empieza por lo más simple: los métodos que apenas estiman nada y que cualquier modelo debería batir.",
+    "redactor, arrastre de c6-m2-02 (cierre del M1, visto en la revisión por HTTP): la media y la deriva estiman un parámetro (FPP3 §5.3); el M2 dice ya «apenas estiman nada»"
+   ]
+  ],
+  "marcas": [
+   "son ese punto cero: [[c6-m2-02]]apenas estiman nada —el naïve y el naïve estacional ningún parámetro, la media y la deriva uno solo{{F|§5.3}}[[/]]—, se calculan en una línea"
+  ]
+ },
+ {
+  "id": "c6-m2-03",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m2-03]]><strong>Media</strong> (<em>mean method</em>). Todo el futuro es el promedio del pasado{{F|§5.2}}: $$ \\hat y_{T+h\\mid T} = \\bar y = \\frac{1}{T}\\sum_{t=1}^{T} y_t. $$</p>"
+  ]
+ },
+ {
+  "id": "c6-m2-04",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m2-04]]><strong>Naïve</strong> (<em>naïve method</em>). Todo el futuro es el último valor{{F|§5.2}}: $$ \\hat y_{T+h\\mid T} = y_T. $$</p>"
+  ]
+ },
+ {
+  "id": "c6-m2-05",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m2-05]]><strong>Naïve estacional</strong> (<em>seasonal naïve</em>). Cada mes futuro es el mismo mes del último año disponible{{F|§5.2}}: $$ \\hat y_{T+h\\mid T} = y_{T+h-m\\lceil h/m\\rceil}. $$</p>"
+  ]
+ },
+ {
+  "id": "c6-m2-06",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m2-06]] style=\"margin-bottom:0;\"><strong>Deriva</strong> (<em>drift method</em>). El último valor más la pendiente media de toda la serie{{F|§5.2}}: $$ \\hat y_{T+h\\mid T} = y_T + h\\left(\\frac{y_T - y_1}{T-1}\\right). $$</p>"
+  ]
+ },
+ {
+  "id": "c6-m2-07",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m2-07]]<strong>No son métodos «de juguete»: los cuatro son casos particulares de un ARIMA.</strong> La media es un ARIMA$(0,0,0)$ con constante; el naïve, exactamente un ARIMA$(0,1,0)$; la deriva, un ARIMA$(0,1,0)$ con constante{{F|§9.5}}; el naïve estacional, un SARIMA$(0,0,0)(0,1,0)_m${{P|§Details}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m2-60",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m2-60]]Los pronósticos puntuales coinciden[[/]], y"
+  ]
+ },
+ {
+  "id": "c6-m2-09",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m2-09]]los intervalos del naïve, del naïve estacional y de la media tienen la forma que da la fórmula del Capítulo 4: para el naïve todos los $\\psi_j$ valen $1$ y el abanico crece como $\\sigma\\sqrt{h}$; para la media, $\\psi_j = 0$ desde $j = 1$, y por eso su intervalo no se ensancha con $h${{F|§5.5}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m2-61",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m2-61]]La media y la deriva suman además la incertidumbre de haber estimado su parámetro (la media, la pendiente), así que sus intervalos salen algo más anchos que los del ARIMA correspondiente{{P|§Details}}; en la deriva eso cambia además la forma del abanico, que se abre más deprisa que $\\sigma\\sqrt{h}${{F|§5.5}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m2-12",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m2-12]]Que el naïve estacional gane por márgenes grandes confirma que la estacionalidad es la estructura dominante de AirPassengers[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m2-13",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m2-13]]Comparar un SARIMA contra la <em>media</em> en una serie estacional es hacer trampa: se gana por goleada sin haber demostrado nada[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m2-14",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m2-14]]La referencia honesta es la mejor de las triviales para esa serie —el naïve estacional en datos con estación, el naïve en series que se parecen a una caminata{{F|§5.2}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m2-15",
+  "prosa": [
+   [
+    ", y es justo la que el MASE del Módulo 5 pone en el denominador.",
+    ", y es la que el MASE del Módulo 5 pone en el denominador según la estacionalidad de la serie: el naïve estacional si la tiene, el naïve si no.",
+    "FPP3 §5.8 define el MASE con el naïve para una serie no estacional y con el naïve estacional para una estacional (la ayuda de accuracy, §Details, escala por defecto igual). La escala la fija la estacionalidad, no el método que mejor rinda: «es justo la que» igualaba las dos cosas."
+   ]
+  ],
+  "marcas": [
+   "—, y [[c6-m2-15]]es la que el MASE del Módulo 5 pone en el denominador según la estacionalidad de la serie: el naïve estacional si la tiene, el naïve si no{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m3-01",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m3-01]]>$$ \\text{MAE} = \\frac{1}{n}\\sum_{i=1}^{n} |e_i|, \\qquad \\text{RMSE} = \\sqrt{\\frac{1}{n}\\sum_{i=1}^{n} e_i^2}. $${{F|§5.8}}</p>"
+  ]
+ },
+ {
+  "id": "c6-m3-02",
+  "prosa": [
+   [
+    "Eso las hace fáciles de interpretar —$18.9$ pasajeros— y <strong>inservibles para comparar entre series distintas</strong>",
+    "Eso permite leerlas en esas unidades —$18.9$ pasajeros— y las hace <strong>inservibles para comparar entre series de unidades distintas</strong>",
+    "FPP3 §5.8: las medidas basadas solo en el error no sirven para comparar entre series con unidades distintas, y dice expresamente que con series de las mismas unidades el MAE sirve; «entre series distintas» sin más era demasiado. Además dice que el MAE es fácil de entender y que el RMSE es más difícil de interpretar: «fáciles de interpretar» para las dos no se sostiene; lo que las dos tienen en común es estar en las unidades de la serie."
+   ],
+   [
+    "y por eso no sirven para comparar entre series.",
+    "y por eso no sirven para comparar entre series de unidades distintas.",
+    "Misma precisión (FPP3 §5.8) en la frase de cierre del módulo."
+   ],
+   [
+    "y eso impide comparar entre series.",
+    "y eso impide comparar entre series de unidades distintas.",
+    "Misma precisión (FPP3 §5.8) en la frase de apertura del Módulo 4 (módulo propio de este lector)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m3-02]]<strong>inservibles para comparar entre series de unidades distintas</strong>: no se puede promediar el RMSE de una serie en pasajeros con el de otra en pesos{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m3-03",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m3-03]]La diferencia de fondo no es que el RMSE «castigue más los errores grandes», aunque sea cierto.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m3-04",
+  "prosa": [],
+  "marcas": [
+   "<div[[@c6-m3-04]] class=\"formula\"> $$ \\arg\\min_{f}\\ \\mathbb{E}\\left[(Y - f)^2\\right] = \\mathbb{E}[Y], \\qquad \\arg\\min_{f}\\ \\mathbb{E}\\left[\\,|Y - f|\\,\\right] = \\operatorname{mediana}(Y). $${{F|§5.8}}"
+  ]
+ },
+ {
+  "id": "c6-m3-05",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m3-05]]Si se evalúa con RMSE, el mejor pronóstico posible es la <strong>media</strong> de la distribución predictiva; si se evalúa con MAE, es la <strong>mediana</strong>[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m3-06",
+  "prosa": [
+   [
+    "En una asimétrica —y toda serie a la que se le aplica un logaritmo tiene predictiva asimétrica al deshacer la transformación— son números diferentes",
+    "En una asimétrica —y una serie modelada en logaritmos, con errores normales, tiene al deshacer la transformación una predictiva lognormal, asimétrica— son números diferentes",
+    "Cryer y Chan (p. 211) dicen que, si Z es normal, Y = exp(Z) es lognormal, asimétrica y de cola larga a la derecha; no que toda serie a la que se aplique un logaritmo tenga predictiva asimétrica (el «toda» pasa por la hipótesis de normalidad de los errores, que es la del modelo). Cryer y Chan (p. 210) añaden que la media de Y supera a exp de la media de Z salvo en casos triviales."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m3-06]]En una asimétrica —y una serie modelada en logaritmos, con errores normales, tiene al deshacer la transformación una predictiva lognormal, asimétrica— son números diferentes{{C|p. 211}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m3-07",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m3-07]]Al deshacer un logaritmo, $\\exp(\\hat\\mu_h)$ es la <em>mediana</em> de la predictiva, no la media{{F|§5.6}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m3-08",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m3-08]]<code>forecast()</code> devuelve la mediana salvo que se pida <code>biasadj = TRUE</code>{{P|§Arguments}}, que la <strong>multiplica</strong> por $(1 + \\sigma_h^2/2)$ para aproximar la media{{F|§5.6}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m3-09",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m3-09]]Si el modelo fuera el correcto, la mediana minimizaría el MAE esperado{{C|p. 211}} y la media el RMSE esperado{{C|p. 191}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m3-60",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m3-60]]En AirPassengers, en la partición 1959–1960 <code>biasadj</code> <strong>mejora</strong> las dos métricas (MAE de $39.45$ a $37.10$; RMSE de $43.18$ a $40.59$), y sobre los $61$ orígenes del Módulo 7 empeora las dos (MAE de $14.29$ a $14.33$; RMSE de $18.92$ a $19.05$)[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m3-10",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m3-10]]>Sobre los $61$ orígenes de AirPassengers que construye el Módulo 7, se comparan"
+  ]
+ },
+ {
+  "id": "c6-m3-11",
+  "prosa": [],
+  "marcas": [
+   "La métrica hay que fijarla <em>antes</em> de mirar los resultados, y [[c6-m3-11]]hay que justificarla con el problema{{H|p. 72}}[[/]], no con el número que sale."
+  ]
+ },
+ {
+  "id": "c6-m3-12",
+  "prosa": [
+   [
+    "Si un error del doble de tamaño hace el doble de daño",
+    "Como criterio de este curso, si un error del doble de tamaño hace el doble de daño",
+    "Decisión D10 del plan: la regla es criterio del curso. Ninguna fuente leída la da (FPP3 §5.8 solo trae las razones de uso del MAE y del RMSE y que minimizan la mediana y la media; Hamilton p. 72 solo habla de la función de pérdida en general); la frase la presentaba sin decir de quién era."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m3-12]]Como criterio de este curso, si un error del doble de tamaño hace el doble de daño —costo lineal, como un inventario que se repone—, el MAE. Si hace más del doble —una rotura de suministro, una penalización contractual—, el RMSE.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m3-13",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m3-13]]Escoger a posteriori la métrica con la que el modelo sale ganando es la versión pequeña de lo que el Módulo 6 llama fuga de información: dejar que el resultado de la prueba decida el procedimiento.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m4-01",
+  "prosa": [
+   [
+    "Es la métrica más usada de la industria y la que más decisiones equivocadas ha producido.",
+    "La medida porcentual más usada es el MAPE, y falla de dos maneras, que este módulo muestra con números.",
+    "FPP3 §5.8 dice que los errores porcentuales se usan con frecuencia para comparar entre conjuntos de datos y que el MAPE es la medida más usada de ellos. «De la industria» y «la que más decisiones equivocadas ha producido» no están en ninguna fuente leída: se retiran las dos afirmaciones de estatus y queda lo que sí se sostiene, con el anuncio de los dos fallos que el módulo desarrolla."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m4-01]]La solución evidente es dividir por el valor observado y hablar en porcentaje. La medida porcentual más usada es el MAPE{{F|§5.8}}[[/]], y falla de dos maneras, que este módulo muestra con números."
+  ]
+ },
+ {
+  "id": "c6-m4-02",
+  "prosa": [],
+  "marcas": [
+   "<p>[[c6-m4-02]]El <strong>error porcentual</strong> es $p_i = 100\\,e_i / y_i${{F|§5.8}}[[/]]. De ahí:</p>"
+  ]
+ },
+ {
+  "id": "c6-m4-03",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m4-03]]>$$ \\text{MAPE} = \\frac{100}{n}\\sum_{i=1}^{n}\\left|\\frac{e_i}{y_i}\\right|, \\qquad \\text{MPE} = \\frac{100}{n}\\sum_{i=1}^{n}\\frac{e_i}{y_i}. $${{F|§5.8}}{{P|§Details}}</p>"
+  ]
+ },
+ {
+  "id": "c6-m4-05",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m4-05]]El <strong>MAPE simétrico</strong> pone en el denominador el promedio de lo observado y lo predicho{{F|§5.8}}[[/]]:"
+  ]
+ },
+ {
+  "id": "c6-m4-06",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m4-06]]>El MPE, sin valor absoluto, no es una métrica de exactitud sino de <strong>sesgo</strong>"
+  ]
+ },
+ {
+  "id": "c6-m4-07",
+  "prosa": [
+   [
+    "La afirmación que se lee a menudo",
+    "La lectura inmediata",
+    "«Se lee a menudo» no tiene dónde apoyarse (ninguna fuente leída lo dice, y FPP3 §5.8 dice lo contrario de la afirmación: que el MAPE penaliza más los errores negativos que los positivos). La frase queda como lo que es, una lectura inmediata que el escenario siguiente refuta; misma salida que el Módulo 6 («una afirmación frecuente»), sin atribuir a nadie."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m4-07]]La lectura inmediata —«el MAPE es simétrico porque $|e|/y$ no distingue el signo»— es cierta para un valor observado fijo y falsa en cuanto el futuro es incierto, que es siempre{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m4-08",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m4-08]]El RMSE se minimiza en $150$, la media de la distribución. El MAE es plano entre $100$ y $200$: cualquier punto del intervalo es una mediana válida{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m4-60",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m4-60]]Y el MAPE tiene su mínimo en $\\mathbf{100}$, el valor <strong>más bajo posible</strong>. Mueve el deslizador y compara el MAPE en $100$ ($25\\,\\%$) con el de $200$ ($50\\,\\%$): predecir alto cuesta el doble que predecir bajo[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m4-09",
+  "prosa": [
+   [
+    "Un equipo evaluado por MAPE aprende a subpronosticar, y lo hace sin saberlo.",
+    "En este escenario, un equipo que minimice el MAPE esperado subpronostica: se queda en el valor más bajo, no en la media.",
+    "Que un equipo evaluado por MAPE «aprende» a subpronosticar «sin saberlo» es una afirmación de conducta que ninguna fuente leída sostiene (FPP3 §5.8 solo respalda la asimetría, c6-m4-07). La frase pasa a decir lo que el cálculo demuestra: en el escenario de dos valores, quien minimiza el MAPE esperado queda en 100 y no en la media, 150."
+   ]
+  ],
+  "marcas": [
+   "<p[[@c6-m4-09]]>La asimetría viene del denominador: cuando el valor real resulta ser $100$,"
+  ]
+ },
+ {
+  "id": "c6-m4-10",
+  "prosa": [
+   [
+    "el MAPE es infinito; si vale poco, es enorme",
+    "el MAPE es infinito o no está definido; si vale poco, es enorme",
+    "FPP3 §5.8 dice «infinito o no definido» con un cero (0/0 si además el error es cero) y valores extremos cerca de cero."
+   ]
+  ],
+  "marcas": [
+   "<p>[[c6-m4-10]]Si algún $y_i$ vale cero, el MAPE es infinito o no está definido; si vale poco, es enorme{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m4-11",
+  "prosa": [
+   [
+    "cualquier serie de <em>retornos</em>, de variaciones o de saldos cruza el cero constantemente",
+    "una serie de <em>retornos</em>, de variaciones o de saldos suele cruzar el cero",
+    "«Cualquier … constantemente» es una generalización que ninguna fuente leída da (FPP3 §5.8 solo da la condición: el cero tiene que tener sentido y ningún valor puede estar cerca de cero) y que es falsa en general: una serie de variaciones siempre positivas no cruza el cero. Queda lo que el caso del capítulo muestra."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m4-11]]No es una rareza teórica: una serie de <em>retornos</em>, de variaciones o de saldos suele cruzar el cero[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m4-12",
+  "prosa": [
+   [
+    "sigue penalizando más la subpredicción que la sobrepredicción, su cota",
+    "con el valor observado fijo —donde el MAPE sí era\n          simétrico— penaliza más la subpredicción que la sobrepredicción del mismo tamaño, su cota",
+    "La asimetría vale para errores absolutos iguales con el valor observado fijo; el par intercambiado (real 100 y pronóstico 200, o al revés) da el mismo sMAPE, como dice el comentario del bloque. FPP3 §5.8 presenta el sMAPE como respuesta a la asimetría del MAPE y no afirma que la conserve; el cálculo sí (b_comprueba.R).. maestra (tras los verificadores), J2 del verificador A: «sigue» atribuía al MAPE un castigo mayor a la subpredicción, lo contrario de lo que muestra el módulo (con el pronóstico fijo el MAPE castiga más la sobrepredicción; con el observado fijo es simétrico)"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m4-12]]Su nombre promete simetría y no la tiene: con el valor observado fijo —donde el MAPE sí era simétrico— penaliza más la subpredicción que la sobrepredicción del mismo tamaño[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m4-13",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m4-13]]su cota superior es $200\\,\\%$ —lo que comprime artificialmente las diferencias entre métodos malos—[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m4-14",
+  "prosa": [
+   [
+    "puede acercarse a cero igual que el del MAPE",
+    "puede acercarse a cero cuando $y$ y $\\hat y$ lo hacen a la vez",
+    "FPP3 §5.8 razona que, si y está cerca de cero, ŷ probablemente también, y el sMAPE sigue dividiendo por algo cercano a cero. El denominador |y| + |ŷ| solo se acerca a cero si lo hacen los dos; en el ejemplo de la TRM (pronóstico de la media, constante en 0.4643) su mínimo es 0.4672, frente a 0.0029 del |y| del MAPE: «igual que el del MAPE» no se sostiene."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m4-14]]con valores que pueden ser negativos el denominador $|y|+|\\hat y|$ puede acercarse a cero cuando $y$ y $\\hat y$ lo hacen a la vez{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m4-15",
+  "prosa": [
+   [
+    "Se usa en algunas competiciones por costumbre; para decidir algo, la respuesta es el MASE del módulo siguiente.",
+    "Se usó en la competencia M3 y está muy extendido, pero Hyndman y Koehler (2006) recomiendan no usarlo; como medida sin escala, suele ser preferible el MASE del módulo siguiente.",
+    "FPP3 §5.8 dice que el sMAPE se usó en la competencia M3, que se incluye solo porque está muy extendido y que Hyndman y Koehler (2006) recomiendan no usarlo: «en algunas competiciones por costumbre» era una interpretación de los motivos. FPP3 §5.9 dice que el MASE o el RMSSE suelen ser preferibles como medidas sin escala: «la respuesta es el MASE» era más categórico (el nombre de Hyndman y Koehler solo se da porque FPP3 lo da; se cita a FPP3, no al artículo, que no está en la caché)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m4-15]]Se usó en la competencia M3 y está muy extendido, pero Hyndman y Koehler (2006) recomiendan no usarlo{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m4-16",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m4-16]]como medida sin escala, suele ser preferible el MASE del módulo siguiente{{F|§5.9}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m4-17",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m4-17]]Cuando la serie es estrictamente positiva, está lejos del cero{{F|§5.8}}[[/]], y quien recibe el informe piensa en porcentajes."
+  ]
+ },
+ {
+  "id": "c6-m4-18",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m4-18]]En AirPassengers —que no baja de $104$— el MAPE es informativo y coincide en el orden con las demás métricas. La regla es sencilla: antes de calcularlo, se mira el mínimo de la serie de prueba.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-01",
+  "prosa": [
+   [
+    "Hyndman y Koehler (2006) propusieron dividir el error",
+    "Según, Hyndman y Koehler (2006) propusieron dividir el error",
+    "La frase atribuía en voz propia al artículo de 2006 (sin texto en la caché) lo que FPP3 §5.8 cuenta que propusieron; se deja la atribución con FPP3 como fuente, citado de forma narrativa («Según Hyndman y Athanasopoulos (2021, §5.8), …»), y no se cita el artículo (D10)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m5-01]]Según{{F|§5.8|narrativa}}, Hyndman y Koehler (2006) propusieron dividir el error no por el valor observado —que puede ser cero— sino por el error que habría cometido el método de referencia <strong>sobre el conjunto de entrenamiento</strong>[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-60",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-60]]La división sigue quitando las unidades{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-02",
+  "prosa": [
+   [
+    "ya no puede acercarse a cero salvo que el entrenamiento se repita exactamente cada $m$ periodos",
+    "ya no puede anularse salvo que el entrenamiento se repita exactamente cada $m$ periodos",
+    "Al ejecutarlo en R una serie casi periódica (ruido de desviación 0.001) da Q = 0.001, es decir, el denominador SÍ puede acercarse a cero sin que el entrenamiento se repita exactamente: la frase era falsa con «acercarse». Lo cierto es que solo se anula con repetición exacta (c_m5.R, sección [m5-02])."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m5-02]]pero el denominador ya no puede anularse salvo que el entrenamiento se repita exactamente cada $m$ periodos (una serie constante es el caso extremo)[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-03",
+  "prosa": [],
+  "marcas": [
+   "<p>[[c6-m5-03]]el MAE del naïve estacional <em>dentro del entrenamiento</em>{{F|§5.8}}[[/]]. Entonces</p>"
+  ]
+ },
+ {
+  "id": "c6-m5-04",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m5-04]]>$$ \\text{MASE} = \\frac{\\text{MAE}}{Q}, \\qquad \\text{RMSSE} = \\frac{\\text{RMSE}}{\\sqrt{\\dfrac{1}{T-m}\\sum_{t=m+1}^{T}(y_t - y_{t-m})^2}}. $${{F|§5.8}}</p>"
+  ]
+ },
+ {
+  "id": "c6-m5-06",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-06]]$Q$ es el error que comete el naïve estacional pronosticando <em>un paso</em> dentro del entrenamiento: cada mes, con el mismo mes del año anterior. Así que $\\text{MASE} < 1$ significa que el método comete, en promedio, menos error del que cometía esa referencia a un paso <em>en el pasado</em>{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-61",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-61]]con la escala estacional, $h \\le m$, porque hasta ahí el naïve estacional hace el mismo pronóstico que mide $Q$ (cada mes, con el del último año observado){{F|§5.2}}; con $m = 1$, solo $h = 1$, porque el error del naïve crece con el horizonte{{F|§5.5}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-62]]La segunda, que el periodo de prueba no sea más difícil que el de entrenamiento, porque la escala se midió dentro de la muestra[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-07",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-07]]Si $Q$ se calculara sobre el conjunto de prueba, cambiaría con cada partición y el MASE dejaría de ser comparable entre orígenes, que es justo lo que hace falta para promediarlo en el Módulo 7. Calculada sobre el entrenamiento depende solo de los datos con que se entrena, pero con ventana expansiva el entrenamiento crece de un origen a otro y $Q$ también: en AirPassengers vale $23.02$ con los $72$ primeros meses, $28.57$ con los $120$ del bloque de abajo y $30.45$ con los $132$ primeros[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-63",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-63]]Por eso el capítulo la fija una vez: $Q$ se calcula sobre el <strong>primer entrenamiento</strong> —el de la partición, si hay una sola; el del primer origen, si hay muchos— y es la misma para todos los métodos y todos los orígenes. Con $m = 12$ en las series con estación, como AirPassengers, y con $m = 1$ —el <strong>naïve a un paso</strong>— en las que no la tienen: los retornos de la TRM del Módulo 4, la TRM en niveles[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-71",
+  "prosa": [],
+  "marcas": [
+   "y [[c6-m5-71]]el Nilo, que es anual{{R|§Description}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-08",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-08]]La prueba definitiva de que una métrica es adimensional es multiplicar la serie por mil y ver qué pasa[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-09",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-09]]las que se quedan en $1$ —llegan justo a la recta discontinua— son las que se pueden comparar entre series distintas. El RMSE y el MAE se van con el factor; el MAPE, el sMAPE, el MASE y el RMSSE no se mueven{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-10",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-10]]<strong>Una trampa de <code>accuracy()</code>: cambia la definición del MASE según la clase del conjunto de prueba.</strong> Internamente decide la escala con <code>frequency(x)</code>: si el conjunto de prueba es un <code>ts</code> mensual usa el naïve <em>estacional</em> ($Q = 28.5741$) y devuelve $\\text{MASE} = 2.4935$; si se le pasa el mismo vector con <code>as.numeric()</code>, <code>frequency</code> vale $1$, usa el naïve simple ($Q = 22.1597$) y devuelve $3.2153$. Un <strong>$28.9\\,\\%$</strong> de diferencia, sin ningún aviso, por un cambio de tipo que parece cosmético[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-64",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-64]]la escala se puede pedir de forma explícita: <code>accuracy(fc, prueba, d = 1, D = 0)</code> usa el naïve a un paso, que es la que el capítulo aplica a una serie mensual sin estación como la TRM; sin esos argumentos, a una serie mensual le aplicaría la del naïve estacional{{P|§Arguments}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-65",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m5-65]]>El bloque de abajo calcula el MASE del propio naïve estacional sobre 1959–1960"
+  ]
+ },
+ {
+  "id": "c6-m5-66",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-66]]Dentro de $h \\le m$, en cambio, el horizonte no cuenta{{F|§5.5}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-67",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-67]]Sobre los $61$ orígenes del Módulo 7, con la $Q$ de sus $72$ primeros meses, el MASE del naïve estacional se queda entre $1.645$ y $1.711$ de $h = 1$ a $h = 12$ (el bloque lo calcula): lo que lo aleja de $1$ no es el horizonte sino que la serie crece, y con ella sus cambios de un año a otro[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-68",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m5-68]]<strong>comparar métodos entre sí y entre series</strong>{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m5-12",
+  "prosa": [],
+  "marcas": [
+   "<td[[@c6-m5-12]]>Costo lineal del error</td>"
+  ]
+ },
+ {
+  "id": "c6-m5-70",
+  "prosa": [],
+  "marcas": [
+   "<td[[@c6-m5-70]]>Costo creciente del error</td>"
+  ]
+ },
+ {
+  "id": "c6-m5-13",
+  "prosa": [
+   [
+    "<td><strong>Por defecto</strong></td>",
+    "<td><strong>Suele preferirse</strong></td>",
+    "FPP3 §5.9 dice que MASE o RMSSE suelen ser preferibles como medidas sin escala; «Por defecto» es más fuerte que la fuente. Que el curso use el MASE como medida por defecto es una decisión de diseño (c6-m5-63), no algo que FPP3 diga."
+   ]
+  ],
+  "marcas": [
+   "<td[[@c6-m5-13]]><strong>Suele preferirse</strong>{{F|§5.9}}</td>"
+  ]
+ },
+ {
+  "id": "c6-m5-14",
+  "prosa": [],
+  "marcas": [
+   "<td[[@c6-m5-14]]>Como MASE, si el costo es cuadrático</td>"
+  ]
+ },
+ {
+  "id": "c6-m5-69",
+  "prosa": [],
+  "marcas": [
+   "<td[[@c6-m5-69]]>Compatibilidad con competiciones antiguas{{F|§5.8}}</td>"
+  ]
+ },
+ {
+  "id": "c6-m6-01",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m6-01]]la validación cruzada estándar miente sobre una serie de tiempo —no siempre lo hace—[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-02",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m6-02]]La partición mínima honesta es la <strong>temporal</strong>: entrenamiento $y_1,\\dots,y_T$, prueba $y_{T+1},\\dots,y_{T+h}$, sin mezclar{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-04",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m6-04]]Hay <strong>fuga de información</strong> (<em>data leakage</em>) cuando el procedimiento de evaluación deja que información no disponible en el momento del pronóstico influya en la predicción[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-05",
+  "prosa": [
+   [
+    "En series de tiempo la forma más habitual es la <strong>fuga temporal</strong>:",
+    "En series de tiempo una forma de fuga es la <strong>fuga temporal</strong>:",
+    "Ninguna fuente leída da la frecuencia relativa de las formas de fuga («la más habitual»): se retira la comparación y queda «una forma». La regla que FPP3 §5.10 impone (ninguna observación futura en el pronóstico) respalda lo que esa forma consiste en violar."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m6-05]]En series de tiempo una forma de fuga es la <strong>fuga temporal</strong>: usar, directa o indirectamente, observaciones posteriores al origen del pronóstico{{F|§5.10}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-06",
+  "prosa": [
+   [
+    "Una afirmación frecuente es que la validación cruzada aleatoria sobrestima el desempeño en series de tiempo. Antes de repetirla conviene medirla.",
+    "Se plantea que la validación cruzada aleatoria sobrestima el desempeño en series de tiempo. Antes de aceptarlo conviene medirlo.",
+    "«Una afirmación frecuente» atribuía una frecuencia que ninguna fuente leída da (FPP3 §5.10 no trata la validación aleatoria). Se deja como hipótesis que el módulo pone a prueba; «el eslogan» de los párrafos siguientes sigue refiriéndose a ella."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m6-06]]Se plantea que la validación cruzada aleatoria sobrestima el desempeño en series de tiempo. Antes de aceptarlo conviene medirlo[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-07",
+  "prosa": [
+   [
+    "El patrón no es el del eslogan.",
+    "El patrón no es el que se plantea.",
+    "maestra (tras los verificadores), verificador A (§3): «eslogan» supone una afirmación muy repetida, la misma frecuencia sin fuente que se retiró en c6-m6-06 («Una afirmación frecuente» → «Se plantea»). El título del <h3> no se toca (títulos fuera de alcance)"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m6-07]]El patrón no es el que se plantea. El $k$-fold aleatorio promete de más en cuatro de los cinco modelos, pero el origen móvil —que solo entrena con el pasado y no mezcla nada— también promete de más en esos cuatro, entre un $38\\,\\%$ y un $98\\,\\%$, y en dos de ellos más que el $k$-fold[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-60",
+  "prosa": [
+   [
+    "($6$ de ellos, por encima de cualquier valor anterior)",
+    "($6$ de ellos, por encima de cualquier valor del desarrollo)",
+    "Al ejecutarlo en R (c_m6.R, sección [m6-07]): los 6 meses superan el máximo del desarrollo, pero solo 3 de ellos superan además a todos los meses anteriores del propio bloque final; «cualquier valor anterior» se leía como lo segundo. Se escribe lo que se midió."
+   ],
+   [
+    "), y un modelo que solo sabe interpolar\n        —vecinos en el espacio de los rezagos, una tendencia con indicadoras, un polinomio— no sabe llegar hasta ahí.",
+    "). Los vecinos solo devuelven valores ya\n        vistos y el polinomio se desploma fuera del tramo en que se ajustó: ninguno llega hasta ahí. La tendencia con\n        indicadoras sí extrapola, pero prolonga una recta y se pasa en los $24$ meses.",
+    "maestra (tras los verificadores), J1 del verificador A: una tendencia con indicadoras sí extrapola (es lo que hace una recta) y sobrepronostica los 24 meses del bloque final (error medio −0.0841 en log; 8 de sus 24 pronósticos superan el máximo del desarrollo): vR4A_tendencia.out. Los vecinos no pasan del máximo visto y el polinomio se desploma"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m6-60]]Así que lo que engaña no es el reparto al azar: es que el bloque final, 1959–1960, pide <strong>extrapolar</strong>. Sus $24$ meses quedan por encima de lo que ese mismo mes había alcanzado en todo el desarrollo ($6$ de ellos, por encima de cualquier valor del desarrollo). Los vecinos solo devuelven valores ya vistos y el polinomio se desploma fuera del tramo en que se ajustó: ninguno llega hasta ahí. La tendencia con indicadoras sí extrapola, pero prolonga una recta y se pasa en los $24$ meses. Las dos validaciones prueban cada punto a un paso de lo ya visto, y por eso ninguna de las dos lo avisa[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-08",
+  "prosa": [
+   [
+    "el $k$-fold se queda corto y el origen móvil promete",
+    "el $k$-fold se equivoca hacia el lado seguro —promete más error\n        del que hubo— y el origen móvil promete",
+    "maestra (tras los verificadores), J3 del verificador A: «se queda corto», dicho de una estimación del error, se lee como «subestima», lo contrario de lo que pasa; como la intro del simulador"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m6-08]]Con una regresión sobre rezagos el problema es mucho menor: el $k$-fold se equivoca hacia el lado seguro —promete más error del que hubo— y el origen móvil promete de más solo un $13.6\\,\\%$, porque el modelo pronostica a partir del nivel reciente y lo sigue cuando sube[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-61",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m6-61]]En la tabla, el <strong>optimismo</strong> de un procedimiento es $1 - \\text{RMSE estimado}/\\text{RMSE real}$: positivo cuando promete menos error del que hubo en el bloque final[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-09",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m6-09]]><strong>El caso del polinomio merece mirarse dos veces.</strong>"
+  ]
+ },
+ {
+  "id": "c6-m6-10",
+  "prosa": [
+   [
+    "Es más sutil y mucho más común. Se prueban muchos modelos,",
+    "Es más sutil. Se prueban muchos modelos,",
+    "Ninguna fuente leída da la frecuencia de esta práctica («mucho más común»): se retira. FPP3 §5.8 no la califica; el matiz de la entrada dice qué sí dice."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m6-10]]El conjunto de prueba ha participado en la decisión, así que ya no es una prueba{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-11",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m6-11]]Con los $36$ modelos SARIMA de la rejilla del Capítulo 5, todos con $d = 1$ y $D = 1$, estimados con los datos de 1949-01 a 1956-12, elegidos por su RMSE sobre 1957-01 a 1958-12 (la validación) y comprobados sobre 1959-01 a 1960-12 (el bloque posterior, tras reajustarlos con todo lo anterior)[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-12",
+  "prosa": [
+   [
+    "—el que no estima ningún parámetro—,",
+    "—el que no estima ningún coeficiente—,",
+    "FPP3 §9.6 cuenta la varianza σ² entre los parámetros del modelo, y al ejecutarlo en R el ARIMA(0,1,0)(0,1,0)_12 estima σ² (el logLik tiene 1 grado de libertad) aunque no estima ningún coeficiente (c_m6.R, sección [m6-12]): «ningún parámetro» era impreciso."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m6-12]]El ganador de la validación resulta ser el SARIMA$(0,1,0)(0,1,0)_{12}$ —el que no estima ningún coeficiente—, que acertó de casualidad en ese tramo de veinticuatro meses[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m6-62]]El ganador por AICc es el SARIMA$(0,1,1)(0,1,1)_{12}$, el <em>airline</em>, que da $43.18$ sobre el bloque nuevo —el mismo error de 1959–1960 que midió el bloque del Módulo 1—, mejor que el promedio de los $36$ modelos ($47.60$)[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-13",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m6-13]]Elegir con un criterio que no mira la prueba fue, además de honesto, más acertado{{K|p. 8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m6-14",
+  "prosa": [
+   [
+    "<strong>La solución estándar son tres conjuntos, no dos.</strong>",
+    "<strong>La solución que adopta este material son tres conjuntos, no dos.</strong>",
+    "Ninguna fuente leída llama «estándar» a esta partición: FPP3 §5.8 describe la práctica de separar dos porciones (entrenamiento y prueba) y §5.10 usa la validación cruzada de series para elegir; ninguna presenta un tercer conjunto. Se declara la decisión del material (D10)."
+   ]
+  ],
+  "marcas": [
+   "<p[[@c6-m6-14]]><strong>La solución que adopta este material son tres conjuntos, no dos.</strong>"
+  ]
+ },
+ {
+  "id": "c6-m7-01",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-01]]Una partición única produce un número con una varianza enorme{{K|p. 8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-65",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-65]]en el simulador del Módulo 1, el mismo modelo dio un RMSE fuera de muestra de entre $6.8$ y $32.0$ según el origen[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-60",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-60]]<strong>validación de origen móvil</strong> (<em>rolling-origin validation</em>, también <em>time series cross-validation</em>){{F|§5.10}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-03",
+  "prosa": [],
+  "marcas": [
+   "<ol[[@c6-m7-03]] style=\"margin-bottom:0.6rem;\"> <li>se ajusta el modelo con $y_{a},\\dots,y_{T}$;</li> <li>se pronostica $\\hat y_{T+1\\mid T},\\dots,\\hat y_{T+h\\mid T}$;</li> <li>se guardan los $h$ errores $e_{T,j} = y_{T+j} - \\hat y_{T+j\\mid T}${{F|§5.10}}.</li>"
+  ]
+ },
+ {
+  "id": "c6-m7-04",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-04]]Con $a = 1$ la ventana es <strong>expansiva</strong> (<em>expanding</em>): cada origen usa todo el pasado{{F|§5.10}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-61",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-61]]Con $a = T - w + 1$ es <strong>deslizante</strong> (<em>sliding</em>, o <em>rolling</em>) de tamaño fijo $w$: los datos más viejos se descartan{{P|§Arguments}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-05",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-05]]Estimar los coeficientes una vez con toda la serie y luego producir pronósticos desde cada origen es fuga de información del Módulo 6, con otro disfraz: el modelo de 1954 estaría usando lo que pasó en 1960{{F|§5.10}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-67",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-67]]el SARIMA pasa de $10.35$ a $22.61$, mientras que el naïve estacional se queda casi plano —de $41.74$ a $42.65$—[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-08",
+  "prosa": [
+   [
+    "porque su error no depende de lo lejos que mire",
+    "porque, dentro del primer año, su error no depende de lo lejos que mire",
+    "FPP3 (tabla 5.2, en §5.5; y §5.2) da la desviación del error del naïve estacional como σ̂ por la raíz de (k + 1), con k la parte entera de (h − 1)/m: es constante mientras h ≤ m y crece después. «No depende de lo lejos que mire» solo vale dentro del primer año; los doce horizontes del capítulo lo son."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m7-08]]porque, dentro del primer año, su error no depende de lo lejos que mire{{F|§5.5}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-06",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-06]]La ventana deslizante olvida el pasado lejano. Eso es una ventaja si la serie cambió de régimen y un desperdicio si no.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-63",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-63]]Sobre AirPassengers, que no cambia de régimen, la expansiva gana[[/]]:"
+  ]
+ },
+ {
+  "id": "c6-m7-64",
+  "prosa": [
+   [
+    "hasta un $10\\,\\%$ en $h = 12$.",
+    "hasta un $11.4\\,\\%$ en $h = 11$ —en $h = 12$, la columna de la tabla, es un $10\\,\\%$—.",
+    "maestra (tras los verificadores), B4 (J4 del verificador B): el cociente deslizante/expansiva es 1.114 en h = 11 y 1.101 en h = 12; «hasta» se lee como máximo. Cifras leídas de cap6_evaluacion.json (origen_movil.ventanas.*.rmse_h)"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m7-64]]a un mes vista las dos ventanas empatan —incluso gana la deslizante por $0.04$—, y la diferencia se abre con el horizonte hasta un $11.4\\,\\%$ en $h = 11$ —en $h = 12$, la columna de la tabla, es un $10\\,\\%$—[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-07",
+  "prosa": [
+   [
+    "Tiene\n        sentido: para acertar",
+    "Una\n        explicación plausible: para acertar",
+    "maestra (tras los verificadores), B4 (J5 del verificador B): la tabla muestra un patrón, no la causa (la nota del lector ya lo proponía)"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m7-07]]Una explicación plausible: para acertar el mes que viene basta con el pasado reciente; para acertar a doce meses hace falta haber visto varios ciclos anuales completos, y la ventana de $72$ meses solo contiene seis.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-22",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-22]]Su matriz de errores es <strong>desbalanceada</strong>: con <code>initial = 71</code>, la columna $h=1$ tiene $72$ errores y la $h=12$ solo $61$, porque los últimos orígenes no llegan a completar el horizonte[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-66",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-66]]Calcular <code>sqrt(colMeans(e^2, na.rm = TRUE))</code> compara horizontes sobre <em>muestras distintas</em>[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-23",
+  "prosa": [
+   [
+    "# No hay equivalente de tsCV: el bucle se escribe a mano, y eso es bueno",
+    "# statsmodels no trae un equivalente de tsCV: el bucle se escribe a mano, y eso es bueno",
+    "redactor, c6-m7-25 (comentario de código, observación del lector D): «no hay equivalente» sin decir dónde se lee como general; lo comprobado es que statsmodels 0.14.6 no trae validación de origen móvil (diagnostico/cap6/comprobaciones/r4_software/lectorD/d_statsmodels.out), y el M6 usa TimeSeriesSplit de scikit-learn, que solo reparte índices"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m7-23]]<code>initial</code> y <code>window</code> no cuentan igual: <code>initial = 72</code> hace que el primer origen sea el $73$, mientras que <code>window = 72</code> hace que sea el $72${{P|§Arguments}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-62]]Con <code>initial = 71</code> y quedándose solo con las filas completas, <code>tsCV</code> reproduce exactamente el $18.9154$ de la tabla; con <code>initial = 72</code> da $18.9422$ con las filas completas, que son $60$, y $18.7674$ sin filtrarlas[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m7-24",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m7-24]]El segundo es menor por la desigualdad de Jensen —la raíz es cóncava— y es el que citó el Módulo 11 del Capítulo 5[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-01",
+  "prosa": [
+   [
+    "A eso se le llama <strong>backtesting</strong>.",
+    "En este capítulo, a eso se le llama <strong>backtesting</strong>.",
+    "Ninguna fuente de la caché trae el término (0 apariciones de «backtest» en FPP3, Cryer y Chan, Hamilton, Shumway, Hyndman y Khandakar ni en las ayudas de forecast y de R): solo el sílabo, que no es obra de la biblioteca. La frase lo daba como nombre general («se le llama»); pasa a ser el nombre que usa el capítulo."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m8-01]]En este capítulo, a eso se le llama <strong>backtesting</strong>.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-70",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-70]]la <strong>cobertura del $95\\,\\%$</strong> es la proporción de valores observados que cayeron dentro del intervalo del $95\\,\\%$, y que debería rondar ese $95\\,\\%${{F|§5.5}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-68",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-68]]Las cinco métricas de error puntual coinciden en el orden sobre estos datos: RMSE, MAE, MAPE, sMAPE y MASE nombran al SARIMA primero, a <code>auto.arima</code> segundo y a la media última, con los mismos puestos intermedios[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-02",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-02]]Eso <em>no</em> está garantizado —el Módulo 3 mostró $10$ orígenes individuales donde RMSE y MAE se contradicen—, pero al promediar sobre $61$ orígenes las discrepancias se compensan[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-65",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-65]]Ordena por <em>cobertura del 95 %</em> y el SARIMA se desploma al quinto puesto: sus intervalos cubren el $98.4\\,\\%$ cuando prometen el $95\\,\\%$, mientras que el ETS, peor pronosticando, está mejor calibrado ($94.3\\,\\%$)[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-03",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-03]]Ordena por <em>segundos</em> y <code>auto.arima</code> queda último con $<!--DATO:seg_auto-->$ s frente a los $<!--DATO:seg_sarima-->$ s del <em>airline</em> —<strong>unas <!--DATO:razon_seg--> veces más lento</strong>, en esta medición; los segundos cambian de una máquina a otra— para llegar a un RMSE peor[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-04",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-04]]La prueba de <strong>Diebold–Mariano</strong> responde exactamente a eso{{P|§Description}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-05",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-05]]Sean $e^{(1)}_i$ y $e^{(2)}_i$ los errores de dos métodos sobre los mismos $n$ orígenes al mismo horizonte $h$, y una función de pérdida $L$ (aquí $L(e) = e^2$){{P|§Arguments}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-66",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-66]]Sea la diferencia de pérdidas $d_i = L(e^{(1)}_i) - L(e^{(2)}_i)$[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-06",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-06]]La hipótesis nula es $H_0: \\mathbb{E}[d_i] = 0$ —los dos métodos pronostican igual de bien{{P|§Details}}—[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-07",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-07]]donde la varianza se estima teniendo en cuenta que a horizonte $h$ los $d_i$ están autocorrelacionados hasta el orden $h-1${{P|§Details}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-08",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-08]]Un DM negativo favorece al primer método{{P|§Details}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-69",
+  "prosa": [
+   [
+    "en el RMSE de los doce horizontes de cada origen solo le gana en el $45.9\\,\\%$ de los\n          orígenes, y",
+    "en el RMSE de los doce horizontes de cada origen le gana en $28$ de los $61$\n          orígenes ($45.9\\,\\%$), pierde en $16$ y empata en $17$, y",
+    "maestra (tras los verificadores), B1 (Medio, verificador B): «solo» y «menos de la mitad» mezclaban empates con derrotas; con los datos (backtest.tabla, RMSE por origen) el SARIMA gana 28, empata 17 (los orígenes en que auto.arima elige el airline) y pierde 16"
+   ],
+   [
+    "<td>$\\mathbf{45.9\\,\\%}$</td></tr>",
+    "<td>$\\mathbf{45.9\\,\\%}$ ($17$ empates)</td></tr>",
+    "maestra (tras los verificadores), B1: la tabla ponía el 45.9 % en negrita sin decir que en 17 orígenes los dos hacen el mismo pronóstico"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m8-69]]en el RMSE de los doce horizontes de cada origen le gana en $28$ de los $61$ orígenes ($45.9\\,\\%$), pierde en $16$ y empata en $17$, y el contraste no rechaza a ningún horizonte ($p = 0.9662$, $0.4245$ y $0.2744$)[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-61",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-61]]No son el mismo modelo —<code>auto.arima</code> elige el <em>airline</em> en $17$ de los $61$ orígenes y un SARIMA$(2,0,0)(0,1,1)_{12}$ en los otros $44$—, pero no se distinguen[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-62]]A $h = 1$ y $h = 6$ vence con holgura a los cuatro primeros rivales de la tabla. A $h = 12$ ya no se distingue con claridad del naïve estacional ($p = 0.0600$, en el borde: con el estimador de Bartlett da $0.0380$), ni del STL ($p = 0.1039$), ni de la deriva ($p = 0.7241$) —cuyo RMSE a ese horizonte, $20.34$, es incluso menor que el suyo, $22.61$—[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-10",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-10]]Con el de defecto el SARIMA pierde y la pérdida sale significativa ($\\text{DM} = 3.5558$, $p = 0.0007$; el signo positivo va en contra del primer método)[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-63",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-63]]con el de Bartlett, el que recomienda el aviso de abajo, el mismo contraste da $\\text{DM} = 1.1576$ y $p = 0.2516$[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-64",
+  "prosa": [
+   [
+    "la varianza se estima con\n        $11$ autocovarianzas y es poco fiable",
+    "la varianza se estima con\n        las autocovarianzas hasta el rezago $11$ y es poco fiable",
+    "maestra (tras los verificadores), B4 (J3 del verificador B): el estimador usa las autocovarianzas de los rezagos 0 a 11, doce en total"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m8-64]]Con $61$ orígenes y $h = 12$ la varianza se estima con las autocovarianzas hasta el rezago $11$ y es poco fiable, así que lo único robusto es lo que dice el agregado, $18.92$ frente a $23.17$, leído por horizontes: la ventaja del SARIMA está en los horizontes cortos, y a doce meses ninguno de los dos se impone con seguridad[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-60",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-60]]En los $61$ orígenes elige el <em>airline</em> $17$ veces y un SARIMA$(2,0,0)(0,1,1)_{12}$ las otras $44$[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-67",
+  "prosa": [
+   [
+    "Toda su distancia en\n        la tabla agregada cabe dentro del ruido.",
+    "Con estos $61$ orígenes, su\n        distancia en la tabla agregada no se distingue del ruido.",
+    "redactor, observación del lector D: un contraste que no rechaza no demuestra que la diferencia «quepa» en el ruido; lo exacto es que, con estos orígenes, no se distingue de él (los $p$ de los doce horizontes son ≥ 0.209: r4_software/lectorD/d_dm.out). Sin cifra nueva"
+   ],
+   [
+    "ningún horizonte, el SARIMA solo le gana en el $45.9\\,\\%$ de los orígenes —menos\n        de la mitad— y tarda",
+    "ningún horizonte; en los $44$ orígenes en que <code>auto.arima</code> no elige el\n        <em>airline</em>, el SARIMA gana $28$ y pierde $16$, y tarda",
+    "maestra (tras los verificadores), B1 (Medio, verificador B): el estudiante leía que auto.arima gana la mayoría de las veces; gana 16 de 61 y empata 17"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m8-67]]No hay diferencia significativa a ningún horizonte; en los $44$ orígenes en que <code>auto.arima</code> no elige el <em>airline</em>, el SARIMA gana $28$ y pierde $16$[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-12",
+  "prosa": [
+   [
+    "pidió y cambia el $p$-valor sin que nadie se entere.",
+    "pidió y cambia el $p$-valor: la única señal es el aviso y la línea <code>Forecast horizon = 1</code> de la salida.",
+    "maestra (tras los verificadores), B4 (J2 del verificador B): dm.test emite un aviso y su salida impresa dice «Forecast horizon = 1» (vR4B_software.out); «sin que nadie se entere» solo es cierto si se ignoran las dos señales"
+   ]
+  ],
+  "marcas": [
+   "<code>dm.test</code> lo corrige, pero [[c6-m8-12]]su estimador de varianza por defecto (<code>\"acf\"</code>) puede salir <strong>negativo</strong>; entonces emite un aviso y <em>continúa con $h = 1$</em>, que no es lo que se le pidió y cambia el $p$-valor: la única señal es el aviso y la línea <code>Forecast horizon = 1</code> de la salida[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m8-13",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m8-13]]El estimador <code>varestimator = \"bartlett\"</code> está garantizado no negativo{{P|§Details}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-01",
+  "prosa": [
+   [
+    "Ninguno preguntó si un intervalo\n        del $95\\,\\%$ contiene",
+    "Ninguno comprobó, con pronósticos\n        fuera de muestra, si un intervalo del $95\\,\\%$ contiene",
+    "redactor, observación del lector E: el Capítulo 4 sí midió una cobertura, la del intervalo del 80 % a un mes de la TRM sobre los cambios de la propia muestra (c4-m9-26); lo que ninguno hizo es contarla con pronósticos fuera de muestra, que es lo que hace este módulo"
+   ]
+  ],
+  "marcas": [
+   "<p[[@c6-m9-01]]>La <strong>cobertura empírica</strong> (<em>empirical coverage</em>) de un intervalo de nivel nominal"
+  ]
+ },
+ {
+  "id": "c6-m9-02",
+  "prosa": [
+   [
+    "(<em>Winkler score</em>; FPP3, el primer texto de las Lecturas del\n          Módulo 12, secc. 5.9)",
+    "(<em>Winkler score</em>)",
+    "redactor, observación del lector E: la cita visible (Hyndman y Athanasopoulos, 2021, §5.9) ya dice obra y sección; el paréntesis tecleado lo repetía"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m9-02]]El <strong>puntaje de Winkler</strong> (<em>Winkler score</em>) penaliza a la vez el ancho y el fallo{{F|§5.9}}[[/]]:"
+  ]
+ },
+ {
+  "id": "c6-m9-03",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-03]]La cobertura sola premia el intervalo $(-\\infty, +\\infty)$, que cubre el $100\\,\\%$ y no dice nada. El ancho solo premia el intervalo vacío.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-04",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-04]]Winkler los junta: el término $2/\\alpha$ hace que quedarse fuera cueste $40$ veces la distancia al borde con $\\alpha = 0.05${{F|§5.9}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-60",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-60]]así que estrechar el intervalo solo compensa mientras el valor siga cayendo dentro[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-05",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-05]]A su izquierda la curva sube, aunque menos que $40$ por unidad de ancho, porque estrechar el intervalo una unidad solo aleja su extremo media unidad del observado (la lectura da cuánto cambia el puntaje al estrecharlo y al ensancharlo). Con el valor observado ya conocido, <strong>el intervalo que menos puntúa es el más estrecho que todavía acierta</strong>.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-06",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-06]]Ningún método está sobre la recta en todos los horizontes, y las desviaciones tienen dos formas distintas: los métodos <em>sesgados</em> se quedan cortos —al $80\\,\\%$, el naïve estacional, en los doce horizontes; al $95\\,\\%$, con el que se abre, su intervalo es más ancho y en los primeros horizontes todavía alcanza—, y los que sobrestiman su propia incertidumbre se pasan por arriba.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-07",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-07]]<strong>Primero: el sesgo destruye el intervalo estrecho antes que el ancho.</strong> Los cuatro modelos —ETS, STL, SARIMA y <code>auto.arima</code>— tienen $|\\overline{e}|/\\text{RMSE}$ por debajo de $0.25$ y cubren entre el $81\\,\\%$ y el $92\\,\\%$ al nivel nominal del $80\\,\\%$. Los dos con sesgo relativo por encima de $0.9$ se hunden: la media cubre el $16.1\\,\\%$.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-61",
+  "prosa": [
+   [
+    "($31.84$): $1.22\\sigma$.",
+    "($31.84$): unas $1.2$ veces esa $\\sigma$.",
+    "maestra (tras los verificadores), B4 (J1 del verificador B): 38.68 / 31.84 da 1.2148, que se lee 1.21; el 1.22 salía de las cifras sin redondear (1.2151). Se dice «unas 1.2 veces», que vale con las dos"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m9-61]]El caso del naïve estacional es el más elocuente: cubre solo el $46.0\\,\\%$ al $80\\,\\%$ y sin embargo un correcto $93.4\\,\\%$ al $95\\,\\%$. Su centro está desplazado $38.68$ en promedio, más que la $\\sigma$ media de su propio intervalo ($31.84$): unas $1.2$ veces esa $\\sigma$.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-08",
+  "prosa": [
+   [
+    "La banda de\n        $\\pm 1.28\\sigma$ se queda del lado equivocado y la de $\\pm 1.96\\sigma$ todavía alcanza.",
+    "Con el centro\n        tan desplazado, el borde de la banda de $\\pm 1.28\\sigma$ queda casi encima del valor típico, así que cerca\n        de la mitad de los valores cae fuera, y la de $\\pm 1.96\\sigma$ todavía deja margen.",
+    "maestra (tras los verificadores), B3 (Medio, verificador B): con el centro desplazado unas 1.2σ el borde de la banda del 80 % está casi encima del valor típico, no «del lado equivocado»; la cobertura medida es 46.0 %"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m9-08]]Con el centro tan desplazado, el borde de la banda de $\\pm 1.28\\sigma$ queda casi encima del valor típico, así que cerca de la mitad de los valores cae fuera, y la de $\\pm 1.96\\sigma$ todavía deja margen{{F|§5.5}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m9-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-62]]<strong>Comprobar solo el nivel del $95\\,\\%$ habría dado por bueno un intervalo que falla estrepitosamente al $80\\,\\%$.</strong> Y no es un problema de un horizonte concreto: la cobertura al $80\\,\\%$ del naïve estacional se queda entre el $44\\,\\%$ y el $48\\,\\%$ en los doce.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-65",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m9-65]]>Un sesgo pequeño tampoco basta: la deriva, con $+0.07$, cubre el $63.4\\,\\%$ al"
+  ]
+ },
+ {
+  "id": "c6-m9-09",
+  "prosa": [
+   [
+    "<strong>Segundo: el mejor pronosticando es el peor calibrado.</strong>",
+    "<strong>Segundo: el mejor pronosticando es el peor calibrado de los cuatro modelos.</strong>",
+    "Sin el acotamiento, el titular es falso con las cifras de la propia tabla (R): la media cubre el 59.4 % al 95 % y el naïve estacional el 46.0 % al 80 %, peor calibrados que el SARIMA; entre los cuatro modelos, en cambio, el SARIMA es el más desajustado a los dos niveles (e_json.out)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m9-09]]<strong>Segundo: el mejor pronosticando es el peor calibrado de los cuatro modelos.</strong> El SARIMA gana en las cinco métricas puntuales y sus intervalos son los <em>más desajustados</em> de los métodos serios: cubren el $98.4\\,\\%$ cuando prometen el $95\\,\\%$ y el $91.7\\,\\%$ cuando prometen el $80\\,\\%$. Sobrestima su propia incertidumbre. El mejor calibrado es el ETS ($94.3\\,\\%$), que pronostica claramente peor.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-63",
+  "prosa": [
+   [
+    "El Capítulo 4 advirtió que estos intervalos tienden a quedar demasiado estrechos,",
+    "El Capítulo 4 advirtió que los intervalos de un ARIMA tienden a quedar demasiado estrechos,",
+    "FPP3 §9.8 (y el Capítulo 4, c4-m9-27) lo dicen de los intervalos de un ARIMA; «estos intervalos» incluía al ETS, que no es un ARIMA."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m9-63]]El Capítulo 4 advirtió que los intervalos de un ARIMA tienden a quedar demasiado estrechos, porque no incluyen la incertidumbre de haber estimado los parámetros ni la de haber elegido el modelo{{F|§9.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m9-66",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-66]]Los dos niveles no lo confirman sin más: al $95\\,\\%$, tres de los cuatro modelos quedan algo por debajo —el ETS en el $94.3\\,\\%$, STL + ARIMA en el $93.6\\,\\%$ y <code>auto.arima</code> en el $92.1\\,\\%$— y el SARIMA se pasa ($98.4\\,\\%$); al $80\\,\\%$, los cuatro cubren de más ($82.5$, $81.1$, $82.7$ y $91.7\\,\\%$). La advertencia dice hacia dónde puede fallar el intervalo; cuánto, y en qué sentido, en una serie y a un nivel concretos, solo lo dice la cobertura medida.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-64",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-64]]<strong>Tercero, y es el que obliga a pensar: la cobertura y el Winkler no dan el mismo ganador.</strong> Por cobertura el SARIMA es quinto; por Winkler es <strong>primero</strong> ($104.1$ frente a $110.9$ de <code>auto.arima</code> y $120.0$ del ETS).[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-11",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-11]]No hay contradicción: Winkler paga el ancho una vez y el fallo cuarenta veces{{F|§5.9}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-12",
+  "prosa": [
+   [
+    "con el ancho más pequeño, $84.4$— sale caro.",
+    "con el ancho más pequeño, $84.4$— sale más caro que el SARIMA.",
+    "Con las cifras de R, el Winkler del auto.arima (110.9) es el segundo mejor de los ocho: «sale caro» solo es cierto frente al SARIMA (104.1); su penalización media es 26.5 contra 2.6 del SARIMA (e_json.out)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m9-12]]así que un intervalo algo ancho pero bien centrado sale barato, y uno estrecho que se sale —el <code>auto.arima</code>, con el ancho más pequeño, $84.4$— sale más caro que el SARIMA. Si lo que importa es que el $95\\,\\%$ signifique $95\\,\\%$, gana el ETS; si lo que importa es el costo total de equivocarse, gana el SARIMA.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-13",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-13]]El intervalo del Capítulo 4 supone errores normales{{F|§9.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m9-14",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-14]]Sobre los residuales del <em>airline</em> el supuesto aguanta (Shapiro $p = 0.1674$) y sobre el Nilo también ($p = 0.7312$), pero sobre la TRM se rechaza con holgura: <strong>Shapiro $p = 0.0006$</strong>, con una curtosis de $5.05$ frente al $3$ de una normal y una asimetría de $0.756$.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-16",
+  "prosa": [
+   [
+    "de los residuales estandarizados,\n          menos del $5\\,\\%$ nominal,",
+    "de los residuales estandarizados,\n          menos del $5\\,\\%$ nominal —también sin restarles la media, como se construye la banda—,",
+    "maestra (tras los verificadores), B4 (J7 del verificador B): el 3.62 % es de residuales centrados, como los calcula el bloque del módulo; con la banda tal como se construye (sin centrar) quedan fuera 6 de 138, el 4.35 %, que sigue por debajo del 5 % (vR4B_trm_colas.out). Sin cifra nueva en la prosa"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m9-16]]Con colas gruesas el problema no está donde se suele buscar: fuera de $\\pm 1.96$ cae solo el $3.62\\,\\%$ de los residuales estandarizados, menos del $5\\,\\%$ nominal —también sin restarles la media, como se construye la banda—, así que la banda del $95\\,\\%$ incluso cubre de más; fuera de $\\pm 2.576$ cae el $2.17\\,\\%$, más del doble del $1\\,\\%$ que supondría una normal. Lo que falla es el $99\\,\\%$, sobre los sucesos extremos, que son los que importan.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m9-17",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m9-17]]La salida no es abandonar el intervalo sino <em>medir</em> su cobertura, que es lo que hace este módulo.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-60",
+  "prosa": [
+   [
+    "con el escalón de 1899 que estudió el Capítulo 4.",
+    "con el cambio de nivel que la ayuda de R sitúa cerca de 1898 y que el Capítulo 4 modeló como un escalón\n        desde 1899.",
+    "maestra (tras los verificadores), B4 (J6 del verificador B): la ayuda de Nile dice «cerca de 1898»; el 1899 es la observación que eligió el Capítulo 4. La cita queda pegada a lo que la ayuda dice"
+   ]
+  ],
+  "marcas": [
+   "[[c6-m10-60]]el caudal anual del Nilo, con el cambio de nivel que la ayuda de R sitúa cerca de 1898{{R|§Description}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-01",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-01]]El SARIMA <em>airline</em> gana en las cinco métricas puntuales con un MASE de $0.621$ —su error medio en los doce horizontes es un $38\\,\\%$ menor que el del naïve estacional a un paso dentro del primer entrenamiento, la escala del Módulo 5— y le gana al naïve estacional en el $88.5\\,\\%$ de los orígenes.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-03",
+  "prosa": [
+   [
+    "sus intervalos son los peor calibrados, y",
+    "sus intervalos son los peor calibrados de los cuatro modelos, y",
+    "Sin acotar es falso con la tabla del Módulo 9 (R): la media, el naïve, la deriva y el naïve estacional cubren peor que el SARIMA; entre los cuatro modelos, el SARIMA es el más desajustado a los dos niveles (e_json.out)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m10-03]]Los matices ya están dichos: a $h = 12$ la ventaja deja de ser clara, sus intervalos son los peor calibrados de los cuatro modelos, y <code>auto.arima</code> llega estadísticamente al mismo sitio tardando unas $<!--DATO:razon_seg-->$ veces más (en la medición de la tabla del Módulo 8: los segundos cambian de una máquina a otra).[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-04",
+  "prosa": [
+   [
+    "que en niveles se comporta como una caminata aleatoria. Si eso es cierto",
+    "que en niveles es compatible con una caminata aleatoria. Si eso es cierto",
+    "El Capítulo 4 (Módulo 10, c4-m10-114) dice «la TRM es compatible con una caminata aleatoria», no que se comporte como una."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m10-04]]El Capítulo 5 concluyó que la TRM no tiene estacionalidad y el Capítulo 4 que en niveles es compatible con una caminata aleatoria.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-05",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-05]]Si eso es cierto, el pronóstico óptimo <em>es</em> el último valor y ningún método debería mejorarlo{{F|§5.2}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-06",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-06]]El naïve gana, y el ETS —que estima parámetros— se queda a un $0.9\\,\\%$ de él.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-07",
+  "prosa": [
+   [
+    "<code>auto.arima</code>, que busca entre decenas de modelos, queda",
+    "<code>auto.arima</code>, que recorre por pasos un espacio de muchos modelos, queda",
+    "«Decenas» es falso con la búsqueda por defecto (escalonada): ejecutándola en los 37 orígenes de la TRM prueba entre 11 y 17 modelos por origen (e_comprueba.out); la no escalonada probaría 192 en el primero. Hyndman y Khandakar (2008, p. 10) describen el espacio de modelos (480 en su ejemplo estacional) y el recorrido escalonado."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m10-07]]<code>auto.arima</code>, que recorre por pasos un espacio de muchos modelos{{K|p. 10}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-65",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-65]]queda un $17\\,\\%$ por detrás del método que no estima nada[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-08",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-08]]La lectura no es que los modelos sean inútiles: es que <strong>sobre esta serie no hay estructura que explotar</strong>, y todo lo que se estime es varianza añadida sin sesgo que reducir.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-09",
+  "prosa": [],
+  "marcas": [
+   "sobre los <em>mismos</em> $37$ orígenes y [[c6-m10-09]]con la corrección de Harvey–Leybourne–Newbold{{P|§Details}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-61",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-61]]A $h = 12$ con $m = 12$, el naïve estacional pronostica $y_{T+12-12} = y_T$: <em>lo mismo que el naïve</em> (fórmula del Módulo 2){{F|§5.2}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-10",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-10]]Los errores de los dos métodos son idénticos en los $37$ orígenes, la diferencia de pérdidas vale exactamente $0$, su varianza también, y <code>dm.test()</code> no puede calcular el estadístico con ningún estimador. No hay nada que contrastar: es el mismo pronóstico, y eso se reporta en vez de rellenarse.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-13",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-13]]<strong>Los MASE de esta tabla pasan todos de $1$, y no es una contradicción</strong> (Módulo 5).[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-14",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-14]]La escala es la del naïve a un paso dentro del primer entrenamiento (enero de 2015 a junio de 2022), $Q = 82.97$, porque la TRM no tiene estación{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-62]]En una caminata aleatoria el error del naïve a $h$ meses es una diferencia a $h$ meses, así que su MASE crece con el horizonte{{F|§5.5}}[[/]]: aquí va de $1.33$ en $h = 1$ a $5.00$ en $h = 12$."
+  ]
+ },
+ {
+  "id": "c6-m10-15",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-15]]Y que pase de $1$ ya a un mes vista dice que en los años evaluados la TRM se movió de un mes a otro más que en el entrenamiento: es la segunda condición del Módulo 5. Comparar MASE entre métodos sigue siendo válido; leer el $1$ como frontera, no.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-63",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-63]]Con la escala del naïve estacional, la que <code>accuracy()</code> aplica por defecto a una serie mensual{{P|§Details}}[[/]],"
+  ]
+ },
+ {
+  "id": "c6-m10-64",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-64]]$Q$ sería $258.45$ y todos los MASE de la tabla, unas tres veces menores: por eso hay que decir siempre cuál se usa[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-16",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-16]]El Capítulo 4 comparó cinco modelos sobre el Nilo con una partición: entrenamiento hasta 1950 ($n = 80$), prueba los $20$ años siguientes, 1951–1970. Ganó el naïve ($123.06$), por delante del ARIMA$(1,1,1)$ ($125.05$) y de los dos modelos del escalón de 1899 ($127.99$ y $128.31$), y aquel capítulo advirtió que con diferencias tan pequeñas no había que sobreinterpretarlo y dejó para este la duda de fondo: diferenciar la serie o modelar el escalón. Este capítulo añade la deriva, que con esa misma partición queda primera ($122.28$).[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-18",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m10-18]]>La <strong>deriva pasa del primer puesto al último</strong>."
+  ]
+ },
+ {
+  "id": "c6-m10-19",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-19]]Frente a la media, a <code>auto.arima</code> —que elige el mismo ARIMA$(1,1,1)$ en $33$ de los $36$ orígenes— y a los dos modelos del escalón no hay diferencia apreciable.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-20",
+  "prosa": [],
+  "marcas": [
+   "<p[[@c6-m10-20]]>La tabla trae además la columna de Winkler, y conviene leerla junto a la de cobertura."
+  ]
+ },
+ {
+  "id": "c6-m10-21",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-21]]Con la de 1951–1970 gana la deriva: se habría concluido que para el Nilo lo mejor es extrapolar una tendencia lineal —el diagnóstico contrario al que soporta la serie—, y con un número real, bien calculado y honestamente reportado.[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-22",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-22]]No hay ningún error de cálculo que detectar: el error sería decidir con $20$ observaciones de un solo tramo{{K|p. 8}}[[/]], que es justo lo que el Capítulo 4 se negó a hacer."
+  ]
+ },
+ {
+  "id": "c6-m10-80",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-80]]Los residuales miden cómo describe el modelo lo que ya vio; para elegir hace falta el error de pronóstico, sobre datos que no participaron en nada{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-81",
+  "prosa": [],
+  "marcas": [
+   "el naïve si no. [[c6-m10-81]]Un modelo que no les gana no vale la pena{{F|§5.2}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-82",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-82]]El RMSE premia la media de la distribución predictiva y el MAE, la mediana{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-83",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-83]]La métrica se fija antes de mirar los resultados, por el costo del error[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-84",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-84]]El MAPE empuja el pronóstico hacia abajo y explota cerca del cero; el sMAPE no lo arregla{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-85",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-85]]El MASE divide el MAE por el error a un paso de la referencia en el primer entrenamiento. Sirve para comparar métodos y series{{F|§5.8}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-86",
+  "prosa": [],
+  "marcas": [
+   "; [[c6-m10-86]]su $1$ solo es frontera con $h \\le m$ ($h = 1$ si $m = 1$) y con un periodo de prueba no más difícil que el entrenamiento[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-87",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-87]]Fuga de información: una validación que no se aleja de los datos tanto como el pronóstico promete de más cuando el modelo tiene que extrapolar; elegir el modelo mirando la prueba la convierte en una validación más[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-88",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-88]]El origen móvil: muchas particiones, reajustando el modelo en cada origen con solo su pasado; el error se lee por horizonte{{F|§5.10}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-89",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m10-89]]El backtesting: todos los métodos sobre los mismos orígenes[[/]]; una diferencia"
+  ]
+ },
+ {
+  "id": "c6-m10-90",
+  "prosa": [],
+  "marcas": [
+   "; [[c6-m10-90]]una diferencia de RMSE no es un resultado hasta que Diebold–Mariano la distingue del azar{{P|§Details}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m10-91",
+  "prosa": [],
+  "marcas": [
+   "El intervalo se mide con la cobertura a dos niveles y con [[c6-m10-91]]el puntaje de Winkler, que junta el ancho y el fallo{{F|§5.9}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m10-92",
+  "prosa": [],
+  "marcas": [
+   "; [[c6-m10-92]]el sesgo hunde el nivel estrecho antes que el ancho[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m11-60",
+  "prosa": [
+   [
+    "No trata sobre si conviene usar asistentes —conviene, y escriben código de series de tiempo razonable— sino sobre <strong>qué hay que comprobar antes de firmar el resultado</strong>.",
+    "No trata sobre si conviene usar asistentes sino sobre <strong>qué hay que comprobar antes de firmar el resultado</strong>.",
+    "Ninguna obra de la biblioteca trata modelos de lenguaje ni asistentes de IA: «conviene» y «escriben código de series de tiempo razonable» son valoraciones del desempeño de los asistentes sin fuente (decisión D10: lo del taller sobre la IA se reduce a lo que el capítulo muestra). El módulo sigue diciendo qué hay que comprobar antes de firmar."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m11-60]]Un análisis de pronóstico hecho con ayuda de un asistente de IA tiene que quedar verificado, paso a paso, por quien lo firma[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m11-61",
+  "prosa": [
+   [
+    "La conclusión del taller no es desconfiar de todo. Un asistente es rápido y fiable escribiendo el andamiaje —recorrer orígenes, montar tablas, dibujar—, traduciendo entre R y Python, y explicando qué hace una función. Donde falla es exactamente donde falla un estudiante con prisa: en las decisiones que no dan error y que dependen del contexto de los datos.",
+    "La conclusión del taller no es desconfiar de todo: el andamiaje —recorrer orígenes, montar tablas, dibujar— y la traducción entre R y Python se pueden delegar, siempre que quien firma ejecute el código y compare cada cifra. Los fallos del taller están en las decisiones que no dan error y que dependen del contexto de los datos.",
+    "Ninguna obra de la biblioteca trata asistentes de IA, y el sílabo no se cita: «rápido y fiable escribiendo el andamiaje… y explicando qué hace una función» y «donde falla es exactamente donde falla un estudiante con prisa» son valoraciones del desempeño de los asistentes sin fuente (decisión D10: reducir a lo que el capítulo muestra). Queda la regla del curso (lo que se delega se verifica ejecutando) y lo que muestra el módulo: los fallos no dan error."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m11-61]]el andamiaje —recorrer orígenes, montar tablas, dibujar— y la traducción entre R y Python se pueden delegar, siempre que quien firma ejecute el código y compare cada cifra[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m11-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m11-62]]Los fallos del taller están en las decisiones que no dan error y que dependen del contexto de los datos[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-60",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m12-60]]Naïve estacional si hay estación, naïve si no{{F|§5.2}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-61",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m12-61]]El MASE por defecto; RMSE o MAE si el costo del error lo justifica[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m12-62",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m12-62]]MAPE solo si la serie está lejos del cero{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-63",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m12-63]]Una sola partición no basta, y el Módulo 10 muestra qué pasa cuando se usa[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-64",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m12-64]]Ljung–Box, normalidad{{F|§5.4}}, raíces{{F|§9.7}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-65",
+  "prosa": [
+   [
+    "Está permitido y es razonable: sirven para el andamiaje, la traducción entre lenguajes y la explicación de funciones. Lo que no se delega es la verificación.",
+    "Está permitido, con la declaración de uso que exige la guía del proyecto. Lo que no se delega es la verificación.",
+    "«Es razonable: sirven para el andamiaje, la traducción… y la explicación de funciones» es una valoración del desempeño de los asistentes sin fuente (decisión D10: reducir a lo que el capítulo muestra; el sílabo no se cita). Lo que queda es la regla del proyecto, tal como la fija su guía (Htmls_Series/proyecto-pronostico-corte-iii.html: la caja «Puedes usar IA» y la sección «La declaración de uso de IA»), que además exige declarar el uso."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m12-65]]Está permitido, con la declaración de uso que exige la guía del proyecto[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-66",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m12-66]]Lo que no se delega es la verificación. Un informe que incluya una salida numérica que su autor no haya ejecutado es exactamente el caso del Módulo 11, y se corrige igual: ejecutando[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-70",
+  "prosa": [],
+  "marcas": [
+   "[[c6-m12-70]]<strong>5.2</strong> (métodos de referencia){{F|§5.2}}, <strong>5.8</strong> (exactitud del pronóstico puntual){{F|§5.8}}, <strong>5.9</strong> (evaluación de intervalos y puntaje de Winkler){{F|§5.9}} y <strong>5.10</strong> (validación cruzada de series de tiempo){{F|§5.10}}[[/]]"
+  ]
+ },
+ {
+  "id": "c6-m12-71",
+  "prosa": [
+   [
+    "Es el artículo que introduce el MASE y el que argumenta contra el MAPE.",
+    "Es el artículo que introduce el MASE y el que recomienda no usar el sMAPE.",
+    "El artículo no tiene texto en la caché: lo que se afirma de él es lo que dicen FPP3 y la ayuda de accuracy(). FPP3 §5.12 dice que introdujo el MASE y que revisa las fortalezas y debilidades de los métodos de evaluación (sin decir qué concluye del MAPE); FPP3 §5.8 solo le atribuye la recomendación de no usar el sMAPE y no atribuye al artículo las críticas al MAPE. «Argumenta contra el MAPE» no se sostiene con lo leído."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m12-71]]Hyndman &amp; Koehler (2006), «Another look at measures of forecast accuracy», <em>International Journal of Forecasting</em> 22(4). Es el artículo que introduce el MASE{{F|§5.12}} y el que recomienda no usar el sMAPE{{F|§5.8}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-72",
+  "prosa": [
+   [
+    "Diebold &amp; Mariano (1995), «Comparing predictive accuracy», <em>Journal of Business &amp; Economic Statistics</em> 13(3); y Harvey, Leybourne &amp; Newbold (1997) para la corrección de muestra pequeña que aplica <code>dm.test</code>.",
+    "Diebold &amp; Mariano (1995), «Comparing predictive accuracy», <em>Journal of Business &amp; Economic Statistics</em> 13; y Harvey, Leybourne &amp; Newbold (1997), cuya prueba modificada es la que aplica <code>dm.test</code>.",
+    "§References de la ayuda de dm.test da el volumen 13 y las páginas 253–263 de Diebold y Mariano, sin número de ejemplar: se quita el «(3)», que la ayuda no sostiene (sí lo trae referencias.json, vía Crossref). Para Harvey, Leybourne y Newbold la ayuda solo dice que dm.test implementa «la prueba modificada» que proponen; que esa modificación sea una «corrección de muestra pequeña» no lo dice ninguna fuente leída (el artículo no tiene texto en la caché)."
+   ]
+  ],
+  "marcas": [
+   "[[c6-m12-72]]Diebold &amp; Mariano (1995), «Comparing predictive accuracy», <em>Journal of Business &amp; Economic Statistics</em> 13{{P|§References}}[[/]]; y"
+  ]
+ },
+ {
+  "id": "c6-m12-73",
+  "prosa": [],
+  "marcas": [
+   "y [[c6-m12-73]]Harvey, Leybourne &amp; Newbold (1997), cuya prueba modificada es la que aplica <code>dm.test</code>{{P|§Details}}[[/]]."
+  ]
+ },
+ {
+  "id": "c6-m12-74",
+  "prosa": [],
+  "marcas": [
+   "<li[[@c6-m12-74]]>Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em> (4.ª ed., 2017)"
+  ]
+ }
+]

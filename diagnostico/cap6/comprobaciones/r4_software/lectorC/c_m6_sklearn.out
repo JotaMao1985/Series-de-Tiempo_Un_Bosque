@@ -1,0 +1,39 @@
+scikit-learn 1.7.2 · numpy 2.2.6
+n = 144
+
+[m6-15] KFold(shuffle=True) mezcla pasado y futuro
+  pliegue 0: prueba mínimo 4 máximo 106; entrenamiento con índices posteriores a la prueba: True
+  pliegue 1: prueba mínimo 0 máximo 98; entrenamiento con índices posteriores a la prueba: True
+  pliegue 2: prueba mínimo 11 máximo 97; entrenamiento con índices posteriores a la prueba: True
+  pliegue 3: prueba mínimo 3 máximo 100; entrenamiento con índices posteriores a la prueba: True
+  pliegue 4: prueba mínimo 1 máximo 102; entrenamiento con índices posteriores a la prueba: True
+
+[m6-15] TimeSeriesSplit: crece el ENTRENAMIENTO; la prueba es contigua, posterior y de tamaño fijo
+  TimeSeriesSplit(n_splits=4) sobre n = 144
+    entrenamiento  32 (0-31)  prueba  28 (32-59)
+    entrenamiento  60 (0-59)  prueba  28 (60-87)
+    entrenamiento  88 (0-87)  prueba  28 (88-115)
+    entrenamiento 116 (0-115)  prueba  28 (116-143)
+    tamaños de prueba: [28] · la prueba siempre posterior al entrenamiento: True · avance del origen entre cortes: [28]
+  TimeSeriesSplit(n_splits=4, test_size=12) sobre n = 144
+    entrenamiento  96 (0-95)  prueba  12 (96-107)
+    entrenamiento 108 (0-107)  prueba  12 (108-119)
+    entrenamiento 120 (0-119)  prueba  12 (120-131)
+    entrenamiento 132 (0-131)  prueba  12 (132-143)
+    tamaños de prueba: [12] · la prueba siempre posterior al entrenamiento: True · avance del origen entre cortes: [12]
+  TimeSeriesSplit(n_splits=4, test_size=1, gap=11) sobre n = 144
+    entrenamiento 129 (0-128)  prueba   1 (140-140)
+    entrenamiento 130 (0-129)  prueba   1 (141-141)
+    entrenamiento 131 (0-130)  prueba   1 (142-142)
+    entrenamiento 132 (0-131)  prueba   1 (143-143)
+    tamaños de prueba: [1] · la prueba siempre posterior al entrenamiento: True · avance del origen entre cortes: [1]
+
+[m6-15] Con test_size = h el bloque de prueba contiene los horizontes 1..h desde su origen; el origen avanza h
+  último origen: 47 · horizontes cubiertos: [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(10), np.int64(11), np.int64(12)]
+  con n_splits grande y test_size = 1 el origen avanza de a 1; para h > 1 hace falta gap = h - 1:
+  gap = 11, test_size = 1: origen 47 prueba 59 -> horizonte 12
+
+[m5-15 / m6-16 / m6-17] Los bloques Python de M5 y M6, ejecutados con AirPassengers de R
+  MASE con m = 12: 2.4935 · con m = 1: 3.2153
+  rezagos   -> kfold 0.047 | bloque final 0.0391
+  polinomio -> kfold 0.2186 | bloque final 12.8984

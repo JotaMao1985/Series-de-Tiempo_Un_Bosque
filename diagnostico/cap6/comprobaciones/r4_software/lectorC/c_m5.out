@@ -1,0 +1,44 @@
+R version 4.6.0 (2026-04-24) · forecast 9.0.2 
+
+[m5-07/61] Q (m = 12) del entrenamiento que crece: 72, 120 y 132 primeros meses
+  n = 72: 23.02 · n = 120: 28.57 · n = 132: 30.45
+
+  (los 132 primeros meses terminan en 1959-12; los 120, en 1958-12; los 72, en 1954-12)
+
+[m5-60/06] Q es el MAE del naive estacional a un paso DENTRO del entrenamiento
+  valores ajustados del snaive == y_{t-12} (t = 13..120): TRUE 
+  MAE de los residuos del snaive (t = 13..120) = 28.5741 ; Q = 28.5741
+  con h <= 12 el snaive pronostica y_{T+h-12} (k = 0): TRUE 
+  con h = 13..24 repite el último año otra vez (k = 1): TRUE 
+
+[m5-02] Q vale cero solo si el entrenamiento se repite exactamente cada m periodos
+  serie exactamente periódica (m = 12): Q = 0.000000
+  constante: Q = 0.000000
+  casi periódica (ruido de sd 0.001): Q = 0.001026  (pequeña, no cero)
+
+[m5-65/66] El MASE del naive estacional sobre 1959-1960, partido por años, y en los 61 orígenes
+  Q = 28.5741 · MAE = 71.2500 · MASE = 2.4935
+  h1a12 = 1.6565 · h13a24 = 3.3305 · (h1a12 - 1) = 65.7 %
+  orígenes completos: 61 · MASE de h = 1 a 12 entre 1.645 y 1.711
+  MASE por horizonte:  1.66 1.667 1.645 1.668 1.675 1.694 1.711 1.7 1.694 1.694 1.682 1.677 
+
+[m5-10/11] La trampa de accuracy(): frequency(x) decide la escala
+            d <- as.numeric(frequency(x) == 1)
+            D <- as.numeric(frequency(x) > 1) 
+  MASE con ts = 2.4935 · con as.numeric = 3.2153 · diferencia = 28.9 %
+  avisos o mensajes emitidos por las dos llamadas: 0 
+  frequency(te) = 12 · frequency(as.numeric(te)) = 1
+  Q seasonal = 28.5741 · Q simple (lag 1) = 22.1597
+  d = 1, D = 0 sobre el ts: 3.2153 ; d = 0, D = 1 sobre el vector: 2.4935
+
+[m5-64] Sin d ni D, una serie mensual SIN estación recibe la escala del naive estacional
+  TRM mensual, naive a h = 18. Q (lag 12) = 341.7434 · Q (lag 1) = 91.2195
+  MASE a mano con lag 12 = 1.3629 · con lag 1 = 5.1061
+  accuracy() por defecto = 1.3629 · con d = 1, D = 0 = 5.1061
+
+[m5-08/09] Un cambio de unidades (x1000): qué se mueve
+  cociente (x1000 / original): RMSE 1000 · MAE 1000 · MAPE 1 · MASE 1 
+  sMAPE: 17.0126 -> 17.0126 (cociente 1.0000) · RMSSE: 2.3686 -> 2.3686 (cociente 1.0000)
+
+[m5-12/14] Qué mira cada métrica cuando el error crece más que linealmente (un solo error grande)
+  e1: MAE = 1.000 RMSE = 1.000 · e2: MAE = 1.000 RMSE = 3.464

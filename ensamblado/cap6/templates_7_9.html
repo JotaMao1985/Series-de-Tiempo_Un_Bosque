@@ -16,31 +16,31 @@
         </div>
       </div>
 
-      <p>Una partición única produce un número con una varianza enorme: en el simulador del Módulo 1, el mismo modelo
-        dio un RMSE fuera de muestra de entre $6.8$ y $32.0$ según el origen. La solución es no quedarse con uno: se recorre
+      <p><span data-afirma="c6-m7-01">Una partición única produce un número con una varianza enorme <cite class="cita" data-ref="hyndman2008automatic" data-loc="p. 8"><a href="#ref-m7-hyndman2008automatic" title="Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software, 27(3), 1-22. https://doi.org/10.18637/jss.v027.i03">(Hyndman y Khandakar, 2008, p. 8)</a></cite></span>: <span data-afirma="c6-m7-65">en el simulador del Módulo 1, el mismo modelo
+        dio un RMSE fuera de muestra de entre $6.8$ y $32.0$ según el origen</span>. La solución es no quedarse con uno: se recorre
         la serie fijando un origen tras otro, se pronostica $h$ pasos desde cada uno con un modelo
         <strong>reajustado con solo el pasado de ese origen</strong>, y se acumulan todos los errores. Es la
-        <strong>validación de origen móvil</strong> (<em>rolling-origin validation</em>, también <em>time series
-        cross-validation</em>), la alternativa temporal a la validación cruzada aleatoria del Módulo 6.</p>
+        <span data-afirma="c6-m7-60"><strong>validación de origen móvil</strong> (<em>rolling-origin validation</em>, también <em>time series
+        cross-validation</em>) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m7-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>, la alternativa temporal a la validación cruzada aleatoria del Módulo 6.</p>
 
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: origen móvil</h4>
         <p>Sea una serie $y_1,\dots,y_n$, un horizonte $h$ y un primer origen $T_0$. Para cada
           $T = T_0, T_0+1, \dots, n-h$:</p>
-        <ol style="margin-bottom:0.6rem;">
+        <ol data-afirma="c6-m7-03" style="margin-bottom:0.6rem;">
           <li>se ajusta el modelo con $y_{a},\dots,y_{T}$;</li>
           <li>se pronostica $\hat y_{T+1\mid T},\dots,\hat y_{T+h\mid T}$;</li>
-          <li>se guardan los $h$ errores $e_{T,j} = y_{T+j} - \hat y_{T+j\mid T}$.</li>
+          <li>se guardan los $h$ errores $e_{T,j} = y_{T+j} - \hat y_{T+j\mid T}$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m7-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite>.</li>
         </ol>
-        <p style="margin-bottom:0;">Con $a = 1$ la ventana es <strong>expansiva</strong> (<em>expanding</em>): cada
-          origen usa todo el pasado. Con $a = T - w + 1$ es <strong>deslizante</strong> (<em>sliding</em>, o
-          <em>rolling</em>) de tamaño fijo $w$: los datos más viejos se descartan.</p>
+        <p style="margin-bottom:0;"><span data-afirma="c6-m7-04">Con $a = 1$ la ventana es <strong>expansiva</strong> (<em>expanding</em>): cada
+          origen usa todo el pasado <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m7-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>. <span data-afirma="c6-m7-61">Con $a = T - w + 1$ es <strong>deslizante</strong> (<em>sliding</em>, o
+          <em>rolling</em>) de tamaño fijo $w$: los datos más viejos se descartan <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Arguments"><a href="#ref-m7-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Arguments)</a></cite></span>.</p>
       </div>
 
       <div class="warning">
-        <p><strong>El paso 1 dice «se ajusta», no «se reutiliza».</strong> Estimar los coeficientes una vez con toda la
+        <p><strong>El paso 1 dice «se ajusta», no «se reutiliza».</strong> <span data-afirma="c6-m7-05">Estimar los coeficientes una vez con toda la
           serie y luego producir pronósticos desde cada origen es fuga de información del Módulo 6, con otro
-          disfraz: el modelo de 1954 estaría usando lo que pasó en 1960. Es la parte cara del procedimiento —hay que
+          disfraz: el modelo de 1954 estaría usando lo que pasó en 1960 <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m7-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>. Es la parte cara del procedimiento —hay que
           reajustar tantas veces como orígenes— y la que no se puede saltar.</p>
       </div>
 
@@ -68,8 +68,8 @@
 
       <h3>Expansiva o deslizante</h3>
 
-      <p>La ventana deslizante olvida el pasado lejano. Eso es una ventaja si la serie cambió de régimen y un
-        desperdicio si no. Sobre AirPassengers, que no cambia de régimen, la expansiva gana:</p>
+      <p><span data-afirma="c6-m7-06">La ventana deslizante olvida el pasado lejano. Eso es una ventaja si la serie cambió de régimen y un
+        desperdicio si no.</span> <span data-afirma="c6-m7-63">Sobre AirPassengers, que no cambia de régimen, la expansiva gana</span>:</p>
 
       <div class="diagram">
         <table>
@@ -83,16 +83,16 @@
         </table>
       </div>
 
-      <p>El detalle interesante está en las dos últimas columnas: a un mes vista las dos ventanas empatan —incluso gana
-        la deslizante por $0.04$—, y la diferencia se abre con el horizonte hasta un $10\,\%$ en $h = 12$. Tiene
-        sentido: para acertar el mes que viene basta con el pasado reciente; para acertar a doce meses hace falta haber
-        visto varios ciclos anuales completos, y la ventana de $72$ meses solo contiene seis.</p>
+      <p>El detalle interesante está en las dos últimas columnas: <span data-afirma="c6-m7-64">a un mes vista las dos ventanas empatan —incluso gana
+        la deslizante por $0.04$—, y la diferencia se abre con el horizonte hasta un $11.4\,\%$ en $h = 11$ —en $h = 12$, la columna de la tabla, es un $10\,\%$—</span>. <span data-afirma="c6-m7-07">Una
+        explicación plausible: para acertar el mes que viene basta con el pasado reciente; para acertar a doce meses hace falta haber
+        visto varios ciclos anuales completos, y la ventana de $72$ meses solo contiene seis.</span></p>
 
       <div class="simulador" data-simulador="error-por-horizonte">
         <h4><i class="fas fa-chart-line" aria-hidden="true"></i> El error crece con el horizonte</h4>
         <p class="simulador-intro">RMSE por horizonte, de $h=1$ a $h=12$, para los métodos que elijas. Es la lectura
-          que un promedio único esconde: el SARIMA pasa de $10.35$ a $22.61$, mientras que el naïve estacional se
-          queda casi plano —de $41.74$ a $42.65$— porque su error no depende de lo lejos que mire. Por eso a horizontes
+          que un promedio único esconde: <span data-afirma="c6-m7-67">el SARIMA pasa de $10.35$ a $22.61$, mientras que el naïve estacional se
+          queda casi plano —de $41.74$ a $42.65$—</span> <span data-afirma="c6-m7-08">porque, dentro del primer año, su error no depende de lo lejos que mire <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.5"><a href="#ref-m7-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.5)</a></cite></span>. Por eso a horizontes
           largos la ventaja del modelo se estrecha, y por eso <strong>hay que decir siempre a qué horizonte</strong>
           se ha medido.</p>
         <div class="simulador-controles"></div>
@@ -114,20 +114,20 @@
       <!--CICLO:evaluacion-honesta-->
 
       <div class="warning">
-        <p><strong>Dos trampas de <code>tsCV()</code>, medidas.</strong> (1) Su matriz de errores es
+        <p><strong>Dos trampas de <code>tsCV()</code>, medidas.</strong> (1) <span data-afirma="c6-m7-22">Su matriz de errores es
           <strong>desbalanceada</strong>: con <code>initial = 71</code>, la columna $h=1$ tiene $72$ errores y la
-          $h=12$ solo $61$, porque los últimos orígenes no llegan a completar el horizonte. Calcular <code>sqrt(colMeans(e^2, na.rm = TRUE))</code> compara
-          horizontes sobre <em>muestras distintas</em>. (2) <code>initial</code> y <code>window</code> no cuentan
+          $h=12$ solo $61$, porque los últimos orígenes no llegan a completar el horizonte</span>. <span data-afirma="c6-m7-66">Calcular <code>sqrt(colMeans(e^2, na.rm = TRUE))</code> compara
+          horizontes sobre <em>muestras distintas</em></span>. (2) <span data-afirma="c6-m7-23"><code>initial</code> y <code>window</code> no cuentan
           igual: <code>initial = 72</code> hace que el primer origen sea el $73$, mientras que
-          <code>window = 72</code> hace que sea el $72$. Con <code>initial = 71</code> y quedándose solo con las filas
+          <code>window = 72</code> hace que sea el $72$ <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Arguments"><a href="#ref-m7-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Arguments)</a></cite></span>. <span data-afirma="c6-m7-62">Con <code>initial = 71</code> y quedándose solo con las filas
           completas, <code>tsCV</code> reproduce exactamente el $18.9154$ de la tabla; con
-          <code>initial = 72</code> da $18.9422$ con las filas completas, que son $60$, y $18.7674$ sin filtrarlas.</p>
+          <code>initial = 72</code> da $18.9422$ con las filas completas, que son $60$, y $18.7674$ sin filtrarlas</span>.</p>
       </div>
 
       <div class="note">
         <p><strong>Dos maneras de promediar que no dan lo mismo.</strong> Se pueden juntar los $732$ errores y sacar un
-          RMSE ($18.92$), o calcular el RMSE de cada origen y promediar los $61$ ($16.81$). El segundo es menor por la
-          desigualdad de Jensen —la raíz es cóncava— y es el que citó el Módulo 11 del Capítulo 5. Ninguno está mal;
+          RMSE ($18.92$), o calcular el RMSE de cada origen y promediar los $61$ ($16.81$). <span data-afirma="c6-m7-24">El segundo es menor por la
+          desigualdad de Jensen —la raíz es cóncava— y es el que citó el Módulo 11 del Capítulo 5</span>. Ninguno está mal;
           hay que decir cuál se usa. Este capítulo usa el primero, salvo cuando enlaza con aquella tabla.</p>
       </div>
 
@@ -194,7 +194,7 @@ warnings.simplefilter("ignore", RuntimeWarning)   # avisos de numpy; los de conv
 ap = get_rdataset("AirPassengers").data["value"].to_numpy(dtype=float)
 n, h, T0 = len(ap), 12, 72
 
-# No hay equivalente de tsCV: el bucle se escribe a mano, y eso es bueno
+# statsmodels no trae un equivalente de tsCV: el bucle se escribe a mano, y eso es bueno
 # porque obliga a decidir explicitamente el primer origen y la ventana.
 def origen_movil(y, h, T0, ventana=None):
     origenes = range(T0, len(y) - h + 1)
@@ -231,6 +231,16 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
 
       <p>El origen móvil da, para cada método, un error por horizonte. Con varios métodos sobre los mismos orígenes ya
         se pueden comparar, y preguntarse si la diferencia entre ellos es real: es el Módulo 8.</p>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m7-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m7-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+          <li id="ref-m7-hyndman2008automatic">Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The <strong>forecast</strong> Package for <em>R</em>. <em>Journal of Statistical Software</em>, <em>27</em>(3), 1-22. <a target="_blank" rel="noopener" href="https://doi.org/10.18637/jss.v027.i03">https://doi.org/10.18637/jss.v027.i03</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>
 
@@ -254,46 +264,46 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
       </div>
 
       <p>Con el motor del módulo anterior, comparar métodos es aplicárselo a todos sobre <strong>los mismos
-        orígenes</strong>. A eso se le llama <strong>backtesting</strong>. La tabla siguiente lo hace sobre los $61$
+        orígenes</strong>. <span data-afirma="c6-m8-01">En este capítulo, a eso se le llama <strong>backtesting</strong>.</span> La tabla siguiente lo hace sobre los $61$
         orígenes de AirPassengers, $h = 12$, con ocho métodos: las cuatro referencias del Módulo 2 (media, naïve, naïve
         estacional y deriva), el SARIMA <em>airline</em>, y tres que vienen de capítulos anteriores, el ETS sobre el
         logaritmo (Capítulo 5, Módulo 11), STL + ARIMA (Capítulo 5, Módulo 10) y <code>auto.arima</code> (Capítulo 4,
         Módulo 7). Las columnas de cobertura y de Winkler miden el intervalo y las define el Módulo 9; para leer esta
-        tabla basta saber que la <strong>cobertura del $95\,\%$</strong> es la proporción de valores observados que
-        cayeron dentro del intervalo del $95\,\%$, y que debería rondar ese $95\,\%$.</p>
+        tabla basta saber que <span data-afirma="c6-m8-70">la <strong>cobertura del $95\,\%$</strong> es la proporción de valores observados que
+        cayeron dentro del intervalo del $95\,\%$, y que debería rondar ese $95\,\%$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.5"><a href="#ref-m8-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.5)</a></cite></span>.</p>
 
       <!--RANKING:backtest|Backtesting sobre 61 orígenes (h = 12)|-->
 
-      <p>Las cinco métricas de error puntual coinciden en el orden sobre estos datos: RMSE, MAE, MAPE, sMAPE y MASE
+      <p><span data-afirma="c6-m8-68">Las cinco métricas de error puntual coinciden en el orden sobre estos datos: RMSE, MAE, MAPE, sMAPE y MASE
         nombran al SARIMA primero, a <code>auto.arima</code> segundo y a la media última, con los mismos puestos
-        intermedios. Eso <em>no</em> está garantizado —el Módulo 3 mostró $10$ orígenes individuales donde RMSE y MAE
-        se contradicen—, pero al promediar sobre $61$ orígenes las discrepancias se compensan.</p>
+        intermedios</span>. <span data-afirma="c6-m8-02">Eso <em>no</em> está garantizado —el Módulo 3 mostró $10$ orígenes individuales donde RMSE y MAE
+        se contradicen—, pero al promediar sobre $61$ orígenes las discrepancias se compensan</span>.</p>
 
       <div class="warning">
-        <p><strong>Lo que sí reordena la tabla es dejar de preguntar por el error puntual.</strong> Ordena por
+        <p><strong>Lo que sí reordena la tabla es dejar de preguntar por el error puntual.</strong> <span data-afirma="c6-m8-65">Ordena por
           <em>cobertura del 95 %</em> y el SARIMA se desploma al quinto puesto: sus intervalos cubren el $98.4\,\%$
-          cuando prometen el $95\,\%$, mientras que el ETS, peor pronosticando, está mejor calibrado ($94.3\,\%$).
-          Ordena por <em>segundos</em> y <code>auto.arima</code> queda último con $<!--DATO:seg_auto-->$ s frente a los
+          cuando prometen el $95\,\%$, mientras que el ETS, peor pronosticando, está mejor calibrado ($94.3\,\%$)</span>.
+          <span data-afirma="c6-m8-03">Ordena por <em>segundos</em> y <code>auto.arima</code> queda último con $<!--DATO:seg_auto-->$ s frente a los
           $<!--DATO:seg_sarima-->$ s del <em>airline</em> —<strong>unas <!--DATO:razon_seg--> veces más lento</strong>, en
-          esta medición; los segundos cambian de una máquina a otra— para llegar a un RMSE peor. La pregunta «¿cuál es el
+          esta medición; los segundos cambian de una máquina a otra— para llegar a un RMSE peor</span>. La pregunta «¿cuál es el
           mejor método?» no tiene respuesta hasta que se dice mejor <em>en qué</em>.</p>
       </div>
 
       <h3>¿La diferencia es real?</h3>
 
       <p>El SARIMA tiene un RMSE de $18.92$ y <code>auto.arima</code>, que le sigue, de $20.63$. Con $61$ orígenes que
-        además se solapan entre sí, ¿es esa diferencia distinguible del azar? La prueba de
-        <strong>Diebold–Mariano</strong> responde exactamente a eso.</p>
+        además se solapan entre sí, ¿es esa diferencia distinguible del azar? <span data-afirma="c6-m8-04">La prueba de
+        <strong>Diebold–Mariano</strong> responde exactamente a eso <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Description"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Description)</a></cite></span>.</p>
 
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: prueba de Diebold–Mariano</h4>
-        <p>Sean $e^{(1)}_i$ y $e^{(2)}_i$ los errores de dos métodos sobre los mismos $n$ orígenes al mismo horizonte
-          $h$, y una función de pérdida $L$ (aquí $L(e) = e^2$). Sea la diferencia de pérdidas
-          $d_i = L(e^{(1)}_i) - L(e^{(2)}_i)$. La hipótesis nula es $H_0: \mathbb{E}[d_i] = 0$ —los dos métodos
-          pronostican igual de bien— y el estadístico es</p>
+        <p><span data-afirma="c6-m8-05">Sean $e^{(1)}_i$ y $e^{(2)}_i$ los errores de dos métodos sobre los mismos $n$ orígenes al mismo horizonte
+          $h$, y una función de pérdida $L$ (aquí $L(e) = e^2$) <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Arguments"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Arguments)</a></cite></span>. <span data-afirma="c6-m8-66">Sea la diferencia de pérdidas
+          $d_i = L(e^{(1)}_i) - L(e^{(2)}_i)$</span>. <span data-afirma="c6-m8-06">La hipótesis nula es $H_0: \mathbb{E}[d_i] = 0$ —los dos métodos
+          pronostican igual de bien <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite>—</span> y el estadístico es</p>
         <p>$$ \text{DM} = \frac{\bar d}{\sqrt{\widehat{\operatorname{Var}}(\bar d)}}, $$</p>
-        <p style="margin-bottom:0;">donde la varianza se estima teniendo en cuenta que a horizonte $h$ los $d_i$ están
-          autocorrelacionados hasta el orden $h-1$. Un DM negativo favorece al primer método.</p>
+        <p style="margin-bottom:0;"><span data-afirma="c6-m8-07">donde la varianza se estima teniendo en cuenta que a horizonte $h$ los $d_i$ están
+          autocorrelacionados hasta el orden $h-1$ <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>. <span data-afirma="c6-m8-08">Un DM negativo favorece al primer método <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>.</p>
       </div>
 
       <div class="simulador" data-simulador="diebold-mariano">
@@ -301,10 +311,10 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
         <p class="simulador-intro">Elige el rival y el horizonte. Las barras son las diferencias de pérdida $d_i$ en
           cada uno de los $61$ orígenes: si estuvieran repartidas alrededor de cero, los dos métodos serían
           indistinguibles. El resultado más instructivo es <code>auto.arima</code>: el SARIMA le gana en la tabla
-          agregada, pero en el RMSE de los doce horizontes de cada origen solo le gana en el $45.9\,\%$ de los
-          orígenes, y el contraste no rechaza a ningún horizonte ($p = 0.9662$, $0.4245$ y $0.2744$). No son el mismo
+          agregada, pero <span data-afirma="c6-m8-69">en el RMSE de los doce horizontes de cada origen le gana en $28$ de los $61$
+          orígenes ($45.9\,\%$), pierde en $16$ y empata en $17$, y el contraste no rechaza a ningún horizonte ($p = 0.9662$, $0.4245$ y $0.2744$)</span>. <span data-afirma="c6-m8-61">No son el mismo
           modelo —<code>auto.arima</code> elige el <em>airline</em> en $17$ de los $61$ orígenes y un
-          SARIMA$(2,0,0)(0,1,1)_{12}$ en los otros $44$—, pero no se distinguen. La lectura da las dos cuentas: los
+          SARIMA$(2,0,0)(0,1,1)_{12}$ en los otros $44$—, pero no se distinguen</span>. La lectura da las dos cuentas: los
           orígenes que gana el SARIMA al horizonte elegido y los que gana con los doce horizontes juntos.</p>
         <div class="simulador-controles"></div>
         <div class="grafico-wrapper" style="height:270px;">
@@ -326,7 +336,7 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
             <tr><td>Deriva</td><td>$p<0.0001$ ✓</td><td>$p<0.0001$ ✓</td><td>$p=0.7241$</td><td>$100\,\%$</td></tr>
             <tr><td>ETS sobre log</td><td>$p=0.0012$ ✓</td><td>$p<0.0001$ ✓</td><td>$p=0.0007$ ✗</td><td>$91.8\,\%$</td></tr>
             <tr><td>STL + ARIMA</td><td>$p=0.0013$ ✓</td><td>$p<0.0001$ ✓</td><td>$p=0.1039$</td><td>$91.8\,\%$</td></tr>
-            <tr><td><code>auto.arima</code></td><td>$p=0.9662$</td><td>$p=0.4245$</td><td>$p=0.2744$</td><td>$\mathbf{45.9\,\%}$</td></tr>
+            <tr><td><code>auto.arima</code></td><td>$p=0.9662$</td><td>$p=0.4245$</td><td>$p=0.2744$</td><td>$\mathbf{45.9\,\%}$ ($17$ empates)</td></tr>
           </tbody>
         </table>
       </div>
@@ -334,32 +344,32 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
       <p>La lectura completa es bastante más matizada que la de la tabla agregada, y hay tres cosas que solo se ven
         aquí.</p>
 
-      <p><strong>El SARIMA gana a corto plazo y deja de ganar a doce meses.</strong> A $h = 1$ y $h = 6$ vence con
+      <p><strong>El SARIMA gana a corto plazo y deja de ganar a doce meses.</strong> <span data-afirma="c6-m8-62">A $h = 1$ y $h = 6$ vence con
         holgura a los cuatro primeros rivales de la tabla. A $h = 12$ ya no se distingue con claridad del naïve
         estacional ($p = 0.0600$, en el borde: con el estimador de Bartlett da $0.0380$), ni del STL
         ($p = 0.1039$), ni de la deriva ($p = 0.7241$) —cuyo RMSE a ese horizonte, $20.34$, es incluso menor que el
-        suyo, $22.61$—. Que el SARIMA encabece la columna RMSE es cierto, y a un año vista es poco.</p>
+        suyo, $22.61$—</span>. Que el SARIMA encabece la columna RMSE es cierto, y a un año vista es poco.</p>
 
-      <p><strong>Contra el ETS, a $h = 12$, el resultado depende del estimador de la varianza.</strong> Con el de
+      <p><strong>Contra el ETS, a $h = 12$, el resultado depende del estimador de la varianza.</strong> <span data-afirma="c6-m8-10">Con el de
         defecto el SARIMA pierde y la pérdida sale significativa ($\text{DM} = 3.5558$, $p = 0.0007$; el signo
-        positivo va en contra del primer método); con el de Bartlett, el que recomienda el aviso de abajo, el mismo
-        contraste da $\text{DM} = 1.1576$ y $p = 0.2516$. Con $61$ orígenes y $h = 12$ la varianza se estima con
-        $11$ autocovarianzas y es poco fiable, así que lo único robusto es lo que dice el agregado, $18.92$ frente a
+        positivo va en contra del primer método)</span>; <span data-afirma="c6-m8-63">con el de Bartlett, el que recomienda el aviso de abajo, el mismo
+        contraste da $\text{DM} = 1.1576$ y $p = 0.2516$</span>. <span data-afirma="c6-m8-64">Con $61$ orígenes y $h = 12$ la varianza se estima con
+        las autocovarianzas hasta el rezago $11$ y es poco fiable, así que lo único robusto es lo que dice el agregado, $18.92$ frente a
         $23.17$, leído por horizontes: la ventaja del SARIMA está en los horizontes cortos, y a doce meses ninguno
-        de los dos se impone con seguridad.</p>
+        de los dos se impone con seguridad</span>.</p>
 
-      <p><strong>Y <code>auto.arima</code> no es el mismo modelo, pero no se distingue de él.</strong> En los $61$
-        orígenes elige el <em>airline</em> $17$ veces y un SARIMA$(2,0,0)(0,1,1)_{12}$ las otras $44$. No hay
-        diferencia significativa a ningún horizonte, el SARIMA solo le gana en el $45.9\,\%$ de los orígenes —menos
-        de la mitad— y tarda $<!--DATO:seg_sarima-->$ segundos frente a $<!--DATO:seg_auto-->$. Toda su distancia en
-        la tabla agregada cabe dentro del ruido.</p>
+      <p><strong>Y <code>auto.arima</code> no es el mismo modelo, pero no se distingue de él.</strong> <span data-afirma="c6-m8-60">En los $61$
+        orígenes elige el <em>airline</em> $17$ veces y un SARIMA$(2,0,0)(0,1,1)_{12}$ las otras $44$</span>. <span data-afirma="c6-m8-67">No hay
+        diferencia significativa a ningún horizonte; en los $44$ orígenes en que <code>auto.arima</code> no elige el
+        <em>airline</em>, el SARIMA gana $28$ y pierde $16$</span>, y tarda $<!--DATO:seg_sarima-->$ segundos frente a $<!--DATO:seg_auto-->$. Con estos $61$ orígenes, su
+        distancia en la tabla agregada no se distingue del ruido.</p>
 
       <div class="note">
         <p><strong>Un aviso técnico que sale en la práctica.</strong> Con $h > 1$ los $d_i$ están autocorrelacionados y
-          <code>dm.test</code> lo corrige, pero su estimador de varianza por defecto (<code>"acf"</code>) puede salir
+          <code>dm.test</code> lo corrige, pero <span data-afirma="c6-m8-12">su estimador de varianza por defecto (<code>"acf"</code>) puede salir
           <strong>negativo</strong>; entonces emite un aviso y <em>continúa con $h = 1$</em>, que no es lo que se le
-          pidió y cambia el $p$-valor sin que nadie se entere. El estimador
-          <code>varestimator = "bartlett"</code> está garantizado no negativo: conviene comprobar si hubo aviso antes
+          pidió y cambia el $p$-valor: la única señal es el aviso y la línea <code>Forecast horizon = 1</code> de la salida</span>. <span data-afirma="c6-m8-13">El estimador
+          <code>varestimator = "bartlett"</code> está garantizado no negativo <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>: conviene comprobar si hubo aviso antes
           de leer el resultado.</p>
       </div>
 
@@ -475,6 +485,15 @@ for sesgo in (3, 0):
 
       <p>Hasta aquí todo se ha medido sobre el pronóstico puntual. El Módulo 9 mide el intervalo, la otra mitad de lo
         que entrega un modelo, y la que en la tabla de este módulo ya ordenaba distinto.</p>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m8-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m8-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>
 
@@ -497,18 +516,17 @@ for sesgo in (3, 0):
         </div>
       </div>
 
-      <p>El Capítulo 4 construyó el intervalo de pronóstico y el Capítulo 5 lo dibujó. Ninguno preguntó si un intervalo
-        del $95\,\%$ contiene de verdad el valor observado el $95\,\%$ de las veces. Con $61$ orígenes y $732$
+      <p>El Capítulo 4 construyó el intervalo de pronóstico y el Capítulo 5 lo dibujó. Ninguno comprobó, con pronósticos
+        fuera de muestra, si un intervalo del $95\,\%$ contiene de verdad el valor observado el $95\,\%$ de las veces. Con $61$ orígenes y $732$
         pronósticos, esa pregunta ya se puede contestar contando.</p>
 
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: cobertura empírica y puntaje de Winkler</h4>
-        <p>La <strong>cobertura empírica</strong> (<em>empirical coverage</em>) de un intervalo de nivel nominal
+        <p data-afirma="c6-m9-01">La <strong>cobertura empírica</strong> (<em>empirical coverage</em>) de un intervalo de nivel nominal
           $100(1-\alpha)\,\%$ es la proporción de veces que el valor observado cayó dentro:
           $$ \widehat{C} = \frac{1}{n}\sum_{i=1}^{n} \mathbb{1}\{\ell_i \le y_i \le u_i\}. $$</p>
-        <p>El <strong>puntaje de Winkler</strong> (<em>Winkler score</em>; FPP3, el primer texto de las Lecturas del
-          Módulo 12, secc. 5.9) penaliza a la vez el ancho
-          y el fallo:</p>
+        <p><span data-afirma="c6-m9-02">El <strong>puntaje de Winkler</strong> (<em>Winkler score</em>) penaliza a la vez el ancho
+          y el fallo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.9"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.9)</a></cite></span>:</p>
         <p style="margin-bottom:0;">$$ W_i = (u_i - \ell_i) + \begin{cases}
             \dfrac{2}{\alpha}(\ell_i - y_i) & \text{si } y_i < \ell_i,\\[4pt]
             0 & \text{si } \ell_i \le y_i \le u_i,\\[4pt]
@@ -517,10 +535,10 @@ for sesgo in (3, 0):
       </div>
 
       <div class="note">
-        <p><strong>Por qué hace falta el segundo.</strong> La cobertura sola premia el intervalo $(-\infty, +\infty)$,
-          que cubre el $100\,\%$ y no dice nada. El ancho solo premia el intervalo vacío. Winkler los junta: el término
-          $2/\alpha$ hace que quedarse fuera cueste $40$ veces la distancia al borde con $\alpha = 0.05$, así que
-          estrechar el intervalo solo compensa mientras el valor siga cayendo dentro.</p>
+        <p><strong>Por qué hace falta el segundo.</strong> <span data-afirma="c6-m9-03">La cobertura sola premia el intervalo $(-\infty, +\infty)$,
+          que cubre el $100\,\%$ y no dice nada. El ancho solo premia el intervalo vacío.</span> <span data-afirma="c6-m9-04">Winkler los junta: el término
+          $2/\alpha$ hace que quedarse fuera cueste $40$ veces la distancia al borde con $\alpha = 0.05$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.9"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.9)</a></cite></span>, <span data-afirma="c6-m9-60">así que
+          estrechar el intervalo solo compensa mientras el valor siga cayendo dentro</span>.</p>
       </div>
 
       <div class="simulador" data-simulador="winkler">
@@ -529,10 +547,10 @@ for sesgo in (3, 0):
           $95\,\%$. Mientras el observado quede dentro, el puntaje es simplemente el ancho —así que conviene apretar—;
           en cuanto se sale, a ese ancho se le suman $2/\alpha = 40$ por cada unidad que el observado quede fuera. Se
           abre con el centro a un lado del observado, y con el ancho justo en el borde: el más estrecho con el que el
-          intervalo todavía lo alcanza. Ahí está el mínimo de la curva. A su izquierda la curva sube, aunque menos
+          intervalo todavía lo alcanza. Ahí está el mínimo de la curva. <span data-afirma="c6-m9-05">A su izquierda la curva sube, aunque menos
           que $40$ por unidad de ancho, porque estrechar el intervalo una unidad solo aleja su extremo media unidad
           del observado (la lectura da cuánto cambia el puntaje al estrecharlo y al ensancharlo). Con el valor observado ya conocido, <strong>el intervalo que
-          menos puntúa es el más estrecho que todavía acierta</strong>. Antes de observarlo nadie sabe dónde está ese borde, y apretar el intervalo a ciegas se
+          menos puntúa es el más estrecho que todavía acierta</strong>.</span> Antes de observarlo nadie sabe dónde está ese borde, y apretar el intervalo a ciegas se
           paga con $40$ por cada unidad que el valor real quede fuera.</p>
         <div class="simulador-controles"></div>
         <div class="grafico-wrapper" style="height:290px;">
@@ -546,11 +564,11 @@ for sesgo in (3, 0):
       <div class="simulador" data-simulador="cobertura">
         <h4><i class="fas fa-percent" aria-hidden="true"></i> Cobertura empírica frente a la nominal</h4>
         <p class="simulador-intro">La recta discontinua gris es el nivel prometido. Cambia el nivel y los métodos
-          mostrados; el eje vertical se ajusta a lo que se muestra. Ningún método está sobre la recta en todos los
+          mostrados; el eje vertical se ajusta a lo que se muestra. <span data-afirma="c6-m9-06">Ningún método está sobre la recta en todos los
           horizontes, y las desviaciones tienen dos formas distintas: los métodos <em>sesgados</em> se quedan cortos
           —al $80\,\%$, el naïve estacional, en los doce horizontes; al $95\,\%$, con el que se abre, su intervalo
           es más ancho y en los primeros horizontes todavía alcanza—, y los que sobrestiman su propia incertidumbre
-          se pasan por arriba.</p>
+          se pasan por arriba.</span></p>
         <div class="simulador-controles"></div>
         <div class="grafico-wrapper" style="height:310px;">
           <canvas aria-label="Cobertura empírica por horizonte" role="img"></canvas>
@@ -582,50 +600,50 @@ for sesgo in (3, 0):
 
       <h3>Tres hallazgos que la tabla del Módulo 8 no enseñaba</h3>
 
-      <p><strong>Primero: el sesgo destruye el intervalo estrecho antes que el ancho.</strong> Los cuatro modelos
+      <p><span data-afirma="c6-m9-07"><strong>Primero: el sesgo destruye el intervalo estrecho antes que el ancho.</strong> Los cuatro modelos
         —ETS, STL, SARIMA y <code>auto.arima</code>— tienen $|\overline{e}|/\text{RMSE}$ por debajo de $0.25$ y cubren
         entre el $81\,\%$ y el $92\,\%$ al nivel nominal del $80\,\%$. Los dos con sesgo relativo por encima de
-        $0.9$ se hunden: la media cubre el $16.1\,\%$. El caso del naïve estacional es el más elocuente: cubre solo
+        $0.9$ se hunden: la media cubre el $16.1\,\%$.</span> <span data-afirma="c6-m9-61">El caso del naïve estacional es el más elocuente: cubre solo
         el $46.0\,\%$ al $80\,\%$ y sin embargo un correcto $93.4\,\%$ al $95\,\%$. Su centro está desplazado
-        $38.68$ en promedio, más que la $\sigma$ media de su propio intervalo ($31.84$): $1.22\sigma$. La banda de
-        $\pm 1.28\sigma$ se queda del lado equivocado y la de $\pm 1.96\sigma$ todavía alcanza. <strong>Comprobar solo el nivel del
+        $38.68$ en promedio, más que la $\sigma$ media de su propio intervalo ($31.84$): unas $1.2$ veces esa $\sigma$.</span> <span data-afirma="c6-m9-08">Con el centro
+        tan desplazado, el borde de la banda de $\pm 1.28\sigma$ queda casi encima del valor típico, así que cerca
+        de la mitad de los valores cae fuera, y la de $\pm 1.96\sigma$ todavía deja margen <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.5"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.5)</a></cite></span>. <span data-afirma="c6-m9-62"><strong>Comprobar solo el nivel del
         $95\,\%$ habría dado por bueno un intervalo que falla estrepitosamente al $80\,\%$.</strong> Y no es un
         problema de un horizonte concreto: la cobertura al $80\,\%$ del naïve estacional se queda entre el $44\,\%$ y
-        el $48\,\%$ en los doce.</p>
+        el $48\,\%$ en los doce.</span></p>
 
-      <p>Un sesgo pequeño tampoco basta: la deriva, con $+0.07$, cubre el $63.4\,\%$ al
+      <p data-afirma="c6-m9-65">Un sesgo pequeño tampoco basta: la deriva, con $+0.07$, cubre el $63.4\,\%$ al
         $80\,\%$, porque su error (RMSE $80.79$) es mayor que la $\sigma$ que supone su intervalo ($61.99$ de media):
         no está descentrado, se queda corto.</p>
 
-      <p><strong>Segundo: el mejor pronosticando es el peor calibrado.</strong> El SARIMA gana en las cinco métricas
+      <p><span data-afirma="c6-m9-09"><strong>Segundo: el mejor pronosticando es el peor calibrado de los cuatro modelos.</strong> El SARIMA gana en las cinco métricas
         puntuales y sus intervalos son los <em>más desajustados</em> de los métodos serios: cubren el $98.4\,\%$
         cuando prometen el $95\,\%$ y el $91.7\,\%$ cuando prometen el $80\,\%$. Sobrestima su propia incertidumbre.
-        El mejor calibrado es el ETS ($94.3\,\%$), que pronostica claramente peor. El Capítulo 4 advirtió que estos
-        intervalos tienden a quedar demasiado estrechos, porque no incluyen la incertidumbre de haber estimado los
-        parámetros ni la de haber elegido el modelo. Los dos niveles no lo confirman sin más: al $95\,\%$, tres de los
+        El mejor calibrado es el ETS ($94.3\,\%$), que pronostica claramente peor.</span> <span data-afirma="c6-m9-63">El Capítulo 4 advirtió que los intervalos de un ARIMA tienden a quedar demasiado estrechos, porque no incluyen la incertidumbre de haber estimado los
+        parámetros ni la de haber elegido el modelo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.8"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.8)</a></cite></span>. <span data-afirma="c6-m9-66">Los dos niveles no lo confirman sin más: al $95\,\%$, tres de los
         cuatro modelos quedan algo por debajo —el ETS en el $94.3\,\%$, STL + ARIMA en el $93.6\,\%$ y
         <code>auto.arima</code> en el $92.1\,\%$— y el SARIMA se pasa ($98.4\,\%$); al $80\,\%$, los cuatro cubren
         de más ($82.5$, $81.1$, $82.7$ y $91.7\,\%$). La advertencia dice hacia dónde puede fallar el intervalo;
-        cuánto, y en qué sentido, en una serie y a un nivel concretos, solo lo dice la cobertura medida.</p>
+        cuánto, y en qué sentido, en una serie y a un nivel concretos, solo lo dice la cobertura medida.</span></p>
 
-      <p><strong>Tercero, y es el que obliga a pensar: la cobertura y el Winkler no dan el mismo ganador.</strong> Por
+      <p><span data-afirma="c6-m9-64"><strong>Tercero, y es el que obliga a pensar: la cobertura y el Winkler no dan el mismo ganador.</strong> Por
         cobertura el SARIMA es quinto; por Winkler es <strong>primero</strong> ($104.1$ frente a $110.9$ de
-        <code>auto.arima</code> y $120.0$ del ETS). No hay contradicción: Winkler paga el ancho una vez y el fallo
-        cuarenta veces, así que un intervalo algo ancho pero bien centrado sale barato, y uno estrecho que se sale
-        —el <code>auto.arima</code>, con el ancho más pequeño, $84.4$— sale caro. Si lo que importa es que el
+        <code>auto.arima</code> y $120.0$ del ETS).</span> <span data-afirma="c6-m9-11">No hay contradicción: Winkler paga el ancho una vez y el fallo
+        cuarenta veces <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.9"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.9)</a></cite></span>, <span data-afirma="c6-m9-12">así que un intervalo algo ancho pero bien centrado sale barato, y uno estrecho que se sale
+        —el <code>auto.arima</code>, con el ancho más pequeño, $84.4$— sale más caro que el SARIMA. Si lo que importa es que el
         $95\,\%$ signifique $95\,\%$, gana el ETS; si lo que importa es el costo total de equivocarse, gana el
-        SARIMA. Las dos preguntas son legítimas y hay que elegir cuál se está haciendo.</p>
+        SARIMA.</span> Las dos preguntas son legítimas y hay que elegir cuál se está haciendo.</p>
 
       <div class="warning">
-        <p><strong>Y el supuesto del que cuelga todo esto.</strong> El intervalo del Capítulo 4 supone errores normales.
-          Sobre los residuales del <em>airline</em> el supuesto aguanta (Shapiro $p = 0.1674$) y sobre el Nilo también
+        <p><strong>Y el supuesto del que cuelga todo esto.</strong> <span data-afirma="c6-m9-13">El intervalo del Capítulo 4 supone errores normales <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.8"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.8)</a></cite></span>.
+          <span data-afirma="c6-m9-14">Sobre los residuales del <em>airline</em> el supuesto aguanta (Shapiro $p = 0.1674$) y sobre el Nilo también
           ($p = 0.7312$), pero sobre la TRM se rechaza con holgura: <strong>Shapiro $p = 0.0006$</strong>, con una
-          curtosis de $5.05$ frente al $3$ de una normal y una asimetría de $0.756$. Con colas gruesas el problema no
+          curtosis de $5.05$ frente al $3$ de una normal y una asimetría de $0.756$.</span> <span data-afirma="c6-m9-16">Con colas gruesas el problema no
           está donde se suele buscar: fuera de $\pm 1.96$ cae solo el $3.62\,\%$ de los residuales estandarizados,
-          menos del $5\,\%$ nominal, así que la banda del $95\,\%$ incluso cubre de más; fuera de $\pm 2.576$ cae el
+          menos del $5\,\%$ nominal —también sin restarles la media, como se construye la banda—, así que la banda del $95\,\%$ incluso cubre de más; fuera de $\pm 2.576$ cae el
           $2.17\,\%$, más del doble del $1\,\%$ que supondría una normal. Lo que falla es el $99\,\%$, sobre los
-          sucesos extremos, que son los que importan. La salida no es abandonar el intervalo sino <em>medir</em> su
-          cobertura, que es lo que hace este módulo.</p>
+          sucesos extremos, que son los que importan.</span> <span data-afirma="c6-m9-17">La salida no es abandonar el intervalo sino <em>medir</em> su
+          cobertura, que es lo que hace este módulo.</span></p>
       </div>
 
       <div class="code-tabs">
@@ -747,5 +765,13 @@ print("|z| maximo:", round(float(np.abs(z).max()), 4))
 
       <p>Con el punto y el intervalo medidos sobre una serie, queda ver qué pasa al cambiar de serie. El Módulo 10
         aplica el mismo procedimiento a tres que terminan de tres maneras distintas.</p>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m9-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>

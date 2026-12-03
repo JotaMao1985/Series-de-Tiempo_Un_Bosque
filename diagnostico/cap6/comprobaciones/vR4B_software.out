@@ -1,0 +1,236 @@
+R version 4.6.0 (2026-04-24) · forecast 9.0.2 
+
+== M7 · simulador del M1: RMSE fuera de muestra del airline desde los cortes 72, 78, ..., 132
+   mín 6.8409 máx 31.9634 
+
+== M7–M9 · backtest de AirPassengers: orígenes 72..132, h = 12
+   orígenes: 61 · primero 1954.917 ( 1954 mes 12 )
+           rmse      mae    mape   smape   mase       me   cob80   cob95
+media  168.0888 155.0876 39.5953 50.1267 6.7381 155.0876 16.1202 59.4262
+naive   82.0426  63.7705 16.3458 16.9045 2.7706  21.2432 61.8852 78.5519
+snaive  42.5500  38.6831 10.4008 11.0967 1.6807  38.6831 46.0383 93.4426
+deriva  80.7855  62.4932 16.2957 16.2085 2.7151   5.6648 63.3880 79.5082
+sarima  18.9154  14.2936  3.8054  3.7624 0.6210  -1.6640 91.6667 98.3607
+ets     23.1706  17.4761  4.6442  4.5767 0.7593  -2.5420 82.5137 94.2623
+stl     23.6322  17.8183  4.6990  4.6333 0.7741  -2.4880 81.1475 93.5792
+auto    20.6335  15.6149  4.1504  4.0670 0.6784  -4.8476 82.6503 92.0765
+          wink95  ancho95 sigma95 sesgo_rel     seg
+media  1278.0617 308.8153 78.7809    0.9227   0.026
+naive   509.1525 234.4213 59.8024    0.2589   0.036
+snaive  134.9568 124.7920 31.8353    0.9091   0.029
+deriva  485.4792 243.0106 61.9936    0.0701   0.051
+sarima  104.1382 101.5337 25.9019   -0.0880   0.468
+ets     119.9811  98.7695 25.1968   -0.1097  13.746
+stl     117.4453  96.7268 24.6757   -0.1053   1.260
+auto    110.9321  84.4389 21.5409   -0.2349 122.139
+   orden rmse : sarima auto ets stl snaive deriva naive media 
+   orden mae : sarima auto ets stl snaive deriva naive media 
+   orden mape : sarima auto ets stl snaive deriva naive media 
+   orden smape : sarima auto ets stl snaive deriva naive media 
+   orden mase : sarima auto ets stl snaive deriva naive media 
+   orden por |cob95 - 95|: ets stl snaive auto sarima deriva naive media 
+   orden por Winkler95: sarima auto stl ets snaive deriva naive media 
+   orden por ancho95: auto stl ets sarima snaive naive deriva media 
+   orden por segundos: media snaive naive deriva sarima stl ets auto 
+   naïve estacional: sesgo medio 38.6831 · sigma media 31.8353 · cociente 1.2151 · con los redondeados 38.68/31.84 = 1.2148 
+   cobertura del naïve estacional por horizonte al 80: 45.9016 45.9016 47.5410 45.9016 45.9016 45.9016 45.9016 45.9016 45.9016 44.2623 45.9016 47.5410 
+   ... al 95: 96.7213 96.7213 95.0820 95.0820 93.4426 91.8033 90.1639 91.8033 93.4426 93.4426 91.8033 91.8033 
+   SARIMA cobertura por horizonte 80 (mín): 86.8852  95 (mín): 96.7213 
+   RMSE por horizonte (filas h = 1..12):
+         media    naive  snaive   deriva  sarima     ets     stl    auto
+ [1,] 149.5489  41.0254 41.7408  41.1171 10.3506 13.3888 13.4813 10.3712
+ [2,] 151.5984  66.6339 41.9283  67.0508 12.8143 18.0428 17.9520 13.0297
+ [3,] 154.0372  82.6931 41.5639  83.4564 16.3744 23.3450 23.0863 16.7306
+ [4,] 156.9302  91.6890 42.1904  92.7265 17.9966 26.0168 25.9186 18.5853
+ [5,] 159.9633  94.9243 42.3727  96.0490 18.3120 26.4721 26.2491 19.5830
+ [6,] 164.4622  98.1682 42.8866  99.1232 19.2849 27.2108 26.7552 21.0103
+ [7,] 171.0379 101.5819 43.4326 102.0297 20.2057 27.1142 27.6544 22.1342
+ [8,] 176.1699 101.7192 43.1230 101.5029 20.5660 25.2346 26.9789 22.9593
+ [9,] 178.8384  93.4319 42.9533  91.9991 20.7259 23.3445 24.9543 23.3512
+[10,] 181.0559  78.7138 42.9737  74.7802 21.8897 22.5759 23.8519 24.1432
+[11,] 182.6727  57.8415 42.7363  48.2954 21.7161 20.2553 21.2754 24.4140
+[12,] 185.1616  42.6543 42.6543  20.3438 22.6138 20.9230 21.2422 25.2990
+   RMSE medio de los 61 RMSE por origen (SARIMA): 16.8123 
+   MASE del SARIMA 0.6210 · 1 - MASE = 0.3790 
+   SARIMA gana al naïve estacional por RMSE de origen en 54 de 61 = 88.5246 %
+   SARIMA frente a auto.arima por RMSE de origen: gana 28 · empata 17 · pierde 16 
+   órdenes de auto.arima:
+0,1,1,0,1,1,12 2,0,0,0,1,1,12 
+            17             44 
+   empates = orígenes con el airline: TRUE 
+   ganadas del SARIMA frente a auto.arima a h = 1 : 20 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 2 : 17 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 3 : 22 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 4 : 24 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 5 : 28 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 6 : 23 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 7 : 22 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 8 : 23 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 9 : 24 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 10 : 22 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 11 : 24 · empates 17 
+   ganadas del SARIMA frente a auto.arima a h = 12 : 23 · empates 17 
+
+   Diebold–Mariano (SARIMA = método 1):
+    auto h = 1 acf : DM -0.0425 p 0.9662 h_usado 1 DM -0.0425 p 0.9662 h_usado 2 
+    auto h = 1 bartlett : DM -0.0425 p 0.9662 h_usado 1 DM -0.0425 p 0.9662 h_usado 2 
+    auto h = 6 acf : DM -0.8042 p 0.4245 h_usado 6 DM -0.8042 p 0.4245 h_usado 2 
+    auto h = 6 bartlett : DM -0.9880 p 0.3271 h_usado 6 DM -0.9880 p 0.3271 h_usado 2 
+    auto h = 12 acf : DM -1.1030 p 0.2744 h_usado 12 DM -1.1030 p 0.2744 h_usado 2 
+    auto h = 12 bartlett : DM -1.2700 p 0.2090 h_usado 12 DM -1.2700 p 0.2090 h_usado 2 
+    ets h = 1 acf : DM -3.3882 p 0.0012 h_usado 1 DM -3.3882 p 0.0012 h_usado 2 
+    ets h = 1 bartlett : DM -3.3882 p 0.0012 h_usado 1 DM -3.3882 p 0.0012 h_usado 2 
+    ets h = 6 acf : DM -19.6719 p 0.0000 h_usado 6 DM -19.6719 p 0.0000 h_usado 2 
+    ets h = 6 bartlett : DM -4.3875 p 0.0000 h_usado 6 DM -4.3875 p 0.0000 h_usado 2 
+    ets h = 12 acf : DM 3.5558 p 0.0007 h_usado 12 DM 3.5558 p 0.0007 h_usado 2 
+    ets h = 12 bartlett : DM 1.1576 p 0.2516 h_usado 12 DM 1.1576 p 0.2516 h_usado 2 
+    stl h = 1 acf : DM -3.3676 p 0.0013 h_usado 1 DM -3.3676 p 0.0013 h_usado 2 
+    stl h = 1 bartlett : DM -3.3676 p 0.0013 h_usado 1 DM -3.3676 p 0.0013 h_usado 2 
+    stl h = 6 acf : DM -10.1444 p 0.0000 h_usado 6 DM -10.1444 p 0.0000 h_usado 2 
+    stl h = 6 bartlett : DM -4.1969 p 0.0001 h_usado 6 DM -4.1969 p 0.0001 h_usado 2 
+    stl h = 12 acf : DM 1.6515 p 0.1039 h_usado 12 DM 1.6515 p 0.1039 h_usado 2 
+    stl h = 12 bartlett : DM 1.1720 p 0.2458 h_usado 12 DM 1.1720 p 0.2458 h_usado 2 
+    snaive h = 1 acf : DM -10.7738 p 0.0000 h_usado 1 DM -10.7738 p 0.0000 h_usado 2 
+    snaive h = 1 bartlett : DM -10.7738 p 0.0000 h_usado 1 DM -10.7738 p 0.0000 h_usado 2 
+    snaive h = 6 acf : DM -3.0093 p 0.0038 h_usado 6 DM -3.0093 p 0.0038 h_usado 2 
+    snaive h = 6 bartlett : DM -3.6859 p 0.0005 h_usado 6 DM -3.6859 p 0.0005 h_usado 2 
+    snaive h = 12 acf : DM -1.9172 p 0.0600 h_usado 12 DM -1.9172 p 0.0600 h_usado 2 
+    snaive h = 12 bartlett : DM -2.1222 p 0.0380 h_usado 12 DM -2.1222 p 0.0380 h_usado 2 
+    deriva h = 1 acf : DM -5.9857 p 0.0000 h_usado 1 DM -5.9857 p 0.0000 h_usado 2 
+    deriva h = 1 bartlett : DM -5.9857 p 0.0000 h_usado 1 DM -5.9857 p 0.0000 h_usado 2 
+    deriva h = 6 acf : DM -14.8736 p 0.0000 h_usado 6 DM -14.8736 p 0.0000 h_usado 2 
+    deriva h = 6 bartlett : DM -8.1389 p 0.0000 h_usado 6 DM -8.1389 p 0.0000 h_usado 2 
+    deriva h = 12 acf : DM 0.3547 p 0.7241 h_usado 12 DM 0.3547 p 0.7241 h_usado 2 
+    deriva h = 12 bartlett : DM 0.3934 p 0.6954 h_usado 12 DM 0.3934 p 0.6954 h_usado 2 
+    naive h = 1 acf : DM -6.1844 p 0.0000 h_usado 1 DM -6.1844 p 0.0000 h_usado 2 
+    naive h = 1 bartlett : DM -6.1844 p 0.0000 h_usado 1 DM -6.1844 p 0.0000 h_usado 2 
+    naive h = 6 acf : DM -11.1458 p 0.0000 h_usado 6 DM -11.1458 p 0.0000 h_usado 2 
+    naive h = 6 bartlett : DM -6.9642 p 0.0000 h_usado 6 DM -6.9642 p 0.0000 h_usado 2 
+    naive h = 12 acf : DM -1.9172 p 0.0600 h_usado 12 DM -1.9172 p 0.0600 h_usado 2 
+    naive h = 12 bartlett : DM -2.1222 p 0.0380 h_usado 12 DM -2.1222 p 0.0380 h_usado 2 
+    media h = 1 acf : DM -8.5672 p 0.0000 h_usado 1 DM -8.5672 p 0.0000 h_usado 2 
+    media h = 1 bartlett : DM -8.5672 p 0.0000 h_usado 1 DM -8.5672 p 0.0000 h_usado 2 
+    media h = 6 acf : DM -6.5645 p 0.0000 h_usado 6 DM -6.5645 p 0.0000 h_usado 2 
+    media h = 6 bartlett : DM -5.9600 p 0.0000 h_usado 6 DM -5.9600 p 0.0000 h_usado 2 
+    media h = 12 acf : DM -5.0205 p 0.0000 h_usado 12 DM -5.0205 p 0.0000 h_usado 2 
+    media h = 12 bartlett : DM -5.4000 p 0.0000 h_usado 12 DM -5.4000 p 0.0000 h_usado 2 
+   p mínimo SARIMA frente a auto.arima en h = 1..12 con los dos estimadores: 0.2090 
+   varianza de largo plazo sarima-ets h=12: acf 17214.3316 · autocovarianzas usadas: 12 (rezagos 0..11)
+
+== M7 · ventana deslizante w = 72 (SARIMA)
+   RMSE global 20.0956 · h=1 10.3105 · h=12 24.8919 · cociente h=12 1.1007 · diferencia h=1 0.0401 
+   cocientes deslizante/expansiva por horizonte: 0.9961 1.0144 1.0237 1.0316 1.0308 1.0279 1.0395 1.0570 1.0819 1.0954 1.1136 1.1007 
+
+== M7 · tsCV: recuentos, primer origen e initial frente a window
+   dim 144 12 · errores por columna (initial = 71): 72 71 70 69 68 67 66 65 64 63 62 61 
+   primer origen con error: initial 71 → 72 · initial 72 → 73 · window 72 → 72 · longitudes de la ventana:  72–72 
+   initial 71, filas completas 61 RMSE 18.9154 · initial 72 completas 60 18.9422 sin filtrar 18.7674 
+   colMeans con na.rm: h=1 12.2589 ( 72 ) · h=12 22.6138 · filas completas h=1 10.3506 
+   mis errores = los de tsCV en filas completas: TRUE 
+
+== M8 · aviso de dm.test: varianza acf negativa → recálculo con h = 1
+   semilla 10 varianza acf -0.1312 
+   h = 12 acf      : DM -2.3641 p 0.0213 h_usado 1 AVISO: Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. DM -2.3641 p 0.0213 h_usado 2 AVISO: Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. 
+   h = 1           : DM -2.3641 p 0.0213 h_usado 1 DM -2.3641 p 0.0213 h_usado 2 
+   h = 12 bartlett : DM -2.8903 p 0.0054 h_usado 12 DM -2.8903 p 0.0054 h_usado 2 
+   print del objeto devuelto:
+
+	Diebold-Mariano Test
+
+data:  e1e2
+DM = -2.3641, Forecast horizon = 1, Loss function power = 2, p-value =
+0.02133
+alternative hypothesis: two.sided
+
+   cuerpo de dm.test: factor de Harvey–Leybourne–Newbold → TRUE 
+   signo: e1 pequeño, e2 grande → DM -6.4046 p 0.0000 h_usado 1 DM -6.4046 p 0.0000 h_usado 2 
+
+== M9 · normalidad de residuales
+   Shapiro p: airline 0.1674 · Nilo 0.7312 · TRM 0.0006 
+   TRM: n 138 curtosis 5.1273 asimetría 0.7643 
+   fuera de ±1.96: 6 = 4.3478 % · fuera de ±2.576: 3 = 2.1739 %
+   (con la escala sqrt(sigma2) del modelo: 4.3478 % y 2.1739 %)
+   Winkler: 2/0.05 = 40 · intervalo (95,105) con y = 106 → 50 
+   y = 100, centro 96: ancho óptimo 8 · W 8 · estrechar 1: 19 · ensanchar 1: 1 
+
+== M10 · TRM: T0 = 90, h = 12
+   orígenes 37 · primero 2022 mes 6 
+   Q a un paso 82.9657 · Q estacional 258.4537 · cociente 3.1152 · entrenamiento 2015 a 2022 6 
+           rmse      mae    mape   smape   mase        me   cob80   cob95
+naive  379.2960 303.1939  7.3781  7.1681 3.6544 -110.2074 70.4955 89.6396
+media  792.4570 718.7423 16.9042 18.7584 8.6631  718.5450 63.0631 84.4595
+deriva 456.8127 354.2546  8.7166  8.2357 4.2699 -224.8521 63.0631 82.6577
+snaive 534.6589 449.4351 10.8299 10.6225 5.4171  -63.7504 60.1351 79.0541
+ets    382.8626 307.1018  7.4768  7.2587 3.7016 -114.1385 84.4595 97.0721
+auto   444.5278 340.2065  8.3084  7.9318 4.1006 -162.4000 66.8919 82.4324
+         wink95  ancho95  sigma95
+naive  1708.573 1188.527 303.2011
+media  4777.538 2266.515 578.2031
+deriva 2351.239 1222.554 311.8818
+snaive 2601.443 1611.581 411.1252
+ets    1693.419 1468.827 374.7076
+auto   2587.859 1180.311 301.1054
+   ETS/naïve 1.0094 · auto/naïve 1.1720 
+   MASE del naïve por horizonte: 1.3313 1.9778 2.4707 2.9429 3.4472 3.8068 4.1003 4.4260 4.6782 4.7810 4.8950 4.9963 
+   naïve estacional = naïve a h = 12: 0 · a h = 1: 991.12 
+   naïve vs media h = 1 : DM -7.1143 p 0.0000 h_usado 1 DM -7.1143 p 0.0000 h_usado 2 
+   naïve vs media h = 6 : DM -2.0279 p 0.0500 h_usado 6 DM -2.0279 p 0.0500 h_usado 2 
+   naïve vs media h = 12 : DM -1.2730 p 0.2112 h_usado 12 DM -1.2730 p 0.2112 h_usado 2 
+   naïve vs deriva h = 1 : DM -0.3599 p 0.7210 h_usado 1 DM -0.3599 p 0.7210 h_usado 2 
+   naïve vs deriva h = 6 : DM -1.0173 p 0.3158 h_usado 6 DM -1.0173 p 0.3158 h_usado 2 
+   naïve vs deriva h = 12 : DM -1.6468 p 0.1083 h_usado 12 DM -1.6468 p 0.1083 h_usado 2 
+   naïve vs snaive h = 1 : DM -6.0678 p 0.0000 h_usado 1 DM -6.0678 p 0.0000 h_usado 2 
+   naïve vs snaive h = 6 : DM -1.7427 p 0.0899 h_usado 6 DM -1.7427 p 0.0899 h_usado 2 
+   naïve vs snaive h = 12 : ERROR (Variance of DM statistic is zero) aviso=Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. 
+   naïve vs ets h = 1 : DM -0.9994 p 0.3243 h_usado 1 DM -0.9994 p 0.3243 h_usado 2 
+   naïve vs ets h = 6 : DM -1.0318 p 0.3091 h_usado 6 DM -1.0318 p 0.3091 h_usado 2 
+   naïve vs ets h = 12 : DM -1.2979 p 0.2026 h_usado 12 DM -1.2979 p 0.2026 h_usado 2 
+   naïve vs auto h = 1 : DM -1.2419 p 0.2223 h_usado 1 DM -1.2419 p 0.2223 h_usado 2 
+   naïve vs auto h = 6 : DM -0.9532 p 0.3468 h_usado 6 DM -0.9532 p 0.3468 h_usado 2 
+   naïve vs auto h = 12 : DM -1.1997 p 0.2381 h_usado 12 DM -1.1997 p 0.2381 h_usado 2 
+   hueco con bartlett: ERROR (Variance of DM statistic is zero) aviso=Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. 
+   accuracy() por defecto, MASE: 2.6018 · con d = 1, D = 0: 8.1050 
+   modelos probados por auto.arima por origen: mín 11 mediana 11 máx 17 
+
+== M10 · Nilo
+   n 100 · de 1871 a 1970 · 1899 es la observación 29 
+   partición 1871–1950 / 1951–1970 (n = 80 y 20 ):
+      arima111    naive    media   deriva     auto  escalon escalon_ar1
+rmse  125.0452 123.0624 133.3132 122.2814 125.0452 127.9934    128.3144
+cob95 100.0000 100.0000 100.0000 100.0000 100.0000  95.0000     95.0000
+   orden en la partición: deriva naive arima111 auto escalon escalon_ar1 media 
+   deriva frente a naïve: (naive - deriva)/naive = 0.6346 %
+   orígenes 36 · primero 1930 
+                rmse      mae   mase    cob95    wink95
+arima111    121.3709  95.7709 0.6454 100.0000  631.1552
+naive       157.6873 127.1333 0.8568 100.0000 1138.3547
+media       132.5134 107.6600 0.7255 100.0000  717.9188
+deriva      161.2700 130.6475 0.8804 100.0000 1171.2399
+auto        123.9108  97.7293 0.6586 100.0000  629.6426
+escalon     117.1427  93.0692 0.6272  97.2222  592.2971
+escalon_ar1 116.6520  92.4396 0.6230  97.2222  591.8891
+   orden por RMSE: escalon_ar1 escalon arima111 auto media naive deriva 
+   orden por Winkler: escalon_ar1 escalon auto arima111 media naive deriva 
+   órdenes de auto.arima:
+0,1,1 0,1,2 1,1,1 
+    1     2    33 
+   ARIMA(1,1,1) vs naive h = 1 : DM -2.4092 p 0.0214 h_usado 1 DM -2.4092 p 0.0214 h_usado 2 
+   ARIMA(1,1,1) vs naive h = 3 : DM -2.1389 p 0.0395 h_usado 3 DM -2.1389 p 0.0395 h_usado 2 
+   ARIMA(1,1,1) vs naive h = 5 : DM -3.0520 p 0.0043 h_usado 5 DM -3.0520 p 0.0043 h_usado 2 
+   ARIMA(1,1,1) vs media h = 1 : DM -1.2428 p 0.2222 h_usado 1 DM -1.2428 p 0.2222 h_usado 2 
+   ARIMA(1,1,1) vs media h = 3 : DM -0.7918 p 0.4338 h_usado 3 DM -0.7918 p 0.4338 h_usado 2 
+   ARIMA(1,1,1) vs media h = 5 : DM -0.5668 p 0.5744 h_usado 5 DM -0.5668 p 0.5744 h_usado 2 
+   ARIMA(1,1,1) vs deriva h = 1 : DM -2.4905 p 0.0176 h_usado 1 DM -2.4905 p 0.0176 h_usado 2 
+   ARIMA(1,1,1) vs deriva h = 3 : DM -2.2953 p 0.0278 h_usado 3 DM -2.2953 p 0.0278 h_usado 2 
+   ARIMA(1,1,1) vs deriva h = 5 : DM -3.5000 p 0.0013 h_usado 5 DM -3.5000 p 0.0013 h_usado 2 
+   ARIMA(1,1,1) vs auto h = 1 : DM -1.2819 p 0.2083 h_usado 1 DM -1.2819 p 0.2083 h_usado 2 
+   ARIMA(1,1,1) vs auto h = 3 : DM -0.9994 p 0.3245 h_usado 3 DM -0.9994 p 0.3245 h_usado 2 
+   ARIMA(1,1,1) vs auto h = 5 : DM -0.8864 p 0.3815 h_usado 5 DM -0.8864 p 0.3815 h_usado 2 
+   ARIMA(1,1,1) vs escalon h = 1 : DM -0.2629 p 0.7941 h_usado 1 DM -0.2629 p 0.7941 h_usado 2 
+   ARIMA(1,1,1) vs escalon h = 3 : DM 0.2795 p 0.7815 h_usado 3 DM 0.2795 p 0.7815 h_usado 2 
+   ARIMA(1,1,1) vs escalon h = 5 : DM 0.8652 p 0.3928 h_usado 5 DM 0.8652 p 0.3928 h_usado 2 
+   ARIMA(1,1,1) vs escalon_ar1 h = 1 : DM 0.1809 p 0.8575 h_usado 1 DM 0.1809 p 0.8575 h_usado 2 
+   ARIMA(1,1,1) vs escalon_ar1 h = 3 : DM 0.2879 p 0.7751 h_usado 3 DM 0.2879 p 0.7751 h_usado 2 
+   ARIMA(1,1,1) vs escalon_ar1 h = 5 : DM 0.8575 p 0.3970 h_usado 5 DM 0.8575 p 0.3970 h_usado 2 
+
+fin

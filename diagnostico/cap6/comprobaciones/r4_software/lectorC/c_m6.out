@@ -1,0 +1,37 @@
+R version 4.6.0 (2026-04-24) · forecast 9.0.2 
+
+filas: 131 · desarrollo: 107 · bloque final: 24
+
+[m6-07/08/09] Los cinco montajes: RMSE (k-fold, origen móvil de un paso, bloque final) y optimismo (%)
+              kfold origen_movil bloque_final opt_kfold  opt_om
+rezagos      0.0476       0.0337       0.0391  -21.8086 13.6210
+vecinos1     0.1092       0.1040       0.1821   40.0471 42.8932
+vecinos3     0.0805       0.0993       0.1917   57.9951 48.2153
+estacionales 0.0587       0.0576       0.0931   36.9831 38.2064
+polinomio    0.1351       0.2511      12.8984   98.9525 98.0534
+
+  k-fold promete de más (optimismo > 0) en 4 de 5; origen móvil en 5 de 5
+  entre los cuatro con optimismo > 0 del k-fold, el origen móvil también > 0 en: 4 
+  optimismo del origen móvil en esos cuatro: de 38.2 % a 98.1 %
+  en cuáles el origen móvil promete MÁS que el k-fold: vecinos1, estacionales 
+  regresión sobre rezagos: k-fold -21.8 % (negativo = se equivoca hacia el lado seguro), origen móvil 13.6 %
+  polinomio: real / prometido por el k-fold = 95.46
+
+[m6-07] Qué pide el bloque final: sus 24 meses frente al máximo de su mes en el desarrollo
+  meses del bloque final sobre el máximo de su mes en el desarrollo: 24 de 24 
+  meses del bloque final sobre el máximo global del desarrollo: 6 
+  posiciones (1..24) de los meses del bloque final sobre el máximo global del desarrollo: 7 8 18 19 20 21 
+  de ellos, por encima de TODO valor anterior (desarrollo y meses previos del bloque): 3 
+  de ellos, por encima de todo el desarrollo (sin contar el propio bloque): 6 
+
+[m6-10..13] Selección sobre 36 modelos SARIMA con d = D = 1
+  modelos ajustados: 36 
+  gana en validación: (0,1,0)(0,1,0)[12] · promete 16.20 · da 75.21 · 364 % mayor · coeficientes estimados: 0
+  gana por AICc: (0,1,1)(0,1,1)[12] · promete 28.77 en validación · da 43.18 · promedio de los 36 en el bloque nuevo: 47.60
+  el ganador por AICc tiene menor error en el bloque nuevo que el ganador de validación: TRUE 
+  el ganador por AICc tiene mayor RMSE de validación que el ganador de validación: TRUE 
+
+[m6-12] El ARIMA(0,1,0)(0,1,0)12 no estima coeficientes, pero sí la varianza (cuenta como parámetro en el AIC)
+  coeficientes estimados: 0 · sigma2 = 0.0025451 
+  df de logLik (parámetros que cuenta el AIC): 1 
+  AIC = -258.3831 ; -2 logL + 2 * 1 = -258.3831 ; con 0 parámetros sería -260.3831

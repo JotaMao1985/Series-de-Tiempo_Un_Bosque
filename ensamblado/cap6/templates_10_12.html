@@ -19,25 +19,25 @@
 
       <p>Un capítulo de evaluación que solo enseñara casos donde el modelo elaborado gana estaría enseñando lo
         contrario de lo que pretende. Estos tres se eligieron porque terminan distinto: AirPassengers, el caso de los
-        Módulos 7 a 9; la TRM mensual, que el Capítulo 4 trató como una caminata aleatoria; y el caudal anual del Nilo,
-        con el escalón de 1899 que estudió el Capítulo 4. Los tres se evalúan con el mismo procedimiento, el origen
+        Módulos 7 a 9; la TRM mensual, que el Capítulo 4 trató como una caminata aleatoria; y <span data-afirma="c6-m10-60">el caudal anual del Nilo,
+        con el cambio de nivel que la ayuda de R sitúa cerca de 1898 <cite class="cita" data-ref="rcoreteam2026r" data-loc="§Description"><a href="#ref-m10-rcoreteam2026r" title="R Core Team. (2026). R: A Language and Environment for Statistical Computing (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. https://www.R-project.org/">(R Core Team, 2026, §Description)</a></cite></span> y que el Capítulo 4 modeló como un escalón
+        desde 1899. Los tres se evalúan con el mismo procedimiento, el origen
         móvil con ventana expansiva, y el simulador del final los junta.</p>
 
       <h3>Caso 1 · AirPassengers: gana el modelo, con matices</h3>
 
-      <p>Es el caso desarrollado en los Módulos 7 a 9. El SARIMA <em>airline</em> gana en las cinco métricas puntuales
+      <p>Es el caso desarrollado en los Módulos 7 a 9. <span data-afirma="c6-m10-01">El SARIMA <em>airline</em> gana en las cinco métricas puntuales
         con un MASE de $0.621$ —su error medio en los doce horizontes es un $38\,\%$ menor que el del naïve estacional
         a un paso dentro del primer entrenamiento, la escala del Módulo 5— y le
-        gana al naïve estacional en el $88.5\,\%$ de los orígenes. Los matices ya están dichos: a $h = 12$ la ventaja
-        deja de ser clara, sus intervalos son los peor calibrados, y <code>auto.arima</code> llega
+        gana al naïve estacional en el $88.5\,\%$ de los orígenes.</span> <span data-afirma="c6-m10-03">Los matices ya están dichos: a $h = 12$ la ventaja
+        deja de ser clara, sus intervalos son los peor calibrados de los cuatro modelos, y <code>auto.arima</code> llega
         estadísticamente al mismo sitio tardando unas $<!--DATO:razon_seg-->$ veces más (en la medición de la tabla
-        del Módulo 8: los segundos cambian de una máquina a otra).</p>
+        del Módulo 8: los segundos cambian de una máquina a otra).</span></p>
 
       <h3>Caso 2 · TRM: nadie vence al naïve</h3>
 
-      <p>El Capítulo 5 concluyó que la TRM no tiene estacionalidad y el Capítulo 4 que en niveles se comporta como una
-        caminata aleatoria. Si eso es cierto, el pronóstico óptimo <em>es</em> el último valor y ningún método debería
-        mejorarlo. La serie es la de los Capítulos 2 a 5, de enero de 2015 a junio de 2026 ($138$ meses); el primer
+      <p><span data-afirma="c6-m10-04">El Capítulo 5 concluyó que la TRM no tiene estacionalidad y el Capítulo 4 que en niveles es compatible con una caminata aleatoria.</span> <span data-afirma="c6-m10-05">Si eso es cierto, el pronóstico óptimo <em>es</em> el último valor y ningún método debería
+        mejorarlo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite></span>. La serie es la de los Capítulos 2 a 5, de enero de 2015 a junio de 2026 ($138$ meses); el primer
         origen, junio de 2022 ($T_0 = 90$), con $h = 12$ salen $37$ orígenes, y el MASE usa el naïve a un paso, porque
         la serie no tiene estación:</p>
 
@@ -57,16 +57,15 @@
         </table>
       </div>
 
-      <p>El naïve gana, y el ETS —que estima parámetros— se queda a un $0.9\,\%$ de él. <code>auto.arima</code>, que
-        busca entre decenas de modelos, queda un $17\,\%$ por detrás del método que no estima nada. La lectura no es
+      <p><span data-afirma="c6-m10-06">El naïve gana, y el ETS —que estima parámetros— se queda a un $0.9\,\%$ de él.</span> <span data-afirma="c6-m10-07"><code>auto.arima</code>, que recorre por pasos un espacio de muchos modelos <cite class="cita" data-ref="hyndman2008automatic" data-loc="p. 10"><a href="#ref-m10-hyndman2008automatic" title="Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software, 27(3), 1-22. https://doi.org/10.18637/jss.v027.i03">(Hyndman y Khandakar, 2008, p. 10)</a></cite></span>, <span data-afirma="c6-m10-65">queda un $17\,\%$ por detrás del método que no estima nada</span>. <span data-afirma="c6-m10-08">La lectura no es
         que los modelos sean inútiles: es que <strong>sobre esta serie no hay estructura que explotar</strong>, y todo
-        lo que se estime es varianza añadida sin sesgo que reducir.</p>
+        lo que se estime es varianza añadida sin sesgo que reducir.</span></p>
 
       <div class="definition">
         <h4><i class="fas fa-scale-balanced mr-2" aria-hidden="true"></i>¿Y es real esa ventaja?</h4>
         <p>Una diferencia del $0.9\,\%$ entre dos RMSE no es un resultado hasta que se contrasta, y para eso está
           el Módulo 8. Enfrentando el naïve a cada rival con Diebold–Mariano sobre los <em>mismos</em> $37$
-          orígenes y con la corrección de Harvey–Leybourne–Newbold, los $p$-valores son (✓: el naïve gana con
+          orígenes y <span data-afirma="c6-m10-09">con la corrección de Harvey–Leybourne–Newbold <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m10-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>, los $p$-valores son (✓: el naïve gana con
           $p < 0.05$):</p>
         <table>
           <caption class="sr-only">Valores p de Diebold–Mariano del naïve contra cada rival sobre la TRM</caption>
@@ -93,11 +92,11 @@
       </div>
 
       <div class="note">
-        <p><strong>El hueco de la tabla no es un olvido.</strong> A $h = 12$ con $m = 12$, el naïve estacional
-          pronostica $y_{T+12-12} = y_T$: <em>lo mismo que el naïve</em> (fórmula del Módulo 2). Los errores de los
+        <p><strong>El hueco de la tabla no es un olvido.</strong> <span data-afirma="c6-m10-61">A $h = 12$ con $m = 12$, el naïve estacional
+          pronostica $y_{T+12-12} = y_T$: <em>lo mismo que el naïve</em> (fórmula del Módulo 2) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite></span>. <span data-afirma="c6-m10-10">Los errores de los
           dos métodos son idénticos en los $37$ orígenes, la diferencia de pérdidas vale exactamente $0$, su varianza
           también, y <code>dm.test()</code> no puede calcular el estadístico con ningún estimador. No hay nada que
-          contrastar: es el mismo pronóstico, y eso se reporta en vez de rellenarse.</p>
+          contrastar: es el mismo pronóstico, y eso se reporta en vez de rellenarse.</span></p>
       </div>
 
       <div class="warning">
@@ -112,31 +111,31 @@
       </div>
 
       <div class="note">
-        <p><strong>Los MASE de esta tabla pasan todos de $1$, y no es una contradicción</strong> (Módulo 5). La
+        <p><span data-afirma="c6-m10-13"><strong>Los MASE de esta tabla pasan todos de $1$, y no es una contradicción</strong> (Módulo 5).</span> <span data-afirma="c6-m10-14">La
           escala es la del naïve a un paso dentro del primer entrenamiento (enero de 2015 a junio de 2022),
-          $Q = 82.97$, porque la TRM no tiene estación. En una caminata aleatoria el error del naïve a $h$ meses es
-          una diferencia a $h$ meses, así que su MASE crece con el horizonte: aquí va de $1.33$ en $h = 1$ a $5.00$ en
-          $h = 12$. Y que pase de $1$ ya a un mes vista dice que en los años evaluados la TRM se movió de un mes a otro
+          $Q = 82.97$, porque la TRM no tiene estación <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>. <span data-afirma="c6-m10-62">En una caminata aleatoria el error del naïve a $h$ meses es
+          una diferencia a $h$ meses, así que su MASE crece con el horizonte <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.5"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.5)</a></cite></span>: aquí va de $1.33$ en $h = 1$ a $5.00$ en
+          $h = 12$. <span data-afirma="c6-m10-15">Y que pase de $1$ ya a un mes vista dice que en los años evaluados la TRM se movió de un mes a otro
           más que en el entrenamiento: es la segunda condición del Módulo 5. Comparar MASE entre métodos sigue siendo
-          válido; leer el $1$ como frontera, no. Con la escala del naïve estacional, la que <code>accuracy()</code>
-          aplica por defecto a una serie mensual, $Q$ sería $258.45$ y todos los MASE de la tabla, unas tres veces
-          menores: por eso hay que decir siempre cuál se usa.</p>
+          válido; leer el $1$ como frontera, no.</span> <span data-afirma="c6-m10-63">Con la escala del naïve estacional, la que <code>accuracy()</code>
+          aplica por defecto a una serie mensual <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m10-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>, <span data-afirma="c6-m10-64">$Q$ sería $258.45$ y todos los MASE de la tabla, unas tres veces
+          menores: por eso hay que decir siempre cuál se usa</span>.</p>
       </div>
 
       <h3>Caso 3 · Nilo: la partición única corona al método que resulta ser el peor</h3>
 
-      <p>El Capítulo 4 comparó cinco modelos sobre el Nilo con una partición: entrenamiento hasta 1950 ($n = 80$),
+      <p><span data-afirma="c6-m10-16">El Capítulo 4 comparó cinco modelos sobre el Nilo con una partición: entrenamiento hasta 1950 ($n = 80$),
         prueba los $20$ años siguientes, 1951–1970. Ganó el naïve ($123.06$), por delante del ARIMA$(1,1,1)$
         ($125.05$) y de los dos modelos del escalón de 1899 ($127.99$ y $128.31$), y aquel capítulo advirtió que con
         diferencias tan pequeñas no había que sobreinterpretarlo y dejó para este la duda de fondo: diferenciar la
         serie o modelar el escalón. Este capítulo añade la deriva, que con esa misma partición queda primera
-        ($122.28$). Repitiendo la evaluación sobre $36$ orígenes, desde un primer origen en 1930 ($T_0 = 60$) y con
+        ($122.28$).</span> Repitiendo la evaluación sobre $36$ orígenes, desde un primer origen en 1930 ($T_0 = 60$) y con
         $h = 5$, el orden se deshace (el MASE de la tabla usa el naïve a un paso: la serie es anual). Pulsa las
         cabeceras de la tabla para verlo:</p>
 
       <!--RANKING:nilo|El Nilo: una partición frente a treinta y seis orígenes|-->
 
-      <p>La <strong>deriva pasa del primer puesto al último</strong>. Los dos modelos del escalón pasan del quinto y
+      <p data-afirma="c6-m10-18">La <strong>deriva pasa del primer puesto al último</strong>. Los dos modelos del escalón pasan del quinto y
         el sexto puesto a los dos primeros ($116.65$ y $117.14$), y el ARIMA$(1,1,1)$ queda tercero ($121.37$). La
         partición de veinte años empezaba en 1951, $52$ años después del escalón, y en ese único tramo la deriva le
         gana al naïve por un $0.63\,\%$: una diferencia que no dice nada. Con un solo tramo de veinte años la
@@ -175,15 +174,15 @@
           </tbody>
         </table>
         <p style="margin-bottom:0;">El ARIMA le gana a la deriva y al naïve <strong>de forma significativa a los
-          tres horizontes</strong>, y la ventaja se agranda al alejarse. Frente a la media, a <code>auto.arima</code>
+          tres horizontes</strong>, y la ventaja se agranda al alejarse. <span data-afirma="c6-m10-19">Frente a la media, a <code>auto.arima</code>
           —que elige el mismo ARIMA$(1,1,1)$ en $33$ de los $36$ orígenes— y a los dos modelos del escalón no hay
-          diferencia apreciable. Así que
+          diferencia apreciable.</span> Así que
           esto no es un cambio de orden cualquiera: el método que la partición única coronaba es, con treinta y seis
           orígenes, <strong>significativamente peor</strong>. Compárese con el caso de la TRM, donde ninguna
           diferencia entre los rivales serios resistió la misma prueba: aquí la hay, y allí no.</p>
       </div>
 
-      <p>La tabla trae además la columna de Winkler, y conviene leerla junto a la de cobertura. Cinco de los siete
+      <p data-afirma="c6-m10-20">La tabla trae además la columna de Winkler, y conviene leerla junto a la de cobertura. Cinco de los siete
         métodos cubren el $100\,\%$ y los dos del escalón el $97.2\,\%$: con $h = 5$ y bandas anchas, la cobertura
         casi no distingue nada, que es lo que el Módulo 9 avisaba. Winkler sí los separa —de $591.89$ a $1171.24$— y
         los ordena igual que el RMSE, salvo el ARIMA$(1,1,1)$ y <code>auto.arima</code>, que se intercambian por un
@@ -191,10 +190,10 @@
         fallar: es peor por ser innecesariamente ancho sobre un pronóstico que apunta en la dirección equivocada.</p>
 
       <div class="warning">
-        <p><strong>Qué habría pasado si se hubiera decidido con una partición.</strong> Con la de 1951–1970 gana la
+        <p><strong>Qué habría pasado si se hubiera decidido con una partición.</strong> <span data-afirma="c6-m10-21">Con la de 1951–1970 gana la
           deriva: se habría concluido que para el Nilo lo mejor es extrapolar una tendencia lineal —el diagnóstico
-          contrario al que soporta la serie—, y con un número real, bien calculado y honestamente reportado. No hay
-          ningún error de cálculo que detectar: el error sería decidir con $20$ observaciones de un solo tramo, que es
+          contrario al que soporta la serie—, y con un número real, bien calculado y honestamente reportado.</span> <span data-afirma="c6-m10-22">No hay
+          ningún error de cálculo que detectar: el error sería decidir con $20$ observaciones de un solo tramo <cite class="cita" data-ref="hyndman2008automatic" data-loc="p. 8"><a href="#ref-m10-hyndman2008automatic" title="Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software, 27(3), 1-22. https://doi.org/10.18637/jss.v027.i03">(Hyndman y Khandakar, 2008, p. 8)</a></cite></span>, que es
           justo lo que el Capítulo 4 se negó a hacer.</p>
       </div>
 
@@ -356,15 +355,15 @@ print("ajustes del ARIMA que no convergieron:", len(no_convergen))
             <tr><th>Idea</th><th>Dónde queda</th></tr>
           </thead>
           <tbody>
-            <tr><td>Los residuales miden cómo describe el modelo lo que ya vio; para elegir hace falta el error de pronóstico, sobre datos que no participaron en nada.</td><td>Módulo 1</td></tr>
-            <tr><td>Las referencias: todo error se lee frente al de un método que no estima nada: el naïve estacional si hay estación, el naïve si no. Un modelo que no les gana no vale la pena.</td><td>Módulo 2</td></tr>
-            <tr><td>El RMSE premia la media de la distribución predictiva y el MAE, la mediana. La métrica se fija antes de mirar los resultados, por el costo del error.</td><td>Módulo 3</td></tr>
-            <tr><td>El MAPE empuja el pronóstico hacia abajo y explota cerca del cero; el sMAPE no lo arregla.</td><td>Módulo 4</td></tr>
-            <tr><td>El MASE divide el MAE por el error a un paso de la referencia en el primer entrenamiento. Sirve para comparar métodos y series; su $1$ solo es frontera con $h \le m$ ($h = 1$ si $m = 1$) y con un periodo de prueba no más difícil que el entrenamiento.</td><td>Módulo 5</td></tr>
-            <tr><td>Fuga de información: una validación que no se aleja de los datos tanto como el pronóstico promete de más cuando el modelo tiene que extrapolar; elegir el modelo mirando la prueba la convierte en una validación más.</td><td>Módulo 6</td></tr>
-            <tr><td>El origen móvil: muchas particiones, reajustando el modelo en cada origen con solo su pasado; el error se lee por horizonte.</td><td>Módulo 7</td></tr>
-            <tr><td>El backtesting: todos los métodos sobre los mismos orígenes; una diferencia de RMSE no es un resultado hasta que Diebold–Mariano la distingue del azar.</td><td>Módulo 8</td></tr>
-            <tr><td>El intervalo se mide con la cobertura a dos niveles y con el puntaje de Winkler, que junta el ancho y el fallo; el sesgo hunde el nivel estrecho antes que el ancho.</td><td>Módulo 9</td></tr>
+            <tr><td><span data-afirma="c6-m10-80">Los residuales miden cómo describe el modelo lo que ya vio; para elegir hace falta el error de pronóstico, sobre datos que no participaron en nada <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</td><td>Módulo 1</td></tr>
+            <tr><td>Las referencias: todo error se lee frente al de un método que no estima nada: el naïve estacional si hay estación, el naïve si no. <span data-afirma="c6-m10-81">Un modelo que no les gana no vale la pena <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite></span>.</td><td>Módulo 2</td></tr>
+            <tr><td><span data-afirma="c6-m10-82">El RMSE premia la media de la distribución predictiva y el MAE, la mediana <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>. <span data-afirma="c6-m10-83">La métrica se fija antes de mirar los resultados, por el costo del error</span>.</td><td>Módulo 3</td></tr>
+            <tr><td><span data-afirma="c6-m10-84">El MAPE empuja el pronóstico hacia abajo y explota cerca del cero; el sMAPE no lo arregla <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</td><td>Módulo 4</td></tr>
+            <tr><td><span data-afirma="c6-m10-85">El MASE divide el MAE por el error a un paso de la referencia en el primer entrenamiento. Sirve para comparar métodos y series <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>; <span data-afirma="c6-m10-86">su $1$ solo es frontera con $h \le m$ ($h = 1$ si $m = 1$) y con un periodo de prueba no más difícil que el entrenamiento</span>.</td><td>Módulo 5</td></tr>
+            <tr><td><span data-afirma="c6-m10-87">Fuga de información: una validación que no se aleja de los datos tanto como el pronóstico promete de más cuando el modelo tiene que extrapolar; elegir el modelo mirando la prueba la convierte en una validación más</span>.</td><td>Módulo 6</td></tr>
+            <tr><td><span data-afirma="c6-m10-88">El origen móvil: muchas particiones, reajustando el modelo en cada origen con solo su pasado; el error se lee por horizonte <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>.</td><td>Módulo 7</td></tr>
+            <tr><td><span data-afirma="c6-m10-89">El backtesting: todos los métodos sobre los mismos orígenes</span>; <span data-afirma="c6-m10-90">una diferencia de RMSE no es un resultado hasta que Diebold–Mariano la distingue del azar <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m10-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>.</td><td>Módulo 8</td></tr>
+            <tr><td>El intervalo se mide con la cobertura a dos niveles y con <span data-afirma="c6-m10-91">el puntaje de Winkler, que junta el ancho y el fallo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.9"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.9)</a></cite></span>; <span data-afirma="c6-m10-92">el sesgo hunde el nivel estrecho antes que el ancho</span>.</td><td>Módulo 9</td></tr>
             <tr><td>Con el mismo procedimiento, el modelo gana con matices (AirPassengers), nadie vence al naïve (TRM) y la partición única corona al peor (Nilo).</td><td>Módulo 10</td></tr>
           </tbody>
         </table>
@@ -373,6 +372,17 @@ print("ajustes del ARIMA que no convergieron:", len(no_convergen))
       <p>El protocolo del Módulo 7 junta todo esto en cinco etapas. El Módulo 11 lo convierte en una lista de
         verificación para un análisis ajeno, lo haya escrito una persona o un asistente de IA, y el Módulo 12, en las
         exigencias del proyecto.</p>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m10-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m10-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+          <li id="ref-m10-hyndman2008automatic">Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The <strong>forecast</strong> Package for <em>R</em>. <em>Journal of Statistical Software</em>, <em>27</em>(3), 1-22. <a target="_blank" rel="noopener" href="https://doi.org/10.18637/jss.v027.i03">https://doi.org/10.18637/jss.v027.i03</a></li>
+          <li id="ref-m10-rcoreteam2026r">R Core Team. (2026). <em>R: A Language and Environment for Statistical Computing</em> (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. <a target="_blank" rel="noopener" href="https://www.R-project.org/">https://www.R-project.org/</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>
 
@@ -395,10 +405,8 @@ print("ajustes del ARIMA que no convergieron:", len(no_convergen))
         </div>
       </div>
 
-      <p>Un análisis de pronóstico hecho con ayuda de un asistente de IA tiene que quedar verificado, paso a paso, por
-        quien lo firma. Este módulo es ese verificador. No trata sobre si conviene usar asistentes
-        —conviene, y escriben código de series de tiempo razonable— sino sobre <strong>qué hay que comprobar antes de
-        firmar el resultado</strong>.</p>
+      <p><span data-afirma="c6-m11-60">Un análisis de pronóstico hecho con ayuda de un asistente de IA tiene que quedar verificado, paso a paso, por
+        quien lo firma</span>. Este módulo es ese verificador. No trata sobre si conviene usar asistentes sino sobre <strong>qué hay que comprobar antes de firmar el resultado</strong>.</p>
 
       <div class="note">
         <p><strong>Por qué estos seis errores y no otros.</strong> Los seis que siguen no son inventados para el
@@ -455,10 +463,7 @@ print("ajustes del ARIMA que no convergieron:", len(no_convergen))
 
       <h3>Lo que sí conviene delegar</h3>
 
-      <p>La conclusión del taller no es desconfiar de todo. Un asistente es rápido y fiable escribiendo el andamiaje
-        —recorrer orígenes, montar tablas, dibujar—, traduciendo entre R y Python, y explicando qué hace una función.
-        Donde falla es exactamente donde falla un estudiante con prisa: en las decisiones que no dan error y que
-        dependen del contexto de los datos. Esas son las que hay que tomar uno mismo, y las que el curso entero ha
+      <p>La conclusión del taller no es desconfiar de todo: <span data-afirma="c6-m11-61">el andamiaje —recorrer orígenes, montar tablas, dibujar— y la traducción entre R y Python se pueden delegar, siempre que quien firma ejecute el código y compare cada cifra</span>. <span data-afirma="c6-m11-62">Los fallos del taller están en las decisiones que no dan error y que dependen del contexto de los datos</span>. Esas son las que hay que tomar uno mismo, y las que el curso entero ha
         estado enseñando a tomar.</p>
 
       <div class="code-tabs">
@@ -589,24 +594,22 @@ for d in (0, 1, 2):
         <ol style="margin-bottom:0;">
           <li><strong>Fuente y fecha de corte.</strong> De dónde salen los datos, cuándo se descargaron, qué se hizo
             con los huecos. Sin esto el trabajo no es reproducible.</li>
-          <li><strong>Al menos un método de referencia.</strong> Naïve estacional si hay estación, naïve si no. Si el
+          <li><strong>Al menos un método de referencia.</strong> <span data-afirma="c6-m12-60">Naïve estacional si hay estación, naïve si no <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite></span>. Si el
             modelo no le gana, hay que decirlo: es un resultado, no un fracaso.</li>
-          <li><strong>La métrica elegida y por qué</strong>, decidida <em>antes</em> de ver los resultados. El MASE
-            por defecto; RMSE o MAE si el costo del error lo justifica; MAPE solo si la serie está lejos del cero.</li>
+          <li><strong>La métrica elegida y por qué</strong>, decidida <em>antes</em> de ver los resultados. <span data-afirma="c6-m12-61">El MASE
+            por defecto; RMSE o MAE si el costo del error lo justifica</span>; <span data-afirma="c6-m12-62">MAPE solo si la serie está lejos del cero <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</li>
           <li><strong>Evaluación por origen móvil</strong>, con el número de orígenes, el horizonte y la ventana
-            declarados. Una sola partición no basta, y el Módulo 10 muestra qué pasa cuando se usa.</li>
+            declarados. <span data-afirma="c6-m12-63">Una sola partición no basta, y el Módulo 10 muestra qué pasa cuando se usa</span>.</li>
           <li><strong>Cobertura del intervalo</strong> al $80\,\%$ <em>y</em> al $95\,\%$. Comprobar solo uno de los
             dos esconde el fallo del naïve estacional del Módulo 9.</li>
-          <li><strong>Diagnóstico del modelo final</strong>: Ljung–Box, normalidad, raíces. Y la lista del Módulo 11
+          <li><strong>Diagnóstico del modelo final</strong>: <span data-afirma="c6-m12-64">Ljung–Box, normalidad <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite>, raíces <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.7"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.7)</a></cite></span>. Y la lista del Módulo 11
             aplicada al propio trabajo.</li>
         </ol>
       </div>
 
       <div class="note">
-        <p><strong>Sobre el uso de asistentes de IA en el proyecto.</strong> Está permitido y es razonable: sirven para
-          el andamiaje, la traducción entre lenguajes y la explicación de funciones. Lo que no se delega es la
-          verificación. Un informe que incluya una salida numérica que su autor no haya ejecutado es exactamente el
-          caso del Módulo 11, y se corrige igual: ejecutando.</p>
+        <p><strong>Sobre el uso de asistentes de IA en el proyecto.</strong> <span data-afirma="c6-m12-65">Está permitido, con la declaración de uso que exige la guía del proyecto</span>. <span data-afirma="c6-m12-66">Lo que no se delega es la verificación. Un informe que incluya una salida numérica que su autor no haya ejecutado es exactamente el
+          caso del Módulo 11, y se corrige igual: ejecutando</span>.</p>
       </div>
 
       <div class="tip-box">
@@ -902,15 +905,13 @@ round(c(d_1872_1930 = sd(diff(x[1:60])), d_1931_1970 = sd(diff(x[60:100]))), 1)
         <p style="margin-bottom:0.4rem;"><strong>Para este capítulo:</strong></p>
         <ul style="margin-bottom:0.6rem;">
           <li>Hyndman &amp; Athanasopoulos, <em>Forecasting: Principles and Practice</em> (3.ª ed.), secciones
-            <strong>5.2</strong> (métodos de referencia), <strong>5.8</strong> (exactitud del pronóstico puntual),
-            <strong>5.9</strong> (evaluación de intervalos y puntaje de Winkler) y <strong>5.10</strong> (validación
-            cruzada de series de tiempo). Acceso abierto en <code>otexts.com/fpp3</code>.</li>
-          <li>Hyndman &amp; Koehler (2006), «Another look at measures of forecast accuracy», <em>International Journal
-            of Forecasting</em> 22(4). Es el artículo que introduce el MASE y el que argumenta contra el MAPE.</li>
-          <li>Diebold &amp; Mariano (1995), «Comparing predictive accuracy», <em>Journal of Business &amp; Economic
-            Statistics</em> 13(3); y Harvey, Leybourne &amp; Newbold (1997) para la corrección de muestra pequeña que
-            aplica <code>dm.test</code>.</li>
-          <li>Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em> (4.ª ed., 2017): el pronóstico
+            <span data-afirma="c6-m12-70"><strong>5.2</strong> (métodos de referencia) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite>, <strong>5.8</strong> (exactitud del pronóstico puntual) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite>,
+            <strong>5.9</strong> (evaluación de intervalos y puntaje de Winkler) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.9"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.9)</a></cite> y <strong>5.10</strong> (validación
+            cruzada de series de tiempo) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>. Acceso abierto en <code>otexts.com/fpp3</code>.</li>
+          <li><span data-afirma="c6-m12-71">Hyndman &amp; Koehler (2006), «Another look at measures of forecast accuracy», <em>International Journal
+            of Forecasting</em> 22(4). Es el artículo que introduce el MASE <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.12"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.12)</a></cite> y el que recomienda no usar el sMAPE <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m12-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</li>
+          <li><span data-afirma="c6-m12-72">Diebold &amp; Mariano (1995), «Comparing predictive accuracy», <em>Journal of Business &amp; Economic Statistics</em> 13 <cite class="cita" data-ref="hyndman2026forecast" data-loc="§References"><a href="#ref-m12-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §References)</a></cite></span>; y <span data-afirma="c6-m12-73">Harvey, Leybourne &amp; Newbold (1997), cuya prueba modificada es la que aplica <code>dm.test</code> <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m12-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>.</li>
+          <li data-afirma="c6-m12-74">Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em> (4.ª ed., 2017): el pronóstico
             con modelos ARMA y el de los modelos integrados para series no estacionarias. En la 3.ª edición (2011),
             capítulo 3, son las secc. 3.5 (pronóstico) y 3.7 (modelos integrados para datos no estacionarios); la
             numeración de la 4.ª puede ser otra.</li>
@@ -918,5 +919,26 @@ round(c(d_1872_1930 = sd(diff(x[1:60])), d_1931_1970 = sd(diff(x[60:100]))), 1)
         <p style="margin-bottom:0;">Con esto termina el material. El siguiente paso es el proyecto: una serie propia,
           el recorrido de los seis capítulos, y un informe que resista la lista de verificación del Módulo 11.</p>
       </div>
+
+      <h3><i class="fas fa-quote-right mr-2" aria-hidden="true"></i>Referencias citadas en este capítulo</h3>
+      <!--REFERENCIAS-CAPITULO:inicio-->
+      <ul class="lista-fuentes">
+        <li id="ref-cryer2008time">Cryer, J. D., y Chan, K.-S. (2008). <em>Time Series Analysis</em> (2.ª ed.). Springer New York. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/978-0-387-75959-3">https://doi.org/10.1007/978-0-387-75959-3</a></li>
+        <li id="ref-hamilton1994time">Hamilton, J. D. (1994). <em>Time series analysis</em>. Princeton University Press.</li>
+        <li id="ref-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+        <li id="ref-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+        <li id="ref-hyndman2008automatic">Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The <strong>forecast</strong> Package for <em>R</em>. <em>Journal of Statistical Software</em>, <em>27</em>(3), 1-22. <a target="_blank" rel="noopener" href="https://doi.org/10.18637/jss.v027.i03">https://doi.org/10.18637/jss.v027.i03</a></li>
+        <li id="ref-rcoreteam2026r">R Core Team. (2026). <em>R: A Language and Environment for Statistical Computing</em> (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. <a target="_blank" rel="noopener" href="https://www.R-project.org/">https://www.R-project.org/</a></li>
+      </ul>
+      <!--REFERENCIAS-CAPITULO:fin-->
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m12-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m12-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>

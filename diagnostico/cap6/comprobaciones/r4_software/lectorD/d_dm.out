@@ -1,0 +1,45 @@
+R: R version 4.6.0 (2026-04-24) | forecast 9.0.2 
+
+RMSE global sarima, snaive, ets: 18.9154 42.55 23.1706 
+
+== [m8-05..m8-08, m8-10] cifras del capitulo y signo ==
+sarima vs snaive h =  1  DM =  -10.7738  p = 0.0000  avisos: 0
+sarima vs snaive h =  6  DM =   -3.0093  p = 0.0038  avisos: 0
+sarima vs snaive h = 12  DM =   -1.9172  p = 0.0600  avisos: 0
+sarima vs ets h = 12 acf      DM = 3.5558  p = 0.0007  avisos: 0
+sarima vs ets h = 12 bartlett DM = 1.1576  p = 0.2516  avisos: 0
+RMSE a h = 12: sarima 22.6138 | ets 20.923 | (DM > 0: el metodo 1 tiene MAYOR perdida)
+RMSE global sarima 18.9154 frente a ets 23.1706: 18.9154 23.1706 
+
+-- signo: con e1 pequeno y e2 grande, DM < 0 y la alternativa 'less' tiene p pequeno --
+DM = -4.9129 (negativo: metodo 1 mas exacto)
+alternative = less    p = 4e-06 
+alternative = greater p = 0.999996 
+intercambiados: DM = 4.9129 (positivo: el metodo 1 es ahora el peor)
+
+== [m8-07] el estimador de la varianza: autocovarianzas hasta el rezago h - 1 ==
+h =  1 acf      manual DM =   -3.3882 (V =  445.7121) | dm.test DM =   -3.3882 | dif = 0.00e+00
+h =  1 bartlett manual DM =   -3.3882 (V =  445.7121) | dm.test DM =   -3.3882 | dif = 0.00e+00
+h =  6 acf      manual DM =  -19.6719 (V =  290.4846) | dm.test DM =  -19.6719 | dif = 4.97e-14
+h =  6 bartlett manual DM =   -4.3875 (V = 5839.4793) | dm.test DM =   -4.3875 | dif = 1.78e-15
+h = 12 acf      manual DM =    3.5558 (V =  282.2022) | dm.test DM =    3.5558 | dif = 5.77e-15
+h = 12 bartlett manual DM =    1.1576 (V = 2662.8114) | dm.test DM =    1.1576 | dif = 0.00e+00
+rezagos usados a h = 12: autocovarianzas 0..11 ( 11 rezagos), n = 61 
+
+== [m8-12, m7-20] varianza negativa con h > 1: aviso y recalculo con h = 1 ==
+Warning message:
+In sqrt(V) : NaNs produced
+semilla con varianza acf <= 0 a h = 12: 2 
+varianza acf (rectangular) = -7.1698 | varianza bartlett = 260.24 
+Warning message:
+In sqrt(V) : NaNs produced
+dm.test(h = 12, acf): avisos = 1 
+  mensaje: Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. 
+  su estadistico y p: 4.1187 1e-04 | los de dm.test(h = 1): 4.1187 1e-04 | parametro devuelto (h, power): 1 2 
+dm.test(h = 12, bartlett): avisos = 0 | DM = 3.6776 | p = 5e-04 | parametro: 12 2 
+
+== [m8-13] Bartlett: nunca negativa en 2000 muestras; nula (y aviso) si d es cero en todo origen ==
+minimo de la varianza bartlett en 2000 simulaciones a h = 12: 5.921 
+minimo de la varianza acf: ver arriba (negativa en la semilla 2 )
+e1 = e2 (d = 0), bartlett, h = 12: varianza = 0 | avisos: Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. | resultado: Variance of DM statistic is zero 
+e1 = e2, acf, h = 12: avisos: Variance is negative. Try varestimator = bartlett. Proceeding with horizon h=1. | resultado: Variance of DM statistic is zero 

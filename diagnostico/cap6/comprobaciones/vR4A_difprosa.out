@@ -1,0 +1,325 @@
+######## MÓDULO 1: 28 líneas quitadas, 20 añadidas
+@@ -7,2 +7 @@
+-«error» y que miden cosas distintas, y entender por qué la primera nunca puede usarse para elegir un
+-modelo de pronóstico.
++«error» y que miden cosas distintas, y entender por qué la primera no es una guía fiable para elegir un modelo de pronóstico.
+@@ -10 +9 @@
+-de los pesos $\psi$, $\sigma_h^2 = \sigma^2\sum_{j<h}\psi_j^2$, y el Capítulo 5 lo usó para dibujar el abanico
++de los pesos $\psi$, $\sigma_h^2 = \sigma^2\sum_{j<h}\psi_j^2$ , y el Capítulo 5 lo usó para dibujar el abanico
+@@ -19 +18 @@
+-estimaron usando también $y_t$.
++estimaron usando también $y_t$ .
+@@ -23 +22 @@
+-modelo.
++modelo .
+@@ -26,2 +25,2 @@
+-pronóstico mide lo bien que anticipa datos que no vio. Un modelo con suficientes parámetros puede llevar los
+-residuales tan cerca de cero como quiera y pronosticar pésimamente.
++pronóstico mide lo bien que anticipa datos que no vio . Un modelo con suficientes parámetros puede llevar los
++residuales tan cerca de cero como quiera y pronosticar pésimamente .
+@@ -31,2 +30 @@
+-Test set, que es la que habla de pronóstico. Reportar la primera como si fuera la segunda es el
+-error más común de los informes de pronóstico, y no produce ningún mensaje de aviso.
++Test set, que es la que habla de pronóstico . Reportar la primera como si fuera la segunda es un error de evaluación, porque el tamaño de los residuales no indica de forma fiable cuánto fallarán los pronósticos verdaderos , y accuracy() no produce ningún mensaje de aviso.
+@@ -43 +41 @@
+-dato que el modelo conoce antes de pronosticar—, que es lo que enseña el Módulo 7. Y esa razón no es una
++dato que el modelo conoce antes de pronosticar —, que es lo que enseña el Módulo 7. Y esa razón no es una
+@@ -53 +51 @@
+-imposible; el error de pronóstico es una variable aleatoria y con doce observaciones su varianza es enorme.
++imposible; el error de pronóstico es una variable aleatoria y con doce observaciones fuera de muestra suele haber demasiado pocos errores para concluir con fiabilidad .
+@@ -58 +56 @@
+-$\hat\varepsilon_t$ está autocorrelacionado, el modelo dejó estructura sin capturar y hay algo que arreglar,
++$\hat\varepsilon_t$ está autocorrelacionado, el modelo dejó estructura sin capturar y hay algo que arreglar ,
+@@ -66 +64 @@
+-Ljung–Box, ACF de residuales, Shapiro
++Ljung–Box y ACF de residuales ; Shapiro–Wilk, solo para la normalidad
+@@ -76 +74 @@
+-Las dos primeras preguntas no responden la tercera. En el Capítulo 5 el airline pasaba Ljung–Box y era
++Las dos primeras preguntas no bastan para responder la tercera . En el Capítulo 5 el airline pasaba Ljung–Box y era
+@@ -153 +151 @@
+-Sea $\sigma^2$ la varianza verdadera del término de error. Un resultado clásico da
++Sea $\sigma^2$ la varianza verdadera del término de error. Con errores no correlacionados, se obtiene
+@@ -155 +153 @@
+-que es menor que $\sigma^2$. Por eso la estimación insesgada divide por $n-k$ y no por $n$.
++que es menor que $\sigma^2$. Por eso la estimación insesgada divide por $n-k$ y no por $n$ .
+@@ -159,2 +157 @@
+-bajo los supuestos habituales: a la varianza irreducible se le suma la incertidumbre de
+-haber estimado $\hat\beta$, en vez de restarse.
++aproximadamente, si $x_{n+1}$ se parece a los regresores de la muestra (el factor exacto depende del diseño y del horizonte): a la varianza irreducible se le suma la incertidumbre de haber estimado $\hat\beta$, en vez de restarse .
+@@ -162 +159 @@
+-La razón entre los dos es $\dfrac{1 + k/n}{1 - k/n}$, que crece con $k$ y decrece con $n$. Con
++Con esa aproximación, la razón entre los dos es $\dfrac{1 + k/n}{1 - k/n}$, que crece con $k$ y decrece con $n$. Con
+@@ -171 +168 @@
+-Los residuales subestiman el error incluso en el mejor de los casos, y la
++Los residuales subestiman el error incluso en el mejor de los casos , y la
+@@ -173,7 +170,2 @@
+-mide, reservando datos.
+-El AICc hace exactamente esta corrección, y por eso tampoco basta. El término $2k$ del AIC
+-estima la distancia entre el error de una observación nueva (paso 3) y el de los residuales (paso 2),
+-deducida bajo el supuesto de que el modelo es correcto y para $h = 1$. Sirve para ordenar modelos
+-ajustados sobre los mismos datos —mismo $d$, mismo $D$, misma transformación—, anidados o no, que es
+-para lo que lo usaron los Capítulos 3, 4 y 5. No sirve para estimar cuánto error habrá a doce meses vista,
+-ni para comparar un ARIMA con un ETS o con una red neuronal.
++mide, reservando datos .
++El AICc penaliza el número de parámetros , pero tampoco basta. El término $2k$ del AIC penaliza el ajuste de los residuales con el número de parámetros estimados , una corrección de la misma naturaleza que la de los pasos 2 y 3. Sirve para ordenar modelos de la misma clase ajustados sobre los mismos datos —mismo $d$, mismo $D$, misma transformación —, que es para lo que lo usaron los Capítulos 3, 4 y 5. No sirve para estimar cuánto error habrá a doce meses vista, ni para comparar un ARIMA con un ETS , ni con una red neuronal, que no se basa en un modelo estocástico bien definido .
+@@ -181 +173 @@
+-Módulo 2 empieza por lo más simple: los métodos que no estiman nada y que cualquier modelo debería batir.
++Módulo 2 empieza por lo más simple: los métodos que apenas estiman nada y que cualquier modelo debería batir.
+######## MÓDULO 2: 17 líneas quitadas, 15 añadidas
+@@ -7 +7 @@
+-mide cualquier modelo, y aceptar la regla incómoda: un modelo que no les gana no vale la pena.
++mide cualquier modelo, y aceptar la regla incómoda: un modelo que no les gana no vale la pena .
+@@ -10,2 +10 @@
+-(benchmark methods) son ese punto cero: no tienen parámetros que estimar, se calculan en una línea, y
+-proporcionan la escala en la que leer cualquier otro número.
++(benchmark methods) son ese punto cero: apenas estiman nada —el naïve y el naïve estacional ningún parámetro, la media y la deriva uno solo —, se calculan en una línea, y proporcionan la escala en la que leer cualquier otro número.
+@@ -14 +13 @@
+-Media (mean method). Todo el futuro es el promedio del pasado:
++Media (mean method). Todo el futuro es el promedio del pasado :
+@@ -16 +15 @@
+-Naïve (naïve method). Todo el futuro es el último valor:
++Naïve (naïve method). Todo el futuro es el último valor :
+@@ -19 +18 @@
+-disponible:
++disponible :
+@@ -22 +21 @@
+-media de toda la serie:
++media de toda la serie :
+@@ -26 +25 @@
+-constante; el naïve estacional, un SARIMA$(0,0,0)(0,1,0)_m$. Los pronósticos puntuales coinciden, y los
++constante ; el naïve estacional, un SARIMA$(0,0,0)(0,1,0)_m$ . Los pronósticos puntuales coinciden, y los
+@@ -29 +28 @@
+-$\psi_j = 0$ desde $j = 1$, y por eso su intervalo no se ensancha con $h$. La media y la deriva suman
++$\psi_j = 0$ desde $j = 1$, y por eso su intervalo no se ensancha con $h$ . La media y la deriva suman
+@@ -31,2 +30,2 @@
+-salen algo más anchos que los del ARIMA correspondiente; en la deriva eso cambia además la forma del
+-abanico, que se abre más deprisa que $\sigma\sqrt{h}$.
++salen algo más anchos que los del ARIMA correspondiente ; en la deriva eso cambia además la forma del
++abanico, que se abre más deprisa que $\sigma\sqrt{h}$ .
+@@ -72,2 +71 @@
+-en datos con estación, el naïve en series que se parecen a una caminata—, y es justo la que el MASE del
+-Módulo 5 pone en el denominador.
++en datos con estación, el naïve en series que se parecen a una caminata —, y es la que el MASE del Módulo 5 pone en el denominador según la estacionalidad de la serie: el naïve estacional si la tiene, el naïve si no .
+@@ -128,4 +126,4 @@
+-# Coinciden con R hasta el ultimo decimal impreso: estos cuatro metodos no
+-# tienen nada que estimar, asi que no hay optimizador que pueda discrepar.
+-Con la referencia elegida falta decidir cómo se mide la distancia a ella. El Módulo 3 abre las métricas
+-por las dos más usadas, el RMSE y el MAE, y muestra que no premian el mismo pronóstico.
++# Coinciden con R hasta el ultimo decimal impreso: estos cuatro metodos se
++# calculan en forma cerrada (la media y la deriva estiman un numero), asi que no
++# hay optimizador que pueda discrepar.
++Con la referencia elegida falta decidir cómo se mide la distancia a ella. El Módulo 3 abre las métricas por las dos más usadas entre las que conservan las unidades de la serie, el RMSE y el MAE , y muestra que no premian el mismo pronóstico.
+######## MÓDULO 3: 12 líneas quitadas, 9 añadidas
+@@ -15,3 +15,2 @@
+-porque están en las mismas unidades que la serie. Eso las hace fáciles de interpretar —$18.9$ pasajeros— y
+-inservibles para comparar entre series distintas: no se puede promediar el RMSE de una serie
+-en pasajeros con el de otra en pesos.
++porque están en las mismas unidades que la serie. Eso permite leerlas en esas unidades —$18.9$ pasajeros— y las hace inservibles para comparar entre series de unidades distintas: no se puede promediar el RMSE de una serie
++en pasajeros con el de otra en pesos .
+@@ -25,2 +24 @@
+-existe. En una asimétrica —y toda serie a la que se le aplica un logaritmo tiene predictiva asimétrica al
+-deshacer la transformación— son números diferentes, y elegir la métrica es elegir qué se le pide al modelo.
++existe. En una asimétrica —y una serie modelada en logaritmos, con errores normales, tiene al deshacer la transformación una predictiva lognormal, asimétrica— son números diferentes , y elegir la métrica es elegir qué se le pide al modelo.
+@@ -28,4 +26,4 @@
+-$\exp(\hat\mu_h)$ es la mediana de la predictiva, no la media. forecast() devuelve la
+-mediana salvo que se pida biasadj = TRUE, que la multiplica por
+-$(1 + \sigma_h^2/2)$ para aproximar la media. Si el modelo fuera el correcto, la mediana minimizaría el MAE
+-esperado y la media el RMSE esperado: esa es la razón para elegir según la métrica, no una garantía sobre
++$\exp(\hat\mu_h)$ es la mediana de la predictiva, no la media . forecast() devuelve la
++mediana salvo que se pida biasadj = TRUE , que la multiplica por
++$(1 + \sigma_h^2/2)$ para aproximar la media . Si el modelo fuera el correcto, la mediana minimizaría el MAE
++esperado y la media el RMSE esperado : esa es la razón para elegir según la métrica, no una garantía sobre
+@@ -84,2 +82 @@
+-resultados, y hay que justificarla con el problema, no con el número que sale. Si un error del doble de
+-tamaño hace el doble de daño —costo lineal, como un inventario que se repone—, el MAE. Si hace más del doble
++resultados, y hay que justificarla con el problema , no con el número que sale. Como criterio de este curso, si un error del doble de tamaño hace el doble de daño —costo lineal, como un inventario que se repone—, el MAE. Si hace más del doble
+@@ -149 +146 @@
+-El RMSE y el MAE están en las unidades de la serie, y por eso no sirven para comparar entre series. El
++El RMSE y el MAE están en las unidades de la serie, y por eso no sirven para comparar entre series de unidades distintas. El
+######## MÓDULO 4: 17 líneas quitadas, 12 añadidas
+@@ -8,3 +8,2 @@
+-El RMSE y el MAE están en las unidades de la serie, y eso impide comparar entre series. La solución evidente
+-es dividir por el valor observado y hablar en porcentaje. Es la métrica más usada de la industria y la que más
+-decisiones equivocadas ha producido.
++El RMSE y el MAE están en las unidades de la serie, y eso impide comparar entre series de unidades distintas. La solución evidente
++es dividir por el valor observado y hablar en porcentaje. La medida porcentual más usada es el MAPE , y falla de dos maneras, que este módulo muestra con números.
+@@ -12 +11 @@
+-El error porcentual es $p_i = 100\,e_i / y_i$. De ahí:
++El error porcentual es $p_i = 100\,e_i / y_i$ . De ahí:
+@@ -15 +14 @@
+-El MAPE simétrico pone en el denominador el promedio de lo observado y lo predicho:
++El MAPE simétrico pone en el denominador el promedio de lo observado y lo predicho :
+@@ -21,2 +20,2 @@
+-La afirmación que se lee a menudo —«el MAPE es simétrico porque $|e|/y$ no distingue el signo»— es cierta
+-para un valor observado fijo y falsa en cuanto el futuro es incierto, que es siempre. El escenario más pequeño
++La lectura inmediata —«el MAPE es simétrico porque $|e|/y$ no distingue el signo»— es cierta
++para un valor observado fijo y falsa en cuanto el futuro es incierto, que es siempre . El escenario más pequeño
+@@ -28 +27 @@
+-$200$: cualquier punto del intervalo es una mediana válida. Y el MAPE tiene su mínimo en $\mathbf{100}$, el
++$200$: cualquier punto del intervalo es una mediana válida . Y el MAPE tiene su mínimo en $\mathbf{100}$, el
+@@ -33,2 +32 @@
+-los escenarios de valor bajo, así que el pronóstico óptimo se acerca a ellos. Un equipo evaluado por MAPE
+-aprende a subpronosticar, y lo hace sin saberlo.
++los escenarios de valor bajo, así que el pronóstico óptimo se acerca a ellos. En este escenario, un equipo que minimice el MAPE esperado subpronostica: se queda en el valor más bajo, no en la media.
+@@ -36,2 +34 @@
+-Si algún $y_i$ vale cero, el MAPE es infinito; si vale poco, es enorme. No es una rareza teórica: cualquier
+-serie de retornos, de variaciones o de saldos cruza el cero constantemente. Sobre los log-retornos
++Si algún $y_i$ vale cero, el MAPE es infinito o no está definido; si vale poco, es enorme . No es una rareza teórica: una serie de retornos, de variaciones o de saldos suele cruzar el cero. Sobre los log-retornos
+@@ -66,2 +63 @@
+-El sMAPE tampoco lo arregla. Su nombre promete simetría y no la tiene: sigue penalizando
+-más la subpredicción que la sobrepredicción, su cota superior es $200\,\%$ —lo que comprime artificialmente
++El sMAPE tampoco lo arregla. Su nombre promete simetría y no la tiene: sigue penalizando más la subpredicción que la sobrepredicción del mismo tamaño, su cota superior es $200\,\%$ —lo que comprime artificialmente
+@@ -69,3 +65,2 @@
+-puede acercarse a cero igual que el del MAPE. Se usa en algunas competiciones por costumbre; para decidir
+-algo, la respuesta es el MASE del módulo siguiente.
+-Cuándo sí usar el MAPE. Cuando la serie es estrictamente positiva, está lejos del cero, y
++puede acercarse a cero cuando $y$ y $\hat y$ lo hacen a la vez . Se usó en la competencia M3 y está muy extendido, pero Hyndman y Koehler (2006) recomiendan no usarlo ; como medida sin escala, suele ser preferible el MASE del módulo siguiente .
++Cuándo sí usar el MAPE. Cuando la serie es estrictamente positiva, está lejos del cero , y
+######## MÓDULO 5: 12 líneas quitadas, 11 añadidas
+@@ -9 +9 @@
+-Hyndman y Koehler (2006) propusieron dividir el error no por el valor observado —que puede ser cero— sino por
++Según , Hyndman y Koehler (2006) propusieron dividir el error no por el valor observado —que puede ser cero— sino por
+@@ -11,2 +11 @@
+-división sigue quitando las unidades, pero el denominador ya no puede acercarse a cero salvo que el
+-entrenamiento se repita exactamente cada $m$ periodos (una serie constante es el caso extremo).
++división sigue quitando las unidades , pero el denominador ya no puede anularse salvo que el entrenamiento se repita exactamente cada $m$ periodos (una serie constante es el caso extremo).
+@@ -16 +15 @@
+-el MAE del naïve estacional dentro del entrenamiento. Entonces
++el MAE del naïve estacional dentro del entrenamiento . Entonces
+@@ -20 +19 @@
+-dentro del entrenamiento: cada mes, con el mismo mes del año anterior. Así que $\text{MASE} en el pasado.
++dentro del entrenamiento: cada mes, con el mismo mes del año anterior. Así que $\text{MASE} en el pasado .
+@@ -23,2 +22,2 @@
+-pronóstico que mide $Q$ (cada mes, con el del último año observado); con $m = 1$, solo $h = 1$, porque el
+-error del naïve crece con el horizonte. La segunda, que el periodo de prueba no sea más difícil que el de
++pronóstico que mide $Q$ (cada mes, con el del último año observado) ; con $m = 1$, solo $h = 1$, porque el
++error del naïve crece con el horizonte . La segunda, que el periodo de prueba no sea más difícil que el de
+@@ -35 +34 @@
+-niveles y el Nilo, que es anual, del Módulo 10. Donde se usa $m = 1$, se dice.
++niveles y el Nilo, que es anual , del Módulo 10. Donde se usa $m = 1$, se dice.
+@@ -44 +43 @@
+-el sMAPE, el MASE y el RMSSE no se mueven.
++el sMAPE, el MASE y el RMSSE no se mueven .
+@@ -54 +53 @@
+-le aplicaría la del naïve estacional.
++le aplicaría la del naïve estacional .
+@@ -63 +62 @@
+-Dentro de $h \le m$, en cambio, el horizonte no cuenta. Sobre los $61$ orígenes del Módulo 7, con la $Q$ de
++Dentro de $h \le m$, en cambio, el horizonte no cuenta . Sobre los $61$ orígenes del Módulo 7, con la $Q$ de
+@@ -99 +98 @@
+-Por defecto
++Suele preferirse
+######## MÓDULO 6: 11 líneas quitadas, 10 añadidas
+@@ -10 +10 @@
+-$y_{T+1},\dots,y_{T+h}$, sin mezclar. Es lo que se ha usado en los módulos anteriores. La pregunta de este
++$y_{T+1},\dots,y_{T+h}$, sin mezclar . Es lo que se ha usado en los módulos anteriores. La pregunta de este
+@@ -16,2 +16,2 @@
+-predicción. En series de tiempo la forma más habitual es la fuga temporal: usar, directa o
+-indirectamente, observaciones posteriores al origen del pronóstico.
++predicción. En series de tiempo una forma de fuga es la fuga temporal: usar, directa o
++indirectamente, observaciones posteriores al origen del pronóstico .
+@@ -19,2 +19 @@
+-Una afirmación frecuente es que la validación cruzada aleatoria sobrestima el desempeño en series de tiempo.
+-Antes de repetirla conviene medirla. Sobre $\log(\text{AirPassengers})$, con $131$ filas de rezagos $1$ a $13$,
++Se plantea que la validación cruzada aleatoria sobrestima el desempeño en series de tiempo. Antes de aceptarlo conviene medirlo. Sobre $\log(\text{AirPassengers})$, con $131$ filas de rezagos $1$ a $13$,
+@@ -74 +73 @@
+-el desarrollo ($6$ de ellos, por encima de cualquier valor anterior), y un modelo que solo sabe interpolar
++el desarrollo ($6$ de ellos, por encima de cualquier valor del desarrollo), y un modelo que solo sabe interpolar
+@@ -87 +86 @@
+-Es más sutil y mucho más común. Se prueban muchos modelos, se elige el que mejor sale en el conjunto de
++Es más sutil. Se prueban muchos modelos, se elige el que mejor sale en el conjunto de
+@@ -89 +88 @@
+-decisión, así que ya no es una prueba. Con los $36$ modelos SARIMA de la rejilla del Capítulo 5, todos con
++decisión, así que ya no es una prueba . Con los $36$ modelos SARIMA de la rejilla del Capítulo 5, todos con
+@@ -101 +100 @@
+-El ganador de la validación resulta ser el SARIMA$(0,1,0)(0,1,0)_{12}$ —el que no estima ningún parámetro—,
++El ganador de la validación resulta ser el SARIMA$(0,1,0)(0,1,0)_{12}$ —el que no estima ningún coeficiente—,
+@@ -106,2 +105,2 @@
+-acertado.
+-La solución estándar son tres conjuntos, no dos. Entrenamiento para estimar los
++acertado .
++La solución que adopta este material son tres conjuntos, no dos. Entrenamiento para estimar los
+
+
+================ DIFERENCIA POR PALABRAS ================
+######## MÓDULO 1
+  [replace] …«error» y que miden cosas distintas, y entender por qué la primera ⟦−nunca puede usarse⟧ ⟦+no es una guía fiable⟧ para elegir un modelo de pronóstico. Los cinco…
+  [insert] …habla de pronóstico. Reportar la primera como si fuera la segunda es ⟦−⟧ ⟦+un error de evaluación, porque⟧ el error más común de los informes de…
+  [replace] …de pronóstico. Reportar la primera como si fuera la segunda es el ⟦−error más común⟧ ⟦+tamaño⟧ de los informes de pronóstico, y no produce…
+  [replace] …como si fuera la segunda es el error más común de los ⟦−informes⟧ ⟦+residuales no indica⟧ de pronóstico, y no produce ningún mensaje de…
+  [replace] …fuera la segunda es el error más común de los informes de ⟦−pronóstico,⟧ ⟦+forma fiable cuánto fallarán los pronósticos verdaderos,⟧ y no produce ningún mensaje de aviso. Cuánto…
+  [insert] …segunda es el error más común de los informes de pronóstico, y ⟦−⟧ ⟦+accuracy()⟧ no produce ningún mensaje de aviso. Cuánto se…
+  [replace] …un pronóstico es el último dato que el modelo conoce antes de ⟦−pronosticar—,⟧ ⟦+pronosticar —,⟧ que es lo que enseña el Módulo 7.…
+  [replace] …el error de pronóstico es una variable aleatoria y con doce observaciones ⟦−su varianza es enorme.⟧ ⟦+fuera de muestra suele haber demasiado pocos errores para concluir con fiabilidad.⟧ Que ocurra en $1$ de los $11$ orígenes…
+  [replace] …sencilla: Pregunta Se responde con Herramienta ¿El modelo capturó la estructura? Residuales ⟦−Ljung–Box,⟧ ⟦+Ljung–Box y⟧ ACF de residuales, Shapiro ¿Es el modelo más…
+  [replace] …responde con Herramienta ¿El modelo capturó la estructura? Residuales Ljung–Box, ACF de ⟦−residuales, Shapiro⟧ ⟦+residuales; Shapiro–Wilk, solo para la normalidad⟧ ¿Es el modelo más simple que la captura?…
+  [replace] …y bandas Cobertura y Winkler (Módulo 9) Las dos primeras preguntas no ⟦−responden⟧ ⟦+bastan para responder⟧ la tercera. En el Capítulo 5 el airline…
+  [replace] …esa muestra. 2 Sea $\sigma^2$ la varianza verdadera del término de error. ⟦−Un resultado clásico da⟧ ⟦+Con errores no correlacionados, se obtiene⟧ $$ \mathbb{E}\left[\tfrac{1}{n}\sum_t \hat\varepsilon_t^2\right] = \sigma^2\left(1 - \tfrac{k}{n}\right), $$…
+  [replace] …error esperado es $$ \mathbb{E}\left[(y_{n+1} - x_{n+1}'\hat\beta)^2\right] = \sigma^2\left(1 + \tfrac{k}{n}\right) $$ ⟦−bajo⟧ ⟦+aproximadamente, si $x_{n+1}$ se parece a⟧ los supuestos habituales: a la varianza irreducible se…
+  [replace] …es $$ \mathbb{E}\left[(y_{n+1} - x_{n+1}'\hat\beta)^2\right] = \sigma^2\left(1 + \tfrac{k}{n}\right) $$ bajo los ⟦−supuestos habituales:⟧ ⟦+regresores de la muestra (el factor exacto depende del diseño y del horizonte):⟧ a la varianza irreducible se le suma la…
+  [replace] …suma la incertidumbre de haber estimado $\hat\beta$, en vez de restarse. 4 ⟦−La⟧ ⟦+Con esa aproximación, la⟧ razón entre los dos es $\dfrac{1 + k/n}{1…
+  [replace] …eso la corrección no se calcula: se mide, reservando datos. El AICc ⟦−hace exactamente esta corrección, y por eso⟧ ⟦+penaliza el número de parámetros, pero⟧ tampoco basta. El término $2k$ del AIC estima…
+  [replace] …esta corrección, y por eso tampoco basta. El término $2k$ del AIC ⟦−estima la distancia entre⟧ ⟦+penaliza⟧ el error de una observación nueva (paso 3)…
+  [replace] …tampoco basta. El término $2k$ del AIC estima la distancia entre el ⟦−error de una observación nueva (paso 3) y el⟧ ⟦+ajuste⟧ de los residuales (paso 2), deducida bajo el…
+  [replace] …error de una observación nueva (paso 3) y el de los residuales ⟦−(paso 2), deducida bajo⟧ ⟦+con⟧ el supuesto de que el modelo es correcto…
+  [replace] …(paso 3) y el de los residuales (paso 2), deducida bajo el ⟦−supuesto⟧ ⟦+número⟧ de que el modelo es correcto y para…
+  [insert] …y el de los residuales (paso 2), deducida bajo el supuesto de ⟦−⟧ ⟦+parámetros estimados, una corrección de la misma naturaleza⟧ que el modelo es correcto y para $h…
+  [replace] …el de los residuales (paso 2), deducida bajo el supuesto de que ⟦−el modelo es correcto⟧ ⟦+la de los pasos 2⟧ y para $h = 1$. Sirve para ordenar…
+  [replace] …2), deducida bajo el supuesto de que el modelo es correcto y ⟦−para $h = 1$.⟧ ⟦+3.⟧ Sirve para ordenar modelos ajustados sobre los mismos…
+  [insert] …modelo es correcto y para $h = 1$. Sirve para ordenar modelos ⟦−⟧ ⟦+de la misma clase⟧ ajustados sobre los mismos datos —mismo $d$, mismo…
+  [replace] …ordenar modelos ajustados sobre los mismos datos —mismo $d$, mismo $D$, misma ⟦−transformación—, anidados o no,⟧ ⟦+transformación —,⟧ que es para lo que lo usaron los…
+  [replace] …habrá a doce meses vista, ni para comparar un ARIMA con un ⟦−ETS o⟧ ⟦+ETS, ni⟧ con una red neuronal. Si los residuales no…
+  [replace] …ni para comparar un ARIMA con un ETS o con una red ⟦−neuronal.⟧ ⟦+neuronal, que no se basa en un modelo estocástico bien definido.⟧ Si los residuales no sirven para elegir, el…
+  [replace] …compararse. El Módulo 2 empieza por lo más simple: los métodos que ⟦−no⟧ ⟦+apenas⟧ estiman nada y que cualquier modelo debería batir.…
+######## MÓDULO 2
+  [replace] …haber hecho. Los métodos de referencia (benchmark methods) son ese punto cero: ⟦−no tienen parámetros que estimar,⟧ ⟦+apenas estiman nada —el naïve y el naïve estacional ningún parámetro, la media y la deriva uno solo —,⟧ se calculan en una línea, y proporcionan la…
+  [replace] …datos con estación, el naïve en series que se parecen a una ⟦−caminata—,⟧ ⟦+caminata —,⟧ y es justo la que el MASE del…
+  [delete] …el naïve en series que se parecen a una caminata—, y es ⟦−justo⟧ ⟦+⟧ la que el MASE del Módulo 5 pone…
+  [replace] …es justo la que el MASE del Módulo 5 pone en el ⟦−denominador.⟧ ⟦+denominador según la estacionalidad de la serie: el naïve estacional si la tiene, el naïve si no.⟧ R Python library(forecast) tr <- window(AirPassengers, end =…
+  [replace] …# Coinciden con R hasta el ultimo decimal impreso: estos cuatro metodos ⟦−no⟧ ⟦+se⟧ # tienen nada que estimar, asi que no…
+  [replace] …con R hasta el ultimo decimal impreso: estos cuatro metodos no # ⟦−tienen nada que estimar,⟧ ⟦+calculan en forma cerrada (la media y la deriva estiman un numero),⟧ asi que no hay optimizador que pueda discrepar.…
+  [insert] …estos cuatro metodos no # tienen nada que estimar, asi que no ⟦−⟧ ⟦+#⟧ hay optimizador que pueda discrepar. Con la referencia…
+  [replace] …a ella. El Módulo 3 abre las métricas por las dos más ⟦−usadas,⟧ ⟦+usadas entre las que conservan las unidades de la serie,⟧ el RMSE y el MAE, y muestra que…
+######## MÓDULO 3
+  [replace] …escala (scale-dependent) porque están en las mismas unidades que la serie. Eso ⟦−las hace fáciles de interpretar⟧ ⟦+permite leerlas en esas unidades⟧ —$18.9$ pasajeros— y inservibles para comparar entre series…
+  [insert] …que la serie. Eso las hace fáciles de interpretar —$18.9$ pasajeros— y ⟦−⟧ ⟦+las hace⟧ inservibles para comparar entre series distintas: no se…
+  [insert] …hace fáciles de interpretar —$18.9$ pasajeros— y inservibles para comparar entre series ⟦−⟧ ⟦+de unidades⟧ distintas: no se puede promediar el RMSE de…
+  [replace] …distribución simétrica coinciden y la discusión no existe. En una asimétrica —y ⟦−toda⟧ ⟦+una⟧ serie a la que se le aplica un…
+  [replace] …coinciden y la discusión no existe. En una asimétrica —y toda serie ⟦−a la que se le aplica un logaritmo⟧ ⟦+modelada en logaritmos, con errores normales,⟧ tiene predictiva asimétrica al deshacer la transformación— son…
+  [delete] …—y toda serie a la que se le aplica un logaritmo tiene ⟦−predictiva asimétrica⟧ ⟦+⟧ al deshacer la transformación— son números diferentes, y…
+  [replace] …que se le aplica un logaritmo tiene predictiva asimétrica al deshacer la ⟦−transformación—⟧ ⟦+transformación una predictiva lognormal, asimétrica—⟧ son números diferentes, y elegir la métrica es…
+  [replace] …hay que justificarla con el problema, no con el número que sale. ⟦−Si⟧ ⟦+Como criterio de este curso, si⟧ un error del doble de tamaño hace el…
+  [replace] …unidades de la serie, y por eso no sirven para comparar entre ⟦−series.⟧ ⟦+series de unidades distintas.⟧ El Módulo 4 prueba la salida que parece…
+######## MÓDULO 4
+  [replace] …están en las unidades de la serie, y eso impide comparar entre ⟦−series.⟧ ⟦+series de unidades distintas.⟧ La solución evidente es dividir por el valor…
+  [replace] …solución evidente es dividir por el valor observado y hablar en porcentaje. ⟦−Es la métrica⟧ ⟦+La medida porcentual⟧ más usada de la industria y la que…
+  [insert] …el valor observado y hablar en porcentaje. Es la métrica más usada ⟦−⟧ ⟦+es el MAPE, y falla⟧ de la industria y la que más decisiones…
+  [replace] …valor observado y hablar en porcentaje. Es la métrica más usada de ⟦−la industria y la⟧ ⟦+dos maneras,⟧ que más decisiones equivocadas ha producido. Definición: errores…
+  [replace] …porcentaje. Es la métrica más usada de la industria y la que ⟦−más decisiones equivocadas ha producido.⟧ ⟦+este módulo muestra con números.⟧ Definición: errores porcentuales El error porcentual es $p_i…
+  [replace] …su lugar. Fallo 1: minimizar MAPE empuja el pronóstico hacia abajo La ⟦−afirmación que se lee a menudo⟧ ⟦+lectura inmediata⟧ —«el MAPE es simétrico porque $|e|/y$ no distingue…
+  [replace] …de valor bajo, así que el pronóstico óptimo se acerca a ellos. ⟦−Un⟧ ⟦+En este escenario, un⟧ equipo evaluado por MAPE aprende a subpronosticar, y…
+  [replace] …bajo, así que el pronóstico óptimo se acerca a ellos. Un equipo ⟦−evaluado por⟧ ⟦+que minimice el⟧ MAPE aprende a subpronosticar, y lo hace sin…
+  [replace] …el pronóstico óptimo se acerca a ellos. Un equipo evaluado por MAPE ⟦−aprende a subpronosticar, y lo hace sin saberlo.⟧ ⟦+esperado subpronostica: se queda en el valor más bajo, no en la media.⟧ Fallo 2: cerca del cero, el MAPE deja…
+  [replace] …MAPE deja de existir Si algún $y_i$ vale cero, el MAPE es ⟦−infinito;⟧ ⟦+infinito o no está definido;⟧ si vale poco, es enorme. No es una…
+  [replace] …es infinito; si vale poco, es enorme. No es una rareza teórica: ⟦−cualquier⟧ ⟦+una⟧ serie de retornos, de variaciones o de saldos…
+  [replace] …una rareza teórica: cualquier serie de retornos, de variaciones o de saldos ⟦−cruza⟧ ⟦+suele cruzar⟧ el cero constantemente. Sobre los log-retornos mensuales de…
+  [replace] …teórica: cualquier serie de retornos, de variaciones o de saldos cruza el ⟦−cero constantemente.⟧ ⟦+cero.⟧ Sobre los log-retornos mensuales de la TRM, con…
+  [replace] …simetría y no la tiene: sigue penalizando más la subpredicción que la ⟦−sobrepredicción,⟧ ⟦+sobrepredicción del mismo tamaño,⟧ su cota superior es $200\,\%$ —lo que comprime…
+  [replace] …que pueden ser negativos el denominador $|y|+|\hat y|$ puede acercarse a cero ⟦−igual que el del MAPE.⟧ ⟦+cuando $y$ y $\hat y$ lo hacen a la vez.⟧ Se usa en algunas competiciones por costumbre; para…
+  [replace] …$|y|+|\hat y|$ puede acercarse a cero igual que el del MAPE. Se ⟦−usa⟧ ⟦+usó⟧ en algunas competiciones por costumbre; para decidir algo,…
+  [delete] …puede acercarse a cero igual que el del MAPE. Se usa en ⟦−algunas competiciones por costumbre; para decidir algo,⟧ ⟦+⟧ la respuesta es el MASE del módulo siguiente.…
+  [replace] …MAPE. Se usa en algunas competiciones por costumbre; para decidir algo, la ⟦−respuesta es⟧ ⟦+competencia M3 y está muy extendido, pero Hyndman y Koehler (2006) recomiendan no usarlo; como medida sin escala, suele ser preferible⟧ el MASE del módulo siguiente. Cuándo sí usar…
+######## MÓDULO 5
+  [insert] …compara: un MASE menor que $1$ dice algo concreto, y solo eso. ⟦−⟧ ⟦+Según,⟧ Hyndman y Koehler (2006) propusieron dividir el error…
+  [replace] …La división sigue quitando las unidades, pero el denominador ya no puede ⟦−acercarse a cero⟧ ⟦+anularse⟧ salvo que el entrenamiento se repita exactamente cada…
+  [replace] …% Sí Con reservas Compatibilidad con competiciones antiguas MASE Ninguna No Sí ⟦−Por defecto⟧ ⟦+Suele preferirse⟧ RMSSE Ninguna No Sí Como MASE, si el…
+######## MÓDULO 6
+  [replace] …el momento del pronóstico influya en la predicción. En series de tiempo ⟦−la⟧ ⟦+una⟧ forma más habitual es la fuga temporal: usar,…
+  [replace] …del pronóstico influya en la predicción. En series de tiempo la forma ⟦−más habitual⟧ ⟦+de fuga⟧ es la fuga temporal: usar, directa o indirectamente,…
+  [replace] …del pronóstico. La versión medida, que es más fina que el eslogan ⟦−Una afirmación frecuente es⟧ ⟦+Se plantea⟧ que la validación cruzada aleatoria sobrestima el desempeño…
+  [replace] …validación cruzada aleatoria sobrestima el desempeño en series de tiempo. Antes de ⟦−repetirla⟧ ⟦+aceptarlo⟧ conviene medirla. Sobre $\log(\text{AirPassengers})$, con $131$ filas de…
+  [replace] …aleatoria sobrestima el desempeño en series de tiempo. Antes de repetirla conviene ⟦−medirla.⟧ ⟦+medirlo.⟧ Sobre $\log(\text{AirPassengers})$, con $131$ filas de rezagos $1$…
+  [replace] …en todo el desarrollo ($6$ de ellos, por encima de cualquier valor ⟦−anterior),⟧ ⟦+del desarrollo),⟧ y un modelo que solo sabe interpolar —vecinos…
+  [replace] …pronostique. La otra fuga: elegir el modelo mirando la prueba Es más ⟦−sutil y mucho más común.⟧ ⟦+sutil.⟧ Se prueban muchos modelos, se elige el que…
+  [replace] …de la validación resulta ser el SARIMA$(0,1,0)(0,1,0)_{12}$ —el que no estima ningún ⟦−parámetro—,⟧ ⟦+coeficiente—,⟧ que acertó de casualidad en ese tramo de…
+  [replace] …no mira la prueba fue, además de honesto, más acertado. La solución ⟦−estándar⟧ ⟦+que adopta este material⟧ son tres conjuntos, no dos. Entrenamiento para estimar…

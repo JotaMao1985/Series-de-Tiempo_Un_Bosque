@@ -11,42 +11,40 @@
           <div>
             <h3 class="font-bold text-gray-800 text-sm" style="margin:0;">Objetivo</h3>
             <p class="text-gray-600 text-sm" style="margin:0;">Separar las dos cantidades que todo el mundo llama
-              «error» y que miden cosas distintas, y entender por qué la primera nunca puede usarse para elegir un
-              modelo de pronóstico.</p>
+              «error» y que miden cosas distintas, y entender por qué la primera no es una guía fiable para elegir un modelo de pronóstico.</p>
           </div>
         </div>
       </div>
 
-      <p>Los cinco capítulos anteriores construyeron modelos. El Capítulo 4 obtuvo el intervalo de pronóstico a partir
-        de los pesos $\psi$, $\sigma_h^2 = \sigma^2\sum_{j&lt;h}\psi_j^2$, y el Capítulo 5 lo usó para dibujar el abanico
+      <p>Los cinco capítulos anteriores construyeron modelos. El Capítulo 4 obtuvo <span data-afirma="c6-m1-01">el intervalo de pronóstico a partir
+        de los pesos $\psi$, $\sigma_h^2 = \sigma^2\sum_{j&lt;h}\psi_j^2$ <cite class="cita" data-ref="cryer2008time" data-loc="p. 202"><a href="#ref-m1-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 202)</a></cite></span>, y el Capítulo 5 lo usó para dibujar el abanico
         escalonado del modelo <em>airline</em>. Lo que ninguno de los dos hizo fue preguntar si ese pronóstico y ese
         abanico son <strong>buenos</strong>. Este capítulo entero es esa pregunta, y empieza por deshacer una confusión
-        de vocabulario que arruina más evaluaciones que cualquier error de cálculo.</p>
+        de vocabulario.</p>
 
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: residual y error de pronóstico</h4>
         <p>Sea un modelo ajustado con las observaciones $y_1,\dots,y_T$.</p>
-        <p>El <strong>residual</strong> (<em>residual</em>) en el instante $t \le T$ es
+        <p><span data-afirma="c6-m1-02">El <strong>residual</strong> (<em>residual</em>) en el instante $t \le T$ es
           $$ \hat\varepsilon_t = y_t - \hat y_{t\mid t-1}, $$
           donde $\hat y_{t\mid t-1}$ es la predicción de un paso que produce el modelo <strong>cuyos coeficientes se
-          estimaron usando también $y_t$</strong>.</p>
-        <p style="margin-bottom:0;">El <strong>error de pronóstico</strong> (<em>forecast error</em>) a horizonte $h$ es
+          estimaron usando también $y_t$</strong> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.3"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.3)</a></cite></span>.</p>
+        <p style="margin-bottom:0;"><span data-afirma="c6-m1-03">El <strong>error de pronóstico</strong> (<em>forecast error</em>) a horizonte $h$ es
           $$ e_{T+h} = y_{T+h} - \hat y_{T+h\mid T}, $$
           donde $y_{T+h}$ <strong>no participó</strong> ni en la estimación de los coeficientes ni en la elección del
-          modelo.</p>
+          modelo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</p>
       </div>
 
       <p>La diferencia no está en la fórmula —las dos son «observado menos predicho»— sino en <strong>qué información
-        tenía el predictor</strong>. Los residuales miden lo bien que el modelo describe datos que ya vio; el error de
-        pronóstico mide lo bien que anticipa datos que no vio. Un modelo con suficientes parámetros puede llevar los
-        residuales tan cerca de cero como quiera y pronosticar pésimamente.</p>
+        tenía el predictor</strong>. <span data-afirma="c6-m1-04">Los residuales miden lo bien que el modelo describe datos que ya vio; el error de
+        pronóstico mide lo bien que anticipa datos que no vio <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>. <span data-afirma="c6-m1-61">Un modelo con suficientes parámetros puede llevar los
+        residuales tan cerca de cero como quiera y pronosticar pésimamente <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</p>
 
       <div class="warning">
-        <p><strong>La confusión tiene un nombre concreto en R.</strong> <code>accuracy(fit)</code>, con un objeto de
+        <p><strong>La confusión tiene un nombre concreto en R.</strong> <span data-afirma="c6-m1-05"><code>accuracy(fit)</code>, con un objeto de
           modelo y nada más, devuelve una única fila <code>Training set</code>: son <em>residuales</em>. Solo cuando se
           le pasa además un conjunto de prueba, <code>accuracy(fc, prueba)</code>, aparece la fila
-          <code>Test set</code>, que es la que habla de pronóstico. Reportar la primera como si fuera la segunda es el
-          error más común de los informes de pronóstico, y no produce ningún mensaje de aviso.</p>
+          <code>Test set</code>, que es la que habla de pronóstico <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Description"><a href="#ref-m1-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Description)</a></cite></span>. <span data-afirma="c6-m1-06">Reportar la primera como si fuera la segunda es un error de evaluación, porque el tamaño de los residuales no indica de forma fiable cuánto fallarán los pronósticos verdaderos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>, y <span data-afirma="c6-m1-60"><code>accuracy()</code> no produce ningún mensaje de aviso</span>.</p>
       </div>
 
       <h3>Cuánto se diferencian, medido</h3>
@@ -60,8 +58,8 @@
       <p>Sobre $\log(\text{AirPassengers})$ con el modelo <em>airline</em> del Capítulo 5, el RMSE de los residuales
         del modelo ajustado con la serie completa es $10.155$ pasajeros. El RMSE de sus pronósticos a doce meses es
         $18.92$: <strong>$1.86$ veces mayor</strong>. Ese $18.92$ no sale de un solo pronóstico sino de repetirlo
-        desde $61$ <strong>orígenes</strong> distintos —el <strong>origen</strong> de un pronóstico es el último
-        dato que el modelo conoce antes de pronosticar—, que es lo que enseña el Módulo 7. Y esa razón no es una
+        desde $61$ <strong>orígenes</strong> distintos —<span data-afirma="c6-m1-65">el <strong>origen</strong> de un pronóstico es el último
+        dato que el modelo conoce antes de pronosticar <cite class="cita" data-ref="cryer2008time" data-loc="p. 191"><a href="#ref-m1-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 191)</a></cite></span>—, que es lo que enseña el Módulo 7. Y esa razón no es una
         constante que se pueda corregir con un factor; depende del tramo. En el simulador, el origen es el final del
         entrenamiento.</p>
 
@@ -81,15 +79,15 @@
       <div class="note">
         <p><strong>Un origen en el que el pronóstico gana.</strong> Con el origen en 1955-12 la razón vale $0.845$: el
           error fuera de muestra fue <em>menor</em> que el de dentro. No es un fallo del método ni una casualidad
-          imposible; el error de pronóstico es una variable aleatoria y con doce observaciones su varianza es enorme.
+          imposible; el error de pronóstico es una variable aleatoria y con doce observaciones fuera de muestra <span data-afirma="c6-m1-07">suele haber demasiado pocos errores para concluir con fiabilidad <cite class="cita" data-ref="hyndman2008automatic" data-loc="p. 8"><a href="#ref-m1-hyndman2008automatic" title="Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software, 27(3), 1-22. https://doi.org/10.18637/jss.v027.i03">(Hyndman y Khandakar, 2008, p. 8)</a></cite></span>.
           Que ocurra en $1$ de los $11$ orígenes es exactamente el motivo por el que un capítulo entero se dedica a no
           decidir nada con una sola partición.</p>
       </div>
 
       <h3>Los residuales sí sirven, pero para otra cosa</h3>
 
-      <p>Nada de esto los invalida. Los residuales son la materia prima del <strong>diagnóstico</strong>: si
-        $\hat\varepsilon_t$ está autocorrelacionado, el modelo dejó estructura sin capturar y hay algo que arreglar,
+      <p>Nada de esto los invalida. Los residuales son la materia prima del <strong>diagnóstico</strong>: <span data-afirma="c6-m1-08">si
+        $\hat\varepsilon_t$ está autocorrelacionado, el modelo dejó estructura sin capturar y hay algo que arreglar <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span>,
         y eso se sabe sin esperar a que llegue el futuro. Es lo que hicieron los Capítulos 3, 4 y 5 con Ljung–Box y los
         correlogramas. La regla es sencilla:</p>
 
@@ -99,17 +97,17 @@
             <tr><th>Pregunta</th><th>Se responde con</th><th>Herramienta</th></tr>
           </thead>
           <tbody>
-            <tr><td>¿El modelo capturó la estructura?</td><td>Residuales</td><td>Ljung–Box, ACF de residuales, Shapiro</td></tr>
-            <tr><td>¿Es el modelo más simple que la captura?</td><td>Verosimilitud penalizada</td><td>AICc, BIC (con el mismo $d$ y $D$)</td></tr>
-            <tr><td><strong>¿Va a pronosticar bien?</strong></td><td><strong>Errores de pronóstico</strong></td><td><strong>Origen móvil (Módulo 7)</strong></td></tr>
-            <tr><td>¿Es fiable su intervalo?</td><td>Errores de pronóstico y bandas</td><td>Cobertura y Winkler (Módulo 9)</td></tr>
+            <tr data-afirma="c6-m1-10"><td>¿El modelo capturó la estructura?</td><td>Residuales</td><td>Ljung–Box y ACF de residuales <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite>; Shapiro–Wilk, solo para la normalidad <cite class="cita" data-ref="rcoreteam2026r" data-loc="§Description"><a href="#ref-m1-rcoreteam2026r" title="R Core Team. (2026). R: A Language and Environment for Statistical Computing (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. https://www.R-project.org/">(R Core Team, 2026, §Description)</a></cite></td></tr>
+            <tr data-afirma="c6-m1-11"><td>¿Es el modelo más simple que la captura?</td><td>Verosimilitud penalizada</td><td>AICc, BIC (con el mismo $d$ y $D$) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite></td></tr>
+            <tr data-afirma="c6-m1-12"><td><strong>¿Va a pronosticar bien?</strong></td><td><strong>Errores de pronóstico</strong></td><td><strong>Origen móvil (Módulo 7)</strong> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></td></tr>
+            <tr data-afirma="c6-m1-13"><td>¿Es fiable su intervalo?</td><td>Errores de pronóstico y bandas</td><td>Cobertura y Winkler (Módulo 9) <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.9"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.9)</a></cite></td></tr>
           </tbody>
         </table>
       </div>
 
-      <p>Las dos primeras preguntas no responden la tercera. En el Capítulo 5 el <em>airline</em> pasaba Ljung–Box y era
+      <p><span data-afirma="c6-m1-14">Las dos primeras preguntas no bastan para responder la tercera <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.4"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.4)</a></cite></span>. <span data-afirma="c6-m1-15">En el Capítulo 5 el <em>airline</em> pasaba Ljung–Box y era
         el mínimo de AICc de su familia, y aun así quedaba <strong>cuarto</strong> en la comparación sobre los últimos
-        veinticuatro meses. Un modelo bien especificado puede pronosticar mal en un tramo, y un modelo mal especificado
+        veinticuatro meses</span>. Un modelo bien especificado puede pronosticar mal en un tramo, y un modelo mal especificado
         puede acertar en otro. Solo midiendo el error de pronóstico muchas veces se separa una cosa de la otra.</p>
 
       <p>El bloque siguiente hace la cuenta con un solo origen —entrenamiento hasta 1958, prueba 1959–1960, hasta
@@ -216,42 +214,48 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
                 estimador $\hat\beta$ se elige, por construcción, para minimizar $\sum_t (y_t - x_t'\beta)^2$. Es decir:
                 <strong>ningún otro valor del parámetro da residuales más pequeños en esa muestra</strong>.</p></div></li>
             <li><span class="derivacion-marca">2</span>
-              <div><p>Sea $\sigma^2$ la varianza verdadera del término de error. Un resultado clásico da
+              <div><p>Sea $\sigma^2$ la varianza verdadera del término de error. <span data-afirma="c6-m1-18">Con errores no correlacionados, se obtiene
                 $$ \mathbb{E}\left[\tfrac{1}{n}\sum_t \hat\varepsilon_t^2\right] = \sigma^2\left(1 - \tfrac{k}{n}\right), $$
-                que es <em>menor</em> que $\sigma^2$. Por eso la estimación insesgada divide por $n-k$ y no por $n$.</p></div></li>
+                que es <em>menor</em> que $\sigma^2$</span>. <span data-afirma="c6-m1-19">Por eso la estimación insesgada divide por $n-k$ y no por $n$ <cite class="cita" data-ref="cryer2008time" data-loc="p. 41"><a href="#ref-m1-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 41)</a></cite></span>.</p></div></li>
             <li><span class="derivacion-marca">3</span>
-              <div><p>Para una observación nueva $y_{n+1}$, en cambio, el error esperado es
+              <div><p>Para una observación nueva $y_{n+1}$, en cambio, <span data-afirma="c6-m1-20">el error esperado es
                 $$ \mathbb{E}\left[(y_{n+1} - x_{n+1}'\hat\beta)^2\right] = \sigma^2\left(1 + \tfrac{k}{n}\right) $$
-                bajo los supuestos habituales: a la varianza irreducible se le <strong>suma</strong> la incertidumbre de
-                haber estimado $\hat\beta$, en vez de restarse.</p></div></li>
+                aproximadamente, si $x_{n+1}$ se parece a los regresores de la muestra (el factor exacto depende del diseño y del horizonte): a la varianza irreducible se le <strong>suma</strong> la incertidumbre de haber estimado $\hat\beta$, en vez de restarse <cite class="cita" data-ref="cryer2008time" data-loc="p. 203"><a href="#ref-m1-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 203)</a></cite></span>.</p></div></li>
             <li><span class="derivacion-marca">4</span>
-              <div><p>La razón entre los dos es $\dfrac{1 + k/n}{1 - k/n}$, que crece con $k$ y decrece con $n$. Con
+              <div><p data-afirma="c6-m1-21">Con esa aproximación, la razón entre los dos es $\dfrac{1 + k/n}{1 - k/n}$, que crece con $k$ y decrece con $n$. Con
                 $k = 2$ y $n = 144$ vale $1.028$: apenas un $3\,\%$. Con $k = 20$ y $n = 60$ vale $2$.</p></div></li>
             <li><span class="derivacion-marca">5</span>
               <div><p>Ese cálculo es <em>optimista</em> porque supone que el modelo es correcto y que el futuro se
-                genera igual que el pasado. La razón es de errores <em>cuadráticos</em>; en las unidades del RMSE hay que
+                genera igual que el pasado. <span data-afirma="c6-m1-22">La razón es de errores <em>cuadráticos</em>; en las unidades del RMSE hay que
                 sacarle la raíz, y con $k = 2$ la fórmula predice $\sqrt{1.028} = 1.014$. En AirPassengers la razón
-                medida entre los dos RMSE es $1.86$, muy por encima. La diferencia es todo lo que la fórmula no
+                medida entre los dos RMSE es $1.86$, muy por encima</span>. La diferencia es todo lo que la fórmula no
                 contempla: extrapolar una tendencia, un régimen que cambia, y el horizonte $h = 12$ en vez de
                 $h = 1$.</p></div></li>
           </ol>
-          <p class="derivacion-resultado">Los residuales subestiman el error incluso en el mejor de los casos, y la
-            fórmula que cuantifica cuánto solo vale si el modelo es correcto. Por eso la corrección no se calcula: se
-            mide, reservando datos.</p>
+          <p class="derivacion-resultado"><span data-afirma="c6-m1-62">Los residuales subestiman el error incluso en el mejor de los casos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>, y <span data-afirma="c6-m1-23">la
+            fórmula que cuantifica cuánto solo vale si el modelo es correcto</span>. <span data-afirma="c6-m1-63">Por eso la corrección no se calcula: se
+            mide, reservando datos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</p>
         </div>
       </div>
 
       <div class="note">
-        <p><strong>El AICc hace exactamente esta corrección, y por eso tampoco basta.</strong> El término $2k$ del AIC
-          estima la distancia entre el error de una observación nueva (paso 3) y el de los residuales (paso 2),
-          deducida bajo el supuesto de que el modelo es correcto y para $h = 1$. Sirve para <em>ordenar modelos
-          ajustados sobre los mismos datos</em> —mismo $d$, mismo $D$, misma transformación—, anidados o no, que es
-          para lo que lo usaron los Capítulos 3, 4 y 5. No sirve para estimar cuánto error habrá a doce meses vista,
-          ni para comparar un ARIMA con un ETS o con una red neuronal.</p>
+        <p><strong>El AICc penaliza el número de parámetros, pero tampoco basta.</strong> <span data-afirma="c6-m1-25">El término $2k$ del AIC penaliza el ajuste de los residuales con el número de parámetros estimados <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§7.5"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §7.5)</a></cite>, una corrección de la misma naturaleza que la de los pasos 2 y 3</span>. <span data-afirma="c6-m1-26">Sirve para <em>ordenar modelos de la misma clase ajustados sobre los mismos datos</em> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.10"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.10)</a></cite> —mismo $d$, mismo $D$, misma transformación <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite></span>—, que es para lo que lo usaron los Capítulos 3, 4 y 5. <span data-afirma="c6-m1-64">No sirve para estimar cuánto error habrá a doce meses vista</span>, ni <span data-afirma="c6-m1-27">para comparar un ARIMA con un ETS <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.10"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.10)</a></cite>, ni con una red neuronal, que no se basa en un modelo estocástico bien definido <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.4"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.4)</a></cite></span>.</p>
       </div>
 
       <p>Si los residuales no sirven para elegir, el error de pronóstico necesita algo con qué compararse. El
-        Módulo 2 empieza por lo más simple: los métodos que no estiman nada y que cualquier modelo debería batir.</p>
+        Módulo 2 empieza por lo más simple: los métodos que apenas estiman nada y que cualquier modelo debería batir.</p>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m1-cryer2008time">Cryer, J. D., y Chan, K.-S. (2008). <em>Time Series Analysis</em> (2.ª ed.). Springer New York. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/978-0-387-75959-3">https://doi.org/10.1007/978-0-387-75959-3</a></li>
+          <li id="ref-m1-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m1-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+          <li id="ref-m1-hyndman2008automatic">Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The <strong>forecast</strong> Package for <em>R</em>. <em>Journal of Statistical Software</em>, <em>27</em>(3), 1-22. <a target="_blank" rel="noopener" href="https://doi.org/10.18637/jss.v027.i03">https://doi.org/10.18637/jss.v027.i03</a></li>
+          <li id="ref-m1-rcoreteam2026r">R Core Team. (2026). <em>R: A Language and Environment for Statistical Computing</em> (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. <a target="_blank" rel="noopener" href="https://www.R-project.org/">https://www.R-project.org/</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>
 
@@ -268,41 +272,40 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
           <div>
             <h3 class="font-bold text-gray-800 text-sm" style="margin:0;">Objetivo</h3>
             <p class="text-gray-600 text-sm" style="margin:0;">Conocer los cuatro métodos triviales contra los que se
-              mide cualquier modelo, y aceptar la regla incómoda: un modelo que no les gana no vale la pena.</p>
+              mide cualquier modelo, y <span data-afirma="c6-m2-01">aceptar la regla incómoda: un modelo que no les gana no vale la pena <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite></span>.</p>
           </div>
         </div>
       </div>
 
       <p>Un RMSE aislado no significa nada. «Mi modelo tiene un RMSE de $18.9$» no es información hasta que se sabe qué
         RMSE tiene lo más tonto que se podía haber hecho. Los <strong>métodos de referencia</strong>
-        (<em>benchmark methods</em>) son ese punto cero: no tienen parámetros que estimar, se calculan en una línea, y
-        proporcionan la escala en la que leer cualquier otro número.</p>
+        (<em>benchmark methods</em>) son ese punto cero: <span data-afirma="c6-m2-02">apenas estiman nada —el naïve y el naïve estacional ningún parámetro, la media y la deriva uno solo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.3"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.3)</a></cite></span>—, se calculan en una línea, y proporcionan la escala en la que leer cualquier otro número.</p>
 
       <div class="definition">
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: los cuatro métodos de referencia</h4>
         <p>Con entrenamiento $y_1,\dots,y_T$ y horizonte $h$:</p>
-        <p><strong>Media</strong> (<em>mean method</em>). Todo el futuro es el promedio del pasado:
+        <p data-afirma="c6-m2-03"><strong>Media</strong> (<em>mean method</em>). Todo el futuro es el promedio del pasado <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite>:
           $$ \hat y_{T+h\mid T} = \bar y = \frac{1}{T}\sum_{t=1}^{T} y_t. $$</p>
-        <p><strong>Naïve</strong> (<em>naïve method</em>). Todo el futuro es el último valor:
+        <p data-afirma="c6-m2-04"><strong>Naïve</strong> (<em>naïve method</em>). Todo el futuro es el último valor <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite>:
           $$ \hat y_{T+h\mid T} = y_T. $$</p>
-        <p><strong>Naïve estacional</strong> (<em>seasonal naïve</em>). Cada mes futuro es el mismo mes del último año
-          disponible:
+        <p data-afirma="c6-m2-05"><strong>Naïve estacional</strong> (<em>seasonal naïve</em>). Cada mes futuro es el mismo mes del último año
+          disponible <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite>:
           $$ \hat y_{T+h\mid T} = y_{T+h-m\lceil h/m\rceil}. $$</p>
-        <p style="margin-bottom:0;"><strong>Deriva</strong> (<em>drift method</em>). El último valor más la pendiente
-          media de toda la serie:
+        <p data-afirma="c6-m2-06" style="margin-bottom:0;"><strong>Deriva</strong> (<em>drift method</em>). El último valor más la pendiente
+          media de toda la serie <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite>:
           $$ \hat y_{T+h\mid T} = y_T + h\left(\frac{y_T - y_1}{T-1}\right). $$</p>
       </div>
 
       <div class="note">
-        <p><strong>No son métodos «de juguete»: los cuatro son casos particulares de un ARIMA.</strong> La media es un
+        <p><span data-afirma="c6-m2-07"><strong>No son métodos «de juguete»: los cuatro son casos particulares de un ARIMA.</strong> La media es un
           ARIMA$(0,0,0)$ con constante; el naïve, exactamente un ARIMA$(0,1,0)$; la deriva, un ARIMA$(0,1,0)$ con
-          constante; el naïve estacional, un SARIMA$(0,0,0)(0,1,0)_m$. Los pronósticos puntuales coinciden, y los
+          constante <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.5"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.5)</a></cite>; el naïve estacional, un SARIMA$(0,0,0)(0,1,0)_m$ <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m2-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>. <span data-afirma="c6-m2-60">Los pronósticos puntuales coinciden</span>, y <span data-afirma="c6-m2-09">los
           intervalos del naïve, del naïve estacional y de la media tienen la forma que da la fórmula del Capítulo 4:
           para el naïve todos los $\psi_j$ valen $1$ y el abanico crece como $\sigma\sqrt{h}$; para la media,
-          $\psi_j = 0$ desde $j = 1$, y por eso su intervalo no se ensancha con $h$. La media y la deriva suman
+          $\psi_j = 0$ desde $j = 1$, y por eso su intervalo no se ensancha con $h$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.5"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.5)</a></cite></span>. <span data-afirma="c6-m2-61">La media y la deriva suman
           además la incertidumbre de haber estimado su parámetro (la media, la pendiente), así que sus intervalos
-          salen algo más anchos que los del ARIMA correspondiente; en la deriva eso cambia además la forma del
-          abanico, que se abre más deprisa que $\sigma\sqrt{h}$.</p>
+          salen algo más anchos que los del ARIMA correspondiente <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m2-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite>; en la deriva eso cambia además la forma del
+          abanico, que se abre más deprisa que $\sigma\sqrt{h}$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.5"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.5)</a></cite></span>.</p>
       </div>
 
       <div class="simulador" data-simulador="benchmarks">
@@ -334,17 +337,16 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
         </table>
       </div>
 
-      <p>El orden dice algo sobre la serie antes de ajustar nada. Que el naïve estacional gane por márgenes grandes
-        confirma que la estacionalidad es la estructura dominante de AirPassengers —lo mismo que decían el mapa mes ×
+      <p>El orden dice algo sobre la serie antes de ajustar nada. <span data-afirma="c6-m2-12">Que el naïve estacional gane por márgenes grandes
+        confirma que la estacionalidad es la estructura dominante de AirPassengers</span> —lo mismo que decían el mapa mes ×
         año y la ACF en el Capítulo 5, ahora en unidades de pasajeros—. En la TRM, en cambio, el ganador de los cuatro
         es el naïve simple, y eso también es un diagnóstico: el Módulo 10 lo desarrolla.</p>
 
       <div class="warning">
         <p><strong>Cuál es «el» método de referencia depende de la serie, y elegirlo mal maquilla el resultado.</strong>
-          Comparar un SARIMA contra la <em>media</em> en una serie estacional es hacer trampa: se gana por goleada sin
-          haber demostrado nada. La referencia honesta es la mejor de las triviales para esa serie —el naïve estacional
-          en datos con estación, el naïve en series que se parecen a una caminata—, y es justo la que el MASE del
-          Módulo 5 pone en el denominador.</p>
+          <span data-afirma="c6-m2-13">Comparar un SARIMA contra la <em>media</em> en una serie estacional es hacer trampa: se gana por goleada sin
+          haber demostrado nada</span>. <span data-afirma="c6-m2-14">La referencia honesta es la mejor de las triviales para esa serie —el naïve estacional
+          en datos con estación, el naïve en series que se parecen a una caminata <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.2"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.2)</a></cite></span>—, y <span data-afirma="c6-m2-15">es la que el MASE del Módulo 5 pone en el denominador según la estacionalidad de la serie: el naïve estacional si la tiene, el naïve si no <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</p>
       </div>
 
       <div class="code-tabs">
@@ -416,13 +418,22 @@ for nombre, p in ref.items():
 #&gt; Naive estacional  RMSE  76.9946  MAE  71.2500  MAPE 15.5234  MASE 2.4935
 #&gt; Deriva            RMSE 115.7035  MAE  91.6155  MAPE 18.4084  MASE 3.2062
 
-# Coinciden con R hasta el ultimo decimal impreso: estos cuatro metodos no
-# tienen nada que estimar, asi que no hay optimizador que pueda discrepar.</code></pre>
+# Coinciden con R hasta el ultimo decimal impreso: estos cuatro metodos se
+# calculan en forma cerrada (la media y la deriva estiman un numero), asi que no
+# hay optimizador que pueda discrepar.</code></pre>
         </div>
       </div>
 
-      <p>Con la referencia elegida falta decidir cómo se mide la distancia a ella. El Módulo 3 abre las métricas
-        por las dos más usadas, el RMSE y el MAE, y muestra que no premian el mismo pronóstico.</p>
+      <p>Con la referencia elegida falta decidir cómo se mide la distancia a ella. <span data-afirma="c6-m2-62">El Módulo 3 abre las métricas por las dos más usadas entre las que conservan las unidades de la serie, el RMSE y el MAE <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m2-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>, y muestra que no premian el mismo pronóstico.</p>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m2-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m2-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>
 
@@ -450,45 +461,43 @@ for nombre, p in ref.items():
         <h4><i class="fas fa-book mr-2" aria-hidden="true"></i>Definición: errores dependientes de la escala</h4>
         <p>Con los $n$ errores de pronóstico de un conjunto de prueba, $e_1,\dots,e_n$ (los $e_{T+h}$ del Módulo 1,
           numerados en orden):</p>
-        <p>$$ \text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |e_i|, \qquad
-             \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} e_i^2}. $$</p>
+        <p data-afirma="c6-m3-01">$$ \text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |e_i|, \qquad
+             \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} e_i^2}. $$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m3-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></p>
         <p style="margin-bottom:0;">Se llaman <strong>dependientes de la escala</strong> (<em>scale-dependent</em>)
-          porque están en las mismas unidades que la serie. Eso las hace fáciles de interpretar —$18.9$ pasajeros— y
-          <strong>inservibles para comparar entre series distintas</strong>: no se puede promediar el RMSE de una serie
-          en pasajeros con el de otra en pesos.</p>
+          porque están en las mismas unidades que la serie. Eso permite leerlas en esas unidades —$18.9$ pasajeros— y las hace <span data-afirma="c6-m3-02"><strong>inservibles para comparar entre series de unidades distintas</strong>: no se puede promediar el RMSE de una serie
+          en pasajeros con el de otra en pesos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m3-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</p>
       </div>
 
       <h3>Cada una apunta a un resumen distinto de la distribución</h3>
 
-      <p>La diferencia de fondo no es que el RMSE «castigue más los errores grandes», aunque sea cierto. Es que las dos
+      <p><span data-afirma="c6-m3-03">La diferencia de fondo no es que el RMSE «castigue más los errores grandes», aunque sea cierto.</span> Es que las dos
         métricas se minimizan con pronósticos <strong>distintos</strong>:</p>
 
-      <div class="formula">
+      <div data-afirma="c6-m3-04" class="formula">
         $$ \arg\min_{f}\ \mathbb{E}\left[(Y - f)^2\right] = \mathbb{E}[Y], \qquad
-           \arg\min_{f}\ \mathbb{E}\left[\,|Y - f|\,\right] = \operatorname{mediana}(Y). $$
+           \arg\min_{f}\ \mathbb{E}\left[\,|Y - f|\,\right] = \operatorname{mediana}(Y). $$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m3-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite>
       </div>
 
-      <p>Si se evalúa con RMSE, el mejor pronóstico posible es la <strong>media</strong> de la distribución predictiva;
-        si se evalúa con MAE, es la <strong>mediana</strong>. En una distribución simétrica coinciden y la discusión no
-        existe. En una asimétrica —y toda serie a la que se le aplica un logaritmo tiene predictiva asimétrica al
-        deshacer la transformación— son números diferentes, y elegir la métrica es elegir qué se le pide al modelo.</p>
+      <p><span data-afirma="c6-m3-05">Si se evalúa con RMSE, el mejor pronóstico posible es la <strong>media</strong> de la distribución predictiva;
+        si se evalúa con MAE, es la <strong>mediana</strong></span>. En una distribución simétrica coinciden y la discusión no
+        existe. <span data-afirma="c6-m3-06">En una asimétrica —y una serie modelada en logaritmos, con errores normales, tiene al deshacer la transformación una predictiva lognormal, asimétrica— son números diferentes <cite class="cita" data-ref="cryer2008time" data-loc="p. 211"><a href="#ref-m3-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 211)</a></cite></span>, y elegir la métrica es elegir qué se le pide al modelo.</p>
 
       <div class="note">
-        <p><strong>Esto explica el <code>biasadj</code> del Capítulo 5.</strong> Al deshacer un logaritmo,
-          $\exp(\hat\mu_h)$ es la <em>mediana</em> de la predictiva, no la media. <code>forecast()</code> devuelve la
-          mediana salvo que se pida <code>biasadj = TRUE</code>, que la <strong>multiplica</strong> por
-          $(1 + \sigma_h^2/2)$ para aproximar la media. Si el modelo fuera el correcto, la mediana minimizaría el MAE
-          esperado y la media el RMSE esperado: esa es la razón para elegir según la métrica, no una garantía sobre
-          una serie concreta. En AirPassengers, en la partición 1959–1960 <code>biasadj</code> <strong>mejora</strong>
+        <p><strong>Esto explica el <code>biasadj</code> del Capítulo 5.</strong> <span data-afirma="c6-m3-07">Al deshacer un logaritmo,
+          $\exp(\hat\mu_h)$ es la <em>mediana</em> de la predictiva, no la media <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.6"><a href="#ref-m3-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.6)</a></cite></span>. <span data-afirma="c6-m3-08"><code>forecast()</code> devuelve la
+          mediana salvo que se pida <code>biasadj = TRUE</code> <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Arguments"><a href="#ref-m3-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Arguments)</a></cite>, que la <strong>multiplica</strong> por
+          $(1 + \sigma_h^2/2)$ para aproximar la media <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.6"><a href="#ref-m3-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.6)</a></cite></span>. <span data-afirma="c6-m3-09">Si el modelo fuera el correcto, la mediana minimizaría el MAE
+          esperado <cite class="cita" data-ref="cryer2008time" data-loc="p. 211"><a href="#ref-m3-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 211)</a></cite> y la media el RMSE esperado <cite class="cita" data-ref="cryer2008time" data-loc="p. 191"><a href="#ref-m3-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 191)</a></cite></span>: esa es la razón para elegir según la métrica, no una garantía sobre
+          una serie concreta. <span data-afirma="c6-m3-60">En AirPassengers, en la partición 1959–1960 <code>biasadj</code> <strong>mejora</strong>
           las dos métricas (MAE de $39.45$ a $37.10$; RMSE de $43.18$ a $40.59$), y sobre los $61$ orígenes del
-          Módulo 7 empeora las dos (MAE de $14.29$ a $14.33$; RMSE de $18.92$ a $19.05$). Las dos opciones son
+          Módulo 7 empeora las dos (MAE de $14.29$ a $14.33$; RMSE de $18.92$ a $19.05$)</span>. Las dos opciones son
           correctas; lo que hay que decidir antes es cuál es la métrica, y lo que hay que medir después es si el
           ajuste ayuda en esa serie.</p>
       </div>
 
       <h3>Cuándo se contradicen, medido</h3>
 
-      <p>Sobre los $61$ orígenes de AirPassengers que construye el Módulo 7, se comparan el naïve estacional y la
+      <p data-afirma="c6-m3-10">Sobre los $61$ orígenes de AirPassengers que construye el Módulo 7, se comparan el naïve estacional y la
         deriva en cada origen por separado. En <strong>$10$ de los $61$</strong> las dos métricas nombran ganadores
         distintos: el $16\,\%$ de los orígenes, sobre datos reales y sin fabricar nada. No son diez casos
         independientes: siete caen entre 1955-01 y 1956-05 y tres entre 1959-03 y 1959-05, y dos orígenes vecinos
@@ -528,11 +537,10 @@ for nombre, p in ref.items():
 
       <div class="warning">
         <p><strong>La consecuencia práctica.</strong> La métrica hay que fijarla <em>antes</em> de mirar los
-          resultados, y hay que justificarla con el problema, no con el número que sale. Si un error del doble de
-          tamaño hace el doble de daño —costo lineal, como un inventario que se repone—, el MAE. Si hace más del doble
-          —una rotura de suministro, una penalización contractual—, el RMSE. Escoger a posteriori la métrica con la que
+          resultados, y <span data-afirma="c6-m3-11">hay que justificarla con el problema <cite class="cita" data-ref="hamilton1994time" data-loc="p. 72"><a href="#ref-m3-hamilton1994time" title="Hamilton, J. D. (1994). Time series analysis. Princeton University Press.">(Hamilton, 1994, p. 72)</a></cite></span>, no con el número que sale. <span data-afirma="c6-m3-12">Como criterio de este curso, si un error del doble de tamaño hace el doble de daño —costo lineal, como un inventario que se repone—, el MAE. Si hace más del doble
+          —una rotura de suministro, una penalización contractual—, el RMSE.</span> <span data-afirma="c6-m3-13">Escoger a posteriori la métrica con la que
           el modelo sale ganando es la versión pequeña de lo que el Módulo 6 llama fuga de información: dejar que el
-          resultado de la prueba decida el procedimiento.</p>
+          resultado de la prueba decida el procedimiento.</span></p>
       </div>
 
       <div class="code-tabs">
@@ -615,7 +623,18 @@ print(f"minimo RMSE en {f_rmse:.3f} (media {Y.mean():.3f}) | "
         </div>
       </div>
 
-      <p>El RMSE y el MAE están en las unidades de la serie, y por eso no sirven para comparar entre series. El
+      <p>El RMSE y el MAE están en las unidades de la serie, y por eso no sirven para comparar entre series de unidades distintas. El
         Módulo 4 prueba la salida que parece obvia, el porcentaje, y muestra sus dos fallos.</p>
+      <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
+        <h4>Fuentes citadas en este módulo</h4>
+        <!--FUENTES-MODULO:inicio-->
+        <ul class="lista-fuentes">
+          <li id="ref-m3-cryer2008time">Cryer, J. D., y Chan, K.-S. (2008). <em>Time Series Analysis</em> (2.ª ed.). Springer New York. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/978-0-387-75959-3">https://doi.org/10.1007/978-0-387-75959-3</a></li>
+          <li id="ref-m3-hamilton1994time">Hamilton, J. D. (1994). <em>Time series analysis</em>. Princeton University Press.</li>
+          <li id="ref-m3-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m3-hyndman2026forecast">Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). <em>forecast: Forecasting Functions for Time Series and Linear Models</em> (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). <a target="_blank" rel="noopener" href="https://doi.org/10.32614/CRAN.package.forecast">https://doi.org/10.32614/CRAN.package.forecast</a></li>
+        </ul>
+        <!--FUENTES-MODULO:fin-->
+      </aside>
     </div>
   </template>
