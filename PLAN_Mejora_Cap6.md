@@ -194,7 +194,8 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Queda para otras rondas:** el paso 6 del taller sigue marcado como fallo y contradice al M6 (R5, que rehace el
     taller); un solo MASE en la estructura (R3); las citas (R4).
 
-- **R2 (gráficas) — hecha el 2026-12-02, sin publicar.** Redactor: `diagnostico/cap6/R2_cambios.md` (con su sección
+- **R2 (gráficas) — hecha y PUBLICADA el 2026-12-02 (`main` `3dff388` · gh-pages `b06195e`).** La portada, los seis
+  capítulos y la guía en vivo, idénticos al commit. Redactor: `diagnostico/cap6/R2_cambios.md` (con su sección
   «Tras el verificador»); verificador independiente: `R2_verificacion.md`.
   - **De los 37 problemas de `graficas.md`:** 34 arreglados, 2 Altas que ya había resuelto la R1 (la «zona sombreada»
     del M7 y los segundos del M8) y 1 sin tocar (la tabla ordenable a 375 px, que es `.tabla-ranking` del armazón).
