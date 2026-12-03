@@ -3,7 +3,7 @@ tipo: plan
 curso: "[[20948 Series de Tiempo]]"
 capitulo: "[[20948-06 Pronóstico y evaluación]]"
 fecha: 2026-12-01
-estado: APROBADO (2026-12-01) — D1–D12 y las recomendaciones de §7.1–§7.4 y §7.6
+estado: CERRADO (2026-12-03) — R1–R5 publicadas · main 1f1f014 · gh-pages 275d5c2
 ---
 
 # Plan — Mejora del capítulo 6 · Pronóstico y evaluación (Fase 6)
@@ -14,7 +14,8 @@ práctica en cada módulo y con un taller que enseñe lo que su propio capítulo
 molde de [[PLAN_Mejora_Cap1]] a [[PLAN_Mejora_Cap5]]: cinco rondas, un redactor por ronda, verificadores
 independientes sobre el diff y la sesión maestra volviendo a medir en R.
 
-**Estado: APROBADO por Javier el 2026-12-01**, con D1–D12 y las recomendaciones de las preguntas 1, 2, 3, 4 y 6 de §7.
+**Estado: CERRADO por Javier el 2026-12-03**, con las cinco rondas publicadas (§9). Lo aprobó el 2026-12-01, con
+D1–D12 y las recomendaciones de las preguntas 1, 2, 3, 4 y 6 de §7.
 El diagnóstico es del mismo día; las rondas se registrarán en §4.
 
 ## 1. El hueco — diagnóstico del 2026-12-01
@@ -315,22 +316,36 @@ Cada una lleva mi recomendación; las decide Javier.
 
 ## 5. Criterios de aceptación
 
-- [ ] Los errores y cifras incorrectas de §1 tienen su comprobación en R y dejan de reproducirse; el cap. 6 no
-      contradice al 4 ni al 5.
-- [ ] `verifica_bloques_cap6.py --html` sobre el capítulo 6 da 0 discrepancias (hoy 415/434), leyendo también las
-      marcas en línea; todos los bloques corren a un estudiante con los datos publicados; los de statsmodels
-      convergen o lo dicen.
-- [ ] Cada término, función y prueba se presenta donde se usa por primera vez; ninguna remisión rota; ninguna
-      cifra de la prosa sin un bloque o un generador; un solo MASE.
-- [ ] Los lienzos se leen a 1200, 800 y 375 px, con al menos 144 px de dibujo; ninguna intro ni lectura que el
-      dibujo contradiga; los `aria-label` cambian con el estado.
+*Medidos al cerrar, el 2026-12-03, sobre `76867a6`.*
+
+- [x] Los errores y cifras incorrectas de §1 tienen su comprobación en R y dejan de reproducirse
+      (`diagnostico/cap6/comprobaciones/r1_comprobaciones.R` y las de los verificadores); el cap. 6 no contradice al
+      4 (la duda del escalón del Nilo, contestada con los 36 orígenes) ni al 5.
+- [x] `verifica_bloques_cap6.py --html` sobre el capítulo 6 da 0 discrepancias: de 415/434 en el diagnóstico a
+      833/833 al cerrar la R5, leyendo también las marcas en línea, por ficha completa, en una carpeta vacía y con
+      `ConvergenceWarning` como fallo. Los bloques corren a un estudiante con los datos publicados (la TRM necesita
+      red) y los de statsmodels convergen y lo comprueban.
+- [x] Cada término, función y prueba se presenta donde se usa por primera vez (R3); un solo MASE, declarado en el
+      M5 con sus dos condiciones; las remisiones nuevas comprobadas por su verificador. Las cifras de la prosa salen
+      de un bloque o de los datos, salvo aritmética a la vista. Nadie ha releído el capítulo entero después de la R4
+      y la R5.
+- [x] Los lienzos se leen a 1200, 800 y 375 px con al menos 165 px de dibujo; las intros y lecturas que el dibujo
+      contradecía, corregidas; los `aria-label` de los 14 simuladores cambian con el estado (R2). De los 37
+      problemas, 34 arreglados, 2 que cerró la R1 y 1 sin tocar (la tabla ordenable a 375 px, `.tabla-ranking` del
+      armazón).
 - [ ] `audita_citas.py --cierre` en verde para lo registrado, con las afirmaciones de prioridad alta registradas.
-- [ ] Cada módulo del M1 al M10 tiene al menos una práctica; la opción más larga no acierta más de 1 de 5;
-      ninguna retro adelanta un ejercicio ni da una cifra falsa; el taller marca como fallo solo lo que el capítulo
-      enseña que lo es.
-- [ ] La duración declarada de cada módulo dista menos de 3 min de la medida.
-- [ ] `verifica_todo.py` en verde, el capítulo 6 reproducible byte a byte, los caps. 2–5 idénticos salvo lo que la
-      ronda quería, y la guía del proyecto con `audita_proyecto.py` en verde.
+      **Falla** por las `pendiente`: 1 del capítulo (la 4.ª de Shumway y Stoffer, `c6-m12-74`) y 18 de los caps.
+      2–5; 19 en el sitio. De las 121 filas de alta del inventario, 97 se registraron, 15 ya no existían y 9 quedan
+      sin marcar con un motivo de sitio (ciclo, comentarios de código, JSON); de la media, 19 siguen sin marcar. Al
+      cerrar: 232 afirmaciones, las 232 firmadas, con 129 citas visibles.
+- [x] Cada módulo del M1 al M10 tiene una práctica (diez «Para practicar»); la opción más larga no acierta ninguna
+      de las diez preguntas del quiz ni del taller; ninguna retro adelanta un ejercicio ni da una cifra falsa, tras
+      los dos verificadores de la R5; el taller marca como fallo solo lo que el capítulo enseña que lo es.
+- [x] La duración declarada de cada módulo dista menos de 3 min de la medida: entre 0.97 y 1.02 de lo medido, con
+      los paneles abiertos (`r3_minutos.py`).
+- [x] `verifica_todo.py` en verde (12 verificadores, con el nuevo `comprueba_ensamblados.py`), el capítulo 6
+      reproducible byte a byte, los caps. 2–5 idénticos salvo la opción `escalaEstricta` del armazón (R2), y la guía
+      del proyecto con `audita_proyecto.py` en verde (R5).
 
 ## 6. Riesgos
 
@@ -363,7 +378,7 @@ dependa solo de ellos queda `pendiente` o se respalda en lo que hay en disco.
 4. **Las fechas del semestre.** El M11 y el M12 hablan en presente de la semana 15, del proyecto y de su entrega. ¿Los
    paso a una forma sin fecha que sirva a 2027-I, o espero a que tengas el calendario nuevo? *Recomiendo la forma sin
    fecha; el calendario vive en la portada y en la guía.*
-5. **Los textos que solo consigues tú**, con el acceso institucional: Diebold y Mariano (1995), Harvey, Leybourne y
+5. **Sigue abierta al cerrar la fase (§9).** **Los textos que solo consigues tú**, con el acceso institucional: Diebold y Mariano (1995), Harvey, Leybourne y
    Newbold (1997) y Hyndman y Koehler (2006) —el núcleo del M5, el M8 y las Lecturas— y la 4.ª de Shumway y Stoffer.
    Sin ellos, lo que dependa solo de ellos queda `pendiente` o se respalda en lo que dicen FPP3 y la ayuda de `dm.test`.
 6. **El sílabo.** Según la lectura de fuentes, el M6 refuta como «afirmación de manual» lo que el sílabo vigente dice
@@ -377,4 +392,44 @@ dependa solo de ellos queda `pendiente` o se respalda en lo que hay en disco.
 - Fase 0: [[PLAN_Gestion_Documental]] · Fases 1–5: [[PLAN_Mejora_Cap1]] · [[PLAN_Mejora_Cap2]] · [[PLAN_Mejora_Cap3]] · [[PLAN_Mejora_Cap4]] · [[PLAN_Mejora_Cap5]]
 - Capítulo: [[20948-06 Pronóstico y evaluación]]
 - Criterio: [[Criterio de contenido]] · [[Capa de fuentes]]
-- Bitácora: [[2026-12-01]] · [[2026-12-02]]
+- Bitácora: [[2026-12-01]] · [[2026-12-02]] · [[2026-12-03]]
+
+## 9. Cierre (2026-12-03)
+
+Javier cerró la Fase 6 con las cinco rondas publicadas. De los ocho criterios de §5 se cumplen siete; el de las
+fuentes no, y queda con lo demás **fuera de esta fase**, sin plan:
+
+- **La afirmación `pendiente`** (la 4.ª de Shumway y Stoffer, `c6-m12-74`) y la pregunta 5 de §7: los textos de
+  Diebold y Mariano (1995), Harvey, Leybourne y Newbold (1997) y Hyndman y Koehler (2006), que solo consigue Javier.
+  Hoy no se citan a la vista; lo que el capítulo dice de ellos se apoya en FPP3 y en las ayudas de `dm.test` y
+  `accuracy`. La biblioteca no creció en esta fase (30 obras antes y después); sí entraron a la caché cinco ayudas de
+  forecast.
+- **El inventario sin cerrar:** 9 filas de alta, 19 de media y 31 de baja sin marcar, cada una con su motivo en
+  `bibliografia/contraste/cap6_inventario.tsv`.
+- **Una relectura completa del capítulo ya corregido** por un par que no haya visto ninguna ronda.
+- **Lo que anotaron las rondas sin resolver:**
+  - la tabla ordenable a 375 px (`.tabla-ranking`, del armazón) (R2);
+  - la plantilla, la guía, los preparciales y los talleres conservan su copia de `crearGraficoBarras` sin
+    `escalaEstricta` (R2);
+  - la TRM del M10 usa la escala del naïve a un paso ($m = 1$), por la regla del M5, frente a la letra de D5 (R3;
+    se le contó a Javier);
+  - dos notas del registro (`c6-m7-07`, `c6-m8-12`) mencionan texto que ya no está en la prosa (R4; no son falsas);
+  - el título del M11 sigue diciendo «asistido por IA» (los títulos no se cambian en esta fase);
+  - `aus_vehicle_sales` sale en dos «Para practicar» (M3 y M9), con columnas distintas.
+- **Lo que no es del capítulo, sino del sistema o de otra página:**
+  - el calendario del proyecto 2026-II sigue en la portada, aunque su comentario dice que se retiraba tras el 21 de
+    noviembre;
+  - el verificador de bloques endurecido necesita red para la TRM y cuenta menos cifras en los caps. 2–5 (ya no
+    cuenta números de comentarios);
+  - el motor del quiz llama «impecable» a un pleno logrado al segundo intento (igual que en los caps. 3 a 5);
+  - el aviso A02 de `audita_citas.py` (10 notas que repiten un literal) viene de entradas del cap. 1;
+  - una copia de `bibliografia/_local/` fuera de este equipo;
+  - de método: un verificador de la R5 troceó una ayuda de R para que el detector de literales no la viera; su
+    salida se apartó a `_local/` y los encargos deben prohibirlo de forma explícita.
+
+En la fase, el capítulo pasó de 192 a 218 minutos declarados en M1–M12, ahora medidos con todo abierto (antes se
+medían 127.6); de 3 ejercicios y ninguna práctica a 3 ejercicios rehechos y 10 «Para practicar»; el quiz, de 8 a 10
+preguntas, una por módulo, y el taller del M11, de una pregunta de todo o nada a diez, una por paso; de 0 a 232
+afirmaciones registradas, todas firmadas, con 129 citas visibles; y el verificador de bloques, de 415/434 a 833/833.
+El molde se mantuvo: un solo redactor por ronda, verificadores independientes de contexto limpio sobre el diff (dos
+en paralelo en la R1, la R4 y la R5) y la sesión maestra volviendo a medir.
