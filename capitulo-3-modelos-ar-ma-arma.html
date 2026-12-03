@@ -8495,6 +8495,12 @@ round(c(coef(m), sigma2 = m$sigma2), 4)
     // h), los múltiplos de un divisor de 12 que quepan, de modo que el 12 y el
     // 24 llevan siempre su número; `opciones.rezagos: false` lo desactiva. El eje vertical lo rotula marcasVerticales() —un correlograma,
     // de −1 a 1, con −1, −0.5, 0, 0.5 y 1— y la línea del 0 va más oscura.
+    //
+    // `opciones.min` y `opciones.max` son sugeridos: el eje crece hasta
+    // contener todas las barras. Con `opciones.escalaEstricta: true` son los
+    // límites reales del eje, y lo que pasa de ellos queda recortado a
+    // propósito (un tope que el lector mueve para ver lo que hay debajo de una
+    // barra enorme). Sin esa opción, nada cambia.
     function crearGraficoBarras(canvas, etiquetas, valores, opciones = {}) {
       const n = etiquetas.length;
       const estrecho = !!canvas.parentNode && canvas.parentNode.clientWidth < 420;
@@ -8577,8 +8583,12 @@ round(c(coef(m), sigma2 = m$sigma2), 4)
             },
             y: {
               title: tituloDeEje(opciones.tituloY),
-              suggestedMin: opciones.min !== undefined ? opciones.min : -1,
-              suggestedMax: opciones.max !== undefined ? opciones.max : 1,
+              ...(opciones.escalaEstricta
+                ? { min: opciones.min, max: opciones.max }
+                : {
+                    suggestedMin: opciones.min !== undefined ? opciones.min : -1,
+                    suggestedMax: opciones.max !== undefined ? opciones.max : 1
+                  }),
               ticks: { font: { family: 'Fira Code', size: 11 }, autoSkip: false, callback: rotuloVertical },
               grid: { color: rejillaConCero },
               afterBuildTicks: marcasVerticales
