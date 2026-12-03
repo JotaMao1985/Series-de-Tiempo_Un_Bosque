@@ -247,7 +247,9 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Queda:** las cifras de la historia del material en el M11 («22 … 11 estaban mal»), para la R5. El calendario
     2026-II sigue en la portada aunque su comentario dice que se retiraba tras el 21 de noviembre (fuera del cap. 6).
 
-- **R4 (fuentes) — hecha el 2026-12-03 con los textos en disco, sin publicar** (Javier: «Sí, con lo que hay»).
+- **R4 (fuentes) — hecha y PUBLICADA el 2026-12-03 con los textos en disco (`main` `aaa0ccb` · gh-pages
+  `194dec3`)** (Javier: «Sí, con lo que hay»). Portada, seis capítulos y guía en vivo, idénticos al commit; `_local/`
+  del cap. 6 copiado a la copia principal.
   Redactor: `diagnostico/cap6/R4_cambios.md` (seis lectores de solo lectura; cadena reejecutable `r4_reune.py` →
   `r4_ediciones_maestra.py` → `r4_marca.py` → `ensambla_cap6.py` → `r4_registro.py` → `r4_firmas.py`). Dos
   verificadores independientes: `R4_verificacion_A.md` (M1–M6) y `R4_verificacion_B.md` (M7–M12 y el armazón), con
