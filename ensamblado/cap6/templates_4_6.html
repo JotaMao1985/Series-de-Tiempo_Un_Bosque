@@ -48,7 +48,7 @@
           valor <strong>más bajo posible</strong>. Mueve el deslizador y compara el MAPE en $100$ ($25\,\%$) con el de
           $200$ ($50\,\%$): predecir alto cuesta el doble que predecir bajo.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:250px;">
+        <div class="grafico-wrapper" style="height:290px;">
           <canvas aria-label="Métrica esperada en función del pronóstico" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -82,13 +82,14 @@
       </div>
 
       <div class="simulador" data-simulador="mape-cero">
-        <h4><i class="fas fa-explosion" aria-hidden="true"></i> El MAPE sobre una serie que cruza el cero</h4>
-        <p class="simulador-intro">Cada barra es el error porcentual absoluto de un mes de prueba. Ajusta el umbral de
-          la escala para poder ver algo: con la escala completa, un único mes hace invisibles a los otros veintitrés.
-          Ese mes tuvo un retorno de $-0.0029\,\%$ —la TRM se movió casi nada— y basta para llevar el MAPE de la
-          serie a cuatro cifras.</p>
+        <h4><i class="fas fa-bomb" aria-hidden="true"></i> El MAPE sobre una serie que cruza el cero</h4>
+        <p class="simulador-intro">Cada barra es el error porcentual absoluto de un mes de prueba. El deslizador fija el
+          tope del eje vertical, y las barras que pasan de él quedan cortadas, en un naranja más oscuro (la lectura dice
+          cuántas son). Súbelo hasta el final para ver la escala completa: unos pocos meses enormes dejan a todos los
+          demás como rayas pegadas al cero. Bájalo y aparecen. El mayor de todos tuvo un retorno de $-0.0029\,\%$ —la
+          TRM se movió casi nada— y basta para llevar el MAPE de la serie a cuatro cifras.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:250px;">
+        <div class="grafico-wrapper" style="height:270px;">
           <canvas aria-label="Errores porcentuales absolutos mes a mes" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -253,11 +254,12 @@ print("sMAPE abajo / arriba:", round(abajo, 4), round(arriba, 4))
       <div class="simulador" data-simulador="cambio-escala">
         <h4><i class="fas fa-arrows-up-down-left-right" aria-hidden="true"></i> Multiplica las unidades y mira qué se mueve</h4>
         <p class="simulador-intro">El deslizador cambia el factor de escala de la serie (de miles de pasajeros a
-          pasajeros, a decenas...). Las barras son cada métrica dividida por su valor original: las que se quedan en
-          $1$ son las que se pueden comparar entre series distintas. El RMSE y el MAE se van con el factor; el MAPE,
+          pasajeros, a decenas...). Las barras son cada métrica dividida por su valor original, en un eje
+          logarítmico: las que se quedan en $1$ —llegan justo a la recta discontinua— son las que se pueden comparar
+          entre series distintas. El RMSE y el MAE se van con el factor; el MAPE,
           el sMAPE, el MASE y el RMSSE no se mueven.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:240px;">
+        <div class="grafico-wrapper" style="height:290px;">
           <canvas aria-label="Métricas relativas al cambiar la escala de la serie" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -412,9 +414,12 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
           estima el origen móvil, y el real medido sobre el bloque final. Cuando un procedimiento estima un RMSE mucho
           menor que el del bloque final, está prometiendo un error que no va a ocurrir. Compara las dos primeras
           barras de cada modelo: allí donde el $k$-fold promete de más, el origen móvil de un paso también. Y fíjate en que <em>con la regresión sobre rezagos no pasa</em>: el $k$-fold da $0.0476$ frente a un
-          error real de $0.0391$, es decir, se queda corto en la dirección segura.</p>
+          error real de $0.0391$, es decir, se equivoca hacia el lado seguro (promete más error del que hubo), mientras
+          que ahí el origen móvil sí promete de más. Se abre con el eje lineal, donde el
+          polinomio aplasta a los demás; el interruptor lo pasa a un eje logarítmico, en el que la barra más alta
+          sigue siendo el error mayor.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:260px;">
+        <div class="grafico-wrapper" style="height:300px;">
           <canvas aria-label="RMSE estimado por tres procedimientos, para cinco modelos" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -472,9 +477,10 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
           seleccionar por el primero sirviera, los puntos estarían sobre la diagonal. El modelo que gana en validación
           —marcado en naranja— promete $16.20$ y de verdad da $\mathbf{75.21}$: un error real un
           $\mathbf{364\,\%}$ mayor que el prometido.
-          Pulsa el interruptor para marcar el que gana por AICc, que promete menos y cumple mejor.</p>
+          Pulsa el interruptor para marcar el que gana por AICc, que en la validación promete un error mayor y en el
+          bloque nuevo comete mucho menos.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:270px;">
+        <div class="grafico-wrapper" style="height:300px;">
           <canvas aria-label="RMSE de validación frente a RMSE real de cada modelo" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>

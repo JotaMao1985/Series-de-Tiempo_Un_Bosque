@@ -194,6 +194,32 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Queda para otras rondas:** el paso 6 del taller sigue marcado como fallo y contradice al M6 (R5, que rehace el
     taller); un solo MASE en la estructura (R3); las citas (R4).
 
+- **R2 (gráficas) — hecha el 2026-12-02, sin publicar.** Redactor: `diagnostico/cap6/R2_cambios.md` (con su sección
+  «Tras el verificador»); verificador independiente: `R2_verificacion.md`.
+  - **De los 37 problemas de `graficas.md`:** 34 arreglados, 2 Altas que ya había resuelto la R1 (la «zona sombreada»
+    del M7 y los segundos del M8) y 1 sin tocar (la tabla ordenable a 375 px, que es `.tabla-ranking` del armazón).
+    - Las dos Altas que quedaban: `mape-cero` mide de verdad el tope (escala estricta, barras cortadas en un naranja
+      más oscuro) y `fuga-cv` abre en lineal, con un eje logarítmico de verdad en el interruptor.
+    - Ejes por el armazón (ningún `scales` propio); `aria-label` que cambian con el estado en los 14 simuladores;
+      área de dibujo mínima de 120/47/48 a 165/166/169 px (1200/800/375); un color por método en todo el capítulo
+      (antes el naïve estacional tenía 4), todos a 3:1 sobre blanco; nombres de categorías legibles y que se
+      reajustan al cambiar el ancho; `fmt()` con signo menos; `aria-valuetext` en los deslizadores con fecha.
+    - Iconos: `fa-bomb` y `fa-arrows-left-right` en lugar de los dos que Font Awesome 6.0.0 no tiene, sin subir
+      la versión (decisión de la maestra, más acotada que D6).
+    - Intros: revisadas las 14, tocadas 10, con tres errores de contenido corregidos (pendiente del Winkler,
+      cobertura al 95 %, «promete menos» en el M6). Control nuevo en el M7: «Acercar al origen».
+  - **Armazón (T2.2):** opción `escalaEstricta` en `crearGraficoBarras` (cap. 2, a mano; cadena 3 → 6). Los caps. 2–5
+    cambian solo en esa función; 170 lienzos de los caps. 2–5 idénticos a HEAD. Plantilla, guía, preparciales y
+    talleres conservan su copia sin la opción.
+  - **El verificador halló 1 Alta, 3 Medias y 10 Bajas**, todas corregidas. La Alta: la intro nueva de `mape-cero`
+    decía que un único mes ocultaba a los demás (se ven dos). Las Medias: nombres del eje que no se reajustaban sin
+    recargar, el gris del origen móvil anunciado donde no hay descartados, y la lectura del Winkler que no casaba con
+    su intro. La maestra corrigió además una frase anterior que se leía al revés en el M6 («se queda corto» por un
+    $k$-fold que promete más error del que hubo).
+  - **Verificaciones (maestra):** `verifica_todo.py` 12/12; bloques 488/488; por HTTP a 1200 y 375 px sin errores de
+    consola, `.katex-error` ni desbordes; caps. 4–6 reproducibles.
+  - **Pendiente:** `.tabla-ranking` a 375 px (armazón).
+
 ## 5. Criterios de aceptación
 
 - [ ] Los errores y cifras incorrectas de §1 tienen su comprobación en R y dejan de reproducirse; el cap. 6 no

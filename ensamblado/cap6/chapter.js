@@ -13,12 +13,39 @@
     const CASOS = EV.casos;
     const H6 = EV.h;
 
-    const PALETA6 = [COLORES_GRAFICO.primario, COLORES_GRAFICO.secundario,
-                     COLORES_GRAFICO.terciario, '#7c3aed', '#be123c',
-                     '#0f766e', '#a16207', '#475569'];
+    // Un color por método en todo el capítulo (antes iba por la posición de la
+    // fila en cada tabla, y el SARIMA era naranja en un simulador y ocre en el
+    // de al lado). El verde oscuro es de lo observado y el gris, de lo que
+    // pasó después del origen: ningún método los usa. Todos llegan al 3:1
+    // sobre blanco que WCAG 1.4.11 pide a un objeto gráfico.
+    const COLOR_METODO = {
+      sarima: COLORES_GRAFICO.secundario,   // naranja
+      arima111: COLORES_GRAFICO.secundario, // el modelo ARIMA del Nilo, en el mismo papel
+      auto: '#be123c',                      // carmín
+      ets: COLORES_GRAFICO.terciario,       // azul verdoso
+      stl: '#a16207',                       // ocre
+      snaive: '#7c3aed',                    // violeta
+      deriva: '#4d7c0f',                    // oliva (el rosa se confundía con el carmín de auto.arima)
+      naive: '#2563eb',                     // azul
+      media: '#475569',                     // pizarra
+      escalon: '#0f766e',                   // verde azulado
+      escalon_ar1: '#15803d'                // verde
+    };
+    // Los métodos de referencia del Módulo 2 vienen por nombre, no por id.
+    const ID_POR_NOMBRE = { 'Media': 'media', 'Naive': 'naive', 'Naive estacional': 'snaive', 'Deriva': 'deriva' };
+    function colorDe(id) { return COLOR_METODO[id] || COLOR_METODO[ID_POR_NOMBRE[id]] || COLORES_GRAFICO.gris; }
 
-    // Etiquetas h=1..h para los ejes de horizonte
-    const HORIZONTES = Array.from({ length: H6 }, (_, i) => 'h=' + (i + 1));
+    // Nombre corto de cada método, para los ejes de categorías estrechos.
+    const CORTO_METODO = {
+      sarima: 'SARIMA', auto: 'auto.arima', ets: 'ETS', stl: 'STL', snaive: 'N. estacional',
+      deriva: 'Deriva', naive: 'Naive', media: 'Media', arima111: 'ARIMA(1,1,1)',
+      escalon: 'Escalón', escalon_ar1: 'Escalón+AR(1)'
+    };
+
+    // Horizontes 1..h como números: así el eje los rotula con marcasLegibles()
+    // (el 1 y el 12 siempre), y el título del eje dice qué son.
+    const HORIZONTES = Array.from({ length: H6 }, (_, i) => String(i + 1));
+    const TITULO_H = 'Horizonte h (meses)';
 
     // Defensiva ante null: jsonlite escribe los valores infinitos como null y
     // Number(null) es 0, que en pantalla se leería como un cero legítimo.
@@ -26,11 +53,15 @@
     // Punto decimal, como la prosa. Los miles se agrupan con un espacio fino
     // solo desde cinco cifras enteras (80 055.01); con cuatro van juntos
     // (1267.51), como los escribe el texto.
+    //
+    // Signo menos tipográfico (−0.42), como en las lecturas, los ejes y las
+    // tablas de los capítulos 2 a 5; un cero redondeado no lleva signo.
     function fmt(x, d = 2) {
       if (x === null || x === undefined || !Number.isFinite(Number(x))) return '—';
-      return agrupaMiles(Number(x).toLocaleString('en-US', {
+      const texto = agrupaMiles(Number(x).toLocaleString('en-US', {
         minimumFractionDigits: d, maximumFractionDigits: d
       }));
+      return /^-0(\.0+)?$/.test(texto) ? texto.slice(1) : texto.replace(/^-/, '−');
     }
 
     // Convierte los miles de una cifra ya formateada en en-US («28,637.95»)
@@ -38,7 +69,7 @@
     // grupos de tres, así que «ARIMA(1,1,1)» o «(3, 5)» pasan intactos.
     function agrupaMiles(s) {
       return String(s).replace(/\d{1,3}(?:,\d{3})+/g,
-        m => m.replace(/,/g, m.replace(/,/g, '').length >= 5 ? '\u202F' : ''));
+        m => m.replace(/,/g, m.replace(/,/g, '').length >= 5 ? ' ' : ''));
     }
 
     // Los ejes y los tooltips de Chart.js formatean con el idioma del
@@ -63,6 +94,38 @@
       };
     })();
 
+    // Marca vertical sobre el eje de categorías: el corte del Módulo 1, el
+    // origen del Módulo 7, el pronóstico elegido del Módulo 4. Es un plugin
+    // con nombre propio que solo dibuja si el gráfico lleva
+    // `plugins.marcaVertical: { indice, texto }` (un índice fraccionario cae
+    // entre dos categorías). Se registra en esta página, no en el armazón.
+    const COLOR_MARCA = '#334155';
+    Chart.register({
+      id: 'marcaVertical',
+      afterDatasetsDraw(chart, args, op) {
+        if (!op || op.indice === null || op.indice === undefined || !chart.scales.x) return;
+        const { left, right, top, bottom } = chart.chartArea;
+        const x = chart.scales.x.getPixelForValue(op.indice);
+        if (!(x >= left - 0.5 && x <= right + 0.5)) return;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.strokeStyle = op.color || COLOR_MARCA;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+        if (op.texto) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = op.color || COLOR_MARCA;
+          ctx.font = '600 11px Montserrat, sans-serif';
+          const aLaDerecha = x < (left + right) / 2;
+          ctx.textAlign = aLaDerecha ? 'left' : 'right';
+          ctx.textBaseline = 'top';
+          ctx.fillText(op.texto, x + (aLaDerecha ? 4 : -4), top + 3);
+        }
+        ctx.restore();
+      }
+    });
+
     // Casi todos los simuladores de este capítulo destruyen y recrean sus
     // gráficos al repintar. `graficosActivos` guarda referencias fijas, así que
     // hay que devolver un objeto estable que destruya el gráfico VIGENTE.
@@ -85,6 +148,115 @@
       return filas.slice().sort((a, b) => dist(a) - dist(b));
     }
 
+    // `aria-label` de un lienzo, con el signo menos tipográfico. Se llama en
+    // cada pintar(): el lienzo dice lo que dibuja en ese momento, con las
+    // cifras de la lectura, no lo que dibujaba al abrir el módulo.
+    function ariaLienzo(canvas, texto) {
+      canvas.setAttribute('aria-label', conSignoMenos(texto));
+    }
+
+    // Mínimo y máximo de una lista (sin nulos), para los `aria-label`.
+    function rangoDe(x) {
+      const v = x.filter(z => z !== null && z !== undefined && Number.isFinite(z));
+      return [Math.min(...v), Math.max(...v)];
+    }
+
+    // La salida (<output>) de un deslizador del armazón, para que diga lo que
+    // el deslizador elige (una fecha) y no su índice.
+    function salidaDe(input) { return input.parentNode.querySelector('output'); }
+    // Lo que elige un deslizador, en su salida y en `aria-valuetext`: un lector
+    // de pantalla anuncia la fecha («1957-06»), no el índice («5»). Se hace
+    // desde el capítulo, sin tocar crearControles() del armazón.
+    function rotulaDeslizador(input, texto) {
+      salidaDe(input).textContent = texto;
+      input.setAttribute('aria-valuetext', texto);
+    }
+
+    // Mezcla claves en el eje vertical de un gráfico ya creado (un mínimo, un
+    // máximo, empezar en 0) sin pasar `scales`, que sustituiría los ejes del
+    // armazón enteros (marcas legibles, signo menos, línea del 0).
+    function ejeY(grafico, extra) {
+      Object.assign(grafico.options.scales.y, extra);
+      grafico.update('none');
+      return grafico;
+    }
+
+    // Eje vertical logarítmico para un gráfico de barras: las barras crecen
+    // desde el mínimo del eje, así que la más alta es siempre la del valor
+    // mayor (con log₁₀ en un eje lineal, los valores menores que 1 colgaban
+    // del 0 y la barra más larga era la del valor MENOR). Solo se rotulan las
+    // potencias de 10.
+    function esPotenciaDe10(v) { const e = Math.log10(v); return Math.abs(e - Math.round(e)) < 1e-9; }
+    function ejeLogaritmico(grafico, min, max, titulo) {
+      const y = grafico.options.scales.y;
+      delete y.suggestedMin; delete y.suggestedMax;
+      Object.assign(y, {
+        type: 'logarithmic', min: min, max: max, title: tituloDeEje(titulo),
+        afterBuildTicks: eje => { eje.ticks = eje.ticks.filter(t => esPotenciaDe10(t.value)); }
+      });
+      // (las claves se ponen una a una: copiar el objeto de opciones de un
+      // gráfico ya creado arrastra sus claves internas y Chart.js falla)
+      y.ticks.callback = v => esPotenciaDe10(v) ? fmt(v, Math.max(0, -Math.round(Math.log10(v)))) : '';
+      grafico.update('none');
+      return grafico;
+    }
+
+    // Marcos y leyendas a la medida del ancho (como en los capítulos 4 y 5).
+    // Con el alto fijo del HTML, la leyenda y los ejes dejaban áreas de dibujo
+    // de 53 a 142 px. Por debajo de 420 px de lienzo (el teléfono, y también
+    // 800 px con la barra lateral abierta) la leyenda se compacta y el marco
+    // toma su alto estrecho. Lo que haya que reajustar con el ancho (los nombres
+    // de un eje de categorías) va en `ajustes`, y onResize lo repite.
+    const ESTRECHO = 420;
+    function aLaMedida(grafico, altos, ...ajustes) {
+      const aplicar = ancho => {
+        const chico = ancho < ESTRECHO;
+        Object.assign(grafico.options.plugins.legend.labels, {
+          font: { family: 'Montserrat', size: chico ? 10 : 12 },
+          boxWidth: chico ? 14 : 24,
+          padding: chico ? 6 : 10
+        });
+        if (altos) grafico.canvas.parentNode.style.height = (chico ? altos[1] : altos[0]) + 'px';
+        ajustes.forEach(f => f(ancho));
+      };
+      grafico.options.onResize = (g, t) => aplicar(t.width);
+      aplicar(grafico.canvas.parentNode.clientWidth || grafico.width);
+      grafico.update('none');
+      return grafico;
+    }
+
+    // Nombres largos en el eje de categorías de un gráfico de barras (causa F
+    // de la revisión): el salto automático de Chart.js se comía la mitad. Aquí
+    // van todos. Si cada palabra cabe en el hueco de su barra, el nombre se
+    // parte en renglones; si no, se prueba con el nombre corto, y si tampoco
+    // cabe, va entero y Chart.js lo gira lo que haga falta.
+    function partirEnRenglones(texto, cabe) {
+      const renglones = [];
+      String(texto).split(' ').forEach(p => {
+        const ultimo = renglones.length - 1;
+        if (ultimo >= 0 && (renglones[ultimo] + ' ' + p).length <= cabe) renglones[ultimo] += ' ' + p;
+        else renglones.push(p);
+      });
+      return renglones;
+    }
+    function nombresEnEje(grafico, largos, cortos) {
+      return ancho => {
+        // Las opciones vivas en cada llamada: guardarlas al crear el gráfico
+        // dejaba fuera lo que se escribía después desde onResize, y al
+        // estrechar la ventana sin recargar los nombres largos se montaban.
+        const x = grafico.options.scales.x;
+        // ≈ 52 px del eje vertical; Fira Code de 10 px mide ~6.1 px por carácter
+        const hueco = (ancho - 52) / largos.length;
+        const cabe = Math.max(3, Math.floor((hueco - 4) / 6.1));
+        const caben = lista => lista.every(n => String(n).split(' ').every(p => p.length <= cabe)) &&
+          lista.every(n => partirEnRenglones(n, cabe).length <= 3);
+        const lista = caben(largos) ? largos : (caben(cortos) ? cortos : null);
+        x.ticks.autoSkip = false;
+        x.ticks.maxRotation = lista ? 0 : 90;
+        x.ticks.callback = v => lista ? partirEnRenglones(lista[v], cabe) : cortos[v];
+      };
+    }
+
     // ================================================================
     // Módulo 1 — Residual frente a error de pronóstico
     // ================================================================
@@ -95,6 +267,7 @@
       const lectura = raiz.querySelector('.simulador-lectura');
       const canvas = raiz.querySelector('canvas');
       let grafico = null;
+      let deslizador = null;
 
       function pintar() {
         const c = cortes[params.i];
@@ -120,18 +293,23 @@
             borderColor: COLORES_GRAFICO.gris, borderWidth: 2.2, pointRadius: 0
           },
           {
-            label: 'Pronóstico a 12 meses', data: pron,
-            borderColor: COLORES_GRAFICO.secundario, borderWidth: 2,
+            label: `Pronóstico del SARIMA a ${H6} meses`, data: pron,
+            borderColor: colorDe('sarima'), borderWidth: 2,
             borderDash: [5, 3], pointRadius: 0
           }
         ];
 
         if (grafico) grafico.destroy();
-        grafico = crearGraficoLinea(canvas, ANIM.fechas, datasets, {
-          plugins: { legend: { display: true } },
-          scales: { x: { ticks: { maxTicksLimit: 12 } } }
-        });
+        grafico = aLaMedida(crearGraficoLinea(canvas, ANIM.fechas, datasets, {
+          plugins: { legend: { display: true }, marcaVertical: { indice: c.T - 0.5, texto: 'corte' } }
+        }), [300, 330]);
 
+        if (deslizador) rotulaDeslizador(deslizador.i, c.fecha);
+        ariaLienzo(canvas, `Pasajeros por mes de ${ANIM.fechas[0]} a ${ANIM.fechas[n - 1]}, con el corte de ` +
+          `entrenamiento en ${c.fecha} (T = ${c.T}) marcado por una línea vertical: a la izquierda, en verde, lo ` +
+          `que el modelo vio; a la derecha, en gris, lo que no vio, y en naranja discontinuo el pronóstico del ` +
+          `SARIMA a ${H6} meses desde el corte. RMSE dentro de muestra ${fmt(c.rmse_dentro, 2)}; fuera de muestra ` +
+          `${fmt(c.rmse_fuera, 2)}.`);
         actualizarLectura(lectura, [
           { etiqueta: 'corte', valor: c.fecha + ` (T = ${c.T})` },
           { etiqueta: 'RMSE dentro de muestra (residuales)', valor: fmt(c.rmse_dentro, 2) },
@@ -143,7 +321,7 @@
         ]);
       }
 
-      crearControles(controles, [{
+      deslizador = crearControles(controles, [{
         clave: 'i', etiqueta: 'Corte de entrenamiento  ', min: 0,
         max: cortes.length - 1, paso: 1, decimales: 0
       }], params, pintar);
@@ -165,44 +343,64 @@
       let grafico = null;
 
       const NOMBRES = { rmse: 'RMSE', mae: 'MAE', mape: 'MAPE (%)', mase: 'MASE' };
+      const translucido = (hex, a) => {
+        const n = parseInt(hex.slice(1), 16);
+        return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+      };
 
       function pintar() {
         const datasets = [{
           label: 'Observado', data: BENCH.observado,
           borderColor: COLORES_GRAFICO.primario, borderWidth: 2.6, pointRadius: 0
         }];
-        metodos.forEach((m, i) => {
-          if (!params['m_' + m.metodo]) return;
+        const activos = metodos.filter(m => params['m_' + m.metodo]);
+        activos.forEach(m => {
+          const color = colorDe(m.metodo);
           datasets.push({
             label: m.metodo, data: m.pronostico,
-            borderColor: PALETA6[(i + 1) % PALETA6.length],
-            borderWidth: 1.8, pointRadius: 0, borderDash: [5, 3]
+            borderColor: color, borderWidth: 1.8, pointRadius: 0, borderDash: [5, 3]
           });
           if (params.banda) {
+            // La banda de cada método: sus dos límites en trazo continuo de su
+            // color (el pronóstico va discontinuo) y un sombreado muy tenue,
+            // para que con las cuatro encendidas se siga cada borde; cada una
+            // con su entrada en la leyenda.
             datasets.push({
-              label: '', data: m.li95, borderColor: PALETA6[(i + 1) % PALETA6.length],
-              borderWidth: 0.8, pointRadius: 0, borderDash: [2, 3]
+              label: '', data: m.li95, borderColor: color,
+              borderWidth: 1.3, pointRadius: 0, fill: false
             });
             datasets.push({
-              label: '', data: m.ls95, borderColor: PALETA6[(i + 1) % PALETA6.length],
-              borderWidth: 0.8, pointRadius: 0, borderDash: [2, 3]
+              label: `Banda 95 % · ${m.metodo}`, data: m.ls95, borderColor: color, backgroundColor: translucido(color, 0.06),
+              borderWidth: 1.3, pointRadius: 0, fill: '-1'
             });
           }
         });
 
         if (grafico) grafico.destroy();
-        grafico = crearGraficoLinea(canvas, BENCH.fechas, datasets, {
+        grafico = aLaMedida(crearGraficoLinea(canvas, BENCH.fechas, datasets, {
           plugins: { legend: { display: true, labels: { filter: it => it.text !== '' } } }
-        });
+        }), params.banda ? [340, 400] : [310, 340]);
 
         const orden = ordenarPor(metodos, params.metrica, 'menor');
+        const d = params.metrica === 'mase' ? 3 : 2;
+        const [lo, hi] = rangoDe(BENCH.observado);
+        let banda = '';
+        if (params.banda && activos.length) {
+          const tramos = activos.map(m => { const a = rangoDe(m.li95), b = rangoDe(m.ls95);
+            return `${m.metodo}, de ${fmt(a[0], 0)} a ${fmt(b[1], 0)}`; });
+          banda = ` Bandas del 95 %, con sus dos límites en el color de cada método: ${tramos.join('; ')}.`;
+        }
+        ariaLienzo(canvas, `Los ${BENCH.n_prueba} meses de prueba desde ${BENCH.fechas[0]}: lo observado (de ` +
+          `${fmt(lo, 0)} a ${fmt(hi, 0)} pasajeros) y el pronóstico de ` +
+          (activos.length ? activos.map(m => m.metodo).join(', ') : 'ningún método') + '.' + banda +
+          ` Primero por ${NOMBRES[params.metrica]}: ${orden[0].metodo} (${fmt(orden[0][params.metrica], d)}).`);
         const campos = [
           { etiqueta: 'entrena hasta', valor: BENCH.corte + ` (n = ${BENCH.n_entrena})` },
           { etiqueta: 'prueba', valor: BENCH.n_prueba + ' meses' }
         ];
         orden.forEach((m, i) => campos.push({
           etiqueta: `${i + 1}. ${m.metodo}`,
-          valor: fmt(m[params.metrica], params.metrica === 'mase' ? 3 : 2)
+          valor: fmt(m[params.metrica], d)
         }));
         actualizarLectura(lectura, campos);
       }
@@ -234,21 +432,33 @@
       let deslizador = null;
 
       function lista() { return params.soloConflictos ? conflictos : todos; }
+      // Escala simétrica y fija en toda la lista: el 0 queda en medio y dos
+      // orígenes de la misma lista se comparan a ojo.
+      const topeDe = L => Math.ceil(Math.max(...L.map(o =>
+        Math.max(...o.snaive.map(Math.abs), ...o.deriva.map(Math.abs)))) / 50) * 50;
+      const TOPE = { conflictos: topeDe(conflictos), todos: topeDe(todos) };
 
       function pintar() {
         const L = lista();
         const o = L[Math.min(Math.round(params.i), L.length - 1)];
+        const tope = params.soloConflictos ? TOPE.conflictos : TOPE.todos;
 
         if (grafico) grafico.destroy();
-        grafico = crearGraficoBarras(canvas, HORIZONTES, o.snaive, {
-          etiqueta: 'Naive estacional', color: COLORES_GRAFICO.primario,
-          barrasExtra: [{ etiqueta: 'Deriva', valores: o.deriva, color: COLORES_GRAFICO.secundario }],
+        grafico = aLaMedida(crearGraficoBarras(canvas, HORIZONTES, o.snaive, {
+          etiqueta: 'Naive estacional', color: colorDe('snaive'),
+          barrasExtra: [{ etiqueta: 'Deriva', valores: o.deriva, color: colorDe('deriva') }],
           lineas: [{ valor: 0, etiqueta: '' }],
-          tituloX: 'Horizonte de pronóstico', min: -140, max: 140
-        });
+          tituloX: TITULO_H, tituloY: 'Error (pasajeros)', min: -tope, max: tope, escalaEstricta: true
+        }), [270, 300]);
 
         const ganaR = o.snaive_rmse < o.deriva_rmse ? 'Naive estacional' : 'Deriva';
         const ganaM = o.snaive_mae < o.deriva_mae ? 'Naive estacional' : 'Deriva';
+        if (deslizador) rotulaDeslizador(deslizador.i, o.fecha);
+        const [a, b] = rangoDe(o.snaive), [c, e] = rangoDe(o.deriva);
+        ariaLienzo(canvas, `Errores de pronóstico a ${HORIZONTES[0]}–${H6} meses desde el origen ${o.fecha}, ` +
+          `eje de −${tope} a ${tope}: naïve estacional entre ${fmt(a, 1)} y ${fmt(b, 1)}; deriva entre ` +
+          `${fmt(c, 1)} y ${fmt(e, 1)}. RMSE ${fmt(o.snaive_rmse, 2)} frente a ${fmt(o.deriva_rmse, 2)}; ` +
+          `MAE ${fmt(o.snaive_mae, 2)} frente a ${fmt(o.deriva_mae, 2)}.`);
         actualizarLectura(lectura, [
           { etiqueta: 'origen', valor: `${o.fecha} (T = ${o.T})` },
           { etiqueta: 'RMSE', valor: `${fmt(o.snaive_rmse, 2)} vs ${fmt(o.deriva_rmse, 2)} → ${ganaR}` },
@@ -270,10 +480,18 @@
       crearInterruptores(controles, [
         { clave: 'soloConflictos', etiqueta: 'Solo los orígenes en conflicto' }
       ], params, () => {
+        // El rango del deslizador cambia con el interruptor, y el origen que
+        // se estaba mirando se conserva: al pasar a «todos», el mismo origen;
+        // al volver a los conflictos, el conflicto más cercano en el tiempo.
+        const antes = (params.soloConflictos ? todos : conflictos)[Math.round(params.i)];
         const L = lista();
-        // el rango del deslizador cambia con el interruptor
+        let k = L.findIndex(o => o.T === antes.T);
+        if (k < 0) {
+          k = L.reduce((mejor, o, j) => Math.abs(o.T - antes.T) < Math.abs(L[mejor].T - antes.T) ? j : mejor, 0);
+        }
         deslizador.i.max = L.length - 1;
-        if (params.i > L.length - 1) { params.i = L.length - 1; deslizador.i.value = params.i; }
+        params.i = k;
+        deslizador.i.value = k;
         pintar();
       });
 
@@ -300,25 +518,42 @@
       function pintar() {
         const j = S.f.reduce((mejor, v, k) =>
           Math.abs(v - params.f) < Math.abs(S.f[mejor] - params.f) ? k : mejor, 0);
-        const marca = S.f.map((v, k) => (k === j ? 2.2 : null));
 
+        // El pronóstico elegido, como una línea vertical con su valor; y un
+        // punto sobre cada curva, en el f elegido.
+        const enJ = c => c.map((_, k) => (k === j ? 4 : 0));
+        // (sin recortar: en los extremos del deslizador el punto cae en el borde)
         const datasets = [
-          { label: 'MAPE esperado', data: curvas.mape, borderColor: COLORES_GRAFICO.secundario, borderWidth: 2.4, pointRadius: 0 },
-          { label: 'MAE esperado', data: curvas.mae, borderColor: COLORES_GRAFICO.terciario, borderWidth: 2, pointRadius: 0 },
-          { label: 'RMSE esperado', data: curvas.rmse, borderColor: COLORES_GRAFICO.primario, borderWidth: 2, pointRadius: 0 },
-          { label: '', data: marca, borderColor: 'rgba(1,40,32,0.35)', borderWidth: 1.5, pointRadius: 0, spanGaps: false }
+          { label: 'MAPE esperado', data: curvas.mape, clip: false, borderColor: COLORES_GRAFICO.secundario, backgroundColor: COLORES_GRAFICO.secundario, borderWidth: 2.4, pointRadius: enJ(curvas.mape) },
+          { label: 'MAE esperado', data: curvas.mae, clip: false, borderColor: COLORES_GRAFICO.terciario, backgroundColor: COLORES_GRAFICO.terciario, borderWidth: 2, pointRadius: enJ(curvas.mae) },
+          { label: 'RMSE esperado', data: curvas.rmse, clip: false, borderColor: COLORES_GRAFICO.primario, backgroundColor: COLORES_GRAFICO.primario, borderWidth: 2, pointRadius: enJ(curvas.rmse) }
         ];
 
         if (grafico) grafico.destroy();
         grafico = crearGraficoLinea(canvas, S.f.map(String), datasets, {
-          plugins: { legend: { display: true, labels: { filter: it => it.text !== '' } } },
-          scales: {
-            x: { title: { display: true, text: 'Pronóstico f', font: { family: 'Montserrat', size: 11 } },
-                 ticks: { maxTicksLimit: 10 } },
-            y: { title: { display: true, text: 'métrica / su mínimo', font: { family: 'Montserrat', size: 11 } } }
-          }
+          plugins: { legend: { display: true }, marcaVertical: { indice: j, texto: 'f = ' + fmt(S.f[j], 0) } },
+          tituloX: 'Pronóstico f', tituloY: 'métrica / su mínimo'
         });
+        // Marcas del eje x: múltiplos de 10 si caben (80, 90 … 220) y si no, de
+        // 50 (100, 150, 200): las dos listas llevan los tres valores que nombra la
+        // intro. El paso redondo del armazón, con su tope de 12 marcas, elegía 20
+        // a 1200 px y dejaba sin rótulo el 150.
+        grafico.options.scales.x.afterBuildTicks = eje => {
+          const caben = Math.max(2, Math.floor(eje.width / 36));
+          for (const paso of [10, 50]) {
+            const marcas = S.f.map((v, k) => (v % paso === 0 ? k : -1)).filter(k => k >= 0);
+            if (marcas.length <= caben || paso === 50) { eje.ticks = marcas.map(k => ({ value: k })); return; }
+          }
+        };
+        // (sin el aclarado automático de Chart.js, que con su tope de 12 se
+        // quedaba con una marca de cada dos)
+        grafico.options.scales.x.ticks.autoSkip = false;
+        aLaMedida(grafico, [290, 320]);
 
+        ariaLienzo(canvas, `Valor esperado del MAPE, el MAE y el RMSE, cada uno dividido por su mínimo, para ` +
+          `pronósticos f de ${fmt(S.f[0], 0)} a ${fmt(S.f[S.f.length - 1], 0)}. Marcado f = ${fmt(S.f[j], 0)}: ` +
+          `MAPE esperado ${fmt(S.mape[j], 2)} %, MAE ${fmt(S.mae[j], 2)}, RMSE ${fmt(S.rmse[j], 2)}. El MAPE tiene ` +
+          `su mínimo en ${fmt(S.f_optimo_mape, 0)} y el RMSE en ${fmt(S.f_optimo_rmse, 0)}.`);
         actualizarLectura(lectura, [
           { etiqueta: 'pronóstico f', valor: fmt(S.f[j], 0) },
           { etiqueta: 'MAPE esperado', valor: fmt(S.mape[j], 2) + ' %' },
@@ -348,20 +583,41 @@
       const canvas = raiz.querySelector('canvas');
       let grafico = null;
 
-      const etiquetas = MC.ape.map((_, i) => 'mes ' + (i + 1));
+      // Meses 1..24 como números: el eje los rotula con marcasLegibles()
+      const etiquetas = MC.ape.map((_, i) => String(i + 1));
+      const NARANJA = COLORES_GRAFICO.secundario, CORTADA = '#9a3412';
 
       function pintar() {
         if (grafico) grafico.destroy();
+        // Escala estricta: el tope es el máximo real del eje. Lo que pasa de él
+        // se corta a propósito, y esas barras van en un naranja más oscuro.
+        // La recta de la mediana, en gris oscuro (en naranja no se distinguía de
+        // las barras), y solo si cae dentro del eje: con un tope por debajo de
+        // ella no se dibuja, y la leyenda no la nombra.
+        const conMediana = MC.mape_mediano <= params.tope;
         grafico = crearGraficoBarras(canvas, etiquetas, MC.ape, {
-          etiqueta: 'Error porcentual absoluto (%)', color: COLORES_GRAFICO.secundario,
-          lineas: [{ valor: MC.mape_mediano, etiqueta: 'Mediana de los |pᵢ|' }],
-          tituloX: 'Mes del conjunto de prueba', min: 0, max: params.tope
+          etiqueta: 'Error porcentual absoluto |pᵢ|', color: NARANJA,
+          lineas: conMediana ? [{ valor: MC.mape_mediano, etiqueta: 'Mediana de los |pᵢ|', color: COLOR_MARCA }] : [],
+          tituloX: 'Mes del conjunto de prueba', tituloY: '|pᵢ| (%)',
+          min: 0, max: params.tope, escalaEstricta: true
         });
+        grafico.data.datasets[0].backgroundColor = MC.ape.map(v => (v > params.tope ? CORTADA : NARANJA));
+        // La muestra de la leyenda, siempre en el naranja de las barras enteras
+        grafico.options.plugins.legend.labels.generateLabels = ch => etiquetasDeLeyendaBarras(ch).map(it => {
+          if (it.datasetIndex === 0) it.fillStyle = NARANJA;
+          return it;
+        });
+        aLaMedida(grafico, [270, 300]);
 
         const cortadas = MC.ape.filter(v => v > params.tope).length;
+        ariaLienzo(canvas, `Error porcentual absoluto de los ${MC.ape.length} meses de prueba, con el eje vertical ` +
+          `cortado en ${fmt(params.tope, 0)} %: ${cortadas === 0 ? 'ninguna barra se sale' :
+            (cortadas === 1 ? 'una barra se sale y queda cortada' : cortadas + ' barras se salen y quedan cortadas')}. ` +
+          `La mayor vale ${fmt(MC.ape_maximo, 2)} %; la mediana, ${fmt(MC.mape_mediano, 2)} %, ` +
+          (conMediana ? 'va como recta discontinua.' : 'queda por encima del tope y no se dibuja.'));
         actualizarLectura(lectura, [
           { etiqueta: 'tope de la escala', valor: fmt(params.tope, 0) + ' %' },
-          { etiqueta: 'meses por encima del tope', valor: String(cortadas) },
+          { etiqueta: 'meses por encima del tope (barra cortada, más oscura)', valor: String(cortadas) },
           { etiqueta: 'MAPE', valor: fmt(MC.mape, 2) + ' %' },
           { etiqueta: 'mediana de los |pᵢ|', valor: fmt(MC.mape_mediano, 2) + ' %' },
           { etiqueta: 'mayor |pᵢ|', valor: fmt(MC.ape_maximo, 2) + ' %' },
@@ -383,12 +639,14 @@
     // Módulo 5 — Qué métricas sobreviven a un cambio de unidades
     // ================================================================
     SIMULADORES['cambio-escala'] = function (raiz) {
-      const base = CONTRA6.cambio_escala.original;
+      const CE = CONTRA6.cambio_escala;
+      const base = CE.original;
       const params = { exp: 3 };
       const controles = raiz.querySelector('.simulador-controles');
       const lectura = raiz.querySelector('.simulador-lectura');
       const canvas = raiz.querySelector('canvas');
       let grafico = null;
+      let deslizador = null;
 
       // Sólo RMSE y MAE llevan unidades de la serie; el resto son razones y
       // el factor se cancela. No hace falta recalcular: se sabe exactamente.
@@ -396,29 +654,49 @@
       const ETIQ = { rmse: 'RMSE', mae: 'MAE', mape: 'MAPE', smape: 'sMAPE', mase: 'MASE', rmsse: 'RMSSE' };
       const CON_UNIDADES = { rmse: true, mae: true, mape: false, smape: false, mase: false, rmsse: false };
 
+      // La métrica con el factor 10^e. Con e = 3 se lee la que calculó R
+      // (`por_mil`); con otro e se multiplica la original, que viene con 4
+      // decimales: el producto conserva 4 − e (y no inventa decimales).
+      function valorCon(k, e) {
+        if (!CON_UNIDADES[k]) return { v: base[k], d: 4 };
+        if (e === 3 && CE.por_mil && CE.por_mil[k] !== undefined) return { v: CE.por_mil[k], d: 4 };
+        return { v: base[k] * Math.pow(10, e), d: Math.max(0, 4 - e) };
+      }
+
       function pintar() {
-        const factor = Math.pow(10, params.exp);
+        const e = Math.round(params.exp);
+        const factor = Math.pow(10, e);
         const razones = CLAVES.map(k => (CON_UNIDADES[k] ? factor : 1));
 
         if (grafico) grafico.destroy();
-        grafico = crearGraficoBarras(canvas, CLAVES.map(k => ETIQ[k]),
-          razones.map(r => Math.log10(r)), {
-            etiqueta: 'log₁₀(métrica con el factor / métrica original)',
-            color: COLORES_GRAFICO.primario,
-            lineas: [{ valor: 0, etiqueta: 'Sin cambio (razón = 1)' }],
-            min: -3.4, max: 3.4
-          });
+        // La razón, en un eje logarítmico: las barras crecen desde abajo y la
+        // recta de la razón 1 es la de «sin cambio». Las métricas intactas
+        // llegan justo a ella; las que cambian la pasan o se quedan cortas.
+        grafico = crearGraficoBarras(canvas, CLAVES.map(k => ETIQ[k]), razones, {
+          etiqueta: 'Métrica con el factor / métrica original',
+          color: COLORES_GRAFICO.primario,
+          lineas: [{ valor: 1, etiqueta: 'Sin cambio (razón = 1)' }],
+          min: 1e-4, max: 1e4
+        });
+        ejeLogaritmico(grafico, 1e-4, 1e4, 'Razón (escala logarítmica)');
+        const nombres = CLAVES.map(k => ETIQ[k]);
+        aLaMedida(grafico, [290, 320], nombresEnEje(grafico, nombres, nombres));
 
-        const campos = [{ etiqueta: 'factor de escala', valor: '×' + fmt(factor, factor < 1 ? 3 : 0) }];
-        CLAVES.forEach((k, i) => campos.push({
-          etiqueta: ETIQ[k],
-          valor: fmt(base[k] * razones[i], 4) + (CON_UNIDADES[k] ? '  ← cambia' : '  ← intacta')
-        }));
+        const textoFactor = '×' + fmt(factor, factor < 1 ? -e : 0);
+        if (deslizador) rotulaDeslizador(deslizador.exp, textoFactor);
+        ariaLienzo(canvas, `Razón entre cada métrica con la serie multiplicada por ${textoFactor} y la métrica ` +
+          `original, en escala logarítmica, con la recta de la razón 1: ` +
+          CLAVES.map((k, i) => `${ETIQ[k]} ${fmt(razones[i], factor < 1 && CON_UNIDADES[k] ? -e : 0)}`).join(', ') + '.');
+        const campos = [{ etiqueta: 'factor de escala', valor: textoFactor }];
+        CLAVES.forEach(k => {
+          const { v, d } = valorCon(k, e);
+          campos.push({ etiqueta: ETIQ[k], valor: fmt(v, d) + (CON_UNIDADES[k] ? '  ← cambia' : '  ← intacta') });
+        });
         actualizarLectura(lectura, campos);
       }
 
-      crearControles(controles, [{
-        clave: 'exp', etiqueta: 'Factor de escala, 10^  ', min: -3, max: 3, paso: 1, decimales: 0
+      deslizador = crearControles(controles, [{
+        clave: 'exp', etiqueta: 'Factor de escala (potencia de 10)  ', min: -3, max: 3, paso: 1, decimales: 0
       }], params, pintar);
 
       pintar();
@@ -430,30 +708,42 @@
     // ================================================================
     SIMULADORES['fuga-cv'] = function (raiz) {
       const M = FUGA.cv.montajes;
-      const params = { log: true };
+      // Se abre con el eje lineal. Con el log₁₀ del RMSE en un eje lineal
+      // (como estaba), los RMSE menores que 1 colgaban del 0 y la barra más
+      // larga era la del error MENOR: el dibujo se leía al revés. Ahora el
+      // interruptor pasa a un eje logarítmico de verdad.
+      const params = { log: false };
       const controles = raiz.querySelector('.simulador-controles');
       const lectura = raiz.querySelector('.simulador-lectura');
       const canvas = raiz.querySelector('canvas');
       let grafico = null;
 
-      function pintar() {
-        const t = v => (params.log ? Math.log10(v) : v);
-        const etiquetas = M.map(m => m.id);
+      // Nombre del modelo sin el «sobre…» / «en el…» final, y su primera palabra
+      // (las dos primeras si empieza por un número) para el eje estrecho.
+      const largos = M.map(m => m.nombre.split(/ sobre | en el /)[0]);
+      const cortos = largos.map(t => { const p = t.split(' '); return /^\d/.test(p[0]) ? p.slice(0, 2).join(' ') : p[0]; });
 
+      function pintar() {
         if (grafico) grafico.destroy();
-        grafico = crearGraficoBarras(canvas, etiquetas, M.map(m => t(m.rmse_kfold)), {
+        grafico = crearGraficoBarras(canvas, largos, M.map(m => m.rmse_kfold), {
           etiqueta: 'k-fold aleatorio', color: COLORES_GRAFICO.secundario,
           barrasExtra: [
-            { etiqueta: 'Origen móvil', valores: M.map(m => t(m.rmse_origen_movil)), color: COLORES_GRAFICO.terciario },
-            { etiqueta: 'Bloque final (el error real)', valores: M.map(m => t(m.rmse_bloque_final)), color: COLORES_GRAFICO.primario }
+            { etiqueta: 'Origen móvil', valores: M.map(m => m.rmse_origen_movil), color: COLORES_GRAFICO.terciario },
+            { etiqueta: 'Bloque final (el error real)', valores: M.map(m => m.rmse_bloque_final), color: COLORES_GRAFICO.primario }
           ],
-          tituloX: 'Modelo',
-          min: params.log ? -1.7 : 0, max: params.log ? 1.3 : 13.5
+          tituloX: 'Modelo', tituloY: 'RMSE (log de la serie)',
+          min: 0, max: 13.5
         });
+        if (params.log) ejeLogaritmico(grafico, 0.01, 100, 'RMSE (serie en logaritmos), escala log.');
+        aLaMedida(grafico, [300, 340], nombresEnEje(grafico, largos, cortos));
 
+        ariaLienzo(canvas, `RMSE estimado por el k-fold aleatorio y por el origen móvil, y RMSE real en el bloque ` +
+          `final, para ${M.length} modelos, con el eje vertical ${params.log ? 'logarítmico' : 'lineal'}: ` +
+          M.map(m => `${m.nombre}, ${fmt(m.rmse_kfold, 4)}, ${fmt(m.rmse_origen_movil, 4)} y ${fmt(m.rmse_bloque_final, 4)}`).join('; ') + '.');
         const campos = [{
           etiqueta: 'escala',
-          valor: params.log ? 'log₁₀ del RMSE (si no, el polinomio aplasta el resto)' : 'RMSE en logaritmos de la serie'
+          valor: params.log ? 'eje logarítmico: cada marca multiplica por 10, y la barra más alta sigue siendo el RMSE mayor'
+            : 'eje lineal (el polinomio aplasta al resto: el interruptor lo pasa a logarítmico)'
         }];
         M.forEach(m => campos.push({
           etiqueta: m.nombre,
@@ -488,16 +778,24 @@
       const puntos = S.modelos.filter(m => m.rmse_prueba !== null);
       const ganadorVal = S.mejor_por_validacion;
       const ganadorAicc = S.mejor_por_aicc;
-      const maxEje = Math.max.apply(null,
-        puntos.map(m => Math.max(m.rmse_validacion, m.rmse_prueba))) * 1.05;
+      // Hasta la decena siguiente: el eje acaba en una marca redonda
+      const maxEje = Math.ceil(Math.max.apply(null,
+        puntos.map(m => Math.max(m.rmse_validacion, m.rmse_prueba))) * 1.05 / 10) * 10;
+      const ejeLineal = titulo => ({
+        type: 'linear', min: 0, max: maxEje, title: tituloDeEje(titulo),
+        ticks: { font: { family: 'Fira Code', size: 10 }, callback: rotuloVertical },
+        grid: { color: REJILLA_GRAFICO }
+      });
 
       function pintar() {
         const resto = puntos.filter(m => m.modelo !== ganadorVal && m.modelo !== ganadorAicc);
+        const val = puntos.find(m => m.modelo === ganadorVal);
+        const aic = puntos.find(m => m.modelo === ganadorAicc);
         const datasets = [
           {
-            type: 'scatter', label: 'Los 36 modelos',
+            type: 'scatter', label: `Los otros ${resto.length} modelos`, showLine: false,
             data: resto.map(m => ({ x: m.rmse_validacion, y: m.rmse_prueba })),
-            backgroundColor: 'rgba(71,85,105,0.55)', pointRadius: 4
+            backgroundColor: 'rgba(71,85,105,0.55)', borderColor: 'rgba(71,85,105,0.55)', pointRadius: 4
           },
           {
             type: 'line', label: 'Diagonal: si la validación sirviera',
@@ -506,50 +804,52 @@
             borderDash: [5, 4], pointRadius: 0
           },
           {
-            type: 'scatter', label: 'Ganador por validación',
-            data: puntos.filter(m => m.modelo === ganadorVal)
-              .map(m => ({ x: m.rmse_validacion, y: m.rmse_prueba })),
-            backgroundColor: COLORES_GRAFICO.secundario, pointRadius: 8
+            type: 'scatter', label: 'Ganador por validación', showLine: false,
+            data: [{ x: val.rmse_validacion, y: val.rmse_prueba }],
+            backgroundColor: COLORES_GRAFICO.secundario, borderColor: COLORES_GRAFICO.secundario, pointRadius: 8
           }
         ];
         if (params.marcarAicc) {
           datasets.push({
-            type: 'scatter', label: 'Ganador por AICc',
-            data: puntos.filter(m => m.modelo === ganadorAicc)
-              .map(m => ({ x: m.rmse_validacion, y: m.rmse_prueba })),
-            backgroundColor: COLORES_GRAFICO.primario, pointRadius: 8
+            type: 'scatter', label: 'Ganador por AICc', showLine: false,
+            data: [{ x: aic.rmse_validacion, y: aic.rmse_prueba }],
+            backgroundColor: COLORES_GRAFICO.primario, borderColor: COLORES_GRAFICO.primario, pointRadius: 8
           });
         }
 
         if (grafico) grafico.destroy();
+        // Un diagrama de dispersión con ejes numéricos: no pasa por
+        // crearGraficoLinea (su eje x es de categorías), pero lleva la muestra
+        // de leyenda del armazón (punto para los puntos, raya para la diagonal).
         grafico = new Chart(canvas, {
           data: { datasets: datasets },
           options: {
             responsive: true, maintainAspectRatio: false, animation: false,
             plugins: {
-              legend: { labels: { font: { family: 'Montserrat', size: 12 }, boxWidth: 24 } },
+              legend: {
+                labels: {
+                  font: { family: 'Montserrat', size: 12 }, boxWidth: 24, boxHeight: 8,
+                  usePointStyle: true, generateLabels: etiquetasDeLeyendaLinea
+                }
+              },
               tooltip: {
                 backgroundColor: '#012820',
                 titleFont: { family: 'Montserrat' }, bodyFont: { family: 'Fira Code' }
               }
             },
             scales: {
-              x: {
-                type: 'linear', min: 0, max: maxEje,
-                title: { display: true, text: 'RMSE en el conjunto con el que se eligió', font: { family: 'Montserrat', size: 11 } },
-                ticks: { font: { family: 'Fira Code', size: 10 } },
-                grid: { color: 'rgba(148, 163, 184, 0.2)' }
-              },
-              y: {
-                type: 'linear', min: 0, max: maxEje,
-                title: { display: true, text: 'RMSE sobre un bloque nuevo', font: { family: 'Montserrat', size: 11 } },
-                ticks: { font: { family: 'Fira Code', size: 10 } },
-                grid: { color: 'rgba(148, 163, 184, 0.2)' }
-              }
+              x: ejeLineal('RMSE en el conjunto con el que se eligió'),
+              y: ejeLineal('RMSE sobre un bloque nuevo')
             }
           }
         });
+        aLaMedida(grafico, [300, 340]);
 
+        ariaLienzo(canvas, `Dispersión de los ${S.n_modelos} modelos: RMSE en el conjunto con el que se eligió ` +
+          `(eje horizontal) frente a RMSE sobre un bloque nuevo (eje vertical), los dos de 0 a ${maxEje}, con la ` +
+          `diagonal. El ganador por validación, ${ganadorVal}, promete ${fmt(val.rmse_validacion, 2)} y da ` +
+          `${fmt(val.rmse_prueba, 2)}.` + (params.marcarAicc ? ` El ganador por AICc, ${ganadorAicc}, promete ` +
+          `${fmt(aic.rmse_validacion, 2)} y da ${fmt(aic.rmse_prueba, 2)}.` : ''));
         actualizarLectura(lectura, [
           { etiqueta: 'modelos comparados', valor: String(S.n_modelos) },
           { etiqueta: 'ganador por validación', valor: ganadorVal },
@@ -557,7 +857,7 @@
           { etiqueta: 'RMSE real de ese mismo modelo', valor: fmt(S.rmse_real_del_mismo, 2) },
           { etiqueta: 'error real sobre el prometido', valor: '+' + fmt(S.optimismo, 1) + ' %' },
           { etiqueta: 'ganador por AICc', valor: `${ganadorAicc} → RMSE real ${fmt(S.rmse_real_del_aicc, 2)}` },
-          { etiqueta: 'RMSE real medio de los 36', valor: fmt(S.rmse_medio_prueba, 2) }
+          { etiqueta: `RMSE real medio de los ${S.n_modelos}`, valor: fmt(S.rmse_medio_prueba, 2) }
         ]);
       }
 
@@ -574,20 +874,24 @@
     // ================================================================
     SIMULADORES['origen-movil'] = function (raiz) {
       const O = ANIM.origenes;
-      const params = { i: 0, deslizante: false, banda: true };
+      const params = { i: 0, deslizante: false, banda: true, acercar: false };
       const controles = raiz.querySelector('.simulador-controles');
       const lectura = raiz.querySelector('.simulador-lectura');
       const canvas = raiz.querySelector('canvas');
       let grafico = null;
+      let deslizador = null;
+      // Con «Acercar», dos años antes del origen y el año pronosticado
+      const ANTES = 2 * EV.m;
 
       function pintar() {
-        const o = O[Math.min(Math.round(params.i), O.length - 1)];
+        const k = Math.min(Math.round(params.i), O.length - 1);
+        const o = O[k];
         const n = ANIM.serie.length;
         const desde = params.deslizante ? Math.max(0, o.T - o.ventana_desl) : 0;
 
-        const usados = ANIM.serie.map((v, k) => (k >= desde && k <= o.T - 1 ? v : null));
-        const ignorados = ANIM.serie.map((v, k) => (k < desde ? v : null));
-        const futuro = ANIM.serie.map((v, k) => (k >= o.T - 1 ? v : null));
+        const usados = ANIM.serie.map((v, j) => (j >= desde && j <= o.T - 1 ? v : null));
+        const ignorados = ANIM.serie.map((v, j) => (j < desde ? v : null));
+        const futuro = ANIM.serie.map((v, j) => (j >= o.T - 1 ? v : null));
 
         const pon = (valores) => {
           const a = Array(n).fill(null);
@@ -596,44 +900,78 @@
           return a;
         };
 
+        // Acercar: el tramo que se dibuja (se recortan las fechas y cada conjunto)
+        const ini = params.acercar ? Math.max(0, o.T - ANTES) : 0;
+        const fin = params.acercar ? Math.min(n, o.T + H6) : n;
+        // Meses descartados por la ventana deslizante, y cuántos caen en el tramo
+        // a la vista: la leyenda y el aria-label solo los nombran si se ven (en
+        // el primer origen la ventana no descarta nada, y con «Acercar» el
+        // tramo descartado queda a la izquierda, fuera de la vista).
+        const descartados = desde;
+        const descartadosVisibles = Math.max(0, Math.min(desde, fin) - ini);
+
         const sarima = params.deslizante ? o.sarima_desl : o.sarima;
+        // La banda del 95 % solo existe para la ventana expansiva (el
+        // precálculo no la guarda para la deslizante): con la deslizante no se
+        // dibuja, y la lectura lo dice.
+        const conBanda = params.banda && !params.deslizante;
         const datasets = [
           { label: 'Entrenamiento de este origen', data: usados, borderColor: COLORES_GRAFICO.primario, borderWidth: 2.2, pointRadius: 0 },
-          { label: params.deslizante ? 'Descartado por la ventana' : '', data: ignorados, borderColor: 'rgba(148,163,184,0.55)', borderWidth: 1.6, pointRadius: 0 },
+          { label: descartadosVisibles ? 'Descartado por la ventana' : '', data: ignorados, borderColor: 'rgba(148,163,184,0.55)', borderWidth: 1.6, pointRadius: 0 },
           { label: 'Observado después del origen', data: futuro, borderColor: COLORES_GRAFICO.gris, borderWidth: 2.2, pointRadius: 0 },
-          { label: 'SARIMA', data: pon(sarima), borderColor: COLORES_GRAFICO.secundario, borderWidth: 2, borderDash: [5, 3], pointRadius: 0 },
-          { label: 'Naive estacional', data: pon(o.snaive), borderColor: '#7c3aed', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 },
-          { label: 'ETS sobre log', data: pon(o.ets), borderColor: COLORES_GRAFICO.terciario, borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 }
+          { label: 'SARIMA', data: pon(sarima), borderColor: colorDe('sarima'), borderWidth: 2, borderDash: [5, 3], pointRadius: 0 },
+          { label: 'Naive estacional', data: pon(o.snaive), borderColor: colorDe('snaive'), borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 },
+          { label: 'ETS sobre log', data: pon(o.ets), borderColor: colorDe('ets'), borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0 }
         ];
-        if (params.banda && !params.deslizante) {
-          datasets.push({ label: '', data: pon(o.sarima_li95), borderColor: 'rgba(255,102,0,0.45)', borderWidth: 1, pointRadius: 0 });
-          datasets.push({ label: '', data: pon(o.sarima_ls95), borderColor: 'rgba(255,102,0,0.45)', borderWidth: 1, pointRadius: 0 });
+        if (conBanda) {
+          datasets.push({ label: '', data: pon(o.sarima_li95), borderColor: 'rgba(251,100,0,0.55)', borderWidth: 1, pointRadius: 0, fill: false });
+          datasets.push({ label: 'Banda del 95 % del SARIMA', data: pon(o.sarima_ls95), borderColor: 'rgba(251,100,0,0.55)',
+            backgroundColor: 'rgba(251,100,0,0.10)', borderWidth: 1, pointRadius: 0, fill: '-1' });
         }
 
+        const tramo = arr => arr.slice(ini, fin);
+        datasets.forEach(ds => { ds.data = tramo(ds.data); });
+
         if (grafico) grafico.destroy();
-        grafico = crearGraficoLinea(canvas, ANIM.fechas, datasets, {
-          plugins: { legend: { display: true, labels: { filter: it => it.text !== '' } } },
-          scales: { x: { ticks: { maxTicksLimit: 12 } } }
-        });
+        grafico = aLaMedida(crearGraficoLinea(canvas, tramo(ANIM.fechas), datasets, {
+          plugins: {
+            legend: { display: true, labels: { filter: it => it.text !== '' } },
+            marcaVertical: { indice: o.T - 0.5 - ini, texto: 'origen' }
+          }
+        }), [320, 380]);
 
         const err = o.reales.map((r, j) => r - sarima[j]);
         const rmse = Math.sqrt(err.reduce((a, b) => a + b * b, 0) / err.length);
         const V = params.deslizante ? OM.ventanas.deslizante_72 : OM.ventanas.expansiva;
-        actualizarLectura(lectura, [
-          { etiqueta: 'origen', valor: `${o.fecha}  (${Math.round(params.i) + 1} de ${O.length})` },
-          { etiqueta: 'ventana', valor: params.deslizante ? `deslizante de ${o.ventana_desl} meses` : `expansiva (${o.T} meses)` },
+        if (deslizador) rotulaDeslizador(deslizador.i, o.fecha);
+        ariaLienzo(canvas, `Pasajeros por mes de ${ANIM.fechas[ini]} a ${ANIM.fechas[fin - 1]}, con el origen ` +
+          `${o.fecha} (${k + 1} de ${O.length}) marcado por una línea vertical. Entrenamiento ` +
+          (!params.deslizante ? `de ${o.T} meses, desde el principio` :
+            `de los últimos ${o.ventana_desl} meses` + (!descartados ? ', que en este origen son todos' :
+              ` (${descartados === 1 ? 'el mes anterior, descartado,' : `los ${descartados} meses anteriores, descartados,`} ` +
+              (descartadosVisibles ? 'en gris claro)' : 'fuera de la vista)'))) +
+          `; a la derecha, los pronósticos a ${H6} meses del SARIMA, el naïve estacional y el ETS sobre log frente a ` +
+          `lo observado${conBanda ? ', con la banda del 95 % del SARIMA' : ''}. RMSE del SARIMA en este origen ${fmt(rmse, 2)}.`);
+        const campos = [
+          { etiqueta: 'origen', valor: `${o.fecha}  (${k + 1} de ${O.length})` },
+          { etiqueta: 'ventana', valor: params.deslizante ? `deslizante de ${o.ventana_desl} meses (descarta ${descartados})` : `expansiva (${o.T} meses)` },
           { etiqueta: 'RMSE del SARIMA en este origen', valor: fmt(rmse, 2) },
-          { etiqueta: 'RMSE sobre los 61 orígenes', valor: fmt(V.rmse, 2) },
-          { etiqueta: 'MASE sobre los 61 orígenes', valor: fmt(V.mase, 3) }
-        ]);
+          { etiqueta: `RMSE sobre los ${O.length} orígenes`, valor: fmt(V.rmse, 2) },
+          { etiqueta: `MASE sobre los ${O.length} orígenes`, valor: fmt(V.mase, 3) }
+        ];
+        if (params.banda && params.deslizante) {
+          campos.push({ etiqueta: 'banda del 95 %', valor: 'solo con la ventana expansiva' });
+        }
+        actualizarLectura(lectura, campos);
       }
 
-      crearControles(controles, [{
+      deslizador = crearControles(controles, [{
         clave: 'i', etiqueta: 'Origen  ', min: 0, max: O.length - 1, paso: 1, decimales: 0
       }], params, pintar);
       crearInterruptores(controles, [
-        { clave: 'deslizante', etiqueta: 'Ventana deslizante (72 meses)' },
-        { clave: 'banda', etiqueta: 'Banda del 95 %' }
+        { clave: 'deslizante', etiqueta: `Ventana deslizante (${OM.animacion.origenes[0].ventana_desl} meses)` },
+        { clave: 'banda', etiqueta: 'Banda del 95 %' },
+        { clave: 'acercar', etiqueta: 'Acercar al origen' }
       ], params, pintar);
 
       pintar();
@@ -656,39 +994,42 @@
 
       function pintar() {
         const datasets = [];
-        filas.forEach((f, i) => {
-          if (!params['m_' + f.id]) return;
+        const activas = filas.filter(f => params['m_' + f.id]);
+        activas.forEach(f => {
           datasets.push({
             label: f.metodo, data: f.rmse_h,
-            borderColor: PALETA6[i % PALETA6.length], borderWidth: 2, pointRadius: 2
+            borderColor: colorDe(f.id), backgroundColor: colorDe(f.id), borderWidth: 2, pointRadius: 2
           });
         });
         if (params.deslizante) {
           datasets.push({
             label: 'SARIMA, ventana deslizante', data: OM.ventanas.deslizante_72.rmse_h,
-            borderColor: COLORES_GRAFICO.secundario, borderWidth: 1.6,
+            borderColor: colorDe('sarima'), backgroundColor: colorDe('sarima'), borderWidth: 1.6,
             borderDash: [4, 3], pointRadius: 2
           });
         }
 
         if (grafico) grafico.destroy();
-        grafico = crearGraficoLinea(canvas, HORIZONTES, datasets, {
+        grafico = aLaMedida(ejeY(crearGraficoLinea(canvas, HORIZONTES, datasets, {
           plugins: { legend: { display: true } },
-          scales: {
-            x: { title: { display: true, text: 'Horizonte', font: { family: 'Montserrat', size: 11 } } },
-            y: { title: { display: true, text: 'RMSE', font: { family: 'Montserrat', size: 11 } }, beginAtZero: true }
-          }
-        });
+          tituloX: TITULO_H, tituloY: 'RMSE'
+        }), { beginAtZero: true }), [310, 400]);
 
         const campos = [];
-        filas.forEach(f => {
-          if (!params['m_' + f.id]) return;
+        activas.forEach(f => {
           campos.push({
             etiqueta: f.metodo,
-            valor: `h=1: ${fmt(f.rmse_h[0], 2)}  →  h=12: ${fmt(f.rmse_h[H6 - 1], 2)} ` +
+            valor: `h=1: ${fmt(f.rmse_h[0], 2)}  →  h=${H6}: ${fmt(f.rmse_h[H6 - 1], 2)} ` +
               `(×${fmt(f.rmse_h[H6 - 1] / f.rmse_h[0], 2)})`
           });
         });
+        const lineas = activas.map(f => `${f.metodo}, de ${fmt(f.rmse_h[0], 2)} a ${fmt(f.rmse_h[H6 - 1], 2)}`);
+        if (params.deslizante) {
+          const r = OM.ventanas.deslizante_72.rmse_h;
+          lineas.push(`SARIMA con ventana deslizante, de ${fmt(r[0], 2)} a ${fmt(r[H6 - 1], 2)}`);
+        }
+        ariaLienzo(canvas, `RMSE por horizonte, de h = 1 a h = ${H6}, sobre los ${filas[0].n_origenes} orígenes: ` +
+          (lineas.length ? lineas.join('; ') : 'ningún método elegido') + '.');
         actualizarLectura(lectura, campos);
       }
 
@@ -723,15 +1064,40 @@
         grafico = crearGraficoBarras(canvas, etiquetas, serie.d, {
           etiqueta: 'dᵢ = e²(SARIMA) − e²(rival)', color: COLORES_GRAFICO.terciario,
           lineas: [{ valor: 0, etiqueta: '' }],
-          tituloX: 'Origen', min: -tope, max: tope
+          tituloX: 'Origen', tituloY: 'dᵢ (pasajeros²)', min: -tope, max: tope
         });
+        // 61 barras: casi todo el hueco para cada una (con el 0.4 del armazón
+        // medían 1 px en el teléfono)
+        Object.assign(grafico.data.datasets[0], { barPercentage: 0.9, categoryPercentage: 1 });
+        aLaMedida(grafico, [270, 300]);
 
         const aFavor = serie.d.filter(v => v < 0).length;
-        actualizarLectura(lectura, [
+        // La otra cuenta, la de la tabla y la prosa: el SARIMA gana un origen si
+        // su RMSE de los doce horizontes juntos es menor. Se cuenta aquí, origen
+        // por origen, con el RMSE de cada origen de la tabla (la misma regla
+        // estricta que el generador; el porcentaje es el suyo), y se cuentan
+        // también los empates exactos (el mismo pronóstico).
+        const gana = porId(BT.gana_por_origen, params.rival);
+        const rA = porId(BT.tabla, 'sarima').rmse_origenes, rB = (porId(BT.tabla, params.rival) || {}).rmse_origenes;
+        const ganaN = rB ? rA.filter((v, i) => v < rB[i]).length : null;
+        const empates = rB ? rA.filter((v, i) => v === rB[i]).length : 0;
+        const [lo, hi] = rangoDe(serie.d);
+        ariaLienzo(canvas, `Diferencias de pérdida dᵢ entre el SARIMA y ${bloque.nombre} a h = ${params.h} en los ` +
+          `${serie.d.length} orígenes, de ${fmt(lo, 1)} a ${fmt(hi, 1)}: ${aFavor} negativas (gana el SARIMA) y ` +
+          `${serie.d.length - aFavor} no. Estadístico DM ${fmt(prueba.estadistico, 4)}, p-valor ${fmt(prueba.p, 4)}.`);
+        const campos = [
           { etiqueta: 'rival', valor: bloque.nombre },
           { etiqueta: 'horizonte', valor: 'h = ' + params.h },
           { etiqueta: 'RMSE SARIMA / rival', valor: `${fmt(prueba.rmse_a, 2)} / ${fmt(prueba.rmse_b, 2)}` },
-          { etiqueta: 'orígenes con dᵢ < 0 (gana el SARIMA)', valor: `${aFavor} de ${serie.d.length}` },
+          { etiqueta: `orígenes con dᵢ < 0 a h = ${params.h} (gana el SARIMA a este horizonte)`, valor: `${aFavor} de ${serie.d.length}` }
+        ];
+        if (gana && rB) {
+          campos.push({
+            etiqueta: `orígenes que gana el SARIMA con los ${H6} horizontes juntos (los de la tabla)`,
+            valor: `${ganaN} de ${rA.length} (${fmt(gana.gana_sarima, 1)} %)` + (empates ? `; empatan en ${empates}` : '')
+          });
+        }
+        campos.push(
           { etiqueta: 'estadístico DM', valor: fmt(prueba.estadistico, 4) },
           {
             etiqueta: 'p-valor',
@@ -739,8 +1105,8 @@
               ? (prueba.estadistico < 0 ? '  ← el SARIMA gana, y es significativo'
                                         : '  ← el SARIMA PIERDE, y es significativo')
               : '  ← no se distingue del azar')
-          }
-        ]);
+          });
+        actualizarLectura(lectura, campos);
       }
 
       crearSelector(controles, {
@@ -761,7 +1127,10 @@
     // ================================================================
     SIMULADORES['winkler'] = function (raiz) {
       const W = EV.winkler_demo;
-      const params = { centro: 100, ancho: 40 };
+      // Se abre con el centro a un lado del valor observado, para que el borde
+      // (el ancho con el que el intervalo apenas lo alcanza) esté a la vista:
+      // con el centro en el observado no hay borde, y la curva es una recta.
+      const params = { centro: 80, ancho: 40 };
       const controles = raiz.querySelector('.simulador-controles');
       const lectura = raiz.querySelector('.simulador-lectura');
       const canvas = raiz.querySelector('canvas');
@@ -777,28 +1146,42 @@
         const marca = W.anchos.map((_, k) => (k === ia ? curva[k] : null));
 
         if (grafico) grafico.destroy();
-        grafico = crearGraficoLinea(canvas, W.anchos.map(String), [
-          { label: `Puntaje con el intervalo centrado en ${W.centros[ic]}`, data: curva, borderColor: COLORES_GRAFICO.primario, borderWidth: 2.4, pointRadius: 0 },
-          { label: '', data: marca, borderColor: COLORES_GRAFICO.secundario, borderWidth: 0, pointRadius: 6, pointBackgroundColor: COLORES_GRAFICO.secundario }
+        grafico = aLaMedida(ejeY(crearGraficoLinea(canvas, W.anchos.map(String), [
+          { label: `Puntaje con el intervalo centrado en ${W.centros[ic]} (menor es mejor)`, data: curva, borderColor: COLORES_GRAFICO.primario, borderWidth: 2.4, pointRadius: 0 },
+          // el marcador del ancho elegido se dibuja entero aunque caiga en el borde
+          { label: '', data: marca, borderColor: COLORES_GRAFICO.secundario, borderWidth: 0, pointRadius: 6, pointBackgroundColor: COLORES_GRAFICO.secundario, clip: false }
         ], {
           plugins: { legend: { display: true, labels: { filter: it => it.text !== '' } } },
-          scales: {
-            x: { title: { display: true, text: 'Ancho del intervalo', font: { family: 'Montserrat', size: 11 } } },
-            y: { title: { display: true, text: 'Puntaje de Winkler (menor es mejor)', font: { family: 'Montserrat', size: 11 } }, beginAtZero: true }
-          }
-        });
+          tituloX: 'Ancho del intervalo', tituloY: 'Puntaje de Winkler',
+          layout: { padding: { left: 4, right: 8 } }
+        }), { beginAtZero: true }), [290, 320]);
 
         const c = W.centros[ic], a = W.anchos[ia];
         const li = c - a / 2, ls = c + a / 2;
         const dentro = W.real >= li && W.real <= ls;
         const mejorAncho = W.anchos[curva.indexOf(Math.min.apply(null, curva))];
+        // Cuánto cambia el puntaje por cada unidad que se estrecha el intervalo
+        // (hacia el ancho anterior) y por cada unidad que se ensancha (hacia el
+        // siguiente). A la izquierda del borde, estrecharlo sube el puntaje en
+        // 2/α · ½ − 1; a la derecha, ensancharlo lo sube en 1.
+        const porUnidad = (desdeK, hastaK) => (hastaK < 0 || hastaK >= W.anchos.length) ? null
+          : (curva[hastaK] - curva[desdeK]) / Math.abs(W.anchos[hastaK] - W.anchos[desdeK]);
+        const alEstrechar = porUnidad(ia, ia - 1), alEnsanchar = porUnidad(ia, ia + 1);
+        const conSigno = v => (v === null ? '— (extremo del deslizador)' : (v > 0 ? '+' : '') + fmt(v, 2));
+        const penal = 2 / (1 - W.nivel / 100);
+        ariaLienzo(canvas, `Puntaje de Winkler del intervalo del ${W.nivel} % en función de su ancho, de ` +
+          `${W.anchos[0]} a ${W.anchos[W.anchos.length - 1]}, con el intervalo centrado en ${c} y el valor ` +
+          `observado en ${fmt(W.real, 0)}. Marcado el ancho ${a}: puntaje ${fmt(curva[ia], 2)}` +
+          `${dentro ? ', el intervalo cubre el observado' : ', el intervalo no lo cubre'}. Mínimo en el ancho ${mejorAncho}.`);
         actualizarLectura(lectura, [
           { etiqueta: 'valor observado', valor: fmt(W.real, 0) },
           { etiqueta: 'intervalo', valor: `[${fmt(li, 1)}, ${fmt(ls, 1)}]  (ancho ${fmt(a, 0)})` },
           { etiqueta: '¿lo cubre?', valor: dentro ? 'sí' : 'NO' },
           { etiqueta: 'puntaje', valor: fmt(curva[ia], 2) + (dentro ? '  = el ancho' : '  = ancho + penalización') },
           { etiqueta: 'ancho óptimo con este centro', valor: fmt(mejorAncho, 0) },
-          { etiqueta: 'penalización por salirse', valor: '2/α = ' + fmt(2 / (1 - W.nivel / 100), 0) + ' por unidad' }
+          { etiqueta: 'si se estrecha, el puntaje cambia por unidad de ancho', valor: conSigno(alEstrechar) },
+          { etiqueta: 'si se ensancha, el puntaje cambia por unidad de ancho', valor: conSigno(alEnsanchar) },
+          { etiqueta: 'penalización por unidad fuera del intervalo', valor: '2/α = ' + fmt(penal, 0) }
         ]);
       }
 
@@ -828,32 +1211,39 @@
         const nominal = Number(params.nivel);
         const campo = nominal === 80 ? 'cob80_h' : 'cob95_h';
         const total = nominal === 80 ? 'cob80' : 'cob95';
+        const activos = M.filter(m => params['m_' + m.id]);
 
         const datasets = [{
           label: `Nivel nominal (${nominal} %)`, data: Array(H6).fill(nominal),
           borderColor: COLORES_GRAFICO.gris, borderWidth: 1.6,
           borderDash: [6, 4], pointRadius: 0
         }];
-        M.forEach((m, i) => {
-          if (!params['m_' + m.id]) return;
+        activos.forEach(m => {
           datasets.push({
             label: m.metodo, data: m[campo],
-            borderColor: PALETA6[i % PALETA6.length], borderWidth: 2, pointRadius: 2
+            borderColor: colorDe(m.id), backgroundColor: colorDe(m.id), borderWidth: 2, pointRadius: 2
           });
         });
 
-        if (grafico) grafico.destroy();
-        grafico = crearGraficoLinea(canvas, HORIZONTES, datasets, {
-          plugins: { legend: { display: true } },
-          scales: {
-            x: { title: { display: true, text: 'Horizonte', font: { family: 'Montserrat', size: 11 } } },
-            y: { min: 0, max: 105, title: { display: true, text: 'Cobertura empírica (%)', font: { family: 'Montserrat', size: 11 } } }
-          }
-        });
+        // El eje vertical se ajusta a lo que se muestra (de la decena por debajo
+        // del mínimo hasta el 100 %): con 0–105 fijo, desviaciones de 1 a 5
+        // puntos, que son el mensaje, no se distinguían.
+        const minimo = Math.min(nominal, ...activos.map(m => Math.min(...m[campo])));
+        const desde = Math.max(0, Math.floor((minimo - 2) / 10) * 10);
+        datasets.forEach(ds => { ds.clip = false; });
 
+        if (grafico) grafico.destroy();
+        grafico = aLaMedida(ejeY(crearGraficoLinea(canvas, HORIZONTES, datasets, {
+          plugins: { legend: { display: true } },
+          tituloX: TITULO_H, tituloY: 'Cobertura empírica (%)'
+        }), { min: desde, max: 100 }), [310, 400]);
+
+        ariaLienzo(canvas, `Cobertura empírica del intervalo del ${nominal} % por horizonte, de h = 1 a h = ${H6}, ` +
+          `con el nivel nominal como recta discontinua gris; eje de ${desde} a 100 %: ` +
+          (activos.length ? activos.map(m => { const [a, b] = rangoDe(m[campo]);
+            return `${m.metodo}, entre ${fmt(a, 1)} y ${fmt(b, 1)} %`; }).join('; ') : 'ningún método elegido') + '.');
         const campos = [{ etiqueta: 'nivel nominal', valor: nominal + ' %' }];
-        M.forEach(m => {
-          if (!params['m_' + m.id]) return;
+        activos.forEach(m => {
           const d = m[total] - nominal;
           campos.push({
             etiqueta: m.metodo,
@@ -881,15 +1271,15 @@
     SIMULADORES['tres-casos'] = function (raiz) {
       const SERIES = {
         airpassengers: {
-          nombre: 'AirPassengers (61 orígenes, h = 12)', filas: BT.tabla,
-          nota: 'Gana el modelo: el SARIMA es primero en las cinco métricas puntuales.'
+          nombre: `AirPassengers (${BT.tabla[0].n_origenes} orígenes, h = ${H6})`, filas: BT.tabla,
+          nota: 'Gana el modelo: el SARIMA es primero en las cuatro métricas del selector.'
         },
         trm: {
-          nombre: 'TRM (37 orígenes, h = 12)', filas: CASOS.trm.tabla,
+          nombre: `TRM (${CASOS.trm.tabla[0].n_origenes} orígenes, h = ${H6})`, filas: CASOS.trm.tabla,
           nota: 'Nadie vence al naive: no hay estructura que explotar.'
         },
         nilo: {
-          nombre: 'Nilo (36 orígenes, h = 5)', filas: CASOS.nilo.tabla,
+          nombre: `Nilo (${CASOS.nilo.tabla[0].n_origenes} orígenes, h = ${CASOS.nilo.h})`, filas: CASOS.nilo.tabla,
           nota: 'Con la partición de 1951–1970 ganaba la deriva, que aquí es la última; los dos modelos del escalón de 1899 quedan primeros, sin diferencia significativa con el ARIMA(1,1,1).'
         }
       };
@@ -906,6 +1296,7 @@
         const orden = ordenarPor(S.filas, params.metrica, 'menor');
         const valores = orden.map(f => f[params.metrica]);
         const tope = Math.max.apply(null, valores) * 1.12;
+        const d = params.metrica === 'mase' ? 3 : 2;
 
         if (grafico) grafico.destroy();
         grafico = crearGraficoBarras(canvas, orden.map(f => f.metodo), valores, {
@@ -913,14 +1304,19 @@
           lineas: params.metrica === 'mase' ? [{ valor: 1, etiqueta: 'MASE = 1' }] : [],
           tituloX: 'Método, ordenado de mejor a peor', min: 0, max: tope
         });
+        aLaMedida(grafico, [300, 390],
+          nombresEnEje(grafico, orden.map(f => f.metodo), orden.map(f => CORTO_METODO[f.id] || f.metodo)));
 
+        ariaLienzo(canvas, `Barras de ${NOMBRES[params.metrica]} por origen móvil en ${S.nombre}, de mejor a peor: ` +
+          orden.map((f, i) => `${i + 1}. ${f.metodo}, ${fmt(f[params.metrica], d)}`).join('; ') +
+          (params.metrica === 'mase' ? '; con la recta del MASE = 1.' : '.'));
         const campos = [
           { etiqueta: 'serie', valor: S.nombre },
           { etiqueta: 'lectura', valor: S.nota }
         ];
         orden.forEach((f, i) => campos.push({
           etiqueta: `${i + 1}. ${f.metodo}`,
-          valor: fmt(f[params.metrica], params.metrica === 'mase' ? 3 : 2)
+          valor: fmt(f[params.metrica], d)
         }));
         actualizarLectura(lectura, campos);
       }
@@ -1022,7 +1418,7 @@
       return {
         descripcion: 'Ocho métodos evaluados sobre los mismos <strong>61 orígenes</strong> de ' +
           'AirPassengers con $h = 12$. Pulsa la cabecera de cualquier columna para reordenar: ' +
-          'las cinco métricas puntuales dan el mismo orden, y la cobertura y el tiempo lo cambian.',
+          'las cuatro métricas puntuales (RMSE, MAE, MAPE y MASE) dan el mismo orden, y la cobertura, el puntaje de Winkler y el tiempo lo cambian.',
         columnas: [
           { clave: 'metodo', titulo: 'Método', tipo: 'texto' },
           { clave: 'rmse', titulo: 'RMSE', tituloLargo: 'RMSE', decimales: 2, mejor: 'menor' },
@@ -1212,22 +1608,32 @@
             retro: 'El solape afecta a la <em>precisión</em> de la estimación, no la invalida. Una cobertura del $46\\,\\%$ frente a un $80\\,\\%$ nominal, sostenida en los doce horizontes, no se explica por el solape.'
           }
         ],
+        // Lo que dibuja el gráfico, para quien no lo ve: las mismas cifras que
+        // se ven, sin el diagnóstico (que es la pregunta).
+        descripcionGrafico: (() => {
+          const s = INTER.metodos.find(m => m.id === 'snaive');
+          const [a, b] = rangoDe(s.cob80_h);
+          return `Cobertura empírica del intervalo del ${INTER.nominal80} % del naïve estacional en los horizontes ` +
+            `1 a ${H6}: entre ${fmt(a, 1)} y ${fmt(b, 1)} %, frente al nivel nominal del ${INTER.nominal80} %, ` +
+            'dibujado como recta discontinua gris.';
+        })(),
+        alto: 290,
         dibujar: function (canvas) {
           const snaive = INTER.metodos.find(m => m.id === 'snaive');
-          return crearGraficoLinea(canvas, HORIZONTES, [
+          return ejeY(crearGraficoLinea(canvas, HORIZONTES, [
             {
-              label: 'Nivel nominal (80 %)', data: Array(H6).fill(80),
+              label: `Nivel nominal (${INTER.nominal80} %)`, data: Array(H6).fill(INTER.nominal80),
               borderColor: COLORES_GRAFICO.gris, borderWidth: 1.6,
               borderDash: [6, 4], pointRadius: 0
             },
             {
               label: 'Naive estacional', data: snaive.cob80_h,
-              borderColor: COLORES_GRAFICO.secundario, borderWidth: 2.4, pointRadius: 3
+              borderColor: colorDe('snaive'), backgroundColor: colorDe('snaive'), borderWidth: 2.4, pointRadius: 3
             }
           ], {
             plugins: { legend: { display: true } },
-            scales: { y: { min: 0, max: 100, title: { display: true, text: 'Cobertura empírica (%)', font: { family: 'Montserrat', size: 11 } } } }
-          });
+            tituloX: TITULO_H, tituloY: 'Cobertura empírica (%)'
+          }), { min: 0, max: 100 });
         }
       },
       {

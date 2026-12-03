@@ -1,0 +1,112 @@
+== M3 rmse-vs-mae: tope simétrico de la escala estricta
+   claves de un origen: ['T', 'conflicto', 'deriva', 'deriva_mae', 'deriva_rmse', 'fecha', 'snaive', 'snaive_mae', 'snaive_rmse']
+OK   tope de los 10 conflictos = 200  [eje -200..200]
+OK   tope de los 61 orígenes = 250  [eje -250..250]
+OK   ningún dato fuera del eje en M3
+   máximo |error| en los conflictos 153.76; en los 61 244.62
+
+== M4 mape-cero: barras por encima del tope y afirmación de la intro
+OK   tope 100: 16 barras cortadas  [16]
+OK   tope 200: 3 barras cortadas  [3]
+OK   tope 400: 2 barras cortadas  [2]
+OK   tope 1000: 2 barras cortadas  [2]
+OK   tope 7800: 1 barras cortadas  [1]
+OK   tope 16000: 1 barras cortadas  [1]
+OK   tope 16100: 0 barras cortadas  [0]
+OK   tope 16200: 0 barras cortadas  [0]
+   las tres mayores |p_i|: [16091.6483, 7733.8588, 218.3397]
+   con la escala completa (tope 16 200) la segunda barra mide 79 px de 164.8 y la tercera 2.2 px
+MAL  intro: «un único mes hace invisibles a los otros veintitrés» (¿solo una barra visible con la escala completa?)  [la 2.ª barra (7733.86 %) mide 79 px]
+   MAPE 1093.2882 (dato 1093.2882); sin el mes del máximo 441.19; sin los dos mayores 109.70
+OK   MAPE recalculado = dato
+OK   mediana recalculada = dato
+MAL  aria a tope 100 dice que la mediana «va como recta discontinua» aunque queda fuera del eje  [la recta de 116.73 no se dibuja con tope 100]
+
+== M5 cambio-escala: productos con 4 − e decimales frente a R
+OK   ×10^-3 rmse: pantalla 0.0769946 ; R 0.0769945886
+OK   ×10^-3 mae: pantalla 0.0712500 ; R 0.07125
+OK   ×10^-1 rmse: pantalla 7.69946 ; R 7.69945886
+OK   ×10^-1 mae: pantalla 7.12500 ; R 7.125
+OK   ×10^0 rmse: pantalla 76.9946 ; R 76.9945886
+OK   ×10^0 mae: pantalla 71.2500 ; R 71.25
+OK   ×10^1 rmse: pantalla 769.946 ; R 769.945886
+OK   ×10^1 mae: pantalla 712.500 ; R 712.5
+OK   ×10^3 rmse: pantalla 76 994.5886 ; R 76994.5886
+OK   ×10^3 mae: pantalla 71 250.0000 ; R 71250
+
+== M6 fuga-cv: todos los RMSE dentro del eje logarítmico [0.01, 100]
+OK   rango 0.0337–12.8984
+OK   se abre en lineal
+OK   log: eje logarítmico de 0.01 a 100  [['0.01', '0.1', '1', '10', '100']]
+   Regresión lineal sobre los rezagos 1..13 k-fold 0.0476 origen 0.0337 real 0.0391
+   1 vecino más cercano sobre los rezagos   k-fold 0.1092 origen 0.1040 real 0.1821
+   3 vecinos más cercanos sobre los rezagos k-fold 0.0805 origen 0.0993 real 0.1917
+   Tendencia lineal + indicadoras de mes    k-fold 0.0587 origen 0.0576 real 0.0931
+   Polinomio de grado 8 en el índice de tie k-fold 0.1351 origen 0.2511 real 12.8984
+
+== M6 seleccion-prueba: máximo de los ejes
+OK   ejes de 0 a 80
+OK   «Los otros 34 modelos»  [36 con prueba de 36]
+   validación: promete 16.2007, da 75.2126; AICc: promete 28.7673, da 43.1837
+OK   intro: el de AICc «en la validación promete un error mayor y en el bloque nuevo comete mucho menos»
+
+== M7 origen-movil: RMSE del SARIMA por origen (recalculado de reales y pronósticos)
+OK   origen 1954-12 exp: RMSE 17.23
+OK   origen 1957-06 exp: RMSE 31.97
+OK   origen 1959-12 exp: RMSE 18.59
+OK   origen 1959-12 desl: RMSE 21.64
+OK   la ventana deslizante no guarda banda (sarima_li95_desl ausente)  [['sarima_li95']]
+MAL  con «Acercar» y la ventana deslizante, «Descartado» tiene algo que dibujar  [vacío, pero la leyenda y el aria lo nombran («lo anterior, en gris claro»)]
+
+== M8 diebold-mariano: la segunda cuenta (12 horizontes juntos) sale entera del porcentaje
+OK   media: 100 % de 61 = 61.0000
+OK   naive: 100 % de 61 = 61.0000
+OK   snaive: 88.5246 % de 61 = 54.0000
+OK   deriva: 100 % de 61 = 61.0000
+OK   ets: 91.8033 % de 61 = 56.0000
+OK   stl: 91.8033 % de 61 = 56.0000
+OK   auto: 45.9016 % de 61 = 28.0000
+OK   auto h=12: 23 de 61 dᵢ < 0
+OK   snaive h=12: 49 de 61 dᵢ < 0
+OK   auto h=1: 20 de 61 dᵢ < 0
+OK   deriva h=1: 54 de 61 dᵢ < 0
+
+== M9 winkler: puntaje y pendiente con la definición (ancho + 2/α · distancia fuera)
+OK   puntaje del precálculo = definición (máx. dif. 1.36e-12)
+OK   centro 80: mínimo en el ancho 40 (el borde)
+OK   a la izquierda del borde la curva sube 19 por unidad de ancho que se estrecha (< 40)
+   la lectura en el estado inicial (ancho 40, el mínimo) da «1.00»; con el ancho 36 da «−19.00»
+MAL  intro «(la lectura da cuánto sube)»: en el estado inicial la lectura da la subida de la izquierda  [da 1.00 (la pendiente hacia la derecha); a la izquierda da −19.00, con signo negativo]
+   centros cuyo borde exacto no cae en la rejilla de anchos (paso 4): [65, 75, 85, 95, 105, 115, 125, 135]
+
+== M9 cobertura: afirmaciones de la intro y eje que se ajusta
+OK   al 80 %, el naïve estacional queda corto en los 12 horizontes  [[45.9016, 45.9016, 47.541, 45.9016, 45.9016, 45.9016, 45.9016, 45.9016, 45.9016, 44.2623, 45.9016, 47.541]]
+OK   al 95 %, alcanza (≥ 95) en los primeros horizontes  [h ≥ 95: [1, 2, 3, 4]]
+OK   al 80 % ningún método está sobre la recta en todos los horizontes
+   al 80 %: siempre por encima ['sarima']; siempre por debajo ['media', 'snaive']
+OK   al 95 % ningún método está sobre la recta en todos los horizontes
+   al 95 %: siempre por encima ['sarima']; siempre por debajo ['media']
+   sesgo (en σ del 95 %): {'media': 1.9686, 'naive': 0.3552, 'snaive': 1.2151, 'deriva': 0.0914, 'ets': -0.1009, 'stl': -0.1008, 'sarima': -0.0642, 'auto': -0.225}
+OK   inicial: eje de 80 a 100  [80..100]
+OK   n80: eje de 40 a 100  [40..100]
+OK   n80-todos: eje de 0 a 100  [0..100]
+OK   ninguno: eje de 90 a 100  [90..100]
+
+== Quiz: descripción del gráfico
+OK   rango del naïve estacional al 80 %: 44.3–47.5  [Cobertura empírica del intervalo del 80 % del naïve estacional en los horizontes 1 a 12: entre 44.3 y 47.5 %, frente al nivel nominal del 80 %, dibujado como recta discontinua gris.]
+
+== M10 tres-casos: orden de las barras = orden por la métrica
+OK   airpassengers rmse: SARIMA airline primero … Media último
+OK   airpassengers mae: SARIMA airline primero … Media último
+OK   airpassengers mape: SARIMA airline primero … Media último
+OK   airpassengers mase: SARIMA airline primero … Media último
+OK   trm rmse: Naive primero … Media último
+OK   trm mae: Naive primero … Media último
+OK   trm mape: Naive primero … Media último
+OK   trm mase: Naive primero … Media último
+OK   nilo rmse: Escalón + AR(1) primero … Deriva último
+OK   nilo mae: Escalón + AR(1) primero … Deriva último
+OK   nilo mape: Escalón + AR(1) primero … Deriva último
+OK   nilo mase: Escalón + AR(1) primero … Deriva último
+
+69 OK, 4 MAL

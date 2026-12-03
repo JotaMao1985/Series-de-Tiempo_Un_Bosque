@@ -51,13 +51,15 @@
 
       <div class="simulador" data-simulador="origen-movil">
         <h4><i class="fas fa-forward-step" aria-hidden="true"></i> Recorre los 61 orígenes</h4>
-        <p class="simulador-intro">Mueve el deslizador para avanzar el origen. La línea verde oscura es el
-          entrenamiento de ese origen; las líneas de la derecha, los doce meses pronosticados por cada método frente a
-          lo que de verdad ocurrió. El interruptor cambia entre ventana expansiva y deslizante de $72$ meses: fíjate en
-          cómo los meses más viejos pasan a gris claro («Descartado por la ventana»), fuera del entrenamiento, y en
-          qué le pasa al error.</p>
+        <p class="simulador-intro">Mueve el deslizador para avanzar el origen, que marca la línea vertical discontinua.
+          La línea verde oscura es el entrenamiento de ese origen; las líneas de la derecha, los doce meses
+          pronosticados por cada método frente a lo que de verdad ocurrió («Acercar al origen» deja solo los dos años
+          anteriores y el año pronosticado). El interruptor cambia entre ventana expansiva y deslizante de $72$ meses:
+          en el primer origen las dos coinciden, porque la ventana abarca todo lo observado; desde el segundo, los meses
+          más viejos pasan a gris claro («Descartado por la ventana»), fuera del entrenamiento —con «Acercar al origen»
+          quedan a la izquierda, fuera de la vista—. Fíjate en cómo crece ese tramo y en qué le pasa al error.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:290px;">
+        <div class="grafico-wrapper" style="height:320px;">
           <canvas aria-label="Serie con la ventana de entrenamiento y los pronósticos del origen elegido" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -93,7 +95,7 @@
           largos la ventaja del modelo se estrecha, y por eso <strong>hay que decir siempre a qué horizonte</strong>
           se ha medido.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:250px;">
+        <div class="grafico-wrapper" style="height:310px;">
           <canvas aria-label="RMSE por horizonte de pronóstico" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -281,9 +283,10 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
           agregada, pero en el RMSE de los doce horizontes de cada origen solo le gana en el $45.9\,\%$ de los
           orígenes, y el contraste no rechaza a ningún horizonte ($p = 0.9662$, $0.4245$ y $0.2744$). No son el mismo
           modelo —<code>auto.arima</code> elige el <em>airline</em> en $17$ de los $61$ orígenes y un
-          SARIMA$(2,0,0)(0,1,1)_{12}$ en los otros $44$—, pero no se distinguen.</p>
+          SARIMA$(2,0,0)(0,1,1)_{12}$ en los otros $44$—, pero no se distinguen. La lectura da las dos cuentas: los
+          orígenes que gana el SARIMA al horizonte elegido y los que gana con los doce horizontes juntos.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:250px;">
+        <div class="grafico-wrapper" style="height:270px;">
           <canvas aria-label="Diferencias de pérdida entre el SARIMA y el rival elegido" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -493,15 +496,18 @@ for sesgo in (3, 0):
       </div>
 
       <div class="simulador" data-simulador="winkler">
-        <h4><i class="fas fa-arrows-left-right-to-line" aria-hidden="true"></i> Mueve el intervalo y mira el puntaje</h4>
+        <h4><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Mueve el intervalo y mira el puntaje</h4>
         <p class="simulador-intro">El valor observado está fijo en $100$. Mueve el centro y el ancho del intervalo del
           $95\,\%$. Mientras el observado quede dentro, el puntaje es simplemente el ancho —así que conviene apretar—;
-          en cuanto se sale, el puntaje se dispara con pendiente $2/\alpha = 40$. Con el valor observado ya conocido,
-          el mínimo está justo en el borde: <strong>el intervalo que menos puntúa es el más estrecho que todavía
-          acierta</strong>. Antes de observarlo nadie sabe dónde está ese borde, y apretar el intervalo a ciegas se
+          en cuanto se sale, a ese ancho se le suman $2/\alpha = 40$ por cada unidad que el observado quede fuera. Se
+          abre con el centro a un lado del observado, y con el ancho justo en el borde: el más estrecho con el que el
+          intervalo todavía lo alcanza. Ahí está el mínimo de la curva. A su izquierda la curva sube, aunque menos
+          que $40$ por unidad de ancho, porque estrechar el intervalo una unidad solo aleja su extremo media unidad
+          del observado (la lectura da cuánto cambia el puntaje al estrecharlo y al ensancharlo). Con el valor observado ya conocido, <strong>el intervalo que
+          menos puntúa es el más estrecho que todavía acierta</strong>. Antes de observarlo nadie sabe dónde está ese borde, y apretar el intervalo a ciegas se
           paga con $40$ por cada unidad que el valor real quede fuera.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:250px;">
+        <div class="grafico-wrapper" style="height:290px;">
           <canvas aria-label="Puntaje de Winkler en función del ancho del intervalo" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -511,12 +517,14 @@ for sesgo in (3, 0):
 
       <div class="simulador" data-simulador="cobertura">
         <h4><i class="fas fa-percent" aria-hidden="true"></i> Cobertura empírica frente a la nominal</h4>
-        <p class="simulador-intro">La línea de puntos es el nivel prometido. Cambia el nivel y los métodos
-          mostrados. Ningún método está sobre la línea en todos los horizontes, y las desviaciones tienen dos formas
-          distintas: los métodos <em>sesgados</em> se quedan cortos a todos los horizontes, y los que sobrestiman su
-          propia incertidumbre se pasan por arriba.</p>
+        <p class="simulador-intro">La recta discontinua gris es el nivel prometido. Cambia el nivel y los métodos
+          mostrados; el eje vertical se ajusta a lo que se muestra. Ningún método está sobre la recta en todos los
+          horizontes, y las desviaciones tienen dos formas distintas: los métodos <em>sesgados</em> se quedan cortos
+          —al $80\,\%$, el naïve estacional, en los doce horizontes; al $95\,\%$, con el que se abre, su intervalo
+          es más ancho y en los primeros horizontes todavía alcanza—, y los que sobrestiman su propia incertidumbre
+          se pasan por arriba.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:260px;">
+        <div class="grafico-wrapper" style="height:310px;">
           <canvas aria-label="Cobertura empírica por horizonte" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>

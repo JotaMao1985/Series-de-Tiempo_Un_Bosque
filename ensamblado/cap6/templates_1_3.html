@@ -58,12 +58,12 @@
 
       <div class="simulador" data-simulador="residual-vs-error">
         <h4><i class="fas fa-scissors" aria-hidden="true"></i> El mismo modelo, los dos errores</h4>
-        <p class="simulador-intro">Mueve el corte de entrenamiento. A la izquierda de la línea naranja el modelo está
-          describiendo datos que usó para estimarse; a la derecha está pronosticando. Fíjate en que el error de la
+        <p class="simulador-intro">Mueve el corte de entrenamiento. A la izquierda de la línea vertical discontinua (el
+          corte) el modelo está describiendo datos que usó para estimarse; a la derecha está pronosticando. Fíjate en que el error de la
           izquierda apenas se mueve —oscila entre $7.7$ y $9.0$ en todos los cortes— mientras que el de la derecha va
           de $6.8$ a $32.0$. Esa estabilidad engañosa es justo lo que hace tan atractivo el número equivocado.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:280px;">
+        <div class="grafico-wrapper" style="height:300px;">
           <canvas aria-label="Serie con el corte de entrenamiento y el pronóstico" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -294,9 +294,10 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
           siguientes. Enciende y apaga métodos y cambia la métrica del ranking. La forma de cada pronóstico dice de
           inmediato qué supone el método: la media es una recta horizontal a la altura equivocada, el naïve una recta
           horizontal a la altura del último dato, la deriva una recta inclinada, y solo el naïve estacional tiene
-          forma de año.</p>
+          forma de año. Con «Bandas del 95 %», cada método lleva los dos límites de su banda en su color, con un
+          sombreado tenue entre ellos.</p>
         <div class="simulador-controles"></div>
-        <div class="grafico-wrapper" style="height:290px;">
+        <div class="grafico-wrapper" style="height:310px;">
           <canvas aria-label="Pronósticos de los cuatro métodos de referencia" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
@@ -471,13 +472,13 @@ for nombre, p in ref.items():
       <div class="simulador" data-simulador="rmse-vs-mae">
         <h4><i class="fas fa-balance-scale-right" aria-hidden="true"></i> El origen donde las dos métricas discrepan</h4>
         <p class="simulador-intro">Recorre los orígenes con el deslizador. Las barras son los doce errores de cada
-          método en ese origen. Marca la casilla para saltar solo a los $10$ orígenes en conflicto: verás siempre el
-          mismo patrón —la deriva acumula muchos errores pequeños y unos pocos grandes, el naïve estacional los reparte
+          método en ese origen. Se abre con la casilla marcada, y el deslizador salta solo por los $10$ orígenes en
+          conflicto (desmárcala para recorrer los $61$): en ellos verás siempre el mismo patrón —la deriva acumula muchos errores pequeños y unos pocos grandes, el naïve estacional los reparte
           parejos—. El MAE, que suma valores absolutos, premia a la deriva; el RMSE, que suma cuadrados, castiga sus
           picos y premia al naïve estacional.</p>
         <div class="simulador-controles"></div>
         <p class="grafico-etiqueta">Los doce errores de pronóstico del origen seleccionado</p>
-        <div class="grafico-wrapper" style="height:250px;">
+        <div class="grafico-wrapper" style="height:270px;">
           <canvas aria-label="Errores de pronóstico de dos métodos en el origen elegido" role="img"></canvas>
         </div>
         <div class="simulador-lectura"></div>
