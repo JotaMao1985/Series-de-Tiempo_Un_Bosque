@@ -1,0 +1,95 @@
+### c6m10 · templates_10_12.html línea 372 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+gold, del paquete forecast, es el precio diario del oro por la mañana,
+en dólares, de enero de 1985 a marzo de 1989, con días sin dato. Aplica el procedimiento del capítulo:
+rellena los huecos, fija $h = 5$, el MASE con la escala del naïve a un paso y $60$ orígenes, y compara
+el naïve, la deriva, la media y un ARIMA$(0,1,1)$. Entrega:
+- El orden de los cuatro métodos con una sola partición (los últimos $5$ días).
+- El RMSE y el MASE de cada uno por origen móvil.
+- El $p$-valor de Diebold–Mariano del ARIMA contra el naïve en $h = 1$ y $h = 5$, con la pérdida del
+MASE, y cuál de los tres desenlaces del módulo es este.
+Pista
+Solución
+na.interp() rellena los huecos. Con $T_0 = n - h - 59$ salen los $60$ orígenes, y la
+escala se calcula una vez, con el primer entrenamiento, como fija el Módulo 5.
+Respuesta: Dos desenlaces a la vez. Nadie vence al naïve, como en la TRM: es primero por origen móvil y el
+ARIMA no se distingue de él. Y la partición única corona a la media, que por origen móvil es la última,
+como en el Nilo.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) En los últimos $5$ días, la media ($7.42$) gana al naïve ($8.85$), al ARIMA
+($9.07$) y a la deriva ($9.11$).
+(b) Por origen móvil, el naïve es primero (RMSE $5.161$, MASE $1.296$), el ARIMA
+segundo ($5.215$), la deriva tercera ($5.249$) y la media última ($8.025$, MASE $2.073$). Todos los MASE
+pasan de $1$: el horizonte llega a $5$ con la escala de un paso, fuera de la primera condición del
+Módulo 5.
+(c) $p = 0.4398$ a un día y $0.9985$ a cinco: el ARIMA no se distingue del naïve, y
+lo que se reporta es eso, como en la TRM. La partición de cinco días puso primera a la que es última
+desde $60$ orígenes, como en el Nilo. Python, con la interpolación lineal de pandas y el ARIMA de
+statsmodels, da las mismas cifras de (b).
+--- R 0 ---
+library(forecast)
+c(n = length(gold), huecos = sum(is.na(gold)))
+#>      n huecos 
+#>   1108     34 
+y <- na.interp(gold)                        # sin estacion: interpolacion lineal
+
+h <- 5; n <- length(y); T0 <- n - h - 59    # 60 origenes, 3h = 15 como minimo
+metodos <- list(
+  naive  = function(x) naive(x, h = h)$mean,
+  deriva = function(x) rwf(x, h = h, drift = TRUE)$mean,
+  media  = function(x) meanf(x, h = h)$mean,
+  arima  = function(x) forecast(Arima(x, order = c(0, 1, 1)), h = h)$mean)
+E <- lapply(metodos, function(f) t(sapply(T0:(n - h), function(T)
+  y[(T + 1):(T + h)] - as.numeric(f(subset(y, end = T))))))
+Q <- mean(abs(diff(as.numeric(subset(y, end = T0)))))      # escala: naive a un paso, m = 1
+
+# (a) Una sola particion: los ultimos 5 dias
+round(sort(sapply(metodos, function(f)
+  sqrt(mean((y[(n - h + 1):n] - as.numeric(f(subset(y, end = n - h))))^2)))), 2)
+#>  media  naive  arima deriva 
+#>   7.42   8.85   9.07   9.11 
+
+# (b) Origen movil: RMSE y MASE sobre los 60 origenes
+round(sapply(E, function(e) c(RMSE = sqrt(mean(e^2)), MASE = mean(abs(e)) / Q)), 3)
+#>      naive deriva media arima
+#> RMSE 5.161  5.249 8.025 5.215
+#> MASE 1.296  1.317 2.073 1.330
+
+# (c) Diebold-Mariano del ARIMA contra el naive (perdida absoluta, la del MASE)
+sapply(c(h1 = 1, h5 = 5), function(k) round(dm.test(E$arima[, k], E$naive[, k], h = k,
+       power = 1, varestimator = "bartlett")$p.value, 4))
+#>  h1.DM  h5.DM 
+#> 0.4398 0.9985 
+--- Python 0 ---
+import numpy as np, pandas as pd
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+from statsmodels.datasets import get_rdataset
+
+oro = get_rdataset("gold", "forecast").data["value"]
+print(len(oro), int(oro.isna().sum()))
+#> 1108 34
+y = oro.interpolate(method="linear").to_numpy()      # lo mismo que na.interp() aqui
+
+n, h = len(y), 5
+T0 = n - h - 59
+def arima011(tr):
+    f = SARIMAX(tr, order=(0, 1, 1)).fit(disp=False)
+    assert f.mle_retvals["converged"]
+    return f.forecast(h)
+metodos = {
+    "naive":  lambda tr: np.repeat(tr[-1], h),
+    "deriva": lambda tr: tr[-1] + np.arange(1, h + 1) * (tr[-1] - tr[0]) / (len(tr) - 1),
+    "media":  lambda tr: np.repeat(tr.mean(), h),
+    "arima":  arima011,
+}
+E = {k: np.array([y[T:T + h] - f(y[:T]) for T in range(T0, n - h + 1)]) for k, f in metodos.items()}
+Q = np.mean(np.abs(np.diff(y[:T0])))
+for k, e in E.items():
+    print(f"{k:6s} RMSE {np.sqrt(np.mean(e ** 2)):.3f}  MASE {np.mean(np.abs(e)) / Q:.3f}")
+#> naive  RMSE 5.161  MASE 1.296
+#> deriva RMSE 5.249  MASE 1.317
+#> media  RMSE 8.025  MASE 2.073
+#> arima  RMSE 5.215  MASE 1.330

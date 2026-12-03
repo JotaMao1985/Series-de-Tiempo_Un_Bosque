@@ -1,0 +1,106 @@
+### c6m8 · templates_7_9.html línea 610 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+aus_births, del paquete fpp3, son los nacimientos mensuales en cada
+estado de Australia de 1975 a 2021. Con los de Queensland (QLD), compara tres métodos desde
+$60$ orígenes con $h = 12$: el naïve estacional, la regresión con tendencia e indicadoras de mes ajustada
+con todo el pasado, y la misma regresión con solo los últimos $60$ meses. Entrega:
+- El RMSE y el MAE de cada uno, y el porcentaje de orígenes en que le gana al naïve estacional (con el
+RMSE de los doce horizontes de cada origen).
+- El $p$-valor de Diebold–Mariano de la regresión de $60$ meses contra el naïve estacional en
+$h = 1$, $6$ y $12$, con pérdida cuadrática y el estimador de Bartlett.
+- Qué se reporta.
+Pista
+Solución
+Guarda los errores de cada método en una matriz de $60 \times 12$, una fila por origen: la columna
+$k$ es lo que dm.test() necesita a horizonte $k$, con su argumento h = k.
+Respuesta: La regresión de $60$ meses es la mejor en las tres columnas de (a) y le gana al naïve estacional en
+el $83.3\,\%$ de los orígenes, pero la diferencia solo es significativa a un mes vista ($p = 0.0009$); a
+seis y doce meses no se distingue de él.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) La regresión con todo el pasado es la peor (RMSE $467.8$) y no le gana al naïve
+estacional en ningún origen. La de $60$ meses mejora a la referencia en RMSE ($186.1$ frente a $202.7$) y
+en MAE ($134.2$ frente a $164.4$). La misma regresión, con distinta ventana, pasa de última a
+primera.
+(b) $p = 0.0009$ a un mes, $0.2661$ a seis y $0.9803$ a doce.
+(c) Que la regresión de $60$ meses mejora al naïve estacional a corto plazo y que a
+seis y doce meses no se distingue de él. Ganar en el $83.3\,\%$ de los orígenes no lo contradice: ese
+porcentaje mezcla los doce horizontes y no dice por cuánto se gana. Python da los mismos $p$ con la
+fórmula de dm.test() escrita a mano.
+--- R 0 ---
+library(forecast)
+bi <- fpp3::aus_births                      # nacimientos mensuales por estado
+x <- bi[bi$State == "QLD", ]; x <- x[order(x$Month), ]
+y <- ts(x$Births, start = c(1975, 1), frequency = 12)
+length(y); end(y)
+#> [1] 564
+#> [1] 2021   12
+
+h <- 12; n <- length(y); T0 <- n - h - 59     # 60 origenes
+backtest <- function(pronostica) t(sapply(T0:(n - h), function(T) {
+  tr <- ts(y[1:T], start = c(1975, 1), frequency = 12)
+  y[(T + 1):(T + h)] - as.numeric(pronostica(tr))
+}))
+E <- list(
+  snaive      = backtest(function(tr) snaive(tr, h = h)$mean),
+  tslm        = backtest(function(tr) forecast(tslm(tr ~ trend + season), h = h)$mean),
+  tslm_ult60  = backtest(function(tr) {            # la misma regresion, con los 60 ultimos meses
+    tr60 <- window(tr, start = time(tr)[length(tr) - 59])
+    forecast(tslm(tr60 ~ trend + season), h = h)$mean
+  }))
+
+# (a) La tabla: dos metricas y el porcentaje de origenes que cada uno gana al naive estacional
+rmse_o <- sapply(E, function(e) sqrt(rowMeans(e^2)))
+round(rbind(RMSE = sapply(E, function(e) sqrt(mean(e^2))),
+            MAE  = sapply(E, function(e) mean(abs(e))),
+            gana_al_snaive = 100 * colMeans(rmse_o < rmse_o[, "snaive"])), 1)
+#>                snaive  tslm tslm_ult60
+#> RMSE            202.7 467.8      186.1
+#> MAE             164.4 439.4      134.2
+#> gana_al_snaive    0.0   0.0       83.3
+
+# (b) Diebold-Mariano: la regresion de 60 meses contra el naive estacional
+sapply(c(h1 = 1, h6 = 6, h12 = 12), function(k)
+  round(dm.test(E$tslm_ult60[, k], E$snaive[, k], h = k, power = 2,
+                varestimator = "bartlett")$p.value, 4))
+#>  h1.DM  h6.DM h12.DM 
+#> 0.0009 0.2661 0.9803 
+--- Python 0 ---
+import numpy as np, pandas as pd
+from scipy import stats
+from statsmodels.datasets import get_rdataset
+
+bi = get_rdataset("aus_births", "fpp3").data
+x = bi[bi["State"] == "QLD"].copy()
+x["Month"] = pd.to_datetime(x["Month"], format="%Y %b")
+x = x.sort_values("Month")
+y, mes = x["Births"].to_numpy(dtype=float), x["Month"].dt.month.to_numpy()
+n, h, m = len(y), 12, 12
+T0 = n - h - 59
+
+def tslm(a, T):                                   # tendencia + mes, con las filas a..T-1
+    D = lambda i: np.column_stack([np.ones(len(i)), i, (mes[i][:, None] == np.arange(2, 13))])
+    tr, fu = np.arange(a, T), np.arange(T, T + h)
+    return D(fu) @ np.linalg.lstsq(D(tr).astype(float), y[tr], rcond=None)[0]
+
+E = {"snaive": [], "tslm_ult60": []}
+for T in range(T0, n - h + 1):
+    real = y[T:T + h]
+    E["snaive"].append(real - np.array([y[T - m + (i % m)] for i in range(h)]))
+    E["tslm_ult60"].append(real - tslm(T - 60, T))
+E = {k: np.array(v) for k, v in E.items()}
+print({k: round(float(np.sqrt(np.mean(e ** 2))), 1) for k, e in E.items()})
+#> {'snaive': 202.7, 'tslm_ult60': 186.1}
+
+def dm_bartlett(e1, e2, h, power=2):              # dm.test(..., varestimator = "bartlett")
+    d = np.abs(e1) ** power - np.abs(e2) ** power
+    n, dc = len(d), d - d.mean()
+    cov = np.array([np.sum(dc[: n - k] * dc[k:]) / n for k in range(h)])
+    var = (cov[0] + 2 * np.sum((1 - np.arange(1, h) / h) * cov[1:])) / n
+    est = d.mean() / np.sqrt(var) * np.sqrt((n + 1 - 2 * h + h / n * (h - 1)) / n)
+    return 2 * stats.t.cdf(-abs(est), df=n - 1)
+
+print([round(float(dm_bartlett(E["tslm_ult60"][:, k - 1], E["snaive"][:, k - 1], k)), 4) for k in (1, 6, 12)])
+#> [0.0009, 0.2661, 0.9803]

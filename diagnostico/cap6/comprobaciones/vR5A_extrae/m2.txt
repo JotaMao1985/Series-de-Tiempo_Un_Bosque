@@ -1,0 +1,114 @@
+### c6m2 · templates_1_3.html línea 537 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+aus_livestock, del paquete tsibbledata, cuenta cada mes los animales
+sacrificados para consumo en cada estado de Australia. Toma dos series de Victoria, la de terneros
+(Calves) y la de corderos (Lambs), y reserva sus últimos $24$ meses como
+prueba. Entrega:
+- El RMSE y el MAE de las cuatro referencias en cada serie.
+- Cuál es la referencia honesta de cada una y qué dice el orden sobre la serie.
+- Por qué comparar un modelo de los corderos contra la media no demostraría nada.
+Pista
+Solución
+Escribe una función que reciba la serie y devuelva la tabla de las cuatro: así la aplicas a las
+dos sin repetir código. Para (b), mira también cuánta estación tiene cada serie con las herramientas
+del Capítulo 5.
+Respuesta: En los terneros, el naïve estacional, con mucha diferencia. En los corderos, en esta partición, el
+naïve, con la deriva casi empatada y el naïve estacional tercero: un orden de un solo tramo, que no basta
+para decidir la referencia de la serie.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) En los terneros el naïve estacional gana con mucha diferencia (RMSE $9184$ frente
+a $26505$ del naïve); en los corderos gana el naïve ($112566$), la deriva queda a la par ($113227$) y el
+naïve estacional, tercero ($149004$). Las dos métricas dan el mismo orden en las dos series.
+(b) La referencia honesta es la mejor de las cuatro para cada serie. En los
+terneros, donde la autocorrelación de la serie diferenciada en el rezago $12$ vale $0.927$ y
+nsdiffs() pide una diferencia estacional, es el naïve estacional: la estación es la
+estructura que más pesa. En los corderos ese rezago vale $0.413$ y nsdiffs() no pide
+diferencia estacional: hay estación, pero pesa menos, y en estos $24$ meses el último valor anticipó
+mejor. Eso es lo que dice un solo tramo, no un diagnóstico de la serie: con tres referencias tan cerca,
+qué tramo toque decide el orden, y el Módulo 7 enseña a medirlo desde muchos orígenes.
+(c) La media de los corderos tiene un RMSE de $372222$, más del triple que el naïve.
+Un modelo que le ganara a la media no habría demostrado nada; tiene que ganarles a las tres que compiten
+—naïve, deriva y naïve estacional—, que en esta serie quedan cerca, y cuál de ellas es la referencia lo
+decide una evaluación desde muchos orígenes (Módulo 7), no esta partición. Python da las mismas cifras:
+los cuatro métodos se calculan en forma cerrada.
+--- R 0 ---
+library(forecast)
+lv <- tsibbledata::aus_livestock          # sacrificios mensuales por especie y estado
+serie <- function(animal) {
+  x <- lv[lv$Animal == animal & lv$State == "Victoria", ]
+  x <- x[order(x$Month), ]
+  ts(x$Count, start = c(1972, 7), frequency = 12)
+}
+terneros <- serie("Calves"); corderos <- serie("Lambs")
+length(terneros); end(terneros)
+#> [1] 558
+#> [1] 2018   12
+
+# (a) Las cuatro referencias con los ultimos 24 meses como prueba
+referencias <- function(y, h = 24) {
+  n <- length(y)
+  tr <- subset(y, end = n - h); te <- subset(y, start = n - h + 1)
+  fc <- list(Media = meanf(tr, h = h), Naive = naive(tr, h = h),
+             "Naive estacional" = snaive(tr, h = h), Deriva = rwf(tr, h = h, drift = TRUE))
+  t(sapply(fc, function(f) round(accuracy(f, te)["Test set", c("RMSE", "MAE")])))
+}
+referencias(terneros)
+#>                   RMSE   MAE
+#> Media            35456 32071
+#> Naive            26505 20529
+#> Naive estacional  9184  7021
+#> Deriva           29204 23580
+referencias(corderos)
+#>                    RMSE    MAE
+#> Media            372222 355724
+#> Naive            112566  89958
+#> Naive estacional 149004 128283
+#> Deriva           113227  90251
+
+# (b) Cuanto pesa la estacion en cada serie (Capitulo 5): la ACF de la serie
+# diferenciada en el rezago 12 y la diferencia estacional que pide nsdiffs()
+sapply(list(terneros = terneros, corderos = corderos), function(y)
+  c(acf12 = round(Acf(diff(y), lag.max = 12, plot = FALSE)$acf[13], 3), nsdiffs = nsdiffs(y)))
+#>         terneros corderos
+#> acf12      0.927    0.413
+#> nsdiffs    1.000    0.000
+--- Python 0 ---
+import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+lv = get_rdataset("aus_livestock", "tsibbledata").data
+lv["Month"] = pd.to_datetime(lv["Month"], format="%Y %b")
+
+def serie(animal):
+    x = lv[(lv["Animal"] == animal) & (lv["State"] == "Victoria")].sort_values("Month")
+    return x["Count"].to_numpy(dtype=float), x["Month"].iloc[0].strftime("%Y-%m")
+
+def referencias(y, h=24, m=12):
+    tr, te = y[:-h], y[-h:]
+    pron = {
+        "Media": np.repeat(tr.mean(), h),
+        "Naive": np.repeat(tr[-1], h),
+        "Naive estacional": np.array([tr[-m + (i % m)] for i in range(h)]),
+        "Deriva": tr[-1] + np.arange(1, h + 1) * (tr[-1] - tr[0]) / (len(tr) - 1),
+    }
+    for nombre, p in pron.items():
+        e = te - p
+        print(f"{nombre:17s} RMSE {np.sqrt(np.mean(e ** 2)):7.0f}  MAE {np.mean(np.abs(e)):7.0f}")
+
+for animal in ("Calves", "Lambs"):
+    y, inicio = serie(animal)
+    print(animal, len(y), inicio)
+    referencias(y)
+#> Calves 558 1972-07
+#> Media             RMSE   35456  MAE   32071
+#> Naive             RMSE   26505  MAE   20529
+#> Naive estacional  RMSE    9184  MAE    7021
+#> Deriva            RMSE   29204  MAE   23580
+#> Lambs 558 1972-07
+#> Media             RMSE  372222  MAE  355724
+#> Naive             RMSE  112566  MAE   89958
+#> Naive estacional  RMSE  149004  MAE  128283
+#> Deriva            RMSE  113227  MAE   90251

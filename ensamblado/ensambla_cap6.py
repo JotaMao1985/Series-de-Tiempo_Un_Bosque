@@ -361,20 +361,20 @@ course_nuevo = """    const courseData = {
         // leyendo también la pista y la solución de cada ejercicio. No incluyen el
         // tiempo de resolverlos ni de ejecutar el código, el desarrollo plegado del
         // Módulo 1 (unos 1.5 min) ni las dos autoevaluaciones: la del taller del
-        // Módulo 11 (4.6 min de lectura) y la del Módulo 12 (18.5 min).
-        // Medida: diagnostico/cap6/comprobaciones/r3_minutos.py (2026-12-02, R3; de nuevo el 2026-12-03, tras el verificador).
-        { id: 1, title: "Residual no es error de pronóstico", shortTitle: "Residual vs. error", duration: "11 min" },
-        { id: 2, title: "Los métodos de referencia", shortTitle: "Referencias", duration: "9 min" },
-        { id: 3, title: "RMSE y MAE: qué optimiza cada uno", shortTitle: "RMSE y MAE", duration: "9 min" },
-        { id: 4, title: "MAPE y sMAPE: los dos fallos del porcentaje", shortTitle: "MAPE", duration: "12 min" },
-        { id: 5, title: "MASE: comparar entre series", shortTitle: "MASE", duration: "11 min" },
-        { id: 6, title: "Partición temporal y fuga de información", shortTitle: "Fuga", duration: "15 min" },
-        { id: 7, title: "Validación de origen móvil", shortTitle: "Origen móvil", duration: "16 min" },
-        { id: 8, title: "Backtesting y Diebold–Mariano", shortTitle: "Backtesting", duration: "11 min" },
-        { id: 9, title: "Evaluar el intervalo: cobertura y Winkler", shortTitle: "Cobertura", duration: "15 min" },
-        { id: 10, title: "Tres casos, tres desenlaces", shortTitle: "Tres casos", duration: "18 min" },
-        { id: 11, title: "Taller: auditar un análisis asistido por IA", shortTitle: "Auditar IA", duration: "5 min" },
-        { id: 12, title: "El proyecto y cierre del curso", shortTitle: "Cierre", duration: "16 min" }
+        // Módulo 11 (21.6 min de lectura) y la del Módulo 12 (16.0 min).
+        // Medida: diagnostico/cap6/comprobaciones/r3_minutos.py (2026-12-02, R3; de nuevo el 2026-12-03, tras el verificador, y en la R5, con los «Para practicar»).
+        { id: 1, title: "Residual no es error de pronóstico", shortTitle: "Residual vs. error", duration: "16 min" },
+        { id: 2, title: "Los métodos de referencia", shortTitle: "Referencias", duration: "14 min" },
+        { id: 3, title: "RMSE y MAE: qué optimiza cada uno", shortTitle: "RMSE y MAE", duration: "13 min" },
+        { id: 4, title: "MAPE y sMAPE: los dos fallos del porcentaje", shortTitle: "MAPE", duration: "17 min" },
+        { id: 5, title: "MASE: comparar entre series", shortTitle: "MASE", duration: "16 min" },
+        { id: 6, title: "Partición temporal y fuga de información", shortTitle: "Fuga", duration: "19 min" },
+        { id: 7, title: "Validación de origen móvil", shortTitle: "Origen móvil", duration: "20 min" },
+        { id: 8, title: "Backtesting y Diebold–Mariano", shortTitle: "Backtesting", duration: "16 min" },
+        { id: 9, title: "Evaluar el intervalo: cobertura y Winkler", shortTitle: "Cobertura", duration: "19 min" },
+        { id: 10, title: "Tres casos, tres desenlaces", shortTitle: "Tres casos", duration: "23 min" },
+        { id: 11, title: "Taller: auditar un análisis asistido por IA", shortTitle: "Auditar IA", duration: "28 min" },
+        { id: 12, title: "El proyecto y cierre del curso", shortTitle: "Cierre", duration: "17 min" }
       ]
     };"""
 html = una_vez(html, course_viejo, course_nuevo, "courseData")
@@ -517,23 +517,23 @@ if html.count("genera_cap6.R") != 2:
 # suelta, porque el JavaScript heredado documenta el componente con un ejemplo
 # dentro de un comentario.
 n_der = len(re.findall(r'<div class="derivacion">\s*\n\s*<button', html))
-if n_der != 1:
-    fallos.append(f"hay {n_der} cajas de derivación, se esperaba 1")
+if n_der != 2:   # Módulo 1 y comprobaciones del taller del Módulo 11 (R5)
+    fallos.append(f"hay {n_der} cajas de derivación, se esperaban 2")
 n_paneles_der = len(re.findall(r'<div class="derivacion-panel" id="[^"]+" hidden>', html))
-if n_paneles_der != 1:
-    fallos.append(f"hay {n_paneles_der} paneles de derivación, se esperaba 1")
+if n_paneles_der != 2:
+    fallos.append(f"hay {n_paneles_der} paneles de derivación, se esperaban 2")
 
 # Ejercicios guiados con sus dos desplegables cada uno
-n_ej = html.count('<div class="ejercicio-guiado">')
-if n_ej != 3:
-    fallos.append(f"hay {n_ej} ejercicios guiados, se esperaban 3")
-for k in (1, 2, 3):
+n_ej = html.count('<div class="ejercicio-guiado">')   # 10 «Para practicar» (R5) y 3 ejercicios
+if n_ej != 13:
+    fallos.append(f"hay {n_ej} ejercicios guiados, se esperaban 13")
+for k in [f"e{i}" for i in range(1, 4)] + [f"m{i}" for i in range(1, 11)]:
     for sufijo in ("pista", "sol"):
-        if html.count(f'id="c6e{k}-{sufijo}"') != 1:
-            fallos.append(f"el panel c6e{k}-{sufijo} no aparece exactamente una vez")
+        if html.count(f'id="c6{k}-{sufijo}"') != 1:
+            fallos.append(f"el panel c6{k}-{sufijo} no aparece exactamente una vez")
 n_botones_ej = html.count('class="ejercicio-boton"')
-if n_botones_ej != 6:
-    fallos.append(f"hay {n_botones_ej} botones de ejercicio, se esperaban 6")
+if n_botones_ej != 26:
+    fallos.append(f"hay {n_botones_ej} botones de ejercicio, se esperaban 26")
 
 # Ningún marcador de datos puede llegar al HTML, venga de las plantillas, de
 # chapter.js o de cualquier otra región (R1 del cap. 6).
@@ -583,4 +583,4 @@ if fallos:
 CAP6.write_text(html, encoding="utf-8")
 print(f"Escrito: {CAP6.relative_to(RAIZ)} ({len(html.encode('utf-8')) / 1024:.1f} KB)")
 print(f"  {len(SIMULADORES)} simuladores · 12 módulos · 2 tablas de ranking · "
-      f"2 quizzes · 3 ejercicios · 1 ciclo de 5 etapas")
+      f"2 quizzes · 13 ejercicios (10 «Para practicar» y 3) · 1 ciclo de 5 etapas")

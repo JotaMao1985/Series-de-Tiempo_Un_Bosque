@@ -1,0 +1,112 @@
+### c6m6 · templates_4_6.html línea 892 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+aus_arrivals, del paquete fpp3, son las llegadas trimestrales a Australia
+desde cuatro países de 1981 a 2012. Con el logaritmo de las de Japón, monta lo del módulo con dos
+modelos —una regresión sobre los rezagos $1$ a $5$ y un polinomio de grado $8$ en $t$— y guarda los
+últimos $16$ trimestres como bloque final. Entrega:
+- Para cada modelo, el RMSE que estiman cinco pliegues aleatorios y el origen móvil de un paso sobre el
+desarrollo, y el real en el bloque final.
+- Cuál de los dos engaña a las dos validaciones, y por qué.
+- El RMSE de una tercera validación que entrena hasta cada fila del desarrollo y evalúa las $16$
+siguientes, como hace el bloque final, y qué avisa que las otras dos no.
+Pista
+Solución
+Parte de la función evalua() del bloque del módulo y añádele las validaciones que
+faltan con dos bucles sobre las filas del desarrollo, por ejemplo desde la fila $40$.
+Respuesta: El polinomio: las dos validaciones le prometen $0.1911$ y $0.2439$, y en el bloque final da
+$4.7643$. La regresión sobre rezagos queda entre $0.12$ y $0.15$ con las cuatro medidas.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) Regresión sobre rezagos: $0.1317$ con el $k$-fold, $0.1248$ con el origen móvil
+de un paso, $0.1451$ en el bloque final. Polinomio: $0.1911$, $0.2439$ y $4.7643$.
+(b) El polinomio solo sabe interpolar. Las dos validaciones lo prueban a un paso de
+datos que ya vio, y el bloque final le pide salir del tramo en que se ajustó. La regresión pronostica
+desde el nivel reciente y lo sigue: sus dos validaciones prometen algo menos del error real, pero del
+mismo orden. Aquí, a diferencia de AirPassengers, su $k$-fold no se equivoca hacia el lado seguro: lo que
+el módulo mide es que la promesa grande aparece al extrapolar, no que el $k$-fold sea siempre
+prudente.
+(c) Evaluando $16$ filas por delante, la validación da $31.1276$ al polinomio: esa sí
+avisa, porque lo prueba tan lejos como se le va a pedir. A la regresión le da $0.1376$, cerca de su
+bloque final. En Python el $k$-fold usa otro reparto aleatorio y da $0.1271$ y $0.1985$; las otras tres
+columnas coinciden con R.
+--- R 0 ---
+ar <- fpp3::aus_arrivals                    # llegadas trimestrales a Australia
+x <- ar[ar$Origin == "Japan", ]; x <- x[order(x$Quarter), ]
+y <- log(x$Arrivals); n <- length(y); P <- 5        # rezagos 1 a m + 1, con m = 4
+n
+#> [1] 127
+
+X <- as.data.frame(embed(y, P + 1))
+colnames(X) <- c("y", paste0("l", 1:P))
+X$t <- (P + 1):n
+dev <- X[1:(nrow(X) - 16), ]               # desarrollo
+fin <- X[(nrow(X) - 15):nrow(X), ]         # bloque final: 16 trimestres que nadie toca
+c(nrow(dev), nrow(fin))
+#> [1] 106  16
+
+rezagos   <- function(tr, te) predict(lm(y ~ . - t, data = tr), te)
+polinomio <- function(tr, te) predict(lm(y ~ poly(t, 8), data = tr), te)
+rmse <- function(e) sqrt(mean(e^2))
+
+set.seed(2026)
+pliegue <- sample(rep(1:5, length.out = nrow(dev)))
+evalua <- function(predice, bloque = 16, inicio = 40) {
+  kfold <- unlist(lapply(1:5, function(k)
+    dev$y[pliegue == k] - predice(dev[pliegue != k, ], dev[pliegue == k, ])))
+  movil1 <- sapply(inicio:(nrow(dev) - 1), function(i)
+    dev$y[i + 1] - predice(dev[1:i, ], dev[i + 1, ]))
+  lejos <- unlist(lapply(inicio:(nrow(dev) - bloque), function(i)
+    dev$y[(i + 1):(i + bloque)] - predice(dev[1:i, ], dev[(i + 1):(i + bloque), ])))
+  final <- fin$y - predice(dev, fin)
+  round(c(kfold = rmse(kfold), movil_1_paso = rmse(movil1),
+          movil_bloques = rmse(lejos), bloque_final = rmse(final)), 4)
+}
+# (a) y (c)
+rbind(rezagos = evalua(rezagos), polinomio = evalua(polinomio))
+#>            kfold movil_1_paso movil_bloques bloque_final
+#> rezagos   0.1317       0.1248        0.1376       0.1451
+#> polinomio 0.1911       0.2439       31.1276       4.7643
+--- Python 0 ---
+import numpy as np, pandas as pd
+from numpy.polynomial import Polynomial
+from sklearn.model_selection import KFold
+from statsmodels.datasets import get_rdataset
+
+ar = get_rdataset("aus_arrivals", "fpp3").data
+x = ar[ar["Origin"] == "Japan"].copy()
+x["t"] = pd.PeriodIndex(x["Quarter"].str.replace(" ", ""), freq="Q")
+y = np.log(x.sort_values("t")["Arrivals"].to_numpy(dtype=float))
+n, P = len(y), 5
+filas = np.arange(P, n)                       # fila i: y[i] con sus rezagos y[i-1..i-P]
+Y = y[filas]
+L = np.column_stack([y[filas - k] for k in range(1, P + 1)])
+t = filas + 1.0                               # el indice de tiempo, como en R
+dev, fin = np.arange(len(Y) - 16), np.arange(len(Y) - 16, len(Y))
+print(len(dev), len(fin))
+#> 106 16
+
+def rezagos(a, b):
+    A = np.column_stack([np.ones(len(a)), L[a]])
+    beta = np.linalg.lstsq(A, Y[a], rcond=None)[0]
+    return np.column_stack([np.ones(len(b)), L[b]]) @ beta
+
+def polinomio(a, b):
+    return Polynomial.fit(t[a], Y[a], 8)(t[b])
+
+rmse = lambda e: float(np.sqrt(np.mean(np.square(e))))
+
+def evalua(predice, bloque=16, inicio=40):
+    kf = KFold(5, shuffle=True, random_state=2026)
+    kfold = np.concatenate([Y[dev[b]] - predice(dev[a], dev[b]) for a, b in kf.split(dev)])
+    movil1 = [Y[i] - predice(dev[:i], dev[i:i + 1])[0] for i in range(inicio, len(dev))]
+    lejos = np.concatenate([Y[dev[i:i + bloque]] - predice(dev[:i], dev[i:i + bloque])
+                            for i in range(inicio, len(dev) - bloque + 1)])
+    final = Y[fin] - predice(dev, fin)
+    return [round(rmse(e), 4) for e in (kfold, movil1, lejos, final)]
+
+print("rezagos  ", evalua(rezagos))
+#> rezagos   [0.1271, 0.1248, 0.1376, 0.1451]
+print("polinomio", evalua(polinomio))
+#> polinomio [0.1985, 0.2439, 31.1276, 4.7643]

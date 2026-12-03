@@ -1,0 +1,99 @@
+### c6m9 · templates_7_9.html línea 1016 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+Con la serie de los otros vehículos de aus_vehicle_sales (Other: ni
+turismos ni SUV), evalúa desde $60$ orígenes, con $h = 12$, los intervalos del $80$ y del $95\,\%$ del
+naïve estacional y de la regresión con tendencia e indicadoras de mes. Entrega:
+- La cobertura de cada método a los dos niveles.
+- El ancho medio y el puntaje de Winkler del intervalo del $95\,\%$, y el sesgo medio de cada
+método.
+- Cuál de los dos intervalos se prefiere, y qué habría dicho mirar solo el $95\,\%$.
+Pista
+Solución
+Los dos objetos de pronóstico traen lower y upper con una columna por
+nivel, en el orden de level. El puntaje de Winkler se escribe en una línea con la fórmula del
+módulo.
+Respuesta: La regresión: su intervalo del $95\,\%$ es más estrecho ($6234.6$ frente a $7198.2$) y su Winkler
+menor ($7088.6$ frente a $9130.8$), aunque cubra el $97.1\,\%$ y el naïve estacional el $94.2\,\%$. Al
+$80\,\%$ los dos se quedan cortos.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) Al $80\,\%$, $74.2\,\%$ el naïve estacional y $73.5\,\%$ la regresión; al
+$95\,\%$, $94.2\,\%$ y $97.1\,\%$.
+(b) La regresión tiene el intervalo más estrecho y el menor Winkler. Los sesgos tienen
+signo contrario: el naïve estacional se queda corto en $775.3$ vehículos de media y la regresión se pasa
+en $703.2$.
+(c) Mirando solo la cobertura del $95\,\%$ se habría elegido el naïve estacional, el
+más cercano al nominal. El Winkler, que suma el ancho y castiga cada salida, prefiere la regresión. Y al
+$80\,\%$ ninguno de los dos cubre lo que promete: comprobar un solo nivel lo habría escondido. Python da
+las mismas cifras.
+--- R 0 ---
+library(forecast)
+av <- fpp3::aus_vehicle_sales
+x <- av[av$Type == "Other", ]; x <- x[order(x$Month), ]
+y <- ts(x$Count, start = c(1994, 1), frequency = 12)
+h <- 12; n <- length(y); T0 <- n - h - 59     # 60 origenes
+
+winkler <- function(y, l, u, alfa) (u - l) + (2 / alfa) * ((l - y) * (y < l) + (y - u) * (y > u))
+mide <- function(pronostica) {
+  r <- t(sapply(T0:(n - h), function(T) {
+    tr <- ts(y[1:T], start = c(1994, 1), frequency = 12)
+    fc <- pronostica(tr); real <- y[(T + 1):(T + h)]   # columnas: 80 % y 95 %
+    c(cob80 = mean(real >= fc$lower[, 1] & real <= fc$upper[, 1]),
+      cob95 = mean(real >= fc$lower[, 2] & real <= fc$upper[, 2]),
+      ancho95 = mean(fc$upper[, 2] - fc$lower[, 2]),
+      winkler95 = mean(winkler(real, fc$lower[, 2], fc$upper[, 2], 0.05)),
+      sesgo = mean(real - fc$mean))
+  }))
+  colMeans(r) * c(100, 100, 1, 1, 1)
+}
+round(rbind(
+  snaive = mide(function(tr) snaive(tr, h = h, level = c(80, 95))),
+  tslm   = mide(function(tr) forecast(tslm(tr ~ trend + season), h = h, level = c(80, 95)))), 1)
+#>        cob80 cob95 ancho95 winkler95  sesgo
+#> snaive  74.2  94.2  7198.2    9130.8  775.3
+#> tslm    73.5  97.1  6234.6    7088.6 -703.2
+--- Python 0 ---
+import numpy as np, pandas as pd
+import statsmodels.api as sm
+from scipy import stats
+from statsmodels.datasets import get_rdataset
+
+av = get_rdataset("aus_vehicle_sales", "fpp3").data
+x = av[av["Type"] == "Other"].copy()
+x["Month"] = pd.to_datetime(x["Month"], format="%Y %b")
+x = x.sort_values("Month")
+y, mes = x["Count"].to_numpy(dtype=float), x["Month"].dt.month.to_numpy()
+n, h, m = len(y), 12, 12
+T0 = n - h - 59
+
+def snaive(T, nivel):                    # el intervalo de snaive() de forecast
+    tr = y[:T]
+    res = tr[m:] - tr[:-m]
+    se = np.sqrt(np.mean(res ** 2) * (np.arange(h) // m + 1))
+    p = np.array([tr[T - m + (i % m)] for i in range(h)])
+    z = stats.norm.ppf(0.5 + nivel / 200)
+    return p, p - z * se, p + z * se
+
+def tslm(T, nivel):                      # tendencia + mes, intervalo de prediccion t
+    D = lambda i: np.column_stack([np.ones(len(i)), i, (mes[i][:, None] == np.arange(2, 13))]).astype(float)
+    tr, fu = np.arange(T), np.arange(T, T + h)
+    pr = sm.OLS(y[tr], D(tr)).fit().get_prediction(D(fu)).summary_frame(alpha=1 - nivel / 100)
+    return pr["mean"].to_numpy(), pr["obs_ci_lower"].to_numpy(), pr["obs_ci_upper"].to_numpy()
+
+def winkler(r, l, u, a):
+    return (u - l) + (2 / a) * ((l - r) * (r < l) + (r - u) * (r > u))
+
+for nombre, f in (("snaive", snaive), ("tslm", tslm)):
+    filas = []
+    for T in range(T0, n - h + 1):
+        real = y[T:T + h]
+        _, l8, u8 = f(T, 80)
+        p, l9, u9 = f(T, 95)
+        filas.append([np.mean((real >= l8) & (real <= u8)), np.mean((real >= l9) & (real <= u9)),
+                      np.mean(u9 - l9), np.mean(winkler(real, l9, u9, 0.05)), np.mean(real - p)])
+    c = np.mean(filas, axis=0) * [100, 100, 1, 1, 1]
+    print(nombre, np.round(c, 1))
+#> snaive [  74.2   94.2 7198.2 9130.8  775.3]
+#> tslm [  73.5   97.1 6234.6 7088.6 -703.2]

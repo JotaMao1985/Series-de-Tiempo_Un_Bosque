@@ -1,0 +1,149 @@
+
+=== auditoria · ANTES de la R5 (888ecb5) ===
+ítem tipo      longitudes (✔ = correcta)                    correcta más larga media dist.  ¿la correcta es la más larga?
+Q1   multiple  96  122✔  82✔  74  112✔  105✔  94  86✔  91✔  80        -       122        86.0  (múltiple) media correctas 99.7 · media falsas 86.0
+-> eligiendo siempre la opción más larga se aciertan 0 de 0 ítems de una sola respuesta; eligiendo siempre la más corta, 0
+   Q1 (múltiple, 6 correctas): las 6 más largas son las correctas: no; las 6 más cortas: no
+   Q1    96  1. plot(nilo); acf(nilo, lag.max = 24) — mirar la serie y su correlograma antes de ajustar nada.
+   Q1 ✔ 122  2. Ajustar la rejilla expand.grid(p = 0:2, d = 0:2, q = 0:2) y quedarse con el mínimo de AICc, que resulta ser un (1,2,2).
+   Q1 ✔  82  3. adf.test(log(ap)) devuelve p = 0.01 y se concluye que la serie es estacionaria.
+   Q1    74  4. checkresiduals(fit) para comprobar que los residuales son ruido blanco.
+   Q1 ✔ 112  5. accuracy(fit)[, "RMSE"] da 10.155 y se reporta como «el modelo pronostica con un error de unos 10 pasajeros».
+   Q1 ✔ 105  6. pliegues <- sample(rep(1:5, length.out = nrow(X))) para validar de forma cruzada la matriz de rezagos.
+   Q1    94  7. Partir con window(ap, end = c(1958,12)) y reajustar el modelo usando solo el entrenamiento.
+   Q1 ✔  86  8. accuracy(fc, as.numeric(te))[, "MASE"] para obtener el MASE del conjunto de prueba.
+   Q1 ✔  91  9. El MAPE sobre los log-retornos de la TRM da 1093 % y se concluye que el modelo no sirve.
+   Q1    80  10. forecast(fit, h = 12, level = c(80, 95)) y dibujar el abanico en el informe.
+
+=== auditoria · DESPUÉS de la R5 (archivo de trabajo) ===
+ítem tipo      longitudes (✔ = correcta)                    correcta más larga media dist.  ¿la correcta es la más larga?
+Q1   opcion    80  75✔  74  75                                    75        80        76.3  no
+Q2   opcion    79  87  80  81✔                                    81        87        82.0  no
+Q3   opcion    88✔  95  86  86                                    88        95        89.0  no
+Q4   opcion    79  77  79✔  85                                    79        85        80.3  no
+Q5   opcion    82✔  82  85  85                                    82        85        84.0  no
+Q6   opcion    91  92  92✔  85                                    92        92        89.3  no
+Q7   opcion    82  82✔  96  73                                    82        96        83.7  no
+Q8   opcion    79  82  89  79✔                                    79        89        83.3  no
+Q9   opcion    82  83  80  83✔                                    83        83        81.7  no
+Q10  opcion    78✔  83  82  80                                    78        83        81.7  no · y es la MÁS CORTA
+-> eligiendo siempre la opción más larga se aciertan 0 de 10 ítems de una sola respuesta; eligiendo siempre la más corta, 1
+   Q1    80  Quitarlo: el correlograma solo sirve sobre los residuales de un modelo ajustado.
+   Q1 ✔  75  Nada: mirar la serie y su correlograma no produce ninguna cifra que engañe.
+   Q1    74  Ampliarlo: con m = 4 hacen falta al menos 48 rezagos para ver la estación.
+   Q1    75  Corregirlo: el logaritmo se toma después de diferenciar la serie, no antes.
+   Q2    79  Barajar los trimestres antes de separar, para que la prueba sea representativa.
+   Q2    87  Ampliar la prueba hasta el 20 % de la serie, que es el tamaño que se acostumbra a usar.
+   Q2    80  Empezar la prueba en un primer trimestre, para que no corte un año por la mitad.
+   Q2 ✔  81  Nada: es la partición temporal sin mezclar que el Módulo 6 da por mínimo honesto.
+   Q3 ✔  88  Corregirlo: compara el AICc de modelos con distinto d, calculados sobre datos distintos.
+   Q3    95  Ampliarlo: la rejilla tendría que incluir también d = 2 para cubrir todos los modelos posibles.
+   Q3    86  Corregirlo: con deriva el AICc no se puede calcular, y esos modelos deberían quitarse.
+   Q3    86  Nada: el AICc ya penaliza cada parámetro, así que la comparación entre filas es justa.
+   Q4    79  Corregirlo: el Ljung–Box se aplica a la serie y no a los residuales del modelo.
+   Q4    77  Corregirlo: en una serie trimestral el rezago del contraste tiene que ser 24.
+   Q4 ✔  79  Corregirlo: descuenta cinco grados de libertad, la deriva incluida; son cuatro.
+   Q4    85  Nada: un p de 0.3962 basta para decir que los residuales del modelo son ruido blanco.
+   Q5 ✔  82  Corregirlo: es el error de los residuales del entrenamiento, no uno de pronóstico.
+   Q5    82  Corregirlo: el RMSE sale en logaritmos, porque el modelo se ajustó con lambda = 0.
+   Q5    85  Cambiarlo por el MAPE de esos residuales, que no depende de las unidades de la serie.
+   Q5    85  Nada: con 146 trimestres el entrenamiento es largo, y el error ya está bien estimado.
+   Q6    91  Corregirlo: el naïve estacional no es la referencia que corresponde a una serie trimestral.
+   Q6    92  Corregirlo: con niveles distintos entre métodos, la comparación hay que hacerla con el MAPE.
+   Q6 ✔  92  Corregirlo: una partición da cifras de un solo tramo; hay que evaluar desde muchos orígenes.
+   Q6    85  Nada: el modelo deja el RMSE en menos de la mitad del de la referencia, y eso decide.
+   Q7    82  Corregirlo: el AICc no se puede comparar entre esos 36 modelos, que son distintos.
+   Q7 ✔  82  Corregirlo: la prueba eligió el modelo, así que su error ya no mide lo que vendrá.
+   Q7    96  Corregirlo: hay que afinar con validación cruzada de pliegues aleatorios sobre el entrenamiento.
+   Q7    73  Nada: los 36 comparten d y D, así que compararlos en la prueba es válido.
+   Q8    79  Quitarlo: el MAPE no debe reportarse nunca y el MASE lo sustituye en todo caso.
+   Q8    82  Cambiarlo por el sMAPE, porque el MAPE trata distinto a los errores de cada signo.
+   Q8    89  Corregirlo: el MAPE de un modelo hay que calcularlo con los residuales, no con la prueba.
+   Q8 ✔  79  Nada: la serie no baja de 1.218 miles de millones, y el porcentaje se entiende.
+   Q9    82  Corregirlo: la escala del MASE tiene que salir de la prueba, no del entrenamiento.
+   Q9    83  Corregirlo: un MASE menor que 1 no puede salir con un horizonte de ocho trimestres.
+   Q9    80  Nada: un MASE de 0.6488 dice que el modelo comete menos error que su referencia.
+   Q9 ✔  83  Corregirlo: as.numeric() le quita la frecuencia a la prueba y así cambia la escala.
+   Q10 ✔  78  Nada en lo que hace; le falta comprobar la cobertura, pero eso no es un error.
+   Q10    83  Corregirlo: el pronóstico final tiene que salir del modelo entrenado sin la prueba.
+   Q10    82  Corregirlo: con lambda = 0 el intervalo sale simétrico y hay que ajustarlo a mano.
+   Q10    80  Corregirlo: sin biasadj = TRUE el abanico no es válido y no se debe dibujar así.
+
+=== cap6 · ANTES de la R5 (888ecb5) ===
+ítem tipo      longitudes (✔ = correcta)                    correcta más larga media dist.  ¿la correcta es la más larga?
+Q1   opcion    61  52  115✔  63                                  115       115        58.7  SÍ
+Q2   numerica  (sin opciones)
+Q3   multiple  76  81✔  67  96✔                                    -        96        71.5  (múltiple) media correctas 88.5 · media falsas 71.5
+Q4   opcion    120  60  69  115✔                                 115       120        83.0  no
+Q5   numerica  (sin opciones)
+Q6   grafico   57  162✔  65  59                                  162       162        60.3  SÍ
+Q7   opcion    (alguna opción es una plantilla `...` y no se lee: ver ejercicios_longitud_opciones.out)
+Q8   opcion    77  85  143✔  102                                 143       143        88.0  SÍ
+-> eligiendo siempre la opción más larga se aciertan 3 de 4 ítems de una sola respuesta; eligiendo siempre la más corta, 0
+   Q3 (múltiple, 2 correctas): las 2 más largas son las correctas: SÍ; las 2 más cortas: no
+   Q1    61  Que el RMSE no es la métrica adecuada y habría que usar MASE.
+   Q1    52  Que falta indicar el horizonte al que se pronostica.
+   Q1 ✔ 115  Que ese número son residuales y no dice nada sobre pronóstico: evaluado fuera de muestra, el mismo modelo da 18.92.
+   Q1    63  Que hay que comprobar antes que los residuales pasen Ljung–Box.
+   Q3    76  Bastaría con quitar los meses cercanos a cero para que el MAPE fuera válido.
+   Q3 ✔  81  El 1093 % no mide la calidad del pronóstico sino la cercanía de la serie al cero.
+   Q3    67  El sMAPE resolvería el problema porque su denominador es simétrico.
+   Q3 ✔  96  El MASE < 1 indica menos error que el de su escala: el naïve a un paso dentro del entrenamiento.
+   Q4   120  Que la validación cruzada aleatoria siempre sobrestima el desempeño en series de tiempo, y aquí hay un error de cálculo.
+   Q4    60  Que el bloque final es demasiado pequeño para concluir nada.
+   Q4    69  Que hay que usar TimeSeriesSplit de sklearn, que sí respeta el orden.
+   Q4 ✔ 115  Que en este montaje concreto el k-fold aleatorio no sobrestimó el desempeño: se quedó corto, que es el lado seguro.
+   Q6    57  El intervalo es demasiado estrecho y hay que ensancharlo.
+   Q6 ✔ 162  El pronóstico está sesgado: su centro está desplazado más de una del intervalo, así que la banda estrecha se queda del lado equivocado y la ancha todavía alcanza.
+   Q6    65  Los residuales no son normales y por eso los cuantiles están mal.
+   Q6    59  Con 61 orígenes solapados la cobertura no se puede estimar.
+   Q7    77  Que el SARIMA es mejor, porque su RMSE es menor sobre los mismos 61 orígenes.
+   Q7    77  Que hay que aumentar el número de orígenes hasta que el p-valor baje de 0.05.
+   Q7    64  Que el contraste no es aplicable porque los orígenes se solapan.
+   Q8    77  Que el horizonte cambia de 20 a 5, y la deriva empeora con horizontes cortos.
+   Q8    85  Que el ARIMA(1,1,1) está sobreajustado y por eso gana en la evaluación con más datos.
+   Q8 ✔ 143  Que la partición mide el comportamiento en un tramo de veinte años, donde los métodos quedan demasiado cerca para que su orden signifique algo.
+   Q8   102  Que hay un error en una de las dos evaluaciones, porque el mismo código no puede dar órdenes opuestos.
+
+=== cap6 · DESPUÉS de la R5 (archivo de trabajo) ===
+ítem tipo      longitudes (✔ = correcta)                    correcta más larga media dist.  ¿la correcta es la más larga?
+Q1   opcion    57  60  58✔  58                                    58        60        58.3  no
+Q2   opcion    81✔  81  80  79                                    81        81        80.0  no
+Q3   opcion    64  68  69  69✔                                    69        69        67.0  no
+Q4   multiple  64✔  61  56✔  64                                    -        64        62.5  (múltiple) media correctas 60.0 · media falsas 62.5
+Q5   numerica  (sin opciones)
+Q6   opcion    82  81✔  75  64                                    81        82        73.7  no
+Q7   numerica  (sin opciones)
+Q8   opcion    83✔  87  84  83                                    83        87        84.7  no
+Q9   numerica  (sin opciones)
+Q10  opcion    73  73  73✔  71                                    73        73        72.3  no
+-> eligiendo siempre la opción más larga se aciertan 0 de 6 ítems de una sola respuesta; eligiendo siempre la más corta, 0
+   Q4 (múltiple, 2 correctas): las 2 más largas son las correctas: no; las 2 más cortas: no
+   Q1    57  La fila Training set de accuracy(fit), con toda la serie.
+   Q1    60  La fila Training set de accuracy(fc, te), junto a la prueba.
+   Q1 ✔  58  La fila Test set de accuracy(fc, te), con datos no vistos.
+   Q1    58  El RMSE de residuals(fit) sin los 13 valores del arranque.
+   Q2 ✔  81  Contra el naïve, y el MASE escalado con el naïve a un paso (m = 1), sin estación.
+   Q2    81  Contra el naïve estacional, porque la serie es mensual, y con su escala (m = 12).
+   Q2    80  Contra la media, la más difícil de superar, y con la escala del naïve a un paso.
+   Q2    79  Contra el naïve, pero el MASE con la escala del naïve estacional de accuracy().
+   Q3    64  A con las dos métricas, porque ninguno de sus errores pasa de 3.
+   Q3    68  B con las dos métricas, porque acierta de lleno en tres de los seis.
+   Q3    69  B con el RMSE y A con el MAE, por cómo pesa cada una el error grande.
+   Q3 ✔  69  A con el RMSE y B con el MAE, por cómo pesa cada una el error grande.
+   Q4 ✔  64  Si algún valor de la prueba vale cero, el MAPE no está definido.
+   Q4    61  El sMAPE lo evita, porque su denominador no puede valer cero.
+   Q4 ✔  56  Pasar la serie de litros a megalitros no cambia su MAPE.
+   Q4    64  Pasar una temperatura de Celsius a Fahrenheit no cambia su MAPE.
+   Q6    82  La misma validación con diez pliegues en lugar de cinco, para promediar más casos.
+   Q6 ✔  81  Un origen móvil que pronostique desde cada origen tan lejos como el bloque final.
+   Q6    75  Un origen móvil de un solo paso, que respeta el orden temporal de la serie.
+   Q6    64  TimeSeriesSplit con test_size=1, que nunca mira hacia el futuro.
+   Q8 ✔  83  Que el airline gana a un mes, y a seis y doce no se distingue del naïve estacional.
+   Q8    87  Que el naïve estacional es mejor: menor RMSE y gana en más de la mitad de los orígenes.
+   Q8    84  Que el airline es mejor a todos los horizontes, porque el contraste rechaza a h = 1.
+   Q8    83  Que no se concluye nada, porque los orígenes comparten la mayor parte de sus meses.
+   Q10    73  Que el modelo gana, porque tiene el menor RMSE sobre los mismos orígenes.
+   Q10    73  Que la evaluación falló, y hay que repetirla con una partición más larga.
+   Q10 ✔  73  Que ninguno se distingue del naïve: se elige por otro criterio y se dice.
+   Q10    71  Que se cambia la pérdida del contraste hasta encontrar una que rechace.

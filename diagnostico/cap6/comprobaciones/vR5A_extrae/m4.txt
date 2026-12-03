@@ -1,0 +1,81 @@
+### c6m4 · templates_4_6.html línea 208 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+aus_migration, del paquete fpp3, es la ganancia o pérdida neta de
+población de cada estado de Australia por migración internacional, por trimestres, desde el segundo de
+1981. Con la de Australia Occidental (WA) y sus últimos $12$ trimestres como prueba,
+pronostica con la media, el naïve y el naïve estacional. Entrega:
+- El MAPE de la media, la mediana de sus errores porcentuales absolutos y el mayor de ellos, con el
+valor observado en ese trimestre.
+- Los tres métodos ordenados por MAPE y por MAE.
+- Qué métrica pondrías en el informe, y en qué unidades.
+Pista
+Solución
+Imprime primero los doce valores de la prueba y míralos antes de calcular nada. El MAPE calcúlalo a
+mano desde los errores porcentuales, para poder ver cada uno.
+Respuesta: El MAPE de la media vale $3713.72\,\%$ y lo arrastra un trimestre en que la migración neta fue de
+$12$ personas; además ordena los métodos al revés que el MAE en el primer puesto. Lo que se reporta es el
+MAE, en personas.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) La mediana de los errores porcentuales de la media es $75.59\,\%$ y el mayor,
+$38155.80\,\%$, en el trimestre en que se observaron $12$: un solo dato hace el MAPE. La prueba tiene
+además tres trimestres negativos, porque la serie cruza el cero: es el Fallo 2 del módulo.
+(b) Por MAPE gana el naïve estacional ($1074.56$), luego el naïve ($1912.40$) y la
+media queda última ($3713.72$). Por MAE gana la media ($7707.55$ personas), luego el naïve estacional
+($9299.58$) y el naïve ($10228.50$). El MAPE pondera cada error por el inverso del valor observado, así
+que mandan los trimestres cercanos a cero, no el tamaño de los errores.
+(c) El MAE o el RMSE, en personas, que se leen en las unidades de la serie; o el MASE,
+que presenta el Módulo 5 y que no divide por el valor observado. El MAPE no: su denominador pasa por el
+cero. Python da las mismas cifras de (a) y (b), salvo la mediana, que no calcula.
+--- R 0 ---
+library(forecast)
+mg <- fpp3::aus_migration                   # migracion neta trimestral por estado
+x <- mg[mg$State == "WA", ]; x <- x[order(x$Quarter), ]
+y <- ts(x$NOM, start = c(1981, 2), frequency = 4)
+length(y); end(y)
+#> [1] 170
+#> [1] 2023    3
+
+h <- 12; n <- length(y)
+tr <- subset(y, end = n - h); te <- as.numeric(subset(y, start = n - h + 1))
+te                                          # la prueba: tres anos
+#>  [1] -2155  -633    12  -701   110  7179  8749 14748 15028 19537 14942 18122
+
+pron <- list(media = meanf(tr, h = h), naive = naive(tr, h = h), snaive = snaive(tr, h = h))
+ape <- sapply(pron, function(f) 100 * abs((te - as.numeric(f$mean)) / te))
+
+# (a) El MAPE de la media, su mediana y el trimestre que lo arrastra
+round(c(MAPE = mean(ape[, "media"]), mediana = median(ape[, "media"]),
+        maximo = max(ape[, "media"]), y_en_el_maximo = te[which.max(ape[, "media"])]), 2)
+#>           MAPE        mediana         maximo y_en_el_maximo 
+#>        3713.72          75.59       38155.80          12.00 
+
+# (b) Los tres metodos ordenados por MAPE y por MAE
+round(rbind(MAPE = colMeans(ape),
+            MAE  = sapply(pron, function(f) mean(abs(te - as.numeric(f$mean))))), 2)
+#>        media   naive  snaive
+#> MAPE 3713.72  1912.4 1074.56
+#> MAE  7707.55 10228.5 9299.58
+--- Python 0 ---
+import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+mg = get_rdataset("aus_migration", "fpp3").data
+x = mg[mg["State"] == "WA"].copy()
+x["t"] = pd.PeriodIndex(x["Quarter"].str.replace(" ", ""), freq="Q")
+y = x.sort_values("t")["NOM"].to_numpy(dtype=float)
+print(len(y), x["t"].min(), x["t"].max())
+#> 170 1981Q2 2023Q3
+
+h, m = 12, 4
+tr, te = y[:-h], y[-h:]
+pron = {"media": np.repeat(tr.mean(), h), "naive": np.repeat(tr[-1], h),
+        "snaive": np.array([tr[-m + (i % m)] for i in range(h)])}
+for k, p in pron.items():
+    ape = 100 * np.abs((te - p) / te)
+    print(f"{k:6s} MAPE {ape.mean():8.2f}  max {ape.max():9.2f}  MAE {np.mean(np.abs(te - p)):8.2f}")
+#> media  MAPE  3713.72  max  38155.80  MAE  7707.55
+#> naive  MAPE  1912.40  max  19408.33  MAE 10228.50
+#> snaive MAPE  1074.56  max   6834.55  MAE  9299.58

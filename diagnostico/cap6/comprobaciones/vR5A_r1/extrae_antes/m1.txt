@@ -1,0 +1,89 @@
+### c6m1 · templates_1_3.html línea 245 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+gas, del paquete forecast, es la producción mensual de gas en Australia de
+1956 a 1995. Ajusta sobre su logaritmo el modelo airline, el mismo que el módulo usa con
+AirPassengers. Entrega:
+- El RMSE de los residuales del modelo ajustado con toda la serie.
+- Para tres orígenes —diciembre de 1985, de 1989 y de 1993—, el RMSE de los residuales del modelo
+entrenado hasta ese origen, el de su pronóstico de los doce meses siguientes y la razón entre los
+dos.
+- Qué cifra pondrías en un informe como «error de pronóstico a un año», y por qué no la de (a).
+Pista
+Solución
+accuracy(forecast(fit, h = 12), prueba) devuelve las dos filas de una vez, y con
+window() separas cada entrenamiento de su año siguiente.
+Respuesta: Ninguna de las de (a) o (b) por sí sola. En los tres orígenes los residuales se quedan por
+debajo del error de pronóstico, por un factor que va de $1.29$ a $5.32$; lo que se reporta es el error de
+pronóstico repetido desde muchos orígenes.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) Con toda la serie, el RMSE de los residuales es $1527.03$. Es un error a un paso
+sobre datos que el modelo usó para estimarse, promediado sobre los cuarenta años.
+(b) En los tres orígenes el error fuera de muestra supera al de dentro: $1165.70$
+frente a $901.79$ con el origen en 1985 (razón $1.29$), $6016.21$ frente a $1131.78$ en 1989 ($5.32$) y
+$2670.26$ frente a $1456.81$ en 1993 ($1.83$). La razón no es una constante: depende del año que toque
+pronosticar, como en el simulador del módulo.
+(c) La de (a) no es un error de pronóstico, y cada una de (b) resume un solo año: van
+de $1165.70$ a $6016.21$. Lo que corresponde es repetir (b) desde muchos orígenes y promediar, que es lo
+que construye el Módulo 7. Python da los mismos errores de pronóstico con diferencias de décimas, y otros
+RMSE de residuales porque deja fuera los $13$ primeros, el arranque del filtro que el bloque del módulo
+explica.
+--- R 0 ---
+library(forecast)
+length(gas); start(gas); end(gas)
+#> [1] 476
+#> [1] 1956    1
+#> [1] 1995    8
+
+# (a) El airline sobre log(gas), ajustado con TODA la serie: residuales
+fit <- Arima(gas, order = c(0, 1, 1), seasonal = c(0, 1, 1), lambda = 0)
+round(accuracy(fit)[, "RMSE"], 2)
+#> [1] 1527.03
+
+# (b) Tres origenes: se entrena hasta diciembre de cada ano y se pronostican
+# los 12 meses siguientes, que el modelo no vio
+cortes <- t(sapply(c(1985, 1989, 1993), function(a) {
+  tr <- window(gas, end = c(a, 12))
+  te <- window(gas, start = c(a + 1, 1), end = c(a + 1, 12))
+  f  <- Arima(tr, order = c(0, 1, 1), seasonal = c(0, 1, 1), lambda = 0)
+  a2 <- accuracy(forecast(f, h = 12), te)
+  c(origen = a, residual = a2["Training set", "RMSE"], pronostico = a2["Test set", "RMSE"],
+    razon = a2["Test set", "RMSE"] / a2["Training set", "RMSE"])
+}))
+round(cortes, 2)
+#>      origen residual pronostico razon
+#> [1,]   1985   901.79    1165.70  1.29
+#> [2,]   1989  1131.78    6016.21  5.32
+#> [3,]   1993  1456.81    2670.26  1.83
+--- Python 0 ---
+import numpy as np, pandas as pd
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+from statsmodels.datasets import get_rdataset
+
+gas = get_rdataset("gas", "forecast").data["value"].to_numpy(dtype=float)
+y = pd.Series(gas, index=pd.date_range("1956-01-01", periods=len(gas), freq="MS"))
+print(len(y), y.index[0].strftime("%Y-%m"), y.index[-1].strftime("%Y-%m"))
+#> 476 1956-01 1995-08
+
+def airline(serie):
+    return SARIMAX(np.log(serie), order=(0, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(
+        disp=False, method="nm", maxiter=4000)
+
+def rmse(e):
+    return float(np.sqrt(np.mean(np.asarray(e) ** 2)))
+
+print("origen convergio residual pronostico razon")
+#> origen convergio residual pronostico razon
+for a in (1985, 1989, 1993):
+    tr = y[: f"{a}-12"]
+    te = y[f"{a + 1}-01": f"{a + 1}-12"]
+    f = airline(tr)
+    # los 13 primeros (d + D*m) son el arranque del filtro: fuera
+    res = rmse((tr - np.exp(f.fittedvalues))[13:])
+    pro = rmse(te - np.exp(f.get_forecast(12).predicted_mean))
+    print(a, f.mle_retvals["converged"], round(res, 2), round(pro, 2), round(pro / res, 2))
+#> 1985 True 918.62 1165.73 1.27
+#> 1989 True 1150.34 6016.37 5.23
+#> 1993 True 1478.06 2670.17 1.81

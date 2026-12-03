@@ -229,6 +229,131 @@ print("RMSE por h:", np.round(np.sqrt(np.mean(E ** 2, axis=0)), 4))
         </div>
       </div>
 
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>aus_outbound</code>, del paquete <code>fpp3</code>, cuenta cada mes las personas que salen de
+            Australia, por destino y motivo del viaje, de enero de 2005 a junio de 2017.
+            Con el logaritmo de los viajes de vacaciones a Fiyi, evalúa por origen móvil una regresión con tendencia e
+            indicadoras de mes, <code>tslm(y ~ trend + season)</code>, con $h = 12$ y $36$ orígenes: primero con
+            ventana expansiva y después deslizante de $48$ meses. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El RMSE global y en $h = 1$, $6$ y $12$ de cada ventana.</li>
+            <li>El valor de <code>initial</code> con que <code>tsCV()</code> reproduce tu primer origen, comprobado
+              contra tu bucle.</li>
+            <li>Por qué aquí gana la deslizante, al revés que en AirPassengers.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m7-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m7-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m7-pista" hidden>
+            <p style="margin:0;">Escribe el bucle con el inicio del entrenamiento como argumento: $1$ para la expansiva y
+            $T - w + 1$ para la deslizante. Al recortar la serie, conserva su mes de inicio con
+            <code>start = time(y)[a]</code>, o las indicadoras de mes quedarán corridas.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m7-sol" hidden>
+            <p><strong>Respuesta: La deslizante: RMSE de $0.0894$ frente a $0.2483$ de la expansiva, y gana en los tres
+            horizontes.</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 7">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">library(forecast)
+ob &lt;- fpp3::aus_outbound                    # salidas mensuales de residentes, por destino y motivo
+x &lt;- ob[ob$Country == "Fiji" &amp; ob$Purpose == "Holiday", ]; x &lt;- x[order(x$Month), ]
+y &lt;- ts(log(x$Count), start = c(2005, 1), frequency = 12)
+length(y); end(y)
+#&gt; [1] 150
+#&gt; [1] 2017    6
+
+h &lt;- 12; n &lt;- length(y); T0 &lt;- n - h - 35     # 36 origenes = 3h
+c(primer_origen = T0, ultimo = n - h)
+#&gt; primer_origen        ultimo 
+#&gt;           103           138 
+
+# Tendencia + indicadoras de mes, reajustada en cada origen
+errores &lt;- function(w = NULL) t(sapply(T0:(n - h), function(T) {
+  a  &lt;- if (is.null(w)) 1 else T - w + 1          # expansiva o deslizante
+  tr &lt;- ts(y[seq(a, T)], start = time(y)[a], frequency = 12)
+  y[(T + 1):(T + h)] - as.numeric(forecast(tslm(tr ~ trend + season), h = h)$mean)
+}))
+E &lt;- list(expansiva = errores(), deslizante_48 = errores(48))
+
+# (a) RMSE global y por horizonte, en logaritmos
+round(sapply(E, function(e) c(global = sqrt(mean(e^2)),
+                              h1 = sqrt(mean(e[, 1]^2)), h6 = sqrt(mean(e[, 6]^2)),
+                              h12 = sqrt(mean(e[, 12]^2)))), 4)
+#&gt;        expansiva deslizante_48
+#&gt; global    0.2483        0.0894
+#&gt; h1        0.2041        0.0743
+#&gt; h6        0.2394        0.0856
+#&gt; h12       0.2891        0.1034
+
+# (b) El mismo recorrido con tsCV(): initial es el origen MENOS uno
+Ecv &lt;- tsCV(y, function(x, h) forecast(tslm(x ~ trend + season), h = h), h = h, initial = T0 - 1)
+Ecv &lt;- Ecv[which(rowSums(!is.na(Ecv)) == h), ]
+c(filas = nrow(Ecv), diferencia_maxima = max(abs(Ecv - E$expansiva)))
+#&gt;             filas diferencia_maxima 
+#&gt;                36                 0 </code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+ob = get_rdataset("aus_outbound", "fpp3").data
+x = ob[(ob["Country"] == "Fiji") &amp; (ob["Purpose"] == "Holiday")].copy()
+x["Month"] = pd.to_datetime(x["Month"], format="%Y %b")
+x = x.sort_values("Month")
+y = np.log(x["Count"].to_numpy(dtype=float))
+mes = x["Month"].dt.month.to_numpy()
+n, h = len(y), 12
+T0 = n - h - 35
+print(n, T0)
+#&gt; 150 103
+
+def diseno(idx):                     # tendencia + indicadoras de mes
+    D = (mes[idx][:, None] == np.arange(2, 13)).astype(float)
+    return np.column_stack([np.ones(len(idx)), idx, D])
+
+def errores(w=None):
+    E = []
+    for T in range(T0, n - h + 1):               # T = origen, en la numeracion de R
+        a = 0 if w is None else T - w
+        tr, fu = np.arange(a, T), np.arange(T, T + h)
+        beta = np.linalg.lstsq(diseno(tr), y[tr], rcond=None)[0]
+        E.append(y[fu] - diseno(fu) @ beta)
+    return np.array(E)
+
+for nombre, e in (("expansiva", errores()), ("deslizante_48", errores(48))):
+    r = lambda c: np.sqrt(np.mean(c ** 2))
+    print(f"{nombre:14s} global {r(e):.4f}  h1 {r(e[:, 0]):.4f}  h6 {r(e[:, 5]):.4f}  h12 {r(e[:, 11]):.4f}")
+#&gt; expansiva      global 0.2483  h1 0.2041  h6 0.2394  h12 0.2891
+#&gt; deslizante_48  global 0.0894  h1 0.0743  h6 0.0856  h12 0.1034</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> Expansiva: $0.2483$ global, $0.2041$ a un mes, $0.2394$ a seis y $0.2891$ a doce.
+              Deslizante: $0.0894$, $0.0743$, $0.0856$ y $0.1034$. Las dos empeoran con el horizonte, y en los tres la
+              expansiva da más del doble que la deslizante: su problema no es de horizonte.</p>
+            <p><strong>(b)</strong> Con $T_0 = 103$, <code>initial = 102</code>: <code>tsCV()</code> pronostica desde la
+              observación siguiente a <code>initial</code>. Salen las mismas $36$ filas completas, con una diferencia
+              máxima de $0$ con el bucle.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> La regresión estima una sola pendiente con el pasado que ve. Con ventana
+              expansiva esa pendiente promedia desde 2005; con la deslizante, solo los últimos cuatro años. Que la
+              deslizante gane por tanto en los tres horizontes dice que la pendiente de la serie cambió: es la ventaja
+              que el módulo anticipa para una serie que cambia de régimen. AirPassengers no cambia, y allí ganaba la
+              expansiva. Python da las mismas cifras de (a), porque la regresión tiene solución cerrada; (b) es propio
+              de <code>tsCV()</code>.</p>
+          </div>
+        </div>
+      </div>
+
       <p>El origen móvil da, para cada método, un error por horizonte. Con varios métodos sobre los mismos orígenes ya
         se pueden comparar, y preguntarse si la diferencia entre ellos es real: es el Módulo 8.</p>
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
@@ -480,6 +605,132 @@ for sesgo in (3, 0):
     print(f"sesgo {sesgo}: rechaza en {rechazos} de 2000")
 #&gt; sesgo 3: rechaza en 100 de 2000
 #&gt; sesgo 0: rechaza en 93 de 2000</code></pre>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>aus_births</code>, del paquete <code>fpp3</code>, son los nacimientos mensuales en cada
+            estado de Australia de 1975 a 2021. Con los de Queensland (<code>QLD</code>), compara tres métodos desde
+            $60$ orígenes con $h = 12$: el naïve estacional, la regresión con tendencia e indicadoras de mes ajustada
+            con todo el pasado, y la misma regresión con solo los últimos $60$ meses. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El RMSE y el MAE de cada uno, y el porcentaje de orígenes en que le gana al naïve estacional (con el
+              RMSE de los doce horizontes de cada origen).</li>
+            <li>El $p$-valor de Diebold–Mariano de la regresión de $60$ meses contra el naïve estacional en
+              $h = 1$, $6$ y $12$, con pérdida cuadrática y el estimador de Bartlett.</li>
+            <li>Qué se reporta.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m8-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m8-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m8-pista" hidden>
+            <p style="margin:0;">Guarda los errores de cada método en una matriz de $60 \times 12$, una fila por origen: la columna
+            $k$ es lo que <code>dm.test()</code> necesita a horizonte $k$, con su argumento <code>h = k</code>.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m8-sol" hidden>
+            <p><strong>Respuesta: La regresión de $60$ meses es la mejor en las tres columnas de (a) y le gana al naïve estacional en
+            el $83.3\,\%$ de los orígenes, pero la diferencia solo es significativa a un mes vista ($p = 0.0009$); a
+            seis y doce meses no se distingue de él.</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 8">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">library(forecast)
+bi &lt;- fpp3::aus_births                      # nacimientos mensuales por estado
+x &lt;- bi[bi$State == "QLD", ]; x &lt;- x[order(x$Month), ]
+y &lt;- ts(x$Births, start = c(1975, 1), frequency = 12)
+length(y); end(y)
+#&gt; [1] 564
+#&gt; [1] 2021   12
+
+h &lt;- 12; n &lt;- length(y); T0 &lt;- n - h - 59     # 60 origenes
+backtest &lt;- function(pronostica) t(sapply(T0:(n - h), function(T) {
+  tr &lt;- ts(y[1:T], start = c(1975, 1), frequency = 12)
+  y[(T + 1):(T + h)] - as.numeric(pronostica(tr))
+}))
+E &lt;- list(
+  snaive      = backtest(function(tr) snaive(tr, h = h)$mean),
+  tslm        = backtest(function(tr) forecast(tslm(tr ~ trend + season), h = h)$mean),
+  tslm_ult60  = backtest(function(tr) {            # la misma regresion, con los 60 ultimos meses
+    tr60 &lt;- window(tr, start = time(tr)[length(tr) - 59])
+    forecast(tslm(tr60 ~ trend + season), h = h)$mean
+  }))
+
+# (a) La tabla: dos metricas y el porcentaje de origenes que cada uno gana al naive estacional
+rmse_o &lt;- sapply(E, function(e) sqrt(rowMeans(e^2)))
+round(rbind(RMSE = sapply(E, function(e) sqrt(mean(e^2))),
+            MAE  = sapply(E, function(e) mean(abs(e))),
+            gana_al_snaive = 100 * colMeans(rmse_o &lt; rmse_o[, "snaive"])), 1)
+#&gt;                snaive  tslm tslm_ult60
+#&gt; RMSE            202.7 467.8      186.1
+#&gt; MAE             164.4 439.4      134.2
+#&gt; gana_al_snaive    0.0   0.0       83.3
+
+# (b) Diebold-Mariano: la regresion de 60 meses contra el naive estacional
+sapply(c(h1 = 1, h6 = 6, h12 = 12), function(k)
+  round(dm.test(E$tslm_ult60[, k], E$snaive[, k], h = k, power = 2,
+                varestimator = "bartlett")$p.value, 4))
+#&gt;  h1.DM  h6.DM h12.DM 
+#&gt; 0.0009 0.2661 0.9803 </code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+from scipy import stats
+from statsmodels.datasets import get_rdataset
+
+bi = get_rdataset("aus_births", "fpp3").data
+x = bi[bi["State"] == "QLD"].copy()
+x["Month"] = pd.to_datetime(x["Month"], format="%Y %b")
+x = x.sort_values("Month")
+y, mes = x["Births"].to_numpy(dtype=float), x["Month"].dt.month.to_numpy()
+n, h, m = len(y), 12, 12
+T0 = n - h - 59
+
+def regresion(a, T):                                   # tendencia + mes, con las filas a..T-1
+    D = lambda i: np.column_stack([np.ones(len(i)), i, (mes[i][:, None] == np.arange(2, 13))])
+    tr, fu = np.arange(a, T), np.arange(T, T + h)
+    return D(fu) @ np.linalg.lstsq(D(tr).astype(float), y[tr], rcond=None)[0]
+
+E = {"snaive": [], "reg_ult60": []}
+for T in range(T0, n - h + 1):
+    real = y[T:T + h]
+    E["snaive"].append(real - np.array([y[T - m + (i % m)] for i in range(h)]))
+    E["reg_ult60"].append(real - regresion(T - 60, T))
+E = {k: np.array(v) for k, v in E.items()}
+print({k: round(float(np.sqrt(np.mean(e ** 2))), 1) for k, e in E.items()})
+#&gt; {'snaive': 202.7, 'reg_ult60': 186.1}
+
+def dm_bartlett(e1, e2, h, power=2):              # dm.test(..., varestimator = "bartlett")
+    d = np.abs(e1) ** power - np.abs(e2) ** power
+    n, dc = len(d), d - d.mean()
+    cov = np.array([np.sum(dc[: n - k] * dc[k:]) / n for k in range(h)])
+    var = (cov[0] + 2 * np.sum((1 - np.arange(1, h) / h) * cov[1:])) / n
+    est = d.mean() / np.sqrt(var) * np.sqrt((n + 1 - 2 * h + h / n * (h - 1)) / n)
+    return 2 * stats.t.cdf(-abs(est), df=n - 1)
+
+print([round(float(dm_bartlett(E["reg_ult60"][:, k - 1], E["snaive"][:, k - 1], k)), 4) for k in (1, 6, 12)])
+#&gt; [0.0009, 0.2661, 0.9803]</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> La regresión con todo el pasado es la peor (RMSE $467.8$) y no le gana al naïve
+              estacional en ningún origen. La de $60$ meses mejora a la referencia en RMSE ($186.1$ frente a $202.7$) y
+              en MAE ($134.2$ frente a $164.4$). La misma regresión, con distinta ventana, pasa de última a
+              primera.</p>
+            <p><strong>(b)</strong> $p = 0.0009$ a un mes, $0.2661$ a seis y $0.9803$ a doce.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> Que la regresión de $60$ meses mejora al naïve estacional a corto plazo y que a
+              seis y doce meses no se distingue de él. Ganar en el $83.3\,\%$ de los orígenes no lo contradice: ese
+              porcentaje mezcla los doce horizontes y no dice por cuánto se gana. Python da los mismos $p$ con la
+              fórmula de <code>dm.test()</code> escrita a mano.</p>
+          </div>
         </div>
       </div>
 
@@ -760,6 +1011,125 @@ print("|z| maximo:", round(float(np.abs(z).max()), 4))
 # R da curtosis 5.0532 y Shapiro 0.0006 sobre los mismos datos: residuals()
 # de un ARIMA(0,1,0) devuelve n = 138 valores y np.diff devuelve 137, porque
 # el primero de R es el arranque del filtro. La conclusion es la misma.</code></pre>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;">Con la serie de los otros vehículos de <code>aus_vehicle_sales</code> (<code>Other</code>: ni
+            turismos ni SUV), evalúa desde $60$ orígenes, con $h = 12$, los intervalos del $80$ y del $95\,\%$ del
+            naïve estacional y de la regresión con tendencia e indicadoras de mes. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>La cobertura de cada método a los dos niveles.</li>
+            <li>El ancho medio y el puntaje de Winkler del intervalo del $95\,\%$, y el sesgo medio de cada
+              método.</li>
+            <li>Cuál de los dos intervalos se prefiere, y qué habría dicho mirar solo el $95\,\%$.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m9-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m9-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m9-pista" hidden>
+            <p style="margin:0;">Los dos objetos de pronóstico traen <code>lower</code> y <code>upper</code> con una columna por
+            nivel, en el orden de <code>level</code>. El puntaje de Winkler se escribe en una línea con la fórmula del
+            módulo.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m9-sol" hidden>
+            <p><strong>Respuesta: La regresión: su intervalo del $95\,\%$ es más estrecho ($6234.6$ frente a $7198.2$) y su Winkler
+            menor ($7088.6$ frente a $9130.8$), aunque cubra el $97.1\,\%$ y el naïve estacional el $94.2\,\%$. Al
+            $80\,\%$ los dos se quedan cortos.</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 9">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">library(forecast)
+av &lt;- fpp3::aus_vehicle_sales
+x &lt;- av[av$Type == "Other", ]; x &lt;- x[order(x$Month), ]
+y &lt;- ts(x$Count, start = c(1994, 1), frequency = 12)
+h &lt;- 12; n &lt;- length(y); T0 &lt;- n - h - 59     # 60 origenes
+
+winkler &lt;- function(y, l, u, alfa) (u - l) + (2 / alfa) * ((l - y) * (y &lt; l) + (y - u) * (y &gt; u))
+mide &lt;- function(pronostica) {
+  r &lt;- t(sapply(T0:(n - h), function(T) {
+    tr &lt;- ts(y[1:T], start = c(1994, 1), frequency = 12)
+    fc &lt;- pronostica(tr); real &lt;- y[(T + 1):(T + h)]   # columnas: 80 % y 95 %
+    c(cob80 = mean(real &gt;= fc$lower[, 1] &amp; real &lt;= fc$upper[, 1]),
+      cob95 = mean(real &gt;= fc$lower[, 2] &amp; real &lt;= fc$upper[, 2]),
+      ancho95 = mean(fc$upper[, 2] - fc$lower[, 2]),
+      winkler95 = mean(winkler(real, fc$lower[, 2], fc$upper[, 2], 0.05)),
+      sesgo = mean(real - fc$mean))
+  }))
+  colMeans(r) * c(100, 100, 1, 1, 1)
+}
+round(rbind(
+  snaive = mide(function(tr) snaive(tr, h = h, level = c(80, 95))),
+  tslm   = mide(function(tr) forecast(tslm(tr ~ trend + season), h = h, level = c(80, 95)))), 1)
+#&gt;        cob80 cob95 ancho95 winkler95  sesgo
+#&gt; snaive  74.2  94.2  7198.2    9130.8  775.3
+#&gt; tslm    73.5  97.1  6234.6    7088.6 -703.2</code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+import statsmodels.api as sm
+from scipy import stats
+from statsmodels.datasets import get_rdataset
+
+av = get_rdataset("aus_vehicle_sales", "fpp3").data
+x = av[av["Type"] == "Other"].copy()
+x["Month"] = pd.to_datetime(x["Month"], format="%Y %b")
+x = x.sort_values("Month")
+y, mes = x["Count"].to_numpy(dtype=float), x["Month"].dt.month.to_numpy()
+n, h, m = len(y), 12, 12
+T0 = n - h - 59
+
+def snaive(T, nivel):                    # el intervalo de snaive() de forecast
+    tr = y[:T]
+    res = tr[m:] - tr[:-m]
+    se = np.sqrt(np.mean(res ** 2) * (np.arange(h) // m + 1))
+    p = np.array([tr[T - m + (i % m)] for i in range(h)])
+    z = stats.norm.ppf(0.5 + nivel / 200)
+    return p, p - z * se, p + z * se
+
+def regresion(T, nivel):                      # tendencia + mes, intervalo de prediccion t
+    D = lambda i: np.column_stack([np.ones(len(i)), i, (mes[i][:, None] == np.arange(2, 13))]).astype(float)
+    tr, fu = np.arange(T), np.arange(T, T + h)
+    pr = sm.OLS(y[tr], D(tr)).fit().get_prediction(D(fu)).summary_frame(alpha=1 - nivel / 100)
+    return pr["mean"].to_numpy(), pr["obs_ci_lower"].to_numpy(), pr["obs_ci_upper"].to_numpy()
+
+def winkler(r, l, u, a):
+    return (u - l) + (2 / a) * ((l - r) * (r &lt; l) + (r - u) * (r &gt; u))
+
+for nombre, f in (("snaive", snaive), ("regresion", regresion)):
+    filas = []
+    for T in range(T0, n - h + 1):
+        real = y[T:T + h]
+        _, l8, u8 = f(T, 80)
+        p, l9, u9 = f(T, 95)
+        filas.append([np.mean((real &gt;= l8) &amp; (real &lt;= u8)), np.mean((real &gt;= l9) &amp; (real &lt;= u9)),
+                      np.mean(u9 - l9), np.mean(winkler(real, l9, u9, 0.05)), np.mean(real - p)])
+    c = np.mean(filas, axis=0) * [100, 100, 1, 1, 1]
+    print(nombre, np.round(c, 1))
+#&gt; snaive [  74.2   94.2 7198.2 9130.8  775.3]
+#&gt; regresion [  73.5   97.1 6234.6 7088.6 -703.2]</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> Al $80\,\%$, $74.2\,\%$ el naïve estacional y $73.5\,\%$ la regresión; al
+              $95\,\%$, $94.2\,\%$ y $97.1\,\%$.</p>
+            <p><strong>(b)</strong> La regresión tiene el intervalo más estrecho y el menor Winkler. Los sesgos tienen
+              signo contrario: el naïve estacional se queda corto en $775.3$ vehículos de media y la regresión se pasa
+              en $703.2$.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> Mirando solo la cobertura del $95\,\%$ se habría elegido el naïve estacional, el
+              más cercano al nominal. El Winkler, que suma el ancho y castiga cada salida, prefiere la regresión. Y al
+              $80\,\%$ ninguno de los dos cubre lo que promete: comprobar un solo nivel lo habría escondido. Python da
+              las mismas cifras.</p>
+          </div>
         </div>
       </div>
 

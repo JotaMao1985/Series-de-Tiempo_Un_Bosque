@@ -1,0 +1,97 @@
+### c6m5 · templates_4_6.html línea 535 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+aus_accommodation, del paquete fpp3, recoge los ingresos trimestrales de
+los alojamientos turísticos de cada estado de Australia, en millones de dólares australianos, de 1998 a
+mediados de 2016. Compara el Territorio de la Capital Australiana (ACT) con Nueva Gales del Sur (NSW),
+cuyos ingresos son de otro orden de magnitud, con los últimos $8$ trimestres como prueba y dos métodos,
+el naïve estacional y la deriva. Entrega:
+- La escala $Q$ de cada serie, calculada a mano sobre el entrenamiento, y el MAE y el MASE de los dos
+métodos en las dos series.
+- El MASE del naïve estacional de NSW con accuracy(), una vez con la prueba como
+ts y otra como vector.
+- El MASE del naïve estacional separado por años de prueba ($h$ de $1$ a $4$ y de $5$ a $8$), y por
+qué el del primer año tampoco queda por debajo de $1$.
+Pista
+Solución
+La escala sale del naïve estacional dentro del entrenamiento: diferencias a distancia $m = 4$. Para
+(c), vuelve a las dos condiciones con que el Módulo 5 lee un MASE menor que $1$.
+Respuesta: Los MAE no se comparan entre las dos series ($11.841$ frente a $104.198$ en el naïve estacional);
+los MASE sí: el naïve estacional queda en $3.521$ en ACT y en $2.694$ en NSW, y la deriva por encima en
+las dos.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) $Q$ vale $3.363$ en ACT y $38.675$ en NSW. Con esa escala, el naïve estacional
+comete $3.521$ y $2.694$ veces el error de su escala, y la deriva $4.064$ y $3.683$: el naïve estacional
+es mejor en las dos, y en proporción se equivoca más en ACT.
+(b) $2.694$ con la prueba como ts y $2.149$ como vector:
+as.numeric() pasa la escala al naïve a un paso sin ningún aviso, la trampa del
+módulo.
+(c) El primer año da $2.717$ en ACT y $1.869$ en NSW; el segundo, $4.325$ y $3.520$.
+El segundo pasa de $h \le m$: repite el último año observado dos años después. El primero cumple esa
+condición y aun así pasa de $1$, porque falla la otra: dentro de $h \le m$ ese MASE es el cambio
+interanual medio del año de prueba dividido por el típico del entrenamiento, y en esos años los
+ingresos cambiaron más de un año a otro que antes. Python da las mismas cifras.
+--- R 0 ---
+library(forecast)
+ac <- fpp3::aus_accommodation               # ingresos trimestrales de alojamiento
+serie <- function(estado) {
+  x <- ac[ac$State == estado, ]; x <- x[order(x$Date), ]
+  ts(x$Takings, start = c(1998, 1), frequency = 4)
+}
+act <- serie("Australian Capital Territory"); nsw <- serie("New South Wales")
+length(act); end(act)
+#> [1] 74
+#> [1] 2016    2
+
+h <- 8
+mase_a_mano <- function(y) {
+  n <- length(y); tr <- subset(y, end = n - h); te <- subset(y, start = n - h + 1)
+  Q <- mean(abs(diff(as.numeric(tr), lag = 4)))           # naive estacional, m = 4
+  e_sn <- as.numeric(te) - as.numeric(snaive(tr, h = h)$mean)
+  e_dr <- as.numeric(te) - as.numeric(rwf(tr, h = h, drift = TRUE)$mean)
+  c(Q = Q, MAE_snaive = mean(abs(e_sn)), MAE_deriva = mean(abs(e_dr)),
+    MASE_snaive = mean(abs(e_sn)) / Q, MASE_deriva = mean(abs(e_dr)) / Q,
+    MASE_sn_h1a4 = mean(abs(e_sn[1:4])) / Q, MASE_sn_h5a8 = mean(abs(e_sn[5:8])) / Q)
+}
+# (a) y (c)
+round(cbind(ACT = mase_a_mano(act), NSW = mase_a_mano(nsw)), 3)
+#>                 ACT     NSW
+#> Q             3.363  38.675
+#> MAE_snaive   11.841 104.198
+#> MAE_deriva   13.669 142.446
+#> MASE_snaive   3.521   2.694
+#> MASE_deriva   4.064   3.683
+#> MASE_sn_h1a4  2.717   1.869
+#> MASE_sn_h5a8  4.325   3.520
+
+# (b) La misma cuenta con accuracy(), con la prueba como ts y como vector
+n <- length(nsw); tr <- subset(nsw, end = n - h); te <- subset(nsw, start = n - h + 1)
+fc <- snaive(tr, h = h)
+round(c(ts = accuracy(fc, te)["Test set", "MASE"],
+        numeric = accuracy(fc, as.numeric(te))["Test set", "MASE"]), 3)
+#>      ts numeric 
+#>   2.694   2.149 
+--- Python 0 ---
+import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+ac = get_rdataset("aus_accommodation", "fpp3").data
+ac["t"] = pd.PeriodIndex(ac["Date"].str.replace(" ", ""), freq="Q")
+
+def mase_a_mano(estado, h=8, m=4):
+    y = ac[ac["State"] == estado].sort_values("t")["Takings"].to_numpy(dtype=float)
+    tr, te = y[:-h], y[-h:]
+    Q = np.mean(np.abs(tr[m:] - tr[:-m]))                  # naive estacional, m = 4
+    e_sn = te - np.array([tr[-m + (i % m)] for i in range(h)])
+    e_dr = te - (tr[-1] + np.arange(1, h + 1) * (tr[-1] - tr[0]) / (len(tr) - 1))
+    return {"Q": Q, "MASE_snaive": np.mean(np.abs(e_sn)) / Q,
+            "MASE_deriva": np.mean(np.abs(e_dr)) / Q,
+            "MASE_sn_h1a4": np.mean(np.abs(e_sn[:4])) / Q,
+            "MASE_sn_h5a8": np.mean(np.abs(e_sn[4:])) / Q}
+
+for corto, estado in (("ACT", "Australian Capital Territory"), ("NSW", "New South Wales")):
+    print(corto, {k: round(float(v), 3) for k, v in mase_a_mano(estado).items()})
+#> ACT {'Q': 3.363, 'MASE_snaive': 3.521, 'MASE_deriva': 4.064, 'MASE_sn_h1a4': 2.717, 'MASE_sn_h5a8': 4.325}
+#> NSW {'Q': 38.675, 'MASE_snaive': 2.694, 'MASE_deriva': 3.683, 'MASE_sn_h1a4': 1.869, 'MASE_sn_h5a8': 3.52}

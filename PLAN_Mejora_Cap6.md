@@ -280,6 +280,38 @@ Cada una lleva mi recomendación; las decide Javier.
   - **Al publicar, copiar a la copia principal:** `bibliografia/_local/citas/cap6.yml`, `_local/herramientas/cap6/` y
     las cinco ayudas nuevas de `_local/web/hyndman2026forecast/`.
 
+- **R5 (práctica) — hecha el 2026-12-03, sin publicar.** Redactor: `diagnostico/cap6/R5_cambios.md` (cadena
+  reejecutable: tras `r4_marca.py`, `r5_edita.py`). Verificadores independientes: `R5_verificacion_A.md` (los diez
+  «Para practicar») y `R5_verificacion_B.md` (ejercicios, quiz, taller, guía, portada y registro), con segunda lectura.
+  - **Diez «Para practicar», uno por módulo del M1 al M10**, con solución en R y Python bajo `#>`, sobre series que la
+    práctica no usaba (gas, terneros y corderos, turismos, migración de WA, alojamiento, llegadas desde Japón, viajes a
+    Fiyi, nacimientos de QLD, otros vehículos, oro).
+  - **Ejercicios:** E1 (`us_change`, con preregistro y 60 orígenes), E2 (cerveza de `aus_production`, por origen
+    móvil con 24 orígenes), E3 (hurtos de `nsw_offences`, un intervalo que cubre de menos y un Winkler que cambia de
+    ganador entre el 80 y el 95 %).
+  - **Quiz:** diez preguntas, una por módulo; la opción más larga no acierta ninguna; posiciones repartidas.
+  - **Taller del M11, rehecho (D12):** el análisis del gasto en tabaco de Victoria a la vista, en diez pasos, con una
+    pregunta por paso; fallos según el capítulo (AICc entre distintos $d$, `fitdf` de Ljung–Box, residuales tomados por
+    error, una sola partición, elegir mirando la prueba, `as.numeric()`); sin anunciar cuántos; fuera el paso 6 viejo
+    y la cifra «22 … 11 estaban mal», que nada comprueba.
+  - **Guía del proyecto:** el M2 de la guía dice lo que recorre el taller, sin atribuir los fallos a los asistentes;
+    tres frases que citaban el E1 viejo pasan al módulo 6.8 o al Nilo del 6.10; `audita_proyecto.py` ajustado (304
+    comprobaciones, 0 fallos). Sin fechas, rúbrica ni calendario.
+  - **Registro:** 232 entradas, **232 firmadas** (las nuevas c6-m11-63 y c6-m11-64, `propia`; refirmadas c6-m11-62 y
+    c6-m12-66; lote `R5B` en `r4_firmas.py`); 29 filas del inventario pasan a `fuera`.
+  - **Restos de la R4:** el «eslogan» del M6, el «45.9 %» y la retro de Diebold–Mariano del quiz del M8, y las notas
+    `para_r5`, resueltos.
+  - **Los verificadores hallaron:** A, 3 Medias y 7 Bajas (la referencia de los corderos dada por establecida con una
+    partición; el M10 que fijaba el MASE y ordenaba por RMSE; un falso positivo sobre `aus_outbound` que retiró); B, 1
+    Alta (la conclusión del E1, «se invierte el podio», falsa con el MASE preregistrado: solo el RMSE invierte, por una
+    milésima; y la guía lo citaba), 6 Medias y 12 Bajas. Todo corregido; la maestra corrigió una Baja final del M2.
+    Un guion del verificador A troceaba una ayuda de R para esquivar el detector de literales: su salida se apartó a
+    `_local/` y se rehízo sin volcarla.
+  - **Portada y README:** 75 preguntas y 69 ejercicios. **Minutos:** de 148 a 218 declarados (la práctica), a 0.97–1.02
+    de lo medido.
+  - **Verificaciones (maestra):** `verifica_todo.py` 12/12; bloques 833/833; `audita_citas` OK; posición repartida;
+    literales en git 0; por HTTP a 1200 y 375 px sin errores, con el taller y el quiz recorridos en tres pasadas.
+
 ## 5. Criterios de aceptación
 
 - [ ] Los errores y cifras incorrectas de §1 tienen su comprobación en R y dejan de reproducirse; el cap. 6 no

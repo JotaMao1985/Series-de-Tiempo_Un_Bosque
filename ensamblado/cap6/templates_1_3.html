@@ -242,6 +242,116 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
         <p><strong>El AICc penaliza el número de parámetros, pero tampoco basta.</strong> <span data-afirma="c6-m1-25">El término $2k$ del AIC penaliza el ajuste de los residuales con el número de parámetros estimados <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§7.5"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §7.5)</a></cite>, una corrección de la misma naturaleza que la de los pasos 2 y 3</span>. <span data-afirma="c6-m1-26">Sirve para <em>ordenar modelos de la misma clase ajustados sobre los mismos datos</em> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.10"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.10)</a></cite> —mismo $d$, mismo $D$, misma transformación <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.6"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.6)</a></cite></span>—, que es para lo que lo usaron los Capítulos 3, 4 y 5. <span data-afirma="c6-m1-64">No sirve para estimar cuánto error habrá a doce meses vista</span>, ni <span data-afirma="c6-m1-27">para comparar un ARIMA con un ETS <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.10"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.10)</a></cite>, ni con una red neuronal, que no se basa en un modelo estocástico bien definido <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.4"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.4)</a></cite></span>.</p>
       </div>
 
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>gas</code>, del paquete <code>forecast</code>, es la producción mensual de gas en Australia de
+            1956 a 1995. Ajusta sobre su logaritmo el modelo <em>airline</em>, el mismo que el módulo usa con
+            AirPassengers. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El RMSE de los residuales del modelo ajustado con toda la serie, en las unidades de la serie (ajusta con
+              <code>lambda = 0</code>, como el módulo).</li>
+            <li>Para tres orígenes —diciembre de 1985, de 1989 y de 1993—, el RMSE de los residuales del modelo
+              entrenado hasta ese origen, el de su pronóstico de los doce meses siguientes y la razón entre los
+              dos.</li>
+            <li>Qué cifra pondrías en un informe como «error de pronóstico a un año», y por qué no la de (a).</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m1-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m1-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m1-pista" hidden>
+            <p style="margin:0;"><code>accuracy(forecast(fit, h = 12), prueba)</code> devuelve las dos filas de una vez, y con
+            <code>window()</code> separas cada entrenamiento de su año siguiente.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m1-sol" hidden>
+            <p><strong>Respuesta: Ninguna de las de (a) o (b) por sí sola. En los tres orígenes los residuales se quedan por
+            debajo del error de pronóstico, por un factor que va de $1.29$ a $5.32$; lo que se reporta es el error de
+            pronóstico repetido desde muchos orígenes.</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 1">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">library(forecast)
+length(gas); start(gas); end(gas)
+#&gt; [1] 476
+#&gt; [1] 1956    1
+#&gt; [1] 1995    8
+
+# (a) El airline sobre log(gas), ajustado con TODA la serie: residuales
+fit &lt;- Arima(gas, order = c(0, 1, 1), seasonal = c(0, 1, 1), lambda = 0)
+round(accuracy(fit)[, "RMSE"], 2)
+#&gt; [1] 1527.03
+
+# (b) Tres origenes: se entrena hasta diciembre de cada ano y se pronostican
+# los 12 meses siguientes, que el modelo no vio
+cortes &lt;- t(sapply(c(1985, 1989, 1993), function(a) {
+  tr &lt;- window(gas, end = c(a, 12))
+  te &lt;- window(gas, start = c(a + 1, 1), end = c(a + 1, 12))
+  f  &lt;- Arima(tr, order = c(0, 1, 1), seasonal = c(0, 1, 1), lambda = 0)
+  a2 &lt;- accuracy(forecast(f, h = 12), te)
+  c(origen = a, residual = a2["Training set", "RMSE"], pronostico = a2["Test set", "RMSE"],
+    razon = a2["Test set", "RMSE"] / a2["Training set", "RMSE"])
+}))
+round(cortes, 2)
+#&gt;      origen residual pronostico razon
+#&gt; [1,]   1985   901.79    1165.70  1.29
+#&gt; [2,]   1989  1131.78    6016.21  5.32
+#&gt; [3,]   1993  1456.81    2670.26  1.83</code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+from statsmodels.datasets import get_rdataset
+
+gas = get_rdataset("gas", "forecast").data["value"].to_numpy(dtype=float)
+y = pd.Series(gas, index=pd.date_range("1956-01-01", periods=len(gas), freq="MS"))
+print(len(y), y.index[0].strftime("%Y-%m"), y.index[-1].strftime("%Y-%m"))
+#&gt; 476 1956-01 1995-08
+
+def airline(serie):
+    return SARIMAX(np.log(serie), order=(0, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(
+        disp=False, method="nm", maxiter=4000)
+
+def rmse(e):
+    return float(np.sqrt(np.mean(np.asarray(e) ** 2)))
+
+print("origen convergio residual pronostico razon")
+#&gt; origen convergio residual pronostico razon
+for a in (1985, 1989, 1993):
+    tr = y[: f"{a}-12"]
+    te = y[f"{a + 1}-01": f"{a + 1}-12"]
+    f = airline(tr)
+    # los 13 primeros (d + D*m) son el arranque del filtro: fuera
+    res = rmse((tr - np.exp(f.fittedvalues))[13:])
+    pro = rmse(te - np.exp(f.get_forecast(12).predicted_mean))
+    print(a, f.mle_retvals["converged"], round(res, 2), round(pro, 2), round(pro / res, 2))
+#&gt; 1985 True 918.62 1165.73 1.27
+#&gt; 1989 True 1150.34 6016.37 5.23
+#&gt; 1993 True 1478.06 2670.17 1.81</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> Con toda la serie, el RMSE de los residuales es $1527.03$. Es un error a un paso
+              sobre datos que el modelo usó para estimarse, promediado sobre los cuarenta años.</p>
+            <p><strong>(b)</strong> En los tres orígenes el error fuera de muestra supera al de dentro: $1165.70$
+              frente a $901.79$ con el origen en 1985 (razón $1.29$), $6016.21$ frente a $1131.78$ en 1989 ($5.32$) y
+              $2670.26$ frente a $1456.81$ en 1993 ($1.83$). La razón no es una constante: depende del año que toque
+              pronosticar, como en el simulador del módulo.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> La de (a) no es un error de pronóstico, y cada una de (b) resume un solo año: van
+              de $1165.70$ a $6016.21$. Lo que corresponde es repetir (b) desde muchos orígenes y promediar, que es lo
+              que construye el Módulo 7. Python da los mismos errores de pronóstico con diferencias de décimas, y otros
+              RMSE de residuales porque deja fuera los $13$ primeros, el arranque del filtro que el bloque del módulo
+              explica.</p>
+          </div>
+        </div>
+      </div>
+
       <p>Si los residuales no sirven para elegir, el error de pronóstico necesita algo con qué compararse. El
         Módulo 2 empieza por lo más simple: los métodos que apenas estiman nada y que cualquier modelo debería batir.</p>
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
@@ -421,6 +531,140 @@ for nombre, p in ref.items():
 # Coinciden con R hasta el ultimo decimal impreso: estos cuatro metodos se
 # calculan en forma cerrada (la media y la deriva estiman un numero), asi que no
 # hay optimizador que pueda discrepar.</code></pre>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>aus_livestock</code>, del paquete <code>tsibbledata</code>, cuenta cada mes los animales
+            sacrificados para consumo en cada estado de Australia. Toma dos series de Victoria, la de terneros
+            (<code>Calves</code>) y la de corderos (<code>Lambs</code>), y reserva sus últimos $24$ meses como
+            prueba. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El RMSE y el MAE de las cuatro referencias en cada serie.</li>
+            <li>Cuál es la referencia honesta de cada una y qué dice el orden sobre la serie.</li>
+            <li>Por qué comparar un modelo de los corderos contra la media no demostraría nada.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m2-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m2-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m2-pista" hidden>
+            <p style="margin:0;">Escribe una función que reciba la serie y devuelva la tabla de las cuatro: así la aplicas a las
+            dos sin repetir código. Para (b), mira también cuánta estación tiene cada serie con las herramientas
+            del Capítulo 5.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m2-sol" hidden>
+            <p><strong>Respuesta: En los terneros, el naïve estacional, con mucha diferencia. En los corderos, en esta partición, el
+            naïve, con la deriva casi empatada y el naïve estacional tercero: un orden de un solo tramo, que no basta
+            para decidir la referencia de la serie.</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 2">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">library(forecast)
+lv &lt;- tsibbledata::aus_livestock          # sacrificios mensuales por especie y estado
+serie &lt;- function(animal) {
+  x &lt;- lv[lv$Animal == animal &amp; lv$State == "Victoria", ]
+  x &lt;- x[order(x$Month), ]
+  ts(x$Count, start = c(1972, 7), frequency = 12)
+}
+terneros &lt;- serie("Calves"); corderos &lt;- serie("Lambs")
+length(terneros); end(terneros)
+#&gt; [1] 558
+#&gt; [1] 2018   12
+
+# (a) Las cuatro referencias con los ultimos 24 meses como prueba
+referencias &lt;- function(y, h = 24) {
+  n &lt;- length(y)
+  tr &lt;- subset(y, end = n - h); te &lt;- subset(y, start = n - h + 1)
+  fc &lt;- list(Media = meanf(tr, h = h), Naive = naive(tr, h = h),
+             "Naive estacional" = snaive(tr, h = h), Deriva = rwf(tr, h = h, drift = TRUE))
+  t(sapply(fc, function(f) round(accuracy(f, te)["Test set", c("RMSE", "MAE")])))
+}
+referencias(terneros)
+#&gt;                   RMSE   MAE
+#&gt; Media            35456 32071
+#&gt; Naive            26505 20529
+#&gt; Naive estacional  9184  7021
+#&gt; Deriva           29204 23580
+referencias(corderos)
+#&gt;                    RMSE    MAE
+#&gt; Media            372222 355724
+#&gt; Naive            112566  89958
+#&gt; Naive estacional 149004 128283
+#&gt; Deriva           113227  90251
+
+# (b) Cuanto pesa la estacion en cada serie (Capitulo 5): la ACF de la serie
+# diferenciada en el rezago 12 y la diferencia estacional que pide nsdiffs()
+sapply(list(terneros = terneros, corderos = corderos), function(y)
+  c(acf12 = round(Acf(diff(y), lag.max = 12, plot = FALSE)$acf[13], 3), nsdiffs = nsdiffs(y)))
+#&gt;         terneros corderos
+#&gt; acf12      0.927    0.413
+#&gt; nsdiffs    1.000    0.000</code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+lv = get_rdataset("aus_livestock", "tsibbledata").data
+lv["Month"] = pd.to_datetime(lv["Month"], format="%Y %b")
+
+def serie(animal):
+    x = lv[(lv["Animal"] == animal) &amp; (lv["State"] == "Victoria")].sort_values("Month")
+    return x["Count"].to_numpy(dtype=float), x["Month"].iloc[0].strftime("%Y-%m")
+
+def referencias(y, h=24, m=12):
+    tr, te = y[:-h], y[-h:]
+    pron = {
+        "Media": np.repeat(tr.mean(), h),
+        "Naive": np.repeat(tr[-1], h),
+        "Naive estacional": np.array([tr[-m + (i % m)] for i in range(h)]),
+        "Deriva": tr[-1] + np.arange(1, h + 1) * (tr[-1] - tr[0]) / (len(tr) - 1),
+    }
+    for nombre, p in pron.items():
+        e = te - p
+        print(f"{nombre:17s} RMSE {np.sqrt(np.mean(e ** 2)):7.0f}  MAE {np.mean(np.abs(e)):7.0f}")
+
+for animal in ("Calves", "Lambs"):
+    y, inicio = serie(animal)
+    print(animal, len(y), inicio)
+    referencias(y)
+#&gt; Calves 558 1972-07
+#&gt; Media             RMSE   35456  MAE   32071
+#&gt; Naive             RMSE   26505  MAE   20529
+#&gt; Naive estacional  RMSE    9184  MAE    7021
+#&gt; Deriva            RMSE   29204  MAE   23580
+#&gt; Lambs 558 1972-07
+#&gt; Media             RMSE  372222  MAE  355724
+#&gt; Naive             RMSE  112566  MAE   89958
+#&gt; Naive estacional  RMSE  149004  MAE  128283
+#&gt; Deriva            RMSE  113227  MAE   90251</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> En los terneros el naïve estacional gana con mucha diferencia (RMSE $9184$ frente
+              a $26505$ del naïve); en los corderos gana el naïve ($112566$), la deriva queda a la par ($113227$) y el
+              naïve estacional, tercero ($149004$). Las dos métricas dan el mismo orden en las dos series.</p>
+            <p><strong>(b)</strong> La referencia honesta es la mejor de las cuatro para cada serie. En los
+              terneros, donde la autocorrelación de la serie diferenciada en el rezago $12$ vale $0.927$ y
+              <code>nsdiffs()</code> pide una diferencia estacional, es el naïve estacional: la estación es la
+              estructura que más pesa. En los corderos ese rezago vale $0.413$ y <code>nsdiffs()</code> no pide
+              diferencia estacional: hay estación, pero pesa menos, y en estos $24$ meses el último valor anticipó
+              mejor. Eso es lo que dice un solo tramo, no un diagnóstico de la serie: con dos referencias a la par y una serie con
+              estación, qué tramo toque puede cambiar el orden, y el Módulo 7 enseña a medirlo desde muchos orígenes.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> La media de los corderos tiene un RMSE de $372222$, más del triple que el naïve.
+              Un modelo que le ganara a la media no habría demostrado nada; tiene que ganarles a las tres que compiten
+              —naïve, deriva y naïve estacional—, y cuál de ellas es la referencia lo
+              decide una evaluación desde muchos orígenes (Módulo 7), no esta partición. Python da las mismas cifras:
+              los cuatro métodos se calculan en forma cerrada.</p>
+          </div>
         </div>
       </div>
 
@@ -620,6 +864,118 @@ print(f"minimo RMSE en {f_rmse:.3f} (media {Y.mean():.3f}) | "
 
 # En una lognormal la media y la mediana estan a un 65 % de distancia, asi
 # que la eleccion de metrica cambia el pronostico optimo, no solo su nota.</code></pre>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>aus_vehicle_sales</code>, del paquete <code>fpp3</code>, cuenta los vehículos nuevos
+            vendidos cada mes en Australia de 1994 a 2017. Con la serie de turismos (<code>Passenger</code>),
+            compara la media y el naïve desde $60$ orígenes con $h = 12$: en cada origen se entrena con todo lo
+            anterior y se pronostican los doce meses siguientes. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El RMSE y el MAE de cada método sobre los $720$ errores, y cuál gana con cada métrica.</li>
+            <li>En cuántos de los $60$ orígenes las dos métricas nombran ganadores distintos.</li>
+            <li>Qué tienen los errores de cada método que explica el desacuerdo.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m3-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m3-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m3-pista" hidden>
+            <p style="margin:0;">Los dos métodos se calculan en una línea, así que basta un bucle sobre los orígenes que guarde los
+            doce errores de cada uno en una fila de una matriz. Para (c), mira varios cuantiles del error absoluto,
+            no solo su media.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m3-sol" hidden>
+            <p><strong>Respuesta: Con el RMSE gana la media ($6174$ frente a $6487$); con el MAE, el naïve ($4975$ frente a
+            $5135$).</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 3">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">library(forecast)
+av &lt;- fpp3::aus_vehicle_sales               # ventas mensuales de vehiculos nuevos
+x &lt;- av[av$Type == "Passenger", ]; x &lt;- x[order(x$Month), ]
+y &lt;- as.numeric(x$Count)
+length(y); as.Date(range(x$Month))
+#&gt; [1] 288
+#&gt; [1] "1994-01-01" "2017-12-01"
+
+# 60 origenes, h = 12: los dos metodos no estiman nada que optimizar, asi que
+# basta un bucle
+h &lt;- 12; T0 &lt;- length(y) - h - 59
+err &lt;- function(metodo) t(sapply(T0:(length(y) - h), function(T) {
+  tr &lt;- y[1:T]; real &lt;- y[(T + 1):(T + h)]
+  p &lt;- if (metodo == "media") rep(mean(tr), h) else rep(tr[T], h)
+  real - p
+}))
+E &lt;- list(media = err("media"), naive = err("naive"))
+
+# (a) Las dos metricas, agregadas sobre los 720 errores
+round(sapply(E, function(e) c(RMSE = sqrt(mean(e^2)), MAE = mean(abs(e)))))
+#&gt;      media naive
+#&gt; RMSE  6174  6487
+#&gt; MAE   5135  4975
+
+# (b) Origen por origen: cuantas veces nombran ganadores distintos
+rmse_o &lt;- sapply(E, function(e) sqrt(rowMeans(e^2)))
+mae_o &lt;- sapply(E, function(e) rowMeans(abs(e)))
+sum((rmse_o[, "media"] &lt; rmse_o[, "naive"]) != (mae_o[, "media"] &lt; mae_o[, "naive"]))
+#&gt; [1] 3
+
+# (c) La forma de los errores de cada uno
+round(sapply(E, function(e) quantile(abs(e), c(0.5, 0.9, 1))))
+#&gt;      media naive
+#&gt; 50%   4587  3930
+#&gt; 90%  10920 10830
+#&gt; 100% 14100 21685</code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+av = get_rdataset("aus_vehicle_sales", "fpp3").data
+av["Month"] = pd.to_datetime(av["Month"], format="%Y %b")
+y = av[av["Type"] == "Passenger"].sort_values("Month")["Count"].to_numpy(dtype=float)
+
+h = 12
+T0 = len(y) - h - 59                                   # 60 origenes
+E = {"media": [], "naive": []}
+for T in range(T0, len(y) - h + 1):
+    tr, real = y[:T], y[T:T + h]
+    E["media"].append(real - tr.mean())
+    E["naive"].append(real - tr[-1])
+E = {k: np.array(v) for k, v in E.items()}
+
+for k, e in E.items():
+    print(f"{k:6s} RMSE {np.sqrt(np.mean(e ** 2)):6.0f}  MAE {np.mean(np.abs(e)):6.0f}")
+#&gt; media  RMSE   6174  MAE   5135
+#&gt; naive  RMSE   6487  MAE   4975
+
+rmse_o = {k: np.sqrt(np.mean(e ** 2, axis=1)) for k, e in E.items()}
+mae_o = {k: np.mean(np.abs(e), axis=1) for k, e in E.items()}
+print(int(np.sum((rmse_o["media"] &lt; rmse_o["naive"]) != (mae_o["media"] &lt; mae_o["naive"]))))
+#&gt; 3</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> Las dos métricas resumen los mismos $720$ errores y nombran ganadores
+              distintos.</p>
+            <p><strong>(b)</strong> Origen por origen discrepan solo en $3$ de los $60$: el desacuerdo del agregado
+              no viene de muchos orígenes dudosos, sino de cómo pesa cada métrica unos pocos errores.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> El error absoluto del naïve tiene una mediana menor ($3930$ frente a $4587$), un
+              percentil $90$ casi igual ($10830$ frente a $10920$) y un máximo mucho mayor ($21685$ frente a $14100$).
+              El MAE promedia valores absolutos y premia al que se equivoca poco más a menudo; el RMSE eleva al
+              cuadrado y castiga sus picos. Es el patrón del módulo con la deriva y el naïve estacional, en otros dos
+              métodos. Python da las mismas cifras de (a) y (b).</p>
+          </div>
         </div>
       </div>
 

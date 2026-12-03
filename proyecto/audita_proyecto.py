@@ -113,7 +113,7 @@ CITADOS = {"1.7": "STL", "2.8": "Box", "4.3": "Elegir", "4.4": "Identificar",
            "4.6": "Estimar y comparar", "4.8": "Diagnóstico", "5.3": "Diferenciación estacional",
            "5.4": "Identificar los órdenes", "5.9": "SARIMAX", "6.1": "Residual no es error",
            "6.3": "RMSE y MAE", "6.4": "MAPE", "6.5": "MASE", "6.6": "fuga",
-           "6.7": "origen móvil", "6.8": "Diebold", "6.9": "cobertura", "6.11": "IA",
+           "6.7": "origen móvil", "6.8": "Diebold", "6.9": "cobertura", "6.10": "Tres casos", "6.11": "IA",
            "6.12": "proyecto"}
 
 
@@ -598,8 +598,12 @@ def frente_contenido(A: Auditoria, M: str, V: str, mod) -> None:
     A.check("F", "falla estrepitosamente al" in texto_visible(c6.get(9, "")),
             "cobertura a un solo nivel: el 6.9 muestra un intervalo que pasa al 95 % y falla al 80 %")
     m12 = texto_visible(c6.get(12, ""))
-    A.check("F", "se invierte el podio" in m12 and "no coinciden" in m12,
-            "una sola partición: en el ejercicio 1 del 6.12 se invierte el orden")
+    # Desde la R5 del cap. 6 la guía remite al Nilo del 6.10 (el E1 del 6.12 ya no invierte el orden con el MASE).
+    m10 = texto_visible(c6.get(10, ""))
+    A.check("F", "la partición única corona al método que resulta ser el peor" in m10
+            and "deriva pasa del primer puesto al último" in m10
+            and "como pasa con el Nilo" in texto_visible(mod(T_INFORME)),
+            "una sola partición: en el Nilo del 6.10 se invierte el orden, como dice la guía")
     m5 = _html.unescape(mod(T_PREREGISTRO))
     dm5 = next((l for l in m5.splitlines() if "dm.test(" in l and not l.lstrip().startswith("#")), "")
     A.check("F", "power = 1" in dm5 and "power = 2 con el RMSE" in m5,
@@ -623,10 +627,19 @@ def frente_contenido(A: Auditoria, M: str, V: str, mod) -> None:
             f"({len(defectos)} descriptores de nivel bajo)")
     A.check("F", "deriva" in texto_visible(mod(T_INFORME)) and "length(coef(modelo))" in _html.unescape(mod(T_INFORME)),
             "la guía avisa de que fitdf no cuenta la deriva")
-    A.check("F", "initial = 35" in m12 and "T_0 = 36" in m12 and "initial = T0 - 1" in _html.unescape(mod(T_PREREGISTRO)),
-            "tsCV: initial = T0 - 1 deja el primer origen en T0, como en el 6.12")
-    A.check("F", "13" in m12 and "veinte datos efectivos" in m12 and "veinte datos" in texto_visible(mod(T_QUE_VALE)),
-            "la longitud mínima: el airline y sus trece observaciones en las diferencias (6.12)")
+    # Desde la R5 del cap. 6 (2026-12-03) el ejemplo de tsCV está en el «Para practicar» del 6.7, que es el
+    # módulo que la guía cita, y el ejercicio 1 del 6.12 ya no es USAccDeaths: la guía da la cuenta de la
+    # longitud mínima por sí misma (seis años, T0 a la mitad, d + D·m = 13 observaciones en las diferencias).
+    m7 = texto_visible(c6.get(7, ""))
+    A.check("F", "initial = 102" in m7 and "T_0 = 103" in m7 and "initial = T0 - 1" in _html.unescape(mod(T_PREREGISTRO)),
+            "tsCV: initial = T0 - 1 deja el primer origen en T0, como en el 6.7")
+    que_vale = texto_visible(mod(T_QUE_VALE))
+    partes = que_vale.split("La razón:", 1)
+    razon = partes[1][:300] if len(partes) == 2 else ""
+    A.check("F", "con seis años de datos mensuales" in razon and "trece observaciones" in razon
+            and "poco más de veinte datos efectivos" in razon and "ejercicio 1" not in razon,
+            "la longitud mínima: la guía da la cuenta por sí misma (seis años, trece observaciones en las "
+            "diferencias, poco más de veinte efectivos), sin remitir al ejercicio 1 del 6.12")
 
 
 def frente_m12(A: Auditoria, mod) -> None:

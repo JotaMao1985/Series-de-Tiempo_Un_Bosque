@@ -124,6 +124,11 @@ def main() -> int:
             continue
         elif ident in sin:
             f["r4"] = "sin marcar: " + " ".join(sin[ident].split())
+            if plano(f["texto"]) in todo:          # la línea de hoy (R5: las filas de la lista del taller)
+                for k, linea in enumerate(texto_html.splitlines(), start=1):
+                    if plano(f["texto"]) in plano(linea):
+                        f["linea"] = str(k)
+                        break
             if plano(f["texto"]) not in todo:
                 f["r4"] += " [el texto es el del diagnóstico: ya no está literal en el capítulo]"
                 no_literal += 1

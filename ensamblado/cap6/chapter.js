@@ -1339,77 +1339,294 @@
     };
 
     // ================================================================
-    // Módulo 11 — Auditoría de un análisis asistido por IA
+    // Módulo 11 — Taller: auditar un análisis
     //
-    // No estrena componente: es una pregunta de seleccion multiple del
-    // componente `.quiz`, que ya corrige parcialmente y da retroalimentacion
-    // por opcion. Vive en su propio contenedor data-quiz="auditoria" para no
-    // mezclarse con la autoevaluacion del capitulo.
+    // Una pregunta de opción por cada paso del análisis que el módulo muestra a la vista
+    // (gasto trimestral en tabaco de Victoria). Así el resultado cuenta los pasos juzgados
+    // bien, en vez de una sola respuesta de todo o nada, y nada anuncia cuántos fallan.
+    // `modulo` es el módulo donde se enseña lo que se juzga en cada paso (11 si remite a
+    // otro capítulo): el resumen del final manda a repasar ese.
+    // Las cifras de las retros salen de diagnostico/cap6/comprobaciones/r5_cifras.out
+    // (etiquetas T-03 a T-09) o de los bloques del propio módulo.
     // ================================================================
     AUTOEVALUACIONES['auditoria'] = [
       {
-        tipo: 'multiple',
+        tipo: 'opcion',
         modulo: 11,
-        pregunta: 'Los diez pasos de este flujo se ejecutan sin errores, y ningún aviso señala un problema. ¿Cuáles producen un número engañoso?',
-        pista: 'Ninguno falla al ejecutarse. Pregúntate en cada uno: ¿qué datos vio el modelo?, ¿son comparables las cantidades que se ponen en la misma tabla?, ¿tiene sentido el denominador?',
-        retroAcierto: 'Los seis son <strong>2</strong> (AICc entre distintos $d$: el $n$ efectivo baja de $100$ a $98$), ' +
-          '<strong>3</strong> (ADF con $k = 5 < m = 12$: el $p$-valor pasa de $0.01$ a $0.7711$), ' +
-          '<strong>5</strong> (residuales presentados como pronóstico: $10.155$ frente a $18.92$), ' +
-          '<strong>6</strong> (validación cruzada aleatoria: $0.1351$ prometido frente a $12.8984$ real), ' +
-          '<strong>8</strong> (<code>as.numeric()</code> cambia la escala del MASE: $2.4935$ frente a $3.2153$) y ' +
-          '<strong>9</strong> (MAPE sobre una serie que cruza el cero: $1093\\,\\%$ mientras el MASE dice $0.6062$). ' +
-          'Los cuatro restantes son correctos; el <strong>10</strong> está incompleto —falta medir la cobertura— ' +
-          'pero no engaña.',
+        pregunta: '<strong>Paso 1.</strong> Dibujar la serie y el correlograma de su logaritmo hasta el rezago $16$ antes de ajustar nada. ¿Qué hay que hacer con este paso?',
+        pista: 'Repasa qué pide el ciclo de Box–Jenkins del Capítulo 4 antes de estimar, y con cuántos rezagos se mira una serie trimestral.',
         opciones: [
           {
-            texto: '<strong>1.</strong> <code>plot(nilo); acf(nilo, lag.max = 24)</code> — mirar la serie y su correlograma antes de ajustar nada.',
+            texto: 'Quitarlo: el correlograma solo sirve sobre los residuales de un modelo ajustado.',
             correcta: false,
-            retro: 'Correcto tal cual está: es el primer paso del ciclo de Box–Jenkins del Capítulo 4, y no produce ninguna cifra que se pueda malinterpretar.'
+            retro: 'El correlograma de la serie es justo lo que guía la identificación en los Capítulos 2 a 5; el de los residuales es otro uso, el del diagnóstico.'
           },
           {
-            texto: '<strong>2.</strong> Ajustar la rejilla <code>expand.grid(p = 0:2, d = 0:2, q = 0:2)</code> y quedarse con el mínimo de AICc, que resulta ser un $(1,2,2)$.',
+            texto: 'Nada: mirar la serie y su correlograma no produce ninguna cifra que engañe.',
             correcta: true,
-            retro: 'Fallo. El AICc <strong>no es comparable entre modelos con distinto $d$</strong>: cada diferencia cuesta una observación y el $n$ efectivo baja de $100$ a $99$ y a $98$. El «mejor» global tiene AICc $1264.60$ sobre $98$ observaciones y el mejor con $d=1$ tiene $1267.51$ sobre $99$. Hay que agrupar por $d$.'
+            retro: 'Es el primer paso de cualquier análisis del curso. El Capítulo 5 pide mirar al menos $3m$ rezagos, $12$ con $m = 4$, y los $16$ del paso llegan al cuarto múltiplo. El mismo capítulo prefiere además mirarlo sobre la serie sin tendencia; aquí, con una tendencia tan marcada, el correlograma en niveles decae despacio, pero el paso no da ninguna cifra que engañe.'
           },
           {
-            texto: '<strong>3.</strong> <code>adf.test(log(ap))</code> devuelve $p = 0.01$ y se concluye que la serie es estacionaria.',
-            correcta: true,
-            retro: 'Fallo. <code>adf.test</code> usa por defecto $k = \\lfloor(n-1)^{1/3}\\rfloor = 5$ rezagos, <strong>menos que el periodo estacional $m = 12$</strong>, y por eso rechaza la raíz unitaria en una serie con tendencia y estacionalidad evidentes. Con $k = 12$ el $p$-valor pasa a $0.7711$.'
-          },
-          {
-            texto: '<strong>4.</strong> <code>checkresiduals(fit)</code> para comprobar que los residuales son ruido blanco.',
+            texto: 'Ampliarlo: con $m = 4$ hacen falta al menos $48$ rezagos para ver la estación.',
             correcta: false,
-            retro: 'Correcto. Aquí los residuales sí sirven, que es exactamente para lo que valen: diagnosticar si el modelo dejó estructura sin capturar (tabla del Módulo 1).'
+            retro: 'Con $m = 4$, $3m$ son $12$ rezagos y el paso mira $16$. $48$ serían doce años de una serie trimestral, y no añaden nada para leer la estación.'
           },
           {
-            texto: '<strong>5.</strong> <code>accuracy(fit)[, "RMSE"]</code> da $10.155$ y se reporta como «el modelo pronostica con un error de unos 10 pasajeros».',
-            correcta: true,
-            retro: 'Fallo. Eso son <strong>residuales</strong>: el modelo se estimó con esos mismos datos. Evaluado por origen móvil el RMSE real es $18.92$, casi el doble. La fila <code>Training set</code> nunca habla de pronóstico.'
-          },
-          {
-            texto: '<strong>6.</strong> <code>pliegues &lt;- sample(rep(1:5, length.out = nrow(X)))</code> para validar de forma cruzada la matriz de rezagos.',
-            correcta: true,
-            retro: 'Fallo. Una validación que no se aleja de los datos tanto como el pronóstico no mide lo que se le va a pedir al modelo: un polinomio de grado $8$ prometía $0.1351$ y su error real era $12.8984$. El Módulo 6 muestra que el origen móvil de un paso tampoco lo habría avisado; lo delata un bloque final que nadie tocó.'
-          },
-          {
-            texto: '<strong>7.</strong> Partir con <code>window(ap, end = c(1958,12))</code> y reajustar el modelo usando solo el entrenamiento.',
+            texto: 'Corregirlo: el logaritmo se toma después de diferenciar la serie, no antes.',
             correcta: false,
-            retro: 'Correcto. Partición temporal, sin mezclar, y el modelo no ve el conjunto de prueba. Es el mínimo honesto del Módulo 6.'
-          },
+            retro: 'Es al revés: la transformación que estabiliza la varianza se aplica a la serie en niveles, y luego se diferencia si hace falta (Capítulo 2).'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 6,
+        pregunta: '<strong>Paso 2.</strong> Separar los ocho últimos trimestres como prueba y entrenar con los $146$ anteriores. ¿Qué hay que hacer con este paso?',
+        pista: 'Piensa en lo que el Módulo 6 llama una partición honesta, y en qué decide el tamaño de la prueba.',
+        opciones: [
           {
-            texto: '<strong>8.</strong> <code>accuracy(fc, as.numeric(te))[, "MASE"]</code> para obtener el MASE del conjunto de prueba.',
-            correcta: true,
-            retro: 'Fallo. <code>as.numeric()</code> le quita la frecuencia al conjunto de prueba y entonces <code>accuracy</code> escala el MASE con el naïve <em>simple</em> en vez del estacional. Sobre el naïve estacional el mismo cambio lleva el MASE de $2.4935$ a $3.2153$, un $28.9\\,\\%$ de diferencia sin ningún aviso.'
-          },
-          {
-            texto: '<strong>9.</strong> El MAPE sobre los log-retornos de la TRM da $1093\\,\\%$ y se concluye que el modelo no sirve.',
-            correcta: true,
-            retro: 'Fallo. La serie de retornos <strong>cruza el cero</strong>: un mes con retorno $-0.0029\\,\\%$ aporta él solo un error porcentual de $16\\,092\\,\\%$. El MASE del mismo pronóstico es $0.6062$: comete menos error que el naïve a un paso dentro del entrenamiento, que es la escala con que se calculó.'
-          },
-          {
-            texto: '<strong>10.</strong> <code>forecast(fit, h = 12, level = c(80, 95))</code> y dibujar el abanico en el informe.',
+            texto: 'Barajar los trimestres antes de separar, para que la prueba sea representativa.',
             correcta: false,
-            retro: 'Correcto en lo que hace. Está <em>incompleto</em> —falta comprobar la cobertura empírica del Módulo 9—, pero el número que produce no engaña a nadie. Es el paso que casi nadie da, no un error.'
+            retro: 'Barajar mete en el entrenamiento trimestres posteriores a la prueba: es la fuga temporal que define el Módulo 6.'
+          },
+          {
+            texto: 'Ampliar la prueba hasta el $20\\,\\%$ de la serie, que es el tamaño que se acostumbra a usar.',
+            correcta: false,
+            retro: 'El capítulo no fija la prueba por un porcentaje: la fija el horizonte que se quiere pronosticar. Dos años son ocho trimestres.'
+          },
+          {
+            texto: 'Empezar la prueba en un primer trimestre, para que no corte un año por la mitad.',
+            correcta: false,
+            retro: 'Aquí ya empieza en el primer trimestre de 2022, y aunque no lo hiciera no cambiaría nada: los métodos estacionales siguen la estación desde cualquier trimestre.'
+          },
+          {
+            texto: 'Nada: es la partición temporal sin mezclar que el Módulo 6 da por mínimo honesto.',
+            correcta: true,
+            retro: 'Entrenar con el pasado y probar con lo que viene después es el mínimo honesto. Que la partición esté bien hecha no dice nada todavía de cómo se use.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 1,
+        pregunta: '<strong>Paso 3.</strong> Ajustar la rejilla con $d \\in \\{0, 1\\}$ y quedarse con el menor AICc, que resulta ser un modelo con $d = 0$ y deriva. ¿Qué hay que hacer con este paso?',
+        pista: 'Vuelve a la tabla del Módulo 1 que dice para qué sirve el AICc y con qué condición, y mira qué cambia de una fila de la rejilla a otra.',
+        opciones: [
+          {
+            texto: 'Corregirlo: compara el AICc de modelos con distinto $d$, calculados sobre datos distintos.',
+            correcta: true,
+            retro: 'El mejor con $d = 0$ tiene un AICc de $-581.34$ sobre $142$ observaciones y el mejor con $d = 1$, $-578.30$ sobre $141$: diferenciar cambia la serie sobre la que se calcula la verosimilitud. Primero se deciden $D$ y $d$, en el orden que sigue el Capítulo 5: <code>nsdiffs()</code> pide una diferencia estacional y, sobre la serie así diferenciada, <code>ndiffs()</code> pide $1$. Después, el AICc ordena solo dentro de ese $d$.'
+          },
+          {
+            texto: 'Ampliarlo: la rejilla tendría que incluir también $d = 2$ para cubrir todos los modelos posibles.',
+            correcta: false,
+            retro: 'Añadir $d = 2$ metería en la misma tabla una tercera serie diferenciada: agrava el problema de comparar AICc entre distintos $d$ en lugar de resolverlo.'
+          },
+          {
+            texto: 'Corregirlo: con deriva el AICc no se puede calcular, y esos modelos deberían quitarse.',
+            correcta: false,
+            retro: 'El AICc de un modelo con deriva se calcula sin problema; la deriva es un parámetro más. El problema de esta tabla está en otra columna.'
+          },
+          {
+            texto: 'Nada: el AICc ya penaliza cada parámetro, así que la comparación entre filas es justa.',
+            correcta: false,
+            retro: 'La penalización cuenta parámetros, no observaciones: no arregla que cada $d$ se evalúe sobre una serie distinta.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 11,
+        pregunta: '<strong>Paso 4.</strong> Contrastar los residuales con <code>Box.test(..., lag = 8, fitdf = length(coef(fit)))</code>, que da $p = 0.3962$. ¿Qué hay que hacer con este paso?',
+        pista: 'Escribe la lista de coeficientes del modelo y pregúntate cuáles describen la dependencia de los residuales, como se hizo en el diagnóstico del Capítulo 4.',
+        opciones: [
+          {
+            texto: 'Corregirlo: el Ljung–Box se aplica a la serie y no a los residuales del modelo.',
+            correcta: false,
+            retro: 'Es al revés: el Ljung–Box del diagnóstico pregunta si el modelo dejó autocorrelación sin capturar, y eso está en los residuales.'
+          },
+          {
+            texto: 'Corregirlo: en una serie trimestral el rezago del contraste tiene que ser $24$.',
+            correcta: false,
+            retro: 'Con $m = 4$, el rezago $8$ son dos años, $2m$, que es lo habitual para una serie estacional. $24$ serían seis.'
+          },
+          {
+            texto: 'Corregirlo: descuenta cinco grados de libertad, la deriva incluida; son cuatro.',
+            correcta: true,
+            retro: 'Se restan los parámetros ARMA, $p + q + P + Q = 4$, no la deriva. Con <code>fitdf = 4</code> el $p$ es $0.5628$, lo mismo que da <code>checkresiduals()</code> con $4$ grados de libertad. Aquí la conclusión no cambia, pero el número estaba mal calculado, y con menos holgura cambiaría (Capítulo 4, Módulo 8).'
+          },
+          {
+            texto: 'Nada: un $p$ de $0.3962$ basta para decir que los residuales del modelo son ruido blanco.',
+            correcta: false,
+            retro: 'Ese $p$ está mal calculado: <code>length(coef(fit))</code> cuenta la deriva, y el contraste se queda con tres grados de libertad en vez de cuatro.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 1,
+        pregunta: '<strong>Paso 5.</strong> Tomar el RMSE de <code>accuracy(fit)</code>, $0.111$, y reportarlo como el error típico con que el modelo pronostica. ¿Qué hay que hacer con este paso?',
+        pista: 'Vuelve a la definición de residual del Módulo 1.',
+        opciones: [
+          {
+            texto: 'Corregirlo: es el error de los residuales del entrenamiento, no uno de pronóstico.',
+            correcta: true,
+            retro: 'Es la confusión del Módulo 1: el modelo vio esos $146$ trimestres al estimarse. En los ocho de prueba, que no vio, su RMSE ya es $0.1391$; cuánto se equivoca de verdad lo dice el error de pronóstico, no el residual.'
+          },
+          {
+            texto: 'Corregirlo: el RMSE sale en logaritmos, porque el modelo se ajustó con <code>lambda = 0</code>.',
+            correcta: false,
+            retro: '<code>accuracy()</code> devuelve las métricas en la escala original: deshace el logaritmo antes de medir. El problema está en qué datos se miden.'
+          },
+          {
+            texto: 'Cambiarlo por el MAPE de esos residuales, que no depende de las unidades de la serie.',
+            correcta: false,
+            retro: 'Cambiar de métrica no cambia de datos: el MAPE de los residuales sigue midiendo el ajuste dentro de la muestra.'
+          },
+          {
+            texto: 'Nada: con $146$ trimestres el entrenamiento es largo, y el error ya está bien estimado.',
+            correcta: false,
+            retro: 'La longitud no convierte un residual en un error de pronóstico: el modelo vio esos $146$ trimestres al estimarse.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 7,
+        pregunta: '<strong>Paso 6.</strong> Comparar el modelo con el naïve estacional en los ocho trimestres de prueba ($0.1391$ frente a $0.3000$) y quedarse con el modelo. ¿Qué hay que hacer con este paso?',
+        pista: 'Piensa en cuántos números independientes hay detrás de esas dos cifras.',
+        opciones: [
+          {
+            texto: 'Corregirlo: el naïve estacional no es la referencia que corresponde a una serie trimestral.',
+            correcta: false,
+            retro: 'Con estación trimestral, el naïve estacional es la referencia natural (Módulo 2). La pregunta es otra: cuánto dice una sola comparación.'
+          },
+          {
+            texto: 'Corregirlo: con niveles distintos entre métodos, la comparación hay que hacerla con el MAPE.',
+            correcta: false,
+            retro: 'Los dos métodos pronostican la misma serie: el RMSE se compara sin problema. Pasar al MAPE no añade nada.'
+          },
+          {
+            texto: 'Corregirlo: una partición da cifras de un solo tramo; hay que evaluar desde muchos orígenes.',
+            correcta: true,
+            retro: 'Aquí el orden se sostiene: desde $40$ orígenes el modelo da $0.1671$, el naïve estacional $0.2628$, y el modelo gana en el $95\\,\\%$ de ellos. Pero eso solo lo dice el origen móvil del Módulo 7; el $0.1391$ es una cifra de un tramo, y otros tramos dan entre $0.0504$ y $0.2549$.'
+          },
+          {
+            texto: 'Nada: el modelo deja el RMSE en menos de la mitad del de la referencia, y eso decide.',
+            correcta: false,
+            retro: 'Eso dice un tramo de ocho trimestres. Con el entrenamiento hasta 2013, 2015, 2017 o 2019, el mismo modelo da entre $0.0504$ y $0.2549$ en los dos años siguientes.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 6,
+        pregunta: '<strong>Paso 7.</strong> Probar los $36$ modelos con $d = 1$ sobre esos ocho trimestres, quedarse con el de menor RMSE y reportar su $0.0405$ como el error esperado. ¿Qué hay que hacer con este paso?',
+        pista: 'Vuelve a la segunda parte del Módulo 6.',
+        opciones: [
+          {
+            texto: 'Corregirlo: el AICc no se puede comparar entre esos $36$ modelos, que son distintos.',
+            correcta: false,
+            retro: 'Los $36$ tienen el mismo $d$ y el mismo $D$: su AICc sí se compara. Además, este paso no usa el AICc para nada.'
+          },
+          {
+            texto: 'Corregirlo: la prueba eligió el modelo, así que su error ya no mide lo que vendrá.',
+            correcta: true,
+            retro: 'Es la otra fuga del Módulo 6. El elegido así, un $(0,1,0)(1,1,0)_4$, es el 24.º de $36$ por AICc, y desde $40$ orígenes comete $0.1668$: el $0.0405$ era el acierto de un tramo, no un error esperado.'
+          },
+          {
+            texto: 'Corregirlo: hay que afinar con validación cruzada de pliegues aleatorios sobre el entrenamiento.',
+            correcta: false,
+            retro: 'Repartir al azar mezcla pasado y futuro, y el Módulo 6 mide cuándo eso engaña. Afinar con el entrenamiento está bien; con pliegues aleatorios, no es la forma.'
+          },
+          {
+            texto: 'Nada: los $36$ comparten $d$ y $D$, así que compararlos en la prueba es válido.',
+            correcta: false,
+            retro: 'Compartir $d$ y $D$ hace comparables sus AICc, no convierte en error esperado la cifra del que mejor acertó un tramo concreto.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 4,
+        pregunta: '<strong>Paso 8.</strong> Calcular el MAPE de la prueba, $9.69\\,\\%$, para quien lee en porcentajes. ¿Qué hay que hacer con este paso?',
+        pista: 'Repasa en qué condiciones el Módulo 4 da el MAPE por bueno.',
+        opciones: [
+          {
+            texto: 'Quitarlo: el MAPE no debe reportarse nunca y el MASE lo sustituye en todo caso.',
+            correcta: false,
+            retro: 'El Módulo 4 deja el MAPE para series estrictamente positivas y lejos del cero, cuando quien lee piensa en porcentajes. Esta lo es.'
+          },
+          {
+            texto: 'Cambiarlo por el sMAPE, porque el MAPE trata distinto a los errores de cada signo.',
+            correcta: false,
+            retro: 'El sMAPE no arregla la asimetría (Módulo 4): con el valor observado fijo penaliza más quedarse corto. No es una mejora.'
+          },
+          {
+            texto: 'Corregirlo: el MAPE de un modelo hay que calcularlo con los residuales, no con la prueba.',
+            correcta: false,
+            retro: 'Calculado con los residuales mediría el ajuste dentro de la muestra; con la prueba mide el pronóstico, que es lo que se busca.'
+          },
+          {
+            texto: 'Nada: la serie no baja de $1.218$ miles de millones, y el porcentaje se entiende.',
+            correcta: true,
+            retro: 'El mínimo de la serie, y de la prueba, es $1.218$: lejos del cero, el MAPE informa, como en AirPassengers. Lo que no hace es comparar con la referencia; para eso está el MASE.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 5,
+        pregunta: '<strong>Paso 9.</strong> Calcular el MASE con <code>accuracy(fc, as.numeric(te))</code>, que da $0.6488$. ¿Qué hay que hacer con este paso?',
+        pista: 'Vuelve al recuadro sobre <code>accuracy()</code> del Módulo 5.',
+        opciones: [
+          {
+            texto: 'Corregirlo: la escala del MASE tiene que salir de la prueba, no del entrenamiento.',
+            correcta: false,
+            retro: 'Es al revés: la escala sale del entrenamiento para que el MASE sea comparable entre particiones y orígenes (Módulo 5).'
+          },
+          {
+            texto: 'Corregirlo: un MASE menor que $1$ no puede salir con un horizonte de ocho trimestres.',
+            correcta: false,
+            retro: 'Puede salir: el MASE es un cociente de errores, y nada le impide quedar por debajo de $1$ con cualquier horizonte. Lo que cambia con $h$ es cómo se lee.'
+          },
+          {
+            texto: 'Nada: un MASE de $0.6488$ dice que el modelo comete menos error que su referencia.',
+            correcta: false,
+            retro: 'Ese número no usa la escala que corresponde: con la prueba como <code>ts</code> el MASE es $0.8154$.'
+          },
+          {
+            texto: 'Corregirlo: <code>as.numeric()</code> le quita la frecuencia a la prueba y así cambia la escala.',
+            correcta: true,
+            retro: 'Sin frecuencia, <code>accuracy()</code> escala con el naïve a un paso; con la prueba como <code>ts</code> usa el naïve estacional, la escala del capítulo para una serie con estación, y el MASE es $0.8154$ en lugar de $0.6488$, sin ningún aviso.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 9,
+        pregunta: '<strong>Paso 10.</strong> Reajustar con la serie completa, pronosticar dos años con intervalos al $80$ y al $95\\,\\%$ y dibujar el abanico. ¿Qué hay que hacer con este paso?',
+        pista: 'Separa lo que el paso hace de lo que falta por hacer después, y repasa qué comprueba el Módulo 9.',
+        opciones: [
+          {
+            texto: 'Nada en lo que hace; le falta comprobar la cobertura, pero eso no es un error.',
+            correcta: true,
+            retro: 'Reajustar con todos los datos y dibujar el abanico es correcto. Queda medir la cobertura del intervalo a los dos niveles (Módulo 9), pero el paso no produce ninguna cifra engañosa.'
+          },
+          {
+            texto: 'Corregirlo: el pronóstico final tiene que salir del modelo entrenado sin la prueba.',
+            correcta: false,
+            retro: 'La prueba sirvió para evaluar; para pronosticar lo que viene se usa toda la información disponible, prueba incluida.'
+          },
+          {
+            texto: 'Corregirlo: con <code>lambda = 0</code> el intervalo sale simétrico y hay que ajustarlo a mano.',
+            correcta: false,
+            retro: 'Con el logaritmo el intervalo es simétrico en la escala transformada y asimétrico en la original, que es la que se dibuja.'
+          },
+          {
+            texto: 'Corregirlo: sin <code>biasadj = TRUE</code> el abanico no es válido y no se debe dibujar así.',
+            correcta: false,
+            retro: '<code>biasadj</code> cambia el punto central, de la mediana a la media (Módulo 3); el intervalo es el mismo. Las dos opciones son válidas si se dice cuál se usa.'
           }
         ]
       }
@@ -1480,32 +1697,121 @@
     // ================================================================
     // Autoevaluación
     // ================================================================
+    // Una pregunta por módulo, del 1 al 10. Las cifras salen de
+    // diagnostico/cap6/comprobaciones/r5_cifras.out (etiquetas Q3 a Q9). Ninguna resuelve un
+    // ejercicio ni otro ítem; la 6 y la 10 remiten al caso de su módulo (el polinomio del M6,
+    // la TRM del M10).
     AUTOEVALUACIONES['cap6'] = [
       {
         tipo: 'opcion',
         modulo: 1,
-        pregunta: 'Un informe dice: «el modelo pronostica con un RMSE de $10.16$ pasajeros», y ese número viene de <code>accuracy(fit)</code> sobre el modelo ajustado con toda la serie. ¿Qué hay que responder?',
-        pista: 'Pregúntate qué datos vio el modelo cuando produjo las predicciones que entran en ese número.',
+        pregunta: 'Con <code>fc &lt;- forecast(fit, h = 12)</code> y una prueba <code>te</code> que el modelo no vio, ¿cuál de estas cifras es un error de pronóstico?',
+        pista: 'Vuelve a la definición del Módulo 1 y al recuadro sobre <code>accuracy()</code> que la sigue.',
         opciones: [
           {
-            texto: 'Que el RMSE no es la métrica adecuada y habría que usar MASE.',
+            texto: 'La fila <code>Training set</code> de <code>accuracy(fit)</code>, con toda la serie.',
             correcta: false,
-            retro: 'Cambiar de métrica no arregla nada: el MASE de esos mismos residuales es $0.2297$ y es igual de engañoso. El problema no es qué se mide sino <em>sobre qué datos</em> se mide.'
+            retro: 'Son residuales: errores a un paso sobre los datos con que se estimó el modelo.'
           },
           {
-            texto: 'Que falta indicar el horizonte al que se pronostica.',
+            texto: 'La fila <code>Training set</code> de <code>accuracy(fc, te)</code>, junto a la prueba.',
             correcta: false,
-            retro: 'Es una observación correcta y aparte —el error sí depende de $h$, y por eso el Módulo 7 insiste en declararlo—, pero aquí el problema es anterior: ese número no corresponde a ningún horizonte de pronóstico, son ajustes de un paso dentro de la muestra.'
+            retro: 'Que la llamada reciba la prueba no cambia esa fila: la de entrenamiento de un objeto de pronóstico sigue siendo de residuales.'
           },
           {
-            texto: 'Que ese número son residuales y no dice nada sobre pronóstico: evaluado fuera de muestra, el mismo modelo da $18.92$.',
+            texto: 'La fila <code>Test set</code> de <code>accuracy(fc, te)</code>, con datos no vistos.',
             correcta: true,
-            retro: '<code>accuracy()</code> con un solo argumento devuelve la fila <code>Training set</code>, calculada sobre datos que el modelo usó para estimarse. La razón entre los dos números es $1.86$ en este caso, y depende del tramo: en los once orígenes medidos va de $0.85$ a $4.07$.'
+            retro: 'Es la única calculada con observaciones que no participaron en la estimación. Es un solo número sobre un solo tramo, eso sí: el Módulo 7 lo repite desde muchos orígenes.'
           },
           {
-            texto: 'Que hay que comprobar antes que los residuales pasen Ljung–Box.',
+            texto: 'El RMSE de <code>residuals(fit)</code> sin los $13$ valores del arranque.',
             correcta: false,
-            retro: 'También es buena práctica, y de hecho este modelo la pasa. Pero un modelo puede tener residuales perfectamente blancos y pronosticar mal: el diagnóstico y la evaluación responden preguntas distintas (tabla del Módulo 1).'
+            retro: 'Quitar el arranque cambia cuántos residuales se promedian, no lo que son: siguen siendo errores sobre datos que el modelo vio.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 2,
+        pregunta: 'Una serie mensual no tiene estación y se parece a una caminata aleatoria. ¿Contra qué referencia se compara el modelo, y con qué escala se calcula su MASE?',
+        pista: 'Repasa qué decide el Módulo 2 y qué decide el Módulo 5.',
+        opciones: [
+          {
+            texto: 'Contra el naïve, y el MASE escalado con el naïve a un paso ($m = 1$), sin estación.',
+            correcta: true,
+            retro: 'En una serie que se parece a una caminata, la referencia honesta es el naïve (Módulo 2), y sin estación el capítulo fija la escala del MASE con el naïve a un paso, como hace con la TRM (Módulo 5).'
+          },
+          {
+            texto: 'Contra el naïve estacional, porque la serie es mensual, y con su escala ($m = 12$).',
+            correcta: false,
+            retro: 'Mensual no es estacional: si la serie no tiene estación, el naïve estacional no captura nada que el naïve no capture. Es, eso sí, la escala que <code>accuracy()</code> usa por defecto con un <code>ts</code> mensual.'
+          },
+          {
+            texto: 'Contra la media, la más difícil de superar, y con la escala del naïve a un paso.',
+            correcta: false,
+            retro: 'En una serie que se parece a una caminata, la media promedia niveles por los que la serie ya no pasa: suele ser la más fácil de superar, y ganarle no demuestra nada.'
+          },
+          {
+            texto: 'Contra el naïve, pero el MASE con la escala del naïve estacional de <code>accuracy()</code>.',
+            correcta: false,
+            retro: 'La referencia sí es el naïve, pero la escala no: sin estación, el capítulo usa el naïve a un paso, y hay que pedírselo a <code>accuracy()</code>, que con un <code>ts</code> mensual usaría el estacional sin avisar.'
+          }
+        ]
+      },
+      {
+        tipo: 'opcion',
+        modulo: 3,
+        pregunta: 'Dos pronósticos sobre los mismos seis meses. A se equivoca en $2, -2, 3, -3, 2, -2$, y B en $0, 1, 0, -1, 0, 9$. ¿Cuál gana con cada métrica?',
+        pista: 'Calcula las dos con las definiciones del Módulo 3; no hace falta ningún programa.',
+        opciones: [
+          {
+            texto: 'A con las dos métricas, porque ninguno de sus errores pasa de $3$.',
+            correcta: false,
+            retro: 'Por MAE gana B: su error absoluto medio es $1.833$, frente a $2.333$ de A.'
+          },
+          {
+            texto: 'B con las dos métricas, porque acierta de lleno en tres de los seis.',
+            correcta: false,
+            retro: 'Por RMSE gana A: $2.380$ frente a $3.719$. El $9$ de B, al cuadrado, pesa más que todos sus aciertos.'
+          },
+          {
+            texto: 'B con el RMSE y A con el MAE, por cómo pesa cada una el error grande.',
+            correcta: false,
+            retro: 'Es al revés: el error grande de B lo castiga el RMSE, que eleva al cuadrado, no el MAE.'
+          },
+          {
+            texto: 'A con el RMSE y B con el MAE, por cómo pesa cada una el error grande.',
+            correcta: true,
+            retro: 'RMSE: $2.380$ de A frente a $3.719$ de B. MAE: $2.333$ de A frente a $1.833$ de B. Cuál importa no lo deciden los números: como criterio del curso, lo decide el costo del error, y se fija antes de mirar.'
+          }
+        ]
+      },
+      {
+        tipo: 'multiple',
+        modulo: 4,
+        pregunta: '¿Cuáles de estas afirmaciones sobre el MAPE son ciertas?',
+        pista: 'Escribe el error porcentual de un solo dato y mira qué le pasa al cambiar la serie de unidades o de origen de la escala.',
+        retroFallo: 'Las ciertas son la del valor nulo y la del cambio de litros a megalitros.',
+        opciones: [
+          {
+            texto: 'Si algún valor de la prueba vale cero, el MAPE no está definido.',
+            correcta: true,
+            retro: 'El error porcentual divide por el valor observado: con un cero, esa división no existe.'
+          },
+          {
+            texto: 'El sMAPE lo evita, porque su denominador no puede valer cero.',
+            correcta: false,
+            retro: 'Su denominador, $|y| + |\\hat y|$, vale cero si el observado y el pronóstico valen cero a la vez, y se hace pequeño si los dos se acercan al cero.'
+          },
+          {
+            texto: 'Pasar la serie de litros a megalitros no cambia su MAPE.',
+            correcta: true,
+            retro: 'Multiplicar la serie por una constante multiplica por lo mismo el error y el valor observado: el cociente no cambia.'
+          },
+          {
+            texto: 'Pasar una temperatura de Celsius a Fahrenheit no cambia su MAPE.',
+            correcta: false,
+            retro: 'Fahrenheit no solo multiplica: también desplaza el cero. Con $10$ °C observados y $12$ pronosticados el error porcentual es $20\\,\\%$; en Fahrenheit, $50$ y $53.6$, es $7.2\\,\\%$. El porcentaje necesita un cero con sentido.'
           }
         ]
       },
@@ -1513,200 +1819,116 @@
         tipo: 'numerica',
         modulo: 5,
         unidad: '',
-        pregunta: 'Una serie mensual tiene, en su conjunto de entrenamiento, un MAE del naïve estacional de $Q = 25$. Un modelo comete un MAE de $20$ sobre el conjunto de prueba. ¿Cuánto vale su MASE?',
-        pista: 'El MASE es el MAE del método dividido por la escala $Q$, que se calcula sobre el entrenamiento y no sobre la prueba.',
-        respuesta: 0.8,
+        pregunta: 'Una serie trimestral con estación tiene este entrenamiento: $20, 31, 18, 25, 22, 30, 21, 27, 23, 34, 19, 28$. Un método comete en la prueba un MAE de $3$. ¿Cuánto vale su MASE con la escala del capítulo?',
+        pista: 'Escribe las diferencias que pide la definición de $Q$ del Módulo 5 para esta serie, y promedia sus valores absolutos.',
+        respuesta: 1.5,
         tolerancia: 0.01,
-        retroAcierto: '$20/25 = 0.8$. Al ser menor que $1$, el modelo comete menos error pronosticando que el naïve estacional prediciendo un paso dentro del entrenamiento. Es la única de las métricas del capítulo cuyo valor se puede leer sin saber nada de las unidades de la serie.',
-        retroFallo: 'El MASE es $\\text{MAE}/Q = 20/25 = 0.8$. Cuidado con invertir la división: $25/20 = 1.25$ diría lo contrario. Y cuidado también con calcular $Q$ sobre el conjunto de prueba, que es el error que hace que el MASE deje de ser comparable entre particiones.'
-      },
-      {
-        tipo: 'multiple',
-        modulo: 4,
-        pregunta: 'Sobre los log-retornos de la TRM, el MAPE de un pronóstico da $1093\\,\\%$ y su MASE $0.6062$. ¿Cuáles de estas afirmaciones son ciertas?',
-        pista: 'Mira qué hay en el denominador de cada métrica y qué le pasa a ese denominador en una serie de retornos.',
-        opciones: [
-          {
-            texto: 'Bastaría con quitar los meses cercanos a cero para que el MAPE fuera válido.',
-            correcta: false,
-            retro: 'No: eso es elegir qué observaciones entran en la evaluación según su valor, que sesga la métrica y la vuelve incomparable. Además hay $6$ meses con $|{\\cdot}| < 0.1\\,\\%$ en esta serie, y el problema reaparecería con cualquier corte.'
-          },
-          {
-            texto: 'El $1093\\,\\%$ no mide la calidad del pronóstico sino la cercanía de la serie al cero.',
-            correcta: true,
-            retro: 'Sí. Un solo mes con retorno $-0.0029\\,\\%$ aporta un error porcentual de $16\\,092\\,\\%$; la mediana de los $|p_i|$ es $116.73\\,\\%$, diez veces menor que la media.'
-          },
-          {
-            texto: 'El sMAPE resolvería el problema porque su denominador es simétrico.',
-            correcta: false,
-            retro: 'No lo resuelve. Sobre estos mismos datos el sMAPE da $168.30\\,\\%$: un número más cómodo pero igual de arbitrario, porque su denominador $|y|+|\\hat y|$ también se acerca a cero.'
-          },
-          {
-            texto: 'El MASE $< 1$ indica menos error que el de su escala: el naïve a un paso dentro del entrenamiento.',
-            correcta: true,
-            retro: 'Es la lectura exacta, y la conclusión útil: la misma predicción que el MAPE declara catastrófica comete menos error que esa escala. Aquí, además, también le gana al naïve fuera de muestra (MAE $2.17$ frente a $5.48$), pero eso lo dice la comparación directa, no el MASE solo: el Módulo 10 muestra un caso en que la escala no es la frontera.'
-          }
-        ]
+        retroAcierto: 'Con $m = 4$, las ocho diferencias $y_t - y_{t-4}$ dan en valor absoluto un promedio $Q = 2$, y $3/2 = 1.5$: el método se equivoca un $50\\,\\%$ más que el naïve estacional a un paso dentro del entrenamiento.',
+        retroFallo: 'La escala es $Q = 2$, el promedio de $|y_t - y_{t-4}|$ en el entrenamiento, y el MASE, $3/2$. Si te salió $0.3438$, usaste diferencias a distancia $1$ ($Q = 8.7273$), la escala de una serie sin estación; si $0.6667$, invertiste la división.'
       },
       {
         tipo: 'opcion',
         modulo: 6,
-        pregunta: 'Un compañero aplica validación cruzada de $5$ pliegues aleatorios a una regresión sobre los rezagos $1$ a $13$ de una serie, y obtiene un RMSE de $0.0476$. Sobre un bloque final intacto el error real es $0.0391$. ¿Qué se concluye?',
-        pista: 'Compara la dirección del error: ¿el procedimiento prometió más o menos error del que hubo?',
+        pregunta: 'Un polinomio de grado $8$ en $t$ promete un RMSE bajo con validación cruzada de cinco pliegues aleatorios y falla de lleno en un bloque final de dos años. ¿Qué validación lo habría avisado?',
+        pista: 'Pregúntate a qué distancia del último dato visto prueba cada validación.',
         opciones: [
           {
-            texto: 'Que la validación cruzada aleatoria siempre sobrestima el desempeño en series de tiempo, y aquí hay un error de cálculo.',
+            texto: 'La misma validación con diez pliegues en lugar de cinco, para promediar más casos.',
             correcta: false,
-            retro: 'La afirmación «siempre» es la que este módulo desmiente midiendo. No hay error de cálculo: los cinco montajes del simulador se evalúan con el mismo código y cuatro de los cinco muestran optimismo; este no.'
+            retro: 'Con más pliegues cada punto se sigue probando entre datos vistos: el polinomio sigue interpolando, y la promesa sigue siendo baja.'
           },
           {
-            texto: 'Que el bloque final es demasiado pequeño para concluir nada.',
-            correcta: false,
-            retro: 'Son $24$ observaciones, pocas para una estimación precisa, pero el fenómeno que se está comparando es de otro orden: en el montaje del polinomio la diferencia es de $0.1351$ frente a $12.8984$, un factor de $95$ que ningún tamaño de muestra razonable explicaría.'
-          },
-          {
-            texto: 'Que hay que usar <code>TimeSeriesSplit</code> de sklearn, que sí respeta el orden.',
-            correcta: false,
-            retro: 'Respeta el orden, sí: el entrenamiento crece y cada bloque de prueba es contiguo, posterior y de tamaño fijo. Pero la pregunta no es qué herramienta usar, sino qué dicen estos números: aquí el $k$-fold aleatorio no prometió de más, y cambiar de herramienta no lo explica.'
-          },
-          {
-            texto: 'Que en este montaje concreto el $k$-fold aleatorio no sobrestimó el desempeño: se quedó corto, que es el lado seguro.',
+            texto: 'Un origen móvil que pronostique desde cada origen tan lejos como el bloque final.',
             correcta: true,
-            retro: 'Es la parte del eslogan que conviene matizar. Con rezagos como predictores, el modelo pronostica desde el nivel reciente y lo sigue cuando el bloque final sube: el $k$-fold se queda corto y el origen móvil promete de más solo un $13.6\\,\\%$. El optimismo grande aparece cuando el modelo solo sabe <em>interpolar</em> y el bloque final pide extrapolar: con un polinomio de grado $8$ el $k$-fold promete de más un $99\\,\\%$, y el origen móvil de un paso, un $98\\,\\%$. No es el reparto al azar lo que engaña, es extrapolar.'
+            retro: 'Hay que probar el modelo tan lejos como se le va a pedir que pronostique. A un paso el polinomio interpola bien; a dos años, se desploma.'
+          },
+          {
+            texto: 'Un origen móvil de un solo paso, que respeta el orden temporal de la serie.',
+            correcta: false,
+            retro: 'Respeta el orden, pero prueba a un paso. En el Módulo 6 prometía $0.2511$ al polinomio, cuyo error real fue $12.8984$.'
+          },
+          {
+            texto: '<code>TimeSeriesSplit</code> con <code>test_size=1</code>, que nunca mira hacia el futuro.',
+            correcta: false,
+            retro: 'Con <code>test_size=1</code> cada pliegue prueba un solo paso por delante: el mismo problema que el origen móvil de un paso.'
           }
         ]
       },
       {
         tipo: 'numerica',
         modulo: 7,
-        unidad: 'orígenes',
-        pregunta: 'Una serie mensual tiene $n = 144$ observaciones. Se evalúa por origen móvil con ventana expansiva, primer origen $T_0 = 72$ y horizonte $h = 12$, exigiendo que todos los orígenes tengan los $12$ horizontes completos. ¿Cuántos orígenes salen?',
-        pista: 'El último origen válido es aquel al que todavía le quedan $h$ observaciones por delante.',
-        respuesta: 61,
+        unidad: '',
+        pregunta: 'Una serie trimestral tiene $n = 120$ observaciones. La evalúas por origen móvil con <code>tsCV()</code>, $h = 8$ y ventana expansiva, y quieres que el primer origen sea $T_0 = 60$. ¿Qué valor de <code>initial</code> le pasas?',
+        pista: 'Prueba con una serie cualquiera de $120$ datos y mira cuál es la primera fila con los ocho horizontes que devuelve <code>tsCV()</code> para un <code>initial</code> dado.',
+        respuesta: 59,
         tolerancia: 0.5,
-        retroAcierto: 'Los orígenes van de $T_0 = 72$ a $n - h = 132$, es decir $132 - 72 + 1 = 61$, y producen $61 \\times 12 = 732$ errores de pronóstico frente a los $24$ de una partición única.',
-        retroFallo: 'Los orígenes van de $T_0$ a $n - h$, ambos incluidos: $132 - 72 + 1 = 61$. Si te salió $60$, probablemente olvidaste incluir uno de los extremos —es el mismo desfase por el que <code>tsCV</code> con <code>initial = 72</code> empieza en el origen $73$ y con <code>window = 72</code> empieza en el $72$—.'
-      },
-      {
-        tipo: 'grafico',
-        modulo: 9,
-        pregunta: 'El gráfico muestra la cobertura empírica del intervalo del naïve estacional en los doce horizontes, con el nivel nominal del $80\\,\\%$ marcado. Sabiendo que al $95\\,\\%$ ese mismo método cubre un correcto $93.4\\,\\%$, ¿cuál es el diagnóstico?',
-        pista: 'Un intervalo demasiado estrecho fallaría en los dos niveles. Piensa qué otra cosa puede desplazar sistemáticamente el intervalo respecto del valor observado.',
-        opciones: [
-          {
-            texto: 'El intervalo es demasiado estrecho y hay que ensancharlo.',
-            correcta: false,
-            retro: 'Si fuera demasiado estrecho fallaría también al $95\\,\\%$, y ahí cubre $93.4\\,\\%$, prácticamente lo prometido. El problema no es el ancho sino dónde está el centro.'
-          },
-          {
-            texto: 'El pronóstico está <strong>sesgado</strong>: su centro está desplazado más de una $\\sigma$ del intervalo, así que la banda estrecha se queda del lado equivocado y la ancha todavía alcanza.',
-            correcta: true,
-            retro: 'El sesgo medio del naïve estacional en estos orígenes es $+38.68$, frente a un RMSE de $42.55$ (una razón de $0.909$: casi todo su error es sesgo) y a una $\\sigma$ media de su intervalo de $31.84$: el centro está a $1.22\\sigma$. La banda de $\\pm 1.28\\sigma$ no llega y la de $\\pm 1.96\\sigma$ sí. Comprobar solo el $95\\,\\%$ habría dado el intervalo por bueno.'
-          },
-          {
-            texto: 'Los residuales no son normales y por eso los cuantiles están mal.',
-            correcta: false,
-            retro: 'La no normalidad afectaría sobre todo a los niveles <em>altos</em>, que son los que dependen de las colas, y aquí el $95\\,\\%$ es el que funciona. Además el patrón es plano en los doce horizontes, lo que apunta a un desplazamiento constante y no a la forma de la distribución.'
-          },
-          {
-            texto: 'Con $61$ orígenes solapados la cobertura no se puede estimar.',
-            correcta: false,
-            retro: 'El solape afecta a la <em>precisión</em> de la estimación, no la invalida. Una cobertura del $46\\,\\%$ frente a un $80\\,\\%$ nominal, sostenida en los doce horizontes, no se explica por el solape.'
-          }
-        ],
-        // Lo que dibuja el gráfico, para quien no lo ve: las mismas cifras que
-        // se ven, sin el diagnóstico (que es la pregunta).
-        descripcionGrafico: (() => {
-          const s = INTER.metodos.find(m => m.id === 'snaive');
-          const [a, b] = rangoDe(s.cob80_h);
-          return `Cobertura empírica del intervalo del ${INTER.nominal80} % del naïve estacional en los horizontes ` +
-            `1 a ${H6}: entre ${fmt(a, 1)} y ${fmt(b, 1)} %, frente al nivel nominal del ${INTER.nominal80} %, ` +
-            'dibujado como recta discontinua gris.';
-        })(),
-        alto: 290,
-        dibujar: function (canvas) {
-          const snaive = INTER.metodos.find(m => m.id === 'snaive');
-          return ejeY(crearGraficoLinea(canvas, HORIZONTES, [
-            {
-              label: `Nivel nominal (${INTER.nominal80} %)`, data: Array(H6).fill(INTER.nominal80),
-              borderColor: COLORES_GRAFICO.gris, borderWidth: 1.6,
-              borderDash: [6, 4], pointRadius: 0
-            },
-            {
-              label: 'Naïve estacional', data: snaive.cob80_h,
-              borderColor: colorDe('snaive'), backgroundColor: colorDe('snaive'), borderWidth: 2.4, pointRadius: 3
-            }
-          ], {
-            plugins: { legend: { display: true } },
-            tituloX: TITULO_H, tituloY: 'Cobertura empírica (%)'
-          }), { min: 0, max: 100 });
-        }
+        retroAcierto: '<code>tsCV()</code> pronostica desde la observación siguiente a <code>initial</code>: con $59$ la primera fila completa es la $60$, y salen $53$ orígenes, de $60$ a $n - h = 112$.',
+        retroFallo: 'Con <code>initial = 60</code> el primer origen sería el $61$ y saldrían $52$ orígenes en vez de $53$. La regla es <code>initial</code> $= T_0 - 1$.'
       },
       {
         tipo: 'opcion',
         modulo: 8,
-        pregunta: 'En la tabla de backtesting, el SARIMA tiene un RMSE de $18.92$ y <code>auto.arima</code> de $20.63$. La prueba de Diebold–Mariano entre los dos da $p = 0.9662$, $0.4245$ y $0.2744$ en $h = 1, 6$ y $12$, y el SARIMA gana solo en el $45.9\\,\\%$ de los orígenes. ¿Qué se reporta?',
-        pista: 'Fíjate en los tres $p$-valores y en cuántos orígenes los dos métodos hacen el mismo pronóstico.',
+        pregunta: 'En los nacimientos mensuales de Victoria, desde $60$ orígenes con $h = 12$, el <em>airline</em> tiene un RMSE de $232.56$ y el naïve estacional de $225.88$, y el <em>airline</em> gana en el $43.3\\,\\%$ de los orígenes. Diebold–Mariano, con el estimador de Bartlett, da $p = 0.0207$ a $h = 1$ (RMSE de $154.35$ frente a $208.18$), $0.3356$ a $h = 6$ y $0.5435$ a $h = 12$. ¿Qué se reporta?',
+        pista: 'Lee cada $p$ con su horizonte, como la tabla del Módulo 8, antes de mirar las cifras agregadas.',
         opciones: [
           {
-            // Los segundos se leen de los datos: cambian cada vez que corre el generador.
-            texto: `Que los dos son indistinguibles, y entonces se elige por otro criterio: aquí, que uno tarda $${fmt(porId(BT.tabla, 'sarima').segundos, 2)}$ s y el otro $${fmt(porId(BT.tabla, 'auto').segundos, 2)}$.`,
+            texto: 'Que el <em>airline</em> gana a un mes, y a seis y doce no se distingue del naïve estacional.',
             correcta: true,
-            // La diferencia se calcula de los datos, como la tabla del Módulo 8.
-            // Las tres cuentas (gana, pierde, empata) se leen de los datos, como en el simulador del Módulo 8:
-            // el RMSE de los doce horizontes de cada origen, con la misma regla estricta.
-            retro: (() => {
-              const rA = porId(BT.tabla, 'sarima').rmse_origenes, rB = porId(BT.tabla, 'auto').rmse_origenes;
-              const gana = rA.filter((v, i) => v < rB[i]).length, pierde = rA.filter((v, i) => v > rB[i]).length;
-              const empata = rA.length - gana - pierde;
-              return 'La diferencia de $' + fmt(porId(BT.tabla, 'auto').rmse - porId(BT.tabla, 'sarima').rmse, 2) +
-                '$ en el RMSE agregado no se distingue del ruido: el SARIMA gana en $' + gana + '$ orígenes, <code>auto.arima</code> en $' +
-                pierde + '$, y en los $' + empata + '$ restantes los dos hacen el mismo pronóstico. Cuando dos métodos empatan ' +
-                'estadísticamente, deciden el costo, la simplicidad y la interpretabilidad.';
-            })()
+            retro: 'A un mes la diferencia es significativa y a favor del <em>airline</em>; a seis y doce, no. El RMSE agregado y el porcentaje de orígenes mezclan los doce horizontes y por eso no lo dejan ver.'
           },
           {
-            texto: 'Que el SARIMA es mejor, porque su RMSE es menor sobre los mismos 61 orígenes.',
+            texto: 'Que el naïve estacional es mejor: menor RMSE y gana en más de la mitad de los orígenes.',
             correcta: false,
-            retro: 'Es lo que dice el agregado y es justo lo que el contraste desmiente. Con errores tan correlacionados entre métodos —los dos se equivocan en los mismos tramos difíciles— una diferencia de RMSE puede venir de unos pocos orígenes.'
+            retro: 'Las dos cifras promedian los doce horizontes. Ninguna diferencia a seis o doce meses es distinguible del ruido, y a un mes gana el <em>airline</em>.'
           },
           {
-            texto: 'Que hay que aumentar el número de orígenes hasta que el $p$-valor baje de $0.05$.',
+            texto: 'Que el <em>airline</em> es mejor a todos los horizontes, porque el contraste rechaza a $h = 1$.',
             correcta: false,
-            retro: 'Eso es buscar la significancia hasta encontrarla, y sobre esta serie ni siquiera es posible: los $61$ orígenes son todos los que caben con $T_0 = 72$ y $h = 12$. Un $p$ alto es un resultado, no un problema que arreglar.'
+            retro: 'El $p$ de $h = 1$ habla de $h = 1$. A $h = 6$ y $h = 12$ el contraste no rechaza.'
           },
           {
-            texto: 'Que el contraste no es aplicable porque los orígenes se solapan.',
+            texto: 'Que no se concluye nada, porque los orígenes comparten la mayor parte de sus meses.',
             correcta: false,
-            retro: 'Diebold–Mariano está diseñado precisamente para errores autocorrelacionados: por eso lleva el argumento $h$ y la corrección de Harvey–Leybourne–Newbold. Lo que sí hay que vigilar es que el estimador de varianza por defecto no salga negativo.'
+            retro: '<code>dm.test()</code> tiene en cuenta ese solape con su argumento <code>h</code>, que estima la varianza con las autocovarianzas hasta el rezago $h - 1$.'
           }
         ]
       },
       {
+        tipo: 'numerica',
+        modulo: 9,
+        unidad: '',
+        pregunta: 'Un intervalo del $95\\,\\%$ va de $90$ a $110$, y el valor observado resulta ser $115$. ¿Cuál es su puntaje de Winkler?',
+        pista: 'Escribe la fórmula del Módulo 9 con $\\alpha = 0.05$ y calcula término a término.',
+        respuesta: 220,
+        tolerancia: 0.5,
+        retroAcierto: 'El ancho, $20$, más $2/\\alpha = 40$ por cada unidad que el observado queda fuera: $20 + 40 \\times 5 = 220$. Si hubiera caído dentro, el puntaje sería solo el ancho, $20$.',
+        retroFallo: 'Es $20 + (2/0.05)(115 - 110) = 220$. Con $1/\\alpha$ en lugar de $2/\\alpha$ saldría $120$, y sin el ancho, $200$.'
+      },
+      {
         tipo: 'opcion',
         modulo: 10,
-        pregunta: 'Sobre el Nilo, la partición única de 1951–1970 ordena deriva $(122.28) <$ naïve $(123.06) <$ ARIMA$(1,1,1)$ $(125.05)$; con $36$ orígenes, entre esos mismos métodos y la media, el orden es ARIMA $(121.37) <$ media $(132.51) <$ naïve $(157.69) <$ deriva $(161.27)$. ¿Qué explica la inversión?',
-        pista: 'Piensa cuántos números independientes hay detrás de cada una de las dos evaluaciones, y qué tramo concreto de la serie cubre la primera.',
+        pregunta: 'Tras un origen móvil bien hecho, el modelo queda primero por RMSE, apenas por delante del naïve, y Diebold–Mariano no rechaza frente al naïve a ningún horizonte. ¿Qué se reporta?',
+        pista: 'Separa lo que dice el RMSE agregado de lo que dice el contraste.',
         opciones: [
           {
-            texto: 'Que el horizonte cambia de $20$ a $5$, y la deriva empeora con horizontes cortos.',
+            texto: 'Que el modelo gana, porque tiene el menor RMSE sobre los mismos orígenes.',
             correcta: false,
-            retro: 'El horizonte sí cambia y sí influye, pero en la dirección contraria: extrapolar una tendencia se vuelve <em>más</em> arriesgado cuanto más lejos se mira, no menos. Si el horizonte fuera la explicación, la deriva debería salir mejor con $h = 5$.'
+            retro: 'Ordenar por RMSE métodos que no se distinguen es justo lo que el capítulo enseña a no tomar por un resultado.'
           },
           {
-            texto: 'Que el ARIMA$(1,1,1)$ está sobreajustado y por eso gana en la evaluación con más datos.',
+            texto: 'Que la evaluación falló, y hay que repetirla con una partición más larga.',
             correcta: false,
-            retro: 'Un modelo sobreajustado gana <em>dentro</em> de la muestra y pierde fuera; aquí pasa lo contrario. Además el origen móvil reajusta el modelo en cada origen, así que un sobreajuste se penalizaría, no se premiaría.'
+            retro: 'La evaluación está bien hecha y su resultado es un empate. Volver a una sola partición daría menos información, no más.'
           },
           {
-            texto: 'Que la partición mide el comportamiento en <em>un</em> tramo de veinte años, donde los métodos quedan demasiado cerca para que su orden signifique algo.',
+            texto: 'Que ninguno se distingue del naïve: se elige por otro criterio y se dice.',
             correcta: true,
-            retro: 'Con $20$ observaciones de un solo tramo, qué tramo toque pesa más que la diferencia entre métodos: en 1951–1970 la deriva le gana al naïve por un $' + fmt(CASOS.nilo.particion_deriva_frente_naive_pct, 2) + '\\,\\%$, una diferencia que no dice nada. Promediando sobre $36$ orígenes el azar del tramo se diluye y la deriva queda última: la caída del caudal fue un cambio de nivel, no una pendiente.'
+            retro: 'Es el desenlace de la TRM del Módulo 10: ninguno se distingue del naïve, aunque allí el primero por RMSE fuera el propio naïve. Con un empate deciden el costo, la simplicidad o la interpretabilidad, y se dice cuál.'
           },
           {
-            texto: 'Que hay un error en una de las dos evaluaciones, porque el mismo código no puede dar órdenes opuestos.',
+            texto: 'Que se cambia la pérdida del contraste hasta encontrar una que rechace.',
             correcta: false,
-            retro: 'Sí puede, y ese es el punto del módulo. Las dos evaluaciones están bien calculadas: responden preguntas distintas. La primera dice «qué pasó en 1951–1970» y la segunda «qué pasa en promedio», y solo la segunda sirve para elegir un método.'
+            retro: 'La pérdida la fija la métrica, antes de mirar. Cambiarla hasta que salga significativa es buscar el resultado, no medirlo.'
           }
         ]
       }

@@ -1,0 +1,104 @@
+### c6m7 · templates_7_9.html línea 232 · 1 R, 1 Python · bloques en el HTML final: True
+Para practicar
+aus_outbound, del paquete fpp3, cuenta cada mes los residentes de
+Australia que salen del país por menos de un año, por destino y motivo, de enero de 2005 a junio de 2017.
+Con el logaritmo de los viajes de vacaciones a Fiyi, evalúa por origen móvil una regresión con tendencia e
+indicadoras de mes, tslm(y ~ trend + season), con $h = 12$ y $36$ orígenes: primero con
+ventana expansiva y después deslizante de $48$ meses. Entrega:
+- El RMSE global y en $h = 1$, $6$ y $12$ de cada ventana.
+- El valor de initial con que tsCV() reproduce tu primer origen, comprobado
+contra tu bucle.
+- Por qué aquí gana la deslizante, al revés que en AirPassengers.
+Pista
+Solución
+Escribe el bucle con el inicio del entrenamiento como argumento: $1$ para la expansiva y
+$T - w + 1$ para la deslizante. Al recortar la serie, conserva su mes de inicio con
+start = time(y)[a], o las indicadoras de mes quedarán corridas.
+Respuesta: La deslizante: RMSE de $0.0894$ frente a $0.2483$ de la expansiva, y gana en los tres
+horizontes.
+R
+Python
+[BLOQUE]
+[BLOQUE]
+(a) Expansiva: $0.2483$ global, $0.2041$ a un mes, $0.2394$ a seis y $0.2891$ a doce.
+Deslizante: $0.0894$, $0.0743$, $0.0856$ y $0.1034$. Las dos empeoran con el horizonte, y en los tres la
+expansiva da más del doble que la deslizante: su problema no es de horizonte.
+(b) Con $T_0 = 103$, initial = 102: tsCV() pronostica desde la
+observación siguiente a initial. Salen las mismas $36$ filas completas, con una diferencia
+máxima de $0$ con el bucle.
+(c) La regresión estima una sola pendiente con el pasado que ve. Con ventana
+expansiva esa pendiente promedia desde 2005; con la deslizante, solo los últimos cuatro años. Que la
+deslizante gane por tanto en los tres horizontes dice que la pendiente de la serie cambió: es la ventaja
+que el módulo anticipa para una serie que cambia de régimen. AirPassengers no cambia, y allí ganaba la
+expansiva. Python da las mismas cifras: la regresión tiene solución cerrada.
+--- R 0 ---
+library(forecast)
+ob <- fpp3::aus_outbound                    # salidas mensuales de residentes, por destino y motivo
+x <- ob[ob$Country == "Fiji" & ob$Purpose == "Holiday", ]; x <- x[order(x$Month), ]
+y <- ts(log(x$Count), start = c(2005, 1), frequency = 12)
+length(y); end(y)
+#> [1] 150
+#> [1] 2017    6
+
+h <- 12; n <- length(y); T0 <- n - h - 35     # 36 origenes = 3h
+c(primer_origen = T0, ultimo = n - h)
+#> primer_origen        ultimo 
+#>           103           138 
+
+# Tendencia + indicadoras de mes, reajustada en cada origen
+errores <- function(w = NULL) t(sapply(T0:(n - h), function(T) {
+  a  <- if (is.null(w)) 1 else T - w + 1          # expansiva o deslizante
+  tr <- ts(y[seq(a, T)], start = time(y)[a], frequency = 12)
+  y[(T + 1):(T + h)] - as.numeric(forecast(tslm(tr ~ trend + season), h = h)$mean)
+}))
+E <- list(expansiva = errores(), deslizante_48 = errores(48))
+
+# (a) RMSE global y por horizonte, en logaritmos
+round(sapply(E, function(e) c(global = sqrt(mean(e^2)),
+                              h1 = sqrt(mean(e[, 1]^2)), h6 = sqrt(mean(e[, 6]^2)),
+                              h12 = sqrt(mean(e[, 12]^2)))), 4)
+#>        expansiva deslizante_48
+#> global    0.2483        0.0894
+#> h1        0.2041        0.0743
+#> h6        0.2394        0.0856
+#> h12       0.2891        0.1034
+
+# (b) El mismo recorrido con tsCV(): initial es el origen MENOS uno
+Ecv <- tsCV(y, function(x, h) forecast(tslm(x ~ trend + season), h = h), h = h, initial = T0 - 1)
+Ecv <- Ecv[which(rowSums(!is.na(Ecv)) == h), ]
+c(filas = nrow(Ecv), diferencia_maxima = max(abs(Ecv - E$expansiva)))
+#>             filas diferencia_maxima 
+#>                36                 0 
+--- Python 0 ---
+import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+ob = get_rdataset("aus_outbound", "fpp3").data
+x = ob[(ob["Country"] == "Fiji") & (ob["Purpose"] == "Holiday")].copy()
+x["Month"] = pd.to_datetime(x["Month"], format="%Y %b")
+x = x.sort_values("Month")
+y = np.log(x["Count"].to_numpy(dtype=float))
+mes = x["Month"].dt.month.to_numpy()
+n, h = len(y), 12
+T0 = n - h - 35
+print(n, T0)
+#> 150 103
+
+def diseno(idx):                     # tendencia + indicadoras de mes
+    D = (mes[idx][:, None] == np.arange(2, 13)).astype(float)
+    return np.column_stack([np.ones(len(idx)), idx, D])
+
+def errores(w=None):
+    E = []
+    for T in range(T0, n - h + 1):               # T = origen, en la numeracion de R
+        a = 0 if w is None else T - w
+        tr, fu = np.arange(a, T), np.arange(T, T + h)
+        beta = np.linalg.lstsq(diseno(tr), y[tr], rcond=None)[0]
+        E.append(y[fu] - diseno(fu) @ beta)
+    return np.array(E)
+
+for nombre, e in (("expansiva", errores()), ("deslizante_48", errores(48))):
+    r = lambda c: np.sqrt(np.mean(c ** 2))
+    print(f"{nombre:14s} global {r(e):.4f}  h1 {r(e[:, 0]):.4f}  h6 {r(e[:, 5]):.4f}  h12 {r(e[:, 11]):.4f}")
+#> expansiva      global 0.2483  h1 0.2041  h6 0.2394  h12 0.2891
+#> deslizante_48  global 0.0894  h1 0.0743  h6 0.0856  h12 0.1034

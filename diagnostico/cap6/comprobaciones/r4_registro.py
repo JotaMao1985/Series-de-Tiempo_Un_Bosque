@@ -150,7 +150,7 @@ def main() -> int:
             s.append(plegado("nota", nota))
         if e.get("motivo"):
             s.append(plegado("motivo", e["motivo"]))
-        s.append(f"  redactado_por: {REDACTOR}\n")
+        s.append(f"  redactado_por: {e.get('redactado_por') or REDACTOR}\n")   # las de la R5 lo traen
         ant = previo.get(ident) or {}
         firma = ant.get("verificado_por")
         if firma:

@@ -4789,6 +4789,37 @@ afirmaciones:
   verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
   fecha: 2026-12-03
 
+- id: c6-m11-64
+  tipo: dato
+  afirmacion: "El código del análisis que audita el taller del Módulo 11 corre sin errores ni avisos."
+  hash_texto: "27825ddf9c693bcd"
+  veredicto: propia
+  nota: >-
+    Comprobado ejecutándolo: diagnostico/cap6/comprobaciones/r5_bloques/taller_todo.R corre con r5_reprex.R
+    (options(warn = 1)) sin escribir nada en la salida de errores, y el verificador de bloques lo ejecuta
+    encadenado con el resto del capítulo sin discrepancias. Es la propiedad en la que se apoya c6-m11-62.
+    Comprobación: diagnostico/cap6/comprobaciones/r5_bloques/taller_todo.R (salida taller_todo.R.out, sin
+    avisos); r5_bloques_cap6.out. R 4.6.0, forecast 9.0.2, fpp3 1.0.3.
+  redactado_por: subagente redactor de la ronda R5 del capítulo 6 (Opus 5.5)
+  verificado_por: "verificador independiente B de la R5 del capítulo 6 (subagente, ejercicios, quiz, taller y guía), leyó el pasaje el 2026-12-03"
+  fecha: 2026-12-03
+
+- id: c6-m11-63
+  tipo: regla
+  afirmacion: "Una cifra escrita en un comentario junto a una llamada, sin que nadie haya ejecutado el código, es una cifra supuesta y no leída; por eso las cifras de los comentarios del material se contrastan con la salida real mediante precalculo/verifica_bloques_cap6.py, que lee también las marcas #> puestas al final de una línea de código."
+  hash_texto: "81393db29fd13c23"
+  veredicto: propia
+  nota: >-
+    Regla del curso (la norma de cifras del repo: toda cifra sale de ejecutar el código) y descripción de una
+    herramienta del propio repo, no una afirmación de obra. Sustituye al aviso viejo, que contaba la historia de
+    22 cifras escritas a mano y 11 erróneas, sin registro que la respalde (filas c6-m11-09 y c6-m11-10, que
+    salen), y decía que un asistente «predice» la salida, sin obra. Es el texto que propuso el lector F de la
+    R4. Comprobación: precalculo/verifica_bloques_cap6.py (marcas #> en línea propia y al final de una línea:
+    función `marcas()`); diagnostico/cap6/comprobaciones/r5_bloques_cap6.out.
+  redactado_por: subagente redactor de la ronda R5 del capítulo 6 (Opus 5.5)
+  verificado_por: "verificador independiente B de la R5 del capítulo 6 (subagente, ejercicios, quiz, taller y guía), leyó el pasaje el 2026-12-03"
+  fecha: 2026-12-03
+
 - id: c6-m11-61
   tipo: regla
   afirmacion: "El andamiaje del código y la traducción entre R y Python se pueden delegar en un asistente siempre que quien firma ejecute el código y compare cada cifra."
@@ -4804,16 +4835,20 @@ afirmaciones:
 
 - id: c6-m11-62
   tipo: resultado
-  afirmacion: "Los fallos del taller están en decisiones que no producen error ni aviso y que dependen del contexto de los datos."
-  hash_texto: "ce51b76e8c3634e1"
+  afirmacion: "Los fallos del taller están en decisiones que no producen error ni aviso: el código corre y la cifra parece razonable."
+  hash_texto: "71e6d28f6c57a483"
   veredicto: propia
   nota: >-
-    Es lo que muestra el propio módulo: su nota «Por qué estos seis errores y no otros» dice que el código corre
-    sin errores, que ningún aviso señala el problema y que el número parece razonable, y cada fallo se detecta
-    comprobando el número (los bloques del módulo lo hacen en R). Depende de que la R5, que rehace el taller,
-    conserve esa propiedad en sus fallos y en esa nota; si no, la frase debe revisarse.
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
+    Es lo que muestra el propio módulo: desde la R5 el taller audita un análisis de diez pasos sobre el gasto
+    trimestral en tabaco de Victoria cuyo código corre sin errores ni avisos (c6-m11-64), y ninguno de los pasos
+    que hay que corregir —el AICc entre distintos d, los grados de libertad del Ljung–Box, los residuales como
+    error de pronóstico, una sola partición, elegir el modelo mirando la prueba y as.numeric() antes de
+    accuracy()— produce un error o un aviso; cada uno da una cifra de aspecto razonable, y las comprobaciones
+    del módulo los destapan midiendo. Tras el verificador B de la R5 la frase ya no dice que todos «dependen del
+    contexto de los datos», que no describía los pasos de fitdf ni de as.numeric(). Criterio del curso, no una
+    afirmación de obra.
+  redactado_por: subagente redactor de la ronda R5 del capítulo 6 (Opus 5.5)
+  verificado_por: "verificador independiente B de la R5 del capítulo 6 (subagente, ejercicios, quiz, taller y guía), leyó el pasaje el 2026-12-03"
   fecha: 2026-12-03
 
 - id: c6-m12-60
@@ -4958,10 +4993,10 @@ afirmaciones:
   veredicto: propia
   nota: >-
     Regla del curso (la norma de cifras: toda cifra sale de ejecutar el código), no una afirmación de obra.
-    Remite a la fila de la lista de verificación del Módulo 11 sobre las cifras de los comentarios (c6-m11-08,
-    que la R5 rehace); si la R5 cambia esa fila, la remisión debe seguirla.
+    Remite a la fila de la lista de verificación del Módulo 11 sobre las cifras de los comentarios (c6-m11-08),
+    que sigue con el mismo texto en la lista del taller rehecho en la R5; el aviso que la explica es c6-m11-63.
   redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
+  verificado_por: "verificador independiente B de la R5 del capítulo 6 (subagente, ejercicios, quiz, taller y guía), leyó el pasaje el 2026-12-03"
   fecha: 2026-12-03
 
 - id: c6-m12-70

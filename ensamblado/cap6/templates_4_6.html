@@ -205,6 +205,107 @@ print("sMAPE abajo / arriba:", round(abajo, 4), round(arriba, 4))
         </div>
       </div>
 
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>aus_migration</code>, del paquete <code>fpp3</code>, es la ganancia o pérdida neta de
+            población de cada estado de Australia por migración internacional, por trimestres, desde el segundo de
+            1981. Con la de Australia Occidental (<code>WA</code>) y sus últimos $12$ trimestres como prueba,
+            pronostica con la media, el naïve y el naïve estacional. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>El MAPE de la media, la mediana de sus errores porcentuales absolutos y el mayor de ellos, con el
+              valor observado en ese trimestre.</li>
+            <li>Los tres métodos ordenados por MAPE y por MAE.</li>
+            <li>Qué métrica pondrías en el informe, y en qué unidades.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m4-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m4-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m4-pista" hidden>
+            <p style="margin:0;">Imprime primero los doce valores de la prueba y míralos antes de calcular nada. El MAPE calcúlalo a
+            mano desde los errores porcentuales, para poder ver cada uno.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m4-sol" hidden>
+            <p><strong>Respuesta: El MAPE de la media vale $3713.72\,\%$ y lo arrastra un trimestre en que la migración neta fue de
+            $12$ personas; además ordena los métodos al revés que el MAE en el primer puesto. Lo que se reporta es el
+            MAE, en personas.</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 4">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">library(forecast)
+mg &lt;- fpp3::aus_migration                   # migracion neta trimestral por estado
+x &lt;- mg[mg$State == "WA", ]; x &lt;- x[order(x$Quarter), ]
+y &lt;- ts(x$NOM, start = c(1981, 2), frequency = 4)
+length(y); end(y)
+#&gt; [1] 170
+#&gt; [1] 2023    3
+
+h &lt;- 12; n &lt;- length(y)
+tr &lt;- subset(y, end = n - h); te &lt;- as.numeric(subset(y, start = n - h + 1))
+te                                          # la prueba: tres anos
+#&gt;  [1] -2155  -633    12  -701   110  7179  8749 14748 15028 19537 14942 18122
+
+pron &lt;- list(media = meanf(tr, h = h), naive = naive(tr, h = h), snaive = snaive(tr, h = h))
+ape &lt;- sapply(pron, function(f) 100 * abs((te - as.numeric(f$mean)) / te))
+
+# (a) El MAPE de la media, su mediana y el trimestre que lo arrastra
+round(c(MAPE = mean(ape[, "media"]), mediana = median(ape[, "media"]),
+        maximo = max(ape[, "media"]), y_en_el_maximo = te[which.max(ape[, "media"])]), 2)
+#&gt;           MAPE        mediana         maximo y_en_el_maximo 
+#&gt;        3713.72          75.59       38155.80          12.00 
+
+# (b) Los tres metodos ordenados por MAPE y por MAE
+round(rbind(MAPE = colMeans(ape),
+            MAE  = sapply(pron, function(f) mean(abs(te - as.numeric(f$mean))))), 2)
+#&gt;        media   naive  snaive
+#&gt; MAPE 3713.72  1912.4 1074.56
+#&gt; MAE  7707.55 10228.5 9299.58</code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+mg = get_rdataset("aus_migration", "fpp3").data
+x = mg[mg["State"] == "WA"].copy()
+x["t"] = pd.PeriodIndex(x["Quarter"].str.replace(" ", ""), freq="Q")
+y = x.sort_values("t")["NOM"].to_numpy(dtype=float)
+print(len(y), x["t"].min(), x["t"].max())
+#&gt; 170 1981Q2 2023Q3
+
+h, m = 12, 4
+tr, te = y[:-h], y[-h:]
+pron = {"media": np.repeat(tr.mean(), h), "naive": np.repeat(tr[-1], h),
+        "snaive": np.array([tr[-m + (i % m)] for i in range(h)])}
+for k, p in pron.items():
+    ape = 100 * np.abs((te - p) / te)
+    print(f"{k:6s} MAPE {ape.mean():8.2f}  max {ape.max():9.2f}  MAE {np.mean(np.abs(te - p)):8.2f}")
+#&gt; media  MAPE  3713.72  max  38155.80  MAE  7707.55
+#&gt; naive  MAPE  1912.40  max  19408.33  MAE 10228.50
+#&gt; snaive MAPE  1074.56  max   6834.55  MAE  9299.58</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> La mediana de los errores porcentuales de la media es $75.59\,\%$ y el mayor,
+              $38155.80\,\%$, en el trimestre en que se observaron $12$: un solo dato hace el MAPE. La prueba tiene
+              además tres trimestres negativos, porque la serie cruza el cero: es el Fallo 2 del módulo.</p>
+            <p><strong>(b)</strong> Por MAPE gana el naïve estacional ($1074.56$), luego el naïve ($1912.40$) y la
+              media queda última ($3713.72$). Por MAE gana la media ($7707.55$ personas), luego el naïve estacional
+              ($9299.58$) y el naïve ($10228.50$). El MAPE pondera cada error por el inverso del valor observado, así
+              que mandan los trimestres cercanos a cero, no el tamaño de los errores.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> El MAE o el RMSE, en personas, que se leen en las unidades de la serie; o el MASE,
+              que presenta el Módulo 5 y que no divide por el valor observado. El MAPE no: su denominador pasa por el
+              cero. Python da las mismas cifras de (a) y (b), salvo la mediana, que no calcula.</p>
+          </div>
+        </div>
+      </div>
+
       <p>El porcentaje quita las unidades, pero pone el valor observado en el denominador, y de ahí salen sus dos
         fallos. El Módulo 5 quita las unidades dividiendo por otra cosa: el error de un método de referencia.</p>
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
@@ -431,6 +532,125 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
         </div>
       </div>
 
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>aus_accommodation</code>, del paquete <code>fpp3</code>, recoge los ingresos trimestrales de
+            los alojamientos turísticos de cada estado de Australia, en millones de dólares australianos, de 1998 a
+            mediados de 2016. Compara el Territorio de la Capital Australiana (ACT) con Nueva Gales del Sur (NSW),
+            cuyos ingresos son de otro orden de magnitud, con los últimos $8$ trimestres como prueba y dos métodos,
+            el naïve estacional y la deriva. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>La escala $Q$ de cada serie, calculada a mano sobre el entrenamiento, y el MAE y el MASE de los dos
+              métodos en las dos series.</li>
+            <li>El MASE del naïve estacional de NSW con <code>accuracy()</code>, una vez con la prueba como
+              <code>ts</code> y otra como vector.</li>
+            <li>El MASE del naïve estacional separado por años de prueba ($h$ de $1$ a $4$ y de $5$ a $8$), y por
+              qué el del primer año tampoco queda por debajo de $1$.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m5-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m5-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m5-pista" hidden>
+            <p style="margin:0;">La escala sale del naïve estacional dentro del entrenamiento: diferencias a distancia $m = 4$. Para
+            (c), compara qué pronostica el naïve estacional en cada uno de los dos años de prueba con lo que mide
+            $Q$.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m5-sol" hidden>
+            <p><strong>Respuesta: Los MAE no se comparan entre las dos series ($11.841$ frente a $104.198$ en el naïve estacional);
+            los MASE sí: el naïve estacional queda en $3.521$ en ACT y en $2.694$ en NSW, y la deriva por encima en
+            las dos.</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 5">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">library(forecast)
+ac &lt;- fpp3::aus_accommodation               # ingresos trimestrales de alojamiento
+serie &lt;- function(estado) {
+  x &lt;- ac[ac$State == estado, ]; x &lt;- x[order(x$Date), ]
+  ts(x$Takings, start = c(1998, 1), frequency = 4)
+}
+act &lt;- serie("Australian Capital Territory"); nsw &lt;- serie("New South Wales")
+length(act); end(act)
+#&gt; [1] 74
+#&gt; [1] 2016    2
+
+h &lt;- 8
+mase_a_mano &lt;- function(y) {
+  n &lt;- length(y); tr &lt;- subset(y, end = n - h); te &lt;- subset(y, start = n - h + 1)
+  Q &lt;- mean(abs(diff(as.numeric(tr), lag = 4)))           # naive estacional, m = 4
+  e_sn &lt;- as.numeric(te) - as.numeric(snaive(tr, h = h)$mean)
+  e_dr &lt;- as.numeric(te) - as.numeric(rwf(tr, h = h, drift = TRUE)$mean)
+  c(Q = Q, MAE_snaive = mean(abs(e_sn)), MAE_deriva = mean(abs(e_dr)),
+    MASE_snaive = mean(abs(e_sn)) / Q, MASE_deriva = mean(abs(e_dr)) / Q,
+    MASE_sn_h1a4 = mean(abs(e_sn[1:4])) / Q, MASE_sn_h5a8 = mean(abs(e_sn[5:8])) / Q)
+}
+# (a) y (c)
+round(cbind(ACT = mase_a_mano(act), NSW = mase_a_mano(nsw)), 3)
+#&gt;                 ACT     NSW
+#&gt; Q             3.363  38.675
+#&gt; MAE_snaive   11.841 104.198
+#&gt; MAE_deriva   13.669 142.446
+#&gt; MASE_snaive   3.521   2.694
+#&gt; MASE_deriva   4.064   3.683
+#&gt; MASE_sn_h1a4  2.717   1.869
+#&gt; MASE_sn_h5a8  4.325   3.520
+
+# (b) La misma cuenta con accuracy(), con la prueba como ts y como vector
+n &lt;- length(nsw); tr &lt;- subset(nsw, end = n - h); te &lt;- subset(nsw, start = n - h + 1)
+fc &lt;- snaive(tr, h = h)
+round(c(ts = accuracy(fc, te)["Test set", "MASE"],
+        numeric = accuracy(fc, as.numeric(te))["Test set", "MASE"]), 3)
+#&gt;      ts numeric 
+#&gt;   2.694   2.149 </code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+from statsmodels.datasets import get_rdataset
+
+ac = get_rdataset("aus_accommodation", "fpp3").data
+ac["t"] = pd.PeriodIndex(ac["Date"].str.replace(" ", ""), freq="Q")
+
+def mase_a_mano(estado, h=8, m=4):
+    y = ac[ac["State"] == estado].sort_values("t")["Takings"].to_numpy(dtype=float)
+    tr, te = y[:-h], y[-h:]
+    Q = np.mean(np.abs(tr[m:] - tr[:-m]))                  # naive estacional, m = 4
+    e_sn = te - np.array([tr[-m + (i % m)] for i in range(h)])
+    e_dr = te - (tr[-1] + np.arange(1, h + 1) * (tr[-1] - tr[0]) / (len(tr) - 1))
+    return {"Q": Q, "MASE_snaive": np.mean(np.abs(e_sn)) / Q,
+            "MASE_deriva": np.mean(np.abs(e_dr)) / Q,
+            "MASE_sn_h1a4": np.mean(np.abs(e_sn[:4])) / Q,
+            "MASE_sn_h5a8": np.mean(np.abs(e_sn[4:])) / Q}
+
+for corto, estado in (("ACT", "Australian Capital Territory"), ("NSW", "New South Wales")):
+    print(corto, {k: round(float(v), 3) for k, v in mase_a_mano(estado).items()})
+#&gt; ACT {'Q': 3.363, 'MASE_snaive': 3.521, 'MASE_deriva': 4.064, 'MASE_sn_h1a4': 2.717, 'MASE_sn_h5a8': 4.325}
+#&gt; NSW {'Q': 38.675, 'MASE_snaive': 2.694, 'MASE_deriva': 3.683, 'MASE_sn_h1a4': 1.869, 'MASE_sn_h5a8': 3.52}</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> $Q$ vale $3.363$ en ACT y $38.675$ en NSW. Con esa escala, el naïve estacional
+              comete $3.521$ y $2.694$ veces el error de su escala, y la deriva $4.064$ y $3.683$: el naïve estacional
+              es mejor en las dos, y en proporción se equivoca más en ACT.</p>
+            <p><strong>(b)</strong> $2.694$ con la prueba como <code>ts</code> y $2.149$ como vector:
+              <code>as.numeric()</code> pasa la escala al naïve a un paso sin ningún aviso, la trampa del
+              módulo.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> El primer año da $2.717$ en ACT y $1.869$ en NSW; el segundo, $4.325$ y $3.520$.
+              El segundo pasa de $h \le m$: repite el último año observado dos años después. El primero cumple esa
+              condición y aun así pasa de $1$, porque falla la otra: dentro de $h \le m$ ese MASE es el cambio
+              interanual medio del año de prueba dividido por el típico del entrenamiento, y en esos años los
+              ingresos cambiaron más de un año a otro que antes. Python da las mismas cifras de (a) y (c); (b) es
+              propio de <code>accuracy()</code> de R.</p>
+          </div>
+        </div>
+      </div>
+
       <p>Con las métricas definidas falta lo que decide si se pueden creer: sobre qué datos se calculan. El
         Módulo 6 muestra cuándo una validación promete un error que no va a ocurrir.</p>
       <aside class="fuentes-modulo" aria-label="Fuentes citadas en este módulo">
@@ -478,7 +698,7 @@ print("MASE con m=1 :", round(metricas(te, snaive, tr, 1)["MASE"], 4))
           indirectamente, observaciones posteriores al origen del pronóstico <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m6-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>.</p>
       </div>
 
-      <h3>La versión medida, que es más fina que el eslogan</h3>
+      <h3>La versión medida, más fina que la afirmación</h3>
 
       <p><span data-afirma="c6-m6-06">Se plantea que la validación cruzada aleatoria sobrestima el desempeño en series de tiempo. Antes de aceptarlo conviene medirlo</span>. Sobre $\log(\text{AirPassengers})$, con $131$ filas de rezagos $1$ a $13$,
         se reservan las últimas $24$ como bloque final —que nadie toca— y sobre las $107$ restantes se estima el error
@@ -668,6 +888,138 @@ print("polinomio -> kfold", round(k, 4), "| bloque final", round(f, 4))
 # porque el reparto de pliegues es otro, y esa es una lectura en si misma:
 # el numero que promete el k-fold aleatorio depende de la semilla, y el
 # error real no.</code></pre>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <h4><i class="fas fa-pen-to-square mr-2" aria-hidden="true"></i>Para practicar</h4>
+        <div class="ejercicio-guiado">
+          <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>aus_arrivals</code>, del paquete <code>fpp3</code>, son las llegadas trimestrales a Australia
+            desde cuatro países de 1981 a 2012. Con el logaritmo de las de Japón, monta lo del módulo con dos
+            modelos —una regresión sobre los rezagos $1$ a $5$ y un polinomio de grado $8$ en $t$— y guarda los
+            últimos $16$ trimestres como bloque final. Entrega:</p>
+          <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
+            <li>Para cada modelo, el RMSE que estiman cinco pliegues aleatorios y el origen móvil de un paso sobre el
+              desarrollo, y el real en el bloque final.</li>
+            <li>Cuál de los dos engaña a las dos validaciones, y por qué.</li>
+            <li>El RMSE de una tercera validación que entrena hasta cada fila del desarrollo y evalúa las $16$
+              siguientes, como hace el bloque final, y qué avisa que las otras dos no.</li>
+          </ol>
+          <div class="ejercicio-acciones">
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m6-pista">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Pista <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="ejercicio-boton" aria-expanded="false" aria-controls="c6m6-sol">
+              <i class="fas fa-key" aria-hidden="true"></i> Solución <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="ejercicio-panel pista" id="c6m6-pista" hidden>
+            <p style="margin:0;">Parte de la función <code>evalua()</code> del bloque del módulo y añádele las validaciones que
+            faltan con dos bucles sobre las filas del desarrollo, por ejemplo desde la fila $40$.</p>
+          </div>
+          <div class="ejercicio-panel solucion" id="c6m6-sol" hidden>
+            <p><strong>Respuesta: El polinomio: las dos validaciones le prometen $0.1911$ y $0.2439$, y en el bloque final da
+            $4.7643$. La regresión sobre rezagos queda entre $0.12$ y $0.15$ con las cuatro medidas.</strong></p>
+            <div class="code-tabs">
+              <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 6">
+                <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
+                <button class="code-tab-btn" data-lang="python" role="tab" aria-selected="false">Python</button>
+              </div>
+              <div class="code-tab-panel active" data-lang="r" role="tabpanel">
+                <pre><code class="language-r">ar &lt;- fpp3::aus_arrivals                    # llegadas trimestrales a Australia
+x &lt;- ar[ar$Origin == "Japan", ]; x &lt;- x[order(x$Quarter), ]
+y &lt;- log(x$Arrivals); n &lt;- length(y); P &lt;- 5        # rezagos 1 a m + 1, con m = 4
+n
+#&gt; [1] 127
+
+X &lt;- as.data.frame(embed(y, P + 1))
+colnames(X) &lt;- c("y", paste0("l", 1:P))
+X$t &lt;- (P + 1):n
+dev &lt;- X[1:(nrow(X) - 16), ]               # desarrollo
+fin &lt;- X[(nrow(X) - 15):nrow(X), ]         # bloque final: 16 trimestres que nadie toca
+c(nrow(dev), nrow(fin))
+#&gt; [1] 106  16
+
+rezagos   &lt;- function(tr, te) predict(lm(y ~ . - t, data = tr), te)
+polinomio &lt;- function(tr, te) predict(lm(y ~ poly(t, 8), data = tr), te)
+rmse &lt;- function(e) sqrt(mean(e^2))
+
+set.seed(2026)
+pliegue &lt;- sample(rep(1:5, length.out = nrow(dev)))
+evalua &lt;- function(predice, bloque = 16, inicio = 40) {
+  kfold &lt;- unlist(lapply(1:5, function(k)
+    dev$y[pliegue == k] - predice(dev[pliegue != k, ], dev[pliegue == k, ])))
+  movil1 &lt;- sapply(inicio:(nrow(dev) - 1), function(i)
+    dev$y[i + 1] - predice(dev[1:i, ], dev[i + 1, ]))
+  lejos &lt;- unlist(lapply(inicio:(nrow(dev) - bloque), function(i)
+    dev$y[(i + 1):(i + bloque)] - predice(dev[1:i, ], dev[(i + 1):(i + bloque), ])))
+  final &lt;- fin$y - predice(dev, fin)
+  round(c(kfold = rmse(kfold), movil_1_paso = rmse(movil1),
+          movil_bloques = rmse(lejos), bloque_final = rmse(final)), 4)
+}
+# (a) y (c)
+rbind(rezagos = evalua(rezagos), polinomio = evalua(polinomio))
+#&gt;            kfold movil_1_paso movil_bloques bloque_final
+#&gt; rezagos   0.1317       0.1248        0.1376       0.1451
+#&gt; polinomio 0.1911       0.2439       31.1276       4.7643</code></pre>
+              </div>
+              <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
+                <pre><code class="language-python">import numpy as np, pandas as pd
+from numpy.polynomial import Polynomial
+from sklearn.model_selection import KFold
+from statsmodels.datasets import get_rdataset
+
+ar = get_rdataset("aus_arrivals", "fpp3").data
+x = ar[ar["Origin"] == "Japan"].copy()
+x["t"] = pd.PeriodIndex(x["Quarter"].str.replace(" ", ""), freq="Q")
+y = np.log(x.sort_values("t")["Arrivals"].to_numpy(dtype=float))
+n, P = len(y), 5
+filas = np.arange(P, n)                       # fila i: y[i] con sus rezagos y[i-1..i-P]
+Y = y[filas]
+L = np.column_stack([y[filas - k] for k in range(1, P + 1)])
+t = filas + 1.0                               # el indice de tiempo, como en R
+dev, fin = np.arange(len(Y) - 16), np.arange(len(Y) - 16, len(Y))
+print(len(dev), len(fin))
+#&gt; 106 16
+
+def rezagos(a, b):
+    A = np.column_stack([np.ones(len(a)), L[a]])
+    beta = np.linalg.lstsq(A, Y[a], rcond=None)[0]
+    return np.column_stack([np.ones(len(b)), L[b]]) @ beta
+
+def polinomio(a, b):
+    return Polynomial.fit(t[a], Y[a], 8)(t[b])
+
+rmse = lambda e: float(np.sqrt(np.mean(np.square(e))))
+
+def evalua(predice, bloque=16, inicio=40):
+    kf = KFold(5, shuffle=True, random_state=2026)
+    kfold = np.concatenate([Y[dev[b]] - predice(dev[a], dev[b]) for a, b in kf.split(dev)])
+    movil1 = [Y[i] - predice(dev[:i], dev[i:i + 1])[0] for i in range(inicio, len(dev))]
+    lejos = np.concatenate([Y[dev[i:i + bloque]] - predice(dev[:i], dev[i:i + bloque])
+                            for i in range(inicio, len(dev) - bloque + 1)])
+    final = Y[fin] - predice(dev, fin)
+    return [round(rmse(e), 4) for e in (kfold, movil1, lejos, final)]
+
+print("rezagos  ", evalua(rezagos))
+#&gt; rezagos   [0.1271, 0.1248, 0.1376, 0.1451]
+print("polinomio", evalua(polinomio))
+#&gt; polinomio [0.1985, 0.2439, 31.1276, 4.7643]</code></pre>
+              </div>
+            </div>
+            <p><strong>(a)</strong> Regresión sobre rezagos: $0.1317$ con el $k$-fold, $0.1248$ con el origen móvil
+              de un paso, $0.1451$ en el bloque final. Polinomio: $0.1911$, $0.2439$ y $4.7643$.</p>
+            <p><strong>(b)</strong> El polinomio solo sabe interpolar. Las dos validaciones lo prueban a un paso de
+              datos que ya vio, y el bloque final le pide salir del tramo en que se ajustó. La regresión pronostica
+              desde el nivel reciente y lo sigue: sus dos validaciones prometen algo menos del error real, pero del
+              mismo orden. Aquí, a diferencia de AirPassengers, su $k$-fold no se equivoca hacia el lado seguro: lo que
+              el módulo mide es que la promesa grande aparece al extrapolar, no que el $k$-fold sea siempre
+              prudente.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> Evaluando $16$ filas por delante, la validación da $31.1276$ al polinomio: esa sí
+              avisa, porque lo prueba tan lejos como se le va a pedir. A la regresión le da $0.1376$, cerca de su
+              bloque final. En Python el $k$-fold usa otro reparto aleatorio y da $0.1271$ y $0.1985$; las otras tres
+              columnas coinciden con R.</p>
+          </div>
         </div>
       </div>
 
