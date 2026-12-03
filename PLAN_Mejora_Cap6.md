@@ -158,7 +158,8 @@ Cada una lleva mi recomendación; las decide Javier.
 
 ### Registro de rondas
 
-- **R1 (errores) — hecha el 2026-12-02, sin publicar.** Redactor: `diagnostico/cap6/R1_cambios.md` (con su sección
+- **R1 (errores) — hecha y PUBLICADA el 2026-12-02 (`main` `e35279d` · gh-pages `d87de8e`).** La portada y los seis
+  capítulos en vivo, idénticos al commit. Redactor: `diagnostico/cap6/R1_cambios.md` (con su sección
   «Tras los verificadores»). Dos verificadores independientes: `R1_verificacion_A.md` (el contenido, recalculado con
   código propio) y `R1_verificacion_B.md` (bloques, verificador, generador, ensamblador y HTTP).
   - **Los 7 errores de §1, corregidos:** sMAPE asimétrico también en una observación; la fuga atribuida a extrapolar,
