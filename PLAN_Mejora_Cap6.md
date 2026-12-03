@@ -221,7 +221,8 @@ Cada una lleva mi recomendación; las decide Javier.
     consola, `.katex-error` ni desbordes; caps. 4–6 reproducibles.
   - **Pendiente:** `.tabla-ranking` a 375 px (armazón).
 
-- **R3 (estructura) — hecha el 2026-12-03, sin publicar.** Redactor: `diagnostico/cap6/R3_cambios.md` (con «Tras el
+- **R3 (estructura) — hecha y PUBLICADA el 2026-12-03 (`main` `f4b505c` · gh-pages `651ddac`).** La portada, los
+  seis capítulos y la guía en vivo, idénticos al commit. Redactor: `diagnostico/cap6/R3_cambios.md` (con «Tras el
   verificador»; las ediciones se reaplican con `comprobaciones/r3_edita.py`); verificador independiente:
   `R3_verificacion.md`.
   - **Un solo MASE (D5):** el M5 declara la escala una vez —la $Q$ del primer entrenamiento, con $m = 12$ en las series
