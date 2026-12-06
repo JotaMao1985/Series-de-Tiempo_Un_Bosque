@@ -317,6 +317,18 @@ def i_seccion_inexistente(b):
     regenera(b)
 
 
+def i_sin_secciones_con_secciones(b):
+    # Norma v1.2: `sin_secciones` sobre una página que SÍ tiene secciones numeradas.
+    edita_registro(b, 1, "c1-m1-02", lambda e: e["fuentes"][0].update(loc="", sin_secciones=True))
+    cambia(b / CAP1, ' data-loc="§2"', '')
+    regenera(b)
+
+
+def i_sin_secciones_con_localizador(b):
+    # Norma v1.2: declarar `sin_secciones` y a la vez dar localizador.
+    edita_registro(b, 1, "c1-m1-02", lambda e: e["fuentes"][0].update(sin_secciones=True))
+
+
 def i_instantanea_cambiada(b):
     (b / BIB / "_local" / "web" / "gomez1990metodo" / "pagina.txt").write_text(PAGINA_WEB + "añadido\n", "utf-8")
 
@@ -405,6 +417,9 @@ INYECCIONES = [
     ("cita literal buscada en otra página", i_pagina_equivocada, {"F05"}),
     ("cita literal en otra sección de la misma página web", i_seccion_equivocada, {"F05"}),
     ("localizador con una sección que la página no tiene", i_seccion_inexistente, {"F05"}),
+    ("`sin_secciones` sobre una página con secciones", i_sin_secciones_con_secciones, {"F05"}),
+    # La página de juguete sí tiene secciones, así que F05 también es legítimo.
+    ("`sin_secciones` con localizador", i_sin_secciones_con_localizador, {"F04", "F05"}),
     ("instantánea web distinta de la registrada", i_instantanea_cambiada, {"F05"}),
     ("la página no está en la caché", i_cache_ausente, {"F05"}),
     ("el ejemplar no es el de Zotero", i_otro_ejemplar, {"F06"}),

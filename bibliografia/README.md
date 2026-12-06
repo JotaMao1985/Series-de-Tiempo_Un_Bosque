@@ -69,6 +69,14 @@ nombre de la sección (`§Description` · `§Usage` · `§Arguments` · `§Forma
 una sección de FPP3 (ronda R4 del capítulo 1). Las citas de segunda mano (`data-via`) de esa norma aún no están implementadas
 aquí: no se ha necesitado ninguna.
 
+Una instantánea web sin secciones numeradas —la ficha de un conjunto de datos, un README— se cita
+**sin localizador** (norma común v1.2, 2026-12-01): la fuente del registro declara
+`sin_secciones: true` y `loc: ""`, y el `<cite>` no lleva `data-loc`. El auditor comprueba que la
+instantánea de verdad no tiene secciones (dos encabezados numerados, o uno con punto, ya cuentan
+como secciones) y que la cita literal está en ella. La primera es la ficha de la TRM en
+datos.gov.co (`superfinanciera2026tasa`, 2026-12-06), guardada desde el DOM renderizado con
+Chrome sin ventana porque la página se arma con JavaScript (`extrae_fuente.py --web … --desde`).
+
 Veredictos: `respaldada` · `con-matiz` (la fuente apoya la idea pero difiere en un detalle; la
 `nota` dice cuál) · `discrepa` (solo lo cierra Javier) · `propia` (se deduce en el material o sale
 de R) · `pendiente` (con `motivo`) · `por-reverificar` (la prosa cambió). Solo las dos primeras

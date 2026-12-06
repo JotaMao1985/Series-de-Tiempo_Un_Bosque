@@ -49,8 +49,11 @@ Qué comprueba, por capítulo:
   F12  capítulos 3–6: la afirmación está en las fuentes de ensamblado/capN/
   F13  ningún literal de cita en el registro versionado: una fuente con
        `cita`, o con su literal en otro campo, falla
+       Norma v1.2: una instantánea sin secciones numeradas se cita sin localizador
+       (`sin_secciones: true`, `loc: ""`); F04 lo admite y F05 comprueba que no las tiene
   A01  aviso, no falla: apellidos de la biblioteca en la prosa sin <cite>
   A02  aviso, no falla: una nota o un motivo del registro repite un literal
+       que la página no muestra
 
 Uso:  python3 precalculo/audita_citas.py                # los 6 capítulos
       python3 precalculo/audita_citas.py --red          # además, la red
@@ -341,7 +344,16 @@ def f04_esquema(registro: dict, nombre: str, capitulo: int) -> list[Hallazgo]:
             h.append(Hallazgo("F04", donde, f"veredicto `{veredicto}` sin `motivo`"))
         for n, f in enumerate(fuentes, start=1):
             aqui = f"{donde} · fuente {n}"
+            # Norma común v1.2 (2026-12-01; como en 20929): una instantánea sin secciones numeradas
+            # —la ficha de un conjunto de datos, la ayuda de un paquete, un README— es ella misma el
+            # sitio de la cita. Esa fuente declara `sin_secciones: true` y `loc: ""`, y F05
+            # comprueba que de verdad no las tiene.
+            sin_secciones = f.get("sin_secciones") is True and f.get("clase") in ("WEB", "DOC")
             for campo in ("clave", "loc", "clase", "cita_sha256", "cita_palabras"):
+                if campo == "loc" and sin_secciones:
+                    if f.get("loc"):
+                        h.append(Hallazgo("F04", aqui, "declara `sin_secciones` y lleva localizador"))
+                    continue
                 if not f.get(campo):
                     h.append(Hallazgo("F04", aqui, f"falta `{campo}`"))
             if f.get("cita_sha256") and not RE_SHA256.match(str(f["cita_sha256"])):
@@ -361,6 +373,18 @@ def f04_esquema(registro: dict, nombre: str, capitulo: int) -> list[Hallazgo]:
             if clase in ("WEB", "DOC") and not f.get("instantanea"):
                 h.append(Hallazgo("F04", aqui, f"clase {clase} sin `instantanea`"))
     return h
+
+
+def tiene_secciones(texto: str) -> bool:
+    """¿La instantánea está dividida en secciones numeradas? (para `sin_secciones`)
+
+    Cuenta las líneas con forma de encabezado numerado («2 El procedimiento», «3.6 STL»). Una
+    subsección con punto basta; sin punto hacen falta dos: una sola línea suelta como
+    «17 Resultados» (el contador de recursos relacionados en una ficha de datos.gov.co) no es una
+    estructura de secciones.
+    """
+    lineas = [l for l in texto.splitlines() if re.match(r"^\d+(?:\.\d+)*\s{1,4}[A-ZÁÉÍÓÚ¿]", l)]
+    return len(lineas) >= 2 or any(re.match(r"^\d+\.\d+", l) for l in lineas)
 
 
 def seccion_de(texto: str, loc: str) -> tuple[str, str | None]:
@@ -423,11 +447,14 @@ def f05_cita_literal(bib: Biblioteca, f: dict, donde: str, sin_cache: bool,
         sitio = f"instantánea «{f.get('instantanea')}»"
         if texto is not None and not coincide:
             return [Hallazgo("F05", donde, f"la {sitio} no es la registrada en instantaneas.yml (sha256)")]
+        if texto is not None and f.get("sin_secciones") is True and tiene_secciones(texto):
+            return [Hallazgo("F05", donde, f"la {sitio} de «{clave}» tiene secciones numeradas: "
+                                          "no vale `sin_secciones`, lleva localizador")]
         if texto is not None:
             texto, falta = seccion_de(texto, str(f.get("loc") or ""))
             if falta:
                 return [Hallazgo("F05", donde, f"la sección §{falta} no está en la {sitio} de «{clave}»")]
-            sitio = f"{f.get('loc')} de la {sitio}"
+            sitio = f"{f.get('loc')} de la {sitio}" if f.get('loc') else sitio
     if literal is None:
         # Sin el literal no hay nada que buscar: igual que sin caché, se
         # informa y no se aprueba.
@@ -504,6 +531,7 @@ def audita_capitulo(bib: Biblioteca, ruta_html: pathlib.Path, registro: dict, no
     texto = ruta_html.read_text("utf-8")
     lector = lee_html(texto)
     entradas = {str(e.get("id")): e for e in registro.get("afirmaciones") or []}
+    visible = normaliza(html.unescape(re.sub(r"<[^>]+>", " ", texto)))   # para A02
 
     for linea, que in lector.problemas:
         h.append(Hallazgo("F03", f"{ruta_html.name}:{linea}", que))
@@ -597,8 +625,9 @@ def audita_capitulo(bib: Biblioteca, ruta_html: pathlib.Path, registro: dict, no
                 if literal is not None and palabras_cita(literal) != palabras:
                     h.append(Hallazgo("F11", aqui, f"`cita_palabras` dice {palabras} y el literal local tiene "
                                                    f"{palabras_cita(literal)}"))
-            # A02 — una nota o un motivo que repite el literal lo devuelve a git
-            if literal and len(literal.split()) >= 3:
+            # A02 — una nota o un motivo que repite el literal lo devuelve a git; no cuenta si la
+            # página ya lo muestra (un título o un término citado a la vista: ya es público)
+            if literal and len(literal.split()) >= 3 and normaliza(literal).strip("\"' ") not in visible:
                 for campo in ("nota", "motivo", "afirmacion"):
                     if normaliza(literal) in normaliza(str(e.get(campo) or "")):
                         cuenta["a02"].append(f"{aqui} · `{campo}`")
