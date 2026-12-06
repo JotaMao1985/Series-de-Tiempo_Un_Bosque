@@ -8851,14 +8851,13 @@ round(c(coef(m), sigma2 = m$sigma2), 4)
         if (barra) barra.style.width = `${(resueltas / preguntas.length) * 100}%`;
 
         if (resueltas === preguntas.length && resumen) {
-          const fallidas = preguntas.filter((_, i) => !estado[i].acierto);
           const repasar = [...new Set(
             preguntas.filter((_, i) => estado[i].intentos > 1 || !estado[i].acierto)
               .map(p => p.modulo).filter(Boolean)
           )].sort((a, b) => a - b);
           resumen.innerHTML =
             `<h5>Resultado: ${alPrimero + alSegundo} de ${preguntas.length}` +
-            `${fallidas.length ? '' : ' · impecable'}</h5>` +
+            `${alPrimero === preguntas.length ? ' · impecable' : ''}</h5>` +   // pleno al primer intento
             (repasar.length
               ? `<p style="margin:0;">Te costaron preguntas de estos módulos, así que vale la pena volver a ellos:</p>
                  <ul>${repasar.map(m => `<li>Módulo ${m}: <strong>${(courseData.modules[m - 1] || {}).title || ''}</strong></li>`).join('')}</ul>`
