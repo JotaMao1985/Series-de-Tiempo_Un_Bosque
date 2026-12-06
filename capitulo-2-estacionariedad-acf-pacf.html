@@ -3145,7 +3145,7 @@ round(1.96 / sqrt(n), 3)
       <ul>
         <li data-afirma="c2-m4-14">La <strong>TRM</strong> es la Tasa Representativa del Mercado: la tasa de cambio del peso colombiano
           frente al dólar, en pesos por dólar. Aquí es su promedio mensual de enero de 2015 a junio de 2026, 138
-          meses, calculado con la serie diaria que publica datos.gov.co. Es la segunda serie real del capítulo y
+          meses, calculado con la serie diaria que publica datos.gov.co <cite class="cita" data-ref="superfinanciera2026tasa"><a href="#ref-m4-superfinanciera2026tasa" title="Superintendencia Financiera de Colombia. (2026). Tasa de Cambio Representativa del Mercado- TRM (32sa-8pi3) [Dataset]. datos.gov.co. https://www.datos.gov.co/Econom-a-y-Finanzas/Tasa-de-Cambio-Representativa-del-Mercado-TRM/32sa-8pi3">(Superintendencia Financiera de Colombia, 2026)</a></cite>. Es la segunda serie real del capítulo y
           vuelve en los Módulos 6 y 7.</li>
         <li>Un $\nabla$ delante de un nombre indica la serie diferenciada (Módulo 3), y $\nabla_{12}$, la
           diferencia con el mismo mes del año anterior, $y_t - y_{t-12}$, que presenta el Módulo 7.</li>
@@ -3339,6 +3339,7 @@ round(pacf(LakeHuron, lag.max = 20, plot = FALSE)$acf[1:4], 3)
           <li id="ref-m4-cryer2008time">Cryer, J. D., y Chan, K.-S. (2008). <em>Time Series Analysis</em> (2.ª ed.). Springer New York. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/978-0-387-75959-3">https://doi.org/10.1007/978-0-387-75959-3</a></li>
           <li id="ref-m4-hamilton1994time">Hamilton, J. D. (1994). <em>Time series analysis</em>. Princeton University Press.</li>
           <li id="ref-m4-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+          <li id="ref-m4-superfinanciera2026tasa">Superintendencia Financiera de Colombia. (2026). <em>Tasa de Cambio Representativa del Mercado- TRM</em> (32sa-8pi3) [Dataset]. datos.gov.co. <a target="_blank" rel="noopener" href="https://www.datos.gov.co/Econom-a-y-Finanzas/Tasa-de-Cambio-Representativa-del-Mercado-TRM/32sa-8pi3">https://www.datos.gov.co/Econom-a-y-Finanzas/Tasa-de-Cambio-Representativa-del-Mercado-TRM/32sa-8pi3</a></li>
         </ul>
         <!--FUENTES-MODULO:fin-->
       </aside>
@@ -5673,6 +5674,7 @@ round(c(estadistico = unname(adf12$statistic), p = adf12$p.value), 3)
           <li id="ref-hamilton1994time">Hamilton, J. D. (1994). <em>Time series analysis</em>. Princeton University Press.</li>
           <li id="ref-hyndman2021forecasting">Hyndman, R. J., y Athanasopoulos, G. (2021). <em>Forecasting: principles and practice</em> (3.ª ed.). OTexts. <a target="_blank" rel="noopener" href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
           <li id="ref-rcoreteam2026r">R Core Team. (2026). <em>R: A Language and Environment for Statistical Computing</em> (Versión 4.6.0) [Software]. R Foundation for Statistical Computing. <a target="_blank" rel="noopener" href="https://www.R-project.org/">https://www.R-project.org/</a></li>
+          <li id="ref-superfinanciera2026tasa">Superintendencia Financiera de Colombia. (2026). <em>Tasa de Cambio Representativa del Mercado- TRM</em> (32sa-8pi3) [Dataset]. datos.gov.co. <a target="_blank" rel="noopener" href="https://www.datos.gov.co/Econom-a-y-Finanzas/Tasa-de-Cambio-Representativa-del-Mercado-TRM/32sa-8pi3">https://www.datos.gov.co/Econom-a-y-Finanzas/Tasa-de-Cambio-Representativa-del-Mercado-TRM/32sa-8pi3</a></li>
         </ul>
         <!--REFERENCIAS-CAPITULO:fin-->
       </div>
@@ -7040,14 +7042,13 @@ round(c(estadistico = unname(adf12$statistic), p = adf12$p.value), 3)
         if (barra) barra.style.width = `${(resueltas / preguntas.length) * 100}%`;
 
         if (resueltas === preguntas.length && resumen) {
-          const fallidas = preguntas.filter((_, i) => !estado[i].acierto);
           const repasar = [...new Set(
             preguntas.filter((_, i) => estado[i].intentos > 1 || !estado[i].acierto)
               .map(p => p.modulo).filter(Boolean)
           )].sort((a, b) => a - b);
           resumen.innerHTML =
             `<h5>Resultado: ${alPrimero + alSegundo} de ${preguntas.length}` +
-            `${fallidas.length ? '' : ' · impecable'}</h5>` +
+            `${alPrimero === preguntas.length ? ' · impecable' : ''}</h5>` +   // pleno al primer intento
             (repasar.length
               ? `<p style="margin:0;">Te costaron preguntas de estos módulos, así que vale la pena volver a ellos:</p>
                  <ul>${repasar.map(m => `<li>Módulo ${m}: <strong>${(courseData.modules[m - 1] || {}).title || ''}</strong></li>`).join('')}</ul>`
