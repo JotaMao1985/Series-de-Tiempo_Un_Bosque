@@ -263,6 +263,8 @@ prosa("c6-m8-12", "pidió y cambia el $p$-valor sin que nadie se entere.",
       "(vR4B_software.out); «sin que nadie se entere» solo es cierto si se ignoran las dos señales")
 marca("c6-m8-12", "cambia el $p$-valor sin que nadie se entere",
       "cambia el $p$-valor: la única señal es el aviso y la línea <code>Forecast horizon = 1</code> de la salida")
+nota("c6-m8-12", '«Sin que nadie se entere» es un poco fuerte (el aviso se emite y el objeto devuelto dice h = 1), pero describe lo que pasa si el aviso se ignora.',
+     'La prosa decía que el p-valor cambiaba «sin que nadie se entere»; como el aviso se emite y el objeto devuelto dice h = 1, dice ahora que la única señal es el aviso y la línea «Forecast horizon = 1» de la salida (B4 de la maestra).')   # añadido el 2026-12-06: la nota citaba la frase retirada
 E["c6-m8-12"]["afirmacion"] = (
     "Con h > 1, el estimador de varianza por defecto de dm.test (acf) puede salir negativo; entonces la función avisa "
     "y repite el cálculo con h = 1, que no es lo que se pidió y cambia el p-valor; la única señal es el aviso y la "
@@ -298,6 +300,8 @@ nota("c6-m7-64", "«Hasta un 10 % en h = 12» describe el valor a h = 12; el coc
 prosa("c6-m7-07", "Tiene\n        sentido: para acertar", "Una\n        explicación plausible: para acertar",
       f"{M}, B4 (J5 del verificador B): la tabla muestra un patrón, no la causa (la nota del lector ya lo proponía)")
 marca("c6-m7-07", "Tiene sentido: para acertar", "Una explicación plausible: para acertar")
+nota("c6-m7-07", 'si el redactor prefiere una frase que no afirme la causa, «Una explicación plausible:» en lugar de «Tiene sentido:» bastaría.',
+     'por eso la prosa ya no afirma la causa: dice «Una explicación plausible:» donde decía «Tiene sentido:» (B4 de la maestra).')   # añadido el 2026-12-06: la nota seguía proponiendo lo ya hecho
 
 # B4 · c6-m10-60: la cita de ?Nile, donde la ayuda dice lo que se le atribuye
 prosa("c6-m10-60", "con el escalón de 1899 que estudió el Capítulo 4.",

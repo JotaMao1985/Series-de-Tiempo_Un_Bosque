@@ -34,6 +34,8 @@ FIRMAS = {
                              "leyó el pasaje en la caché el 2026-12-03"),
     "R5B": ("v5_firmas_B.txt", "verificador independiente B de la R5 del capítulo 6 (subagente, ejercicios, quiz, taller y "
                                "guía), leyó el pasaje el 2026-12-03"),
+    "N6": ("v6_firmas_notas.txt", "verificador independiente de las notas corregidas tras el cierre (subagente), "
+                                  "comparó la nota con la prosa y volvió a correr d_dm.R el 2026-12-06"),
 }
 
 
