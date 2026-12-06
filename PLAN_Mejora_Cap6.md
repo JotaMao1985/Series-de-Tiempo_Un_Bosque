@@ -433,3 +433,28 @@ preguntas, una por módulo, y el taller del M11, de una pregunta de todo o nada 
 afirmaciones registradas, todas firmadas, con 129 citas visibles; y el verificador de bloques, de 415/434 a 833/833.
 El molde se mantuvo: un solo redactor por ronda, verificadores independientes de contexto limpio sobre el diff (dos
 en paralelo en la R1, la R4 y la R5) y la sesión maestra volviendo a medir.
+
+### 9.1 Revisión de los pendientes (2026-12-06)
+
+Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arréglalos»). Medido ese día:
+
+- **Ya resueltos:** el calendario de la portada (`e20efaa` · gh-pages `f1bca98`); la nota de método (prohibición
+  explícita en los encargos). El **inventario** está cerrado de hecho: sus 59 filas sin marcar llevan todas motivo
+  (19 comentarios de código, 12 del ciclo generado, 8 del JSON de datos…); solo `c6-m0-09` (la procedencia de la TRM
+  no se ve en pantalla) merece una mirada.
+- **Hechos, sin publicar:**
+  - `1efef55`: las notas de `c6-m7-07` y `c6-m8-12` dicen lo que la prosa dice hoy (también en
+    `r4_ediciones_maestra.py`); firmadas de nuevo por un verificador que no redactó (lote N6). 232/232 firmadas.
+  - `cde3efa`: `escalaEstricta` en la plantilla y, por reensamblado, en la guía del proyecto.
+  - `7ec492b`: A02 en cero (seis notas del cap. 1 sin el literal; A02 no cuenta lo que la página ya muestra) y la
+    norma común v1.2 en el auditor (`sin_secciones`, citas sin localizador); arnés 31/31.
+  - `fe61fbd`: «impecable» solo con todo al primer intento (motor del cap. 2, caps. 2–6; comprobado por HTTP), y la
+    ficha de la TRM de datos.gov.co como obra (`superfinanciera2026tasa`, 31 obras, instantánea del 2026-12-06):
+    `c2-m4-14` con-matiz, `c4-m10-09` y `c5-m8-55` respaldadas, con cita visible. Pendientes del sitio: 19 → 16.
+  - `verifica_todo.py` 12/12.
+- **Siguen abiertos, decisión de Javier:** la TRM del M10 con $m = 1$ frente a D5; el título del M11; `aus_vehicle_sales`
+  dos veces; `.tabla-ranking` a 375 px (y su CSS repetido dos veces en cada cap. 3–6); el verificador de bloques con
+  red.
+- **Siguen abiertos, dependen de Javier:** los 16 `pendiente` (9 Shumway 4.ª, 3 Kwiatkowski et al. 1992, 2 Guerrero
+  1993, 2 una obra de aprendizaje profundo) y los textos de la §7.5; la copia de `_local/` fuera del equipo (25 MB,
+  sin destino de Time Machine); la relectura completa del capítulo.
