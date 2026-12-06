@@ -3971,6 +3971,12 @@ round(mean(rnorm(200)), 4)   # 0.0117</code></pre>
     // Gráfico de barras para correlogramas. `opciones.lineas` dibuja rectas de
     // referencia horizontales (la banda ±1.96/√T, el nivel nominal de una
     // prueba, etc.) como conjuntos de datos de línea sobre las barras.
+    //
+    // `opciones.min` y `opciones.max` son sugeridos: el eje crece hasta
+    // contener todas las barras. Con `opciones.escalaEstricta: true` son los
+    // límites reales del eje, y lo que pasa de ellos queda recortado a
+    // propósito (un tope que el lector mueve para ver lo que hay debajo de una
+    // barra enorme). Sin esa opción, nada cambia.
     function crearGraficoBarras(canvas, etiquetas, valores, opciones = {}) {
       const n = etiquetas.length;
       const datasets = [{
@@ -4047,8 +4053,12 @@ round(mean(rnorm(200)), 4)   # 0.0117</code></pre>
               grid: { display: false }
             },
             y: {
-              suggestedMin: opciones.min !== undefined ? opciones.min : -1,
-              suggestedMax: opciones.max !== undefined ? opciones.max : 1,
+              ...(opciones.escalaEstricta
+                ? { min: opciones.min, max: opciones.max }
+                : {
+                    suggestedMin: opciones.min !== undefined ? opciones.min : -1,
+                    suggestedMax: opciones.max !== undefined ? opciones.max : 1
+                  }),
               ticks: { font: { family: 'Fira Code', size: 11 } },
               grid: { color: 'rgba(148, 163, 184, 0.2)' }
             }
