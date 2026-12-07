@@ -466,8 +466,12 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   Cambian el título, el subtítulo en inglés, la barra lateral («Auditoría») y la tarjeta de la portada («…lo escriba
   una persona o un asistente»); el objetivo, el cierre del M10, `c6-m11-60` y la nota del M12 se quedan. El auditor de
   la guía reconoce el 6.11 por «auditar un análisis». `verifica_todo.py` 12/12; comprobado por HTTP.
-- **Siguen abiertos, decisión de Javier:** `aus_vehicle_sales`
-  dos veces; `.tabla-ranking` a 375 px (y su CSS repetido dos veces en cada cap. 3–6); el verificador de bloques con
+- **Cerrado por Javier el 2026-12-07 («Sí, ciérralo»):** `aus_vehicle_sales` en dos «Para practicar» se queda. El M3
+  usa `Passenger` (media frente a naïve, RMSE y MAE) y el M9 `Other` (cobertura y Winkler), y el M9 dice «los otros
+  vehículos»; la regla de no repetir es para las series de los caps. 1–5; el verificador A de la R5 lo dio por
+  aceptable (A10, precedente de `Seatbelts` en el cap. 5). Medido ese día en R: tres tipos de 288 meses, 1994–2017.
+  Sin cambios en el sitio.
+- **Siguen abiertos, decisión de Javier:** `.tabla-ranking` a 375 px (y su CSS repetido dos veces en cada cap. 3–6); el verificador de bloques con
   red.
 - **Siguen abiertos, dependen de Javier:** los 16 `pendiente` (9 Shumway 4.ª, 3 Kwiatkowski et al. 1992, 2 Guerrero
   1993, 2 una obra de aprendizaje profundo) y los textos de la §7.5; la copia de `_local/` fuera del equipo (25 MB,
