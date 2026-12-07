@@ -461,7 +461,12 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   coherente con $m = 1$ (M5, tabla y prosa del M10, simulador, quiz, ejercicio sin estación); el sitio no cambia.
   Queda aparte, decisión de Javier: el código de la guía del proyecto fija `lag = frequency(y)` en la escala, lo que
   contradice su propia regla («naïve si no») en una serie sin estación; los proyectos ya se entregaron.
-- **Siguen abiertos, decisión de Javier:** el título del M11; `aus_vehicle_sales`
+- **Decidido por Javier el 2026-12-07 («Sí, cámbialo»):** el M11 se titula «Taller: auditar un análisis de pronóstico»
+  (`ea4c4ea`, sin publicar): el análisis que audita está escrito para el taller, como señaló el verificador B de la R5.
+  Cambian el título, el subtítulo en inglés, la barra lateral («Auditoría») y la tarjeta de la portada («…lo escriba
+  una persona o un asistente»); el objetivo, el cierre del M10, `c6-m11-60` y la nota del M12 se quedan. El auditor de
+  la guía reconoce el 6.11 por «auditar un análisis». `verifica_todo.py` 12/12; comprobado por HTTP.
+- **Siguen abiertos, decisión de Javier:** `aus_vehicle_sales`
   dos veces; `.tabla-ranking` a 375 px (y su CSS repetido dos veces en cada cap. 3–6); el verificador de bloques con
   red.
 - **Siguen abiertos, dependen de Javier:** los 16 `pendiente` (9 Shumway 4.ª, 3 Kwiatkowski et al. 1992, 2 Guerrero
