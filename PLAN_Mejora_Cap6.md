@@ -442,7 +442,8 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   explícita en los encargos). El **inventario** está cerrado de hecho: sus 59 filas sin marcar llevan todas motivo
   (19 comentarios de código, 12 del ciclo generado, 8 del JSON de datos…); solo `c6-m0-09` (la procedencia de la TRM
   no se ve en pantalla) merece una mirada.
-- **Hechos, sin publicar:**
+- **Hechos y PUBLICADOS el 2026-12-07** (`main` `1eea322` · gh-pages `bb2ab1f`, con el sí de Javier; cambian los caps. 2–6
+  y la guía del proyecto, comparados byte a byte con el sitio en vivo):
   - `1efef55`: las notas de `c6-m7-07` y `c6-m8-12` dicen lo que la prosa dice hoy (también en
     `r4_ediciones_maestra.py`); firmadas de nuevo por un verificador que no redactó (lote N6). 232/232 firmadas.
   - `cde3efa`: `escalaEstricta` en la plantilla y, por reensamblado, en la guía del proyecto.
