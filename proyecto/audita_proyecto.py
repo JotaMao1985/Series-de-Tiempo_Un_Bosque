@@ -113,7 +113,7 @@ CITADOS = {"1.7": "STL", "2.8": "Box", "4.3": "Elegir", "4.4": "Identificar",
            "4.6": "Estimar y comparar", "4.8": "Diagnóstico", "5.3": "Diferenciación estacional",
            "5.4": "Identificar los órdenes", "5.9": "SARIMAX", "6.1": "Residual no es error",
            "6.3": "RMSE y MAE", "6.4": "MAPE", "6.5": "MASE", "6.6": "fuga",
-           "6.7": "origen móvil", "6.8": "Diebold", "6.9": "cobertura", "6.10": "Tres casos", "6.11": "IA",
+           "6.7": "origen móvil", "6.8": "Diebold", "6.9": "cobertura", "6.10": "Tres casos", "6.11": "auditar un análisis",
            "6.12": "proyecto"}
 
 

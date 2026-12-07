@@ -373,7 +373,7 @@ course_nuevo = """    const courseData = {
         { id: 8, title: "Backtesting y Diebold–Mariano", shortTitle: "Backtesting", duration: "16 min" },
         { id: 9, title: "Evaluar el intervalo: cobertura y Winkler", shortTitle: "Cobertura", duration: "19 min" },
         { id: 10, title: "Tres casos, tres desenlaces", shortTitle: "Tres casos", duration: "23 min" },
-        { id: 11, title: "Taller: auditar un análisis asistido por IA", shortTitle: "Auditar IA", duration: "28 min" },
+        { id: 11, title: "Taller: auditar un análisis de pronóstico", shortTitle: "Auditoría", duration: "28 min" },
         { id: 12, title: "El proyecto y cierre del curso", shortTitle: "Cierre", duration: "17 min" }
       ]
     };"""
