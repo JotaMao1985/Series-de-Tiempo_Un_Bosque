@@ -110,8 +110,8 @@ Cada una lleva mi recomendación; las decide Javier.
 - **D4 · El Nilo del M10, empalmado con el 4:** lo que se atribuye al 4 se ajusta a lo que el 4 dice, y la duda que el
   4 dejó al 6 —diferenciar o modelar el escalón— se contesta: los dos modelos del escalón entran en la comparación de
   los 36 orígenes (nuevo cálculo en `genera_cap6.R`). *Recomendado. Ver §7, pregunta 2.*
-- **D5 · Un solo MASE:** la escala se declara una vez (naïve estacional en el primer entrenamiento, para las series
-  mensuales) y se usa igual del M5 al M12; la regla «$< 1$ es mejor» se presenta con su condición (a $h = 1$ y con la
+- **D5 · Un solo MASE:** la escala se declara una vez (en el primer entrenamiento: naïve estacional en las series con
+  estación, naïve a un paso en las que no; *enmendada el 2026-12-07, ver §9.1*) y se usa igual del M5 al M12; la regla «$< 1$ es mejor» se presenta con su condición (a $h = 1$ y con la
   escala dentro de muestra) en el propio M5, no cinco módulos después.
 - **D6 · Lo que tiene arreglo en el armazón, en el armazón, y lo del 6 en el 6:** en `cap6/chapter.js`, los ejes
   (`tituloX`/`tituloY` en vez de `scales` propios), `aria-label` que cambian con el estado (un ayudante propio, porque
@@ -453,7 +453,15 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
     ficha de la TRM de datos.gov.co como obra (`superfinanciera2026tasa`, 31 obras, instantánea del 2026-12-06):
     `c2-m4-14` con-matiz, `c4-m10-09` y `c5-m8-55` respaldadas, con cita visible. Pendientes del sitio: 19 → 16.
   - `verifica_todo.py` 12/12.
-- **Siguen abiertos, decisión de Javier:** la TRM del M10 con $m = 1$ frente a D5; el título del M11; `aus_vehicle_sales`
+- **Decidido por Javier el 2026-12-07 («Sí, ratifica m = 1»):** la TRM del M10 se queda con $m = 1$ y se enmienda la
+  letra de D5, no el capítulo. Medido en R ese día: la TRM no tiene estación (`nsdiffs` 0 con seas y con ocsb; fuerza
+  estacional de STL 0.10 en los retornos y 0.06 en el logaritmo; dummies de mes sobre los retornos con $F = 1.38$,
+  $p = 0.19$; ACF en 12 y 24 dentro de la banda); $Q$ = 82.97 frente a 258.45 (razón 3.1) y el MASE del naïve de 1.33
+  a 5.00 se reproducen. Con $m = 12$ el naïve a un mes vista sacaría 0.43 sin vencer a nada. El capítulo ya era
+  coherente con $m = 1$ (M5, tabla y prosa del M10, simulador, quiz, ejercicio sin estación); el sitio no cambia.
+  Queda aparte, decisión de Javier: el código de la guía del proyecto fija `lag = frequency(y)` en la escala, lo que
+  contradice su propia regla («naïve si no») en una serie sin estación; los proyectos ya se entregaron.
+- **Siguen abiertos, decisión de Javier:** el título del M11; `aus_vehicle_sales`
   dos veces; `.tabla-ranking` a 375 px (y su CSS repetido dos veces en cada cap. 3–6); el verificador de bloques con
   red.
 - **Siguen abiertos, dependen de Javier:** los 16 `pendiente` (9 Shumway 4.ª, 3 Kwiatkowski et al. 1992, 2 Guerrero
