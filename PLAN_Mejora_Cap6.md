@@ -462,7 +462,7 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   Queda aparte, decisión de Javier: el código de la guía del proyecto fija `lag = frequency(y)` en la escala, lo que
   contradice su propia regla («naïve si no») en una serie sin estación; los proyectos ya se entregaron.
 - **Decidido por Javier el 2026-12-07 («Sí, cámbialo»):** el M11 se titula «Taller: auditar un análisis de pronóstico»
-  (`ea4c4ea`, sin publicar): el análisis que audita está escrito para el taller, como señaló el verificador B de la R5.
+  (`ea4c4ea`; PUBLICADO el 2026-12-07, `main` `7e15f82` · gh-pages `658a88e`): el análisis que audita está escrito para el taller, como señaló el verificador B de la R5.
   Cambian el título, el subtítulo en inglés, la barra lateral («Auditoría») y la tarjeta de la portada («…lo escriba
   una persona o un asistente»); el objetivo, el cierre del M10, `c6-m11-60` y la nota del M12 se quedan. El auditor de
   la guía reconoce el 6.11 por «auditar un análisis». `verifica_todo.py` 12/12; comprobado por HTTP.
