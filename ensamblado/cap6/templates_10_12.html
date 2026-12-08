@@ -30,7 +30,7 @@
         con un MASE de $0.621$ —su error medio en los doce horizontes es un $38\,\%$ menor que el del naïve estacional
         a un paso dentro del primer entrenamiento, la escala del Módulo 5— y le
         gana al naïve estacional en el $88.5\,\%$ de los orígenes.</span> <span data-afirma="c6-m10-03">Los matices ya están dichos: a $h = 12$ la ventaja
-        deja de ser clara, sus intervalos son los peor calibrados de los cuatro modelos, y <code>auto.arima</code> llega
+        deja de ser clara, sus intervalos cubren de más —con claridad al $80\,\%$—, y <code>auto.arima</code> llega
         estadísticamente al mismo sitio tardando unas $<!--DATO:razon_seg-->$ veces más (en la medición de la tabla
         del Módulo 8: los segundos cambian de una máquina a otra).</span></p>
 
@@ -65,7 +65,7 @@
         <h4><i class="fas fa-scale-balanced mr-2" aria-hidden="true"></i>¿Y es real esa ventaja?</h4>
         <p>Una diferencia del $0.9\,\%$ entre dos RMSE no es un resultado hasta que se contrasta, y para eso está
           el Módulo 8. Enfrentando el naïve a cada rival con Diebold–Mariano sobre los <em>mismos</em> $37$
-          orígenes y <span data-afirma="c6-m10-09">con la corrección de Harvey–Leybourne–Newbold <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m10-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>, los $p$-valores son (✓: el naïve gana con
+          orígenes y <span data-afirma="c6-m10-09">con la corrección de Harvey–Leybourne–Newbold <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m10-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>, los $p$-valores, con el estimador de varianza por defecto, son (✓: el naïve gana con
           $p < 0.05$):</p>
         <table>
           <caption class="sr-only">Valores p de Diebold–Mariano del naïve contra cada rival sobre la TRM</caption>
@@ -86,8 +86,8 @@
           vista: a seis meses, frente a la media, el $p$ queda en el borde ($0.0500$ con el estimador de defecto,
           $0.0246$ con el de Bartlett).
           Frente a los tres que de verdad compiten —deriva, ETS y <code>auto.arima</code>— ninguna diferencia es
-          distinguible de cero a ningún horizonte. Nadie vence al naïve <em>y el naïve tampoco vence a nadie</em>:
-          ordenar por RMSE seis métodos que empatan es justo lo que este capítulo enseña a no confundir con un
+          distinguible de cero a ningún horizonte. Nadie vence al naïve <em>y el naïve tampoco vence a ninguno de esos tres</em>:
+          ordenar por RMSE cuatro métodos que empatan es justo lo que este capítulo enseña a no confundir con un
           resultado.</p>
       </div>
 
@@ -157,7 +157,7 @@
       <div class="definition">
         <h4><i class="fas fa-scale-balanced mr-2" aria-hidden="true"></i>La inversión, contrastada</h4>
         <p>Un cambio de orden tampoco es un resultado hasta que se contrasta. Diebold–Mariano sobre los mismos
-          $36$ orígenes, enfrentando el ARIMA$(1,1,1)$ a cada rival (✓: el ARIMA gana con $p < 0.05$):</p>
+          $36$ orígenes, enfrentando el ARIMA$(1,1,1)$ a cada rival con el estimador de varianza por defecto <span data-afirma="c6-m10-93">—con el de Bartlett ninguna marca cambia—</span> (✓: el ARIMA gana con $p < 0.05$):</p>
         <table>
           <caption class="sr-only">Valores p de Diebold–Mariano del ARIMA(1,1,1) contra cada rival sobre el Nilo</caption>
           <thead>
@@ -360,7 +360,7 @@ print("ajustes del ARIMA que no convergieron:", len(no_convergen))
             <tr><td><span data-afirma="c6-m10-82">El RMSE premia la media de la distribución predictiva y el MAE, la mediana <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>. <span data-afirma="c6-m10-83">La métrica se fija antes de mirar los resultados, por el costo del error</span>.</td><td>Módulo 3</td></tr>
             <tr><td><span data-afirma="c6-m10-84">El MAPE empuja el pronóstico hacia abajo y explota cerca del cero; el sMAPE no lo arregla <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</td><td>Módulo 4</td></tr>
             <tr><td><span data-afirma="c6-m10-85">El MASE divide el MAE por el error a un paso de la referencia en el primer entrenamiento. Sirve para comparar métodos y series <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>; <span data-afirma="c6-m10-86">su $1$ solo es frontera con $h \le m$ ($h = 1$ si $m = 1$) y con un periodo de prueba no más difícil que el entrenamiento</span>.</td><td>Módulo 5</td></tr>
-            <tr><td><span data-afirma="c6-m10-87">Fuga de información: una validación que no se aleja de los datos tanto como el pronóstico promete de más cuando el modelo tiene que extrapolar; elegir el modelo mirando la prueba la convierte en una validación más</span>.</td><td>Módulo 6</td></tr>
+            <tr><td><span data-afirma="c6-m10-87">Fuga de información: si la validación no se aleja de los datos tanto como el pronóstico, promete de más cuando el modelo tiene que extrapolar; y si el modelo se elige mirando la prueba, la prueba pasa a ser una validación más</span>.</td><td>Módulo 6</td></tr>
             <tr><td><span data-afirma="c6-m10-88">El origen móvil: muchas particiones, reajustando el modelo en cada origen con solo su pasado; el error se lee por horizonte <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>.</td><td>Módulo 7</td></tr>
             <tr><td><span data-afirma="c6-m10-89">El backtesting: todos los métodos sobre los mismos orígenes</span>; <span data-afirma="c6-m10-90">una diferencia de RMSE no es un resultado hasta que Diebold–Mariano la distingue del azar <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m10-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>.</td><td>Módulo 8</td></tr>
             <tr><td>El intervalo se mide con la cobertura a dos niveles y con <span data-afirma="c6-m10-91">el puntaje de Winkler, que junta el ancho y el fallo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.9"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.9)</a></cite></span>; <span data-afirma="c6-m10-92">el sesgo hunde el nivel estrecho antes que el ancho</span>.</td><td>Módulo 9</td></tr>
@@ -375,7 +375,9 @@ print("ajustes del ARIMA que no convergieron:", len(no_convergen))
           <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>gold</code>, del paquete <code>forecast</code>, es el precio diario del oro por la mañana,
             en dólares, de enero de 1985 a marzo de 1989, con días sin dato. Aplica el procedimiento del capítulo:
             rellena los huecos, fija $h = 5$, el MASE con la escala del naïve a un paso y $60$ orígenes, y compara
-            el naïve, la deriva, la media y un ARIMA$(0,1,1)$. Entrega:</p>
+            el naïve, la deriva, la media y un ARIMA$(0,1,1)$. Rellenar antes de cortar tiene un precio que conviene
+            declarar: cada hueco se interpola también con el dato que lo sigue, y algunos caen dentro del tramo
+            evaluado, entre ellos valores que hay que pronosticar; es una fuga pequeña, del tipo del Módulo 6. Entrega:</p>
           <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
             <li>El orden de los cuatro métodos con una sola partición (los últimos $5$ días).</li>
             <li>El RMSE y el MASE de cada uno por origen móvil.</li>
@@ -621,8 +623,8 @@ plot(final)</code></pre>
           </thead>
           <tbody>
             <tr><td>Que el error reportado sea de pronóstico y no residual</td><td>Buscar un conjunto de prueba que el modelo no vio</td><td>Módulo 1</td></tr>
-            <tr><td>Que el AICc solo compare modelos con el mismo $d$ y $D$</td><td>Mirar el <code>nobs</code> de cada modelo de la tabla</td><td>Módulo 1 y Capítulo 4</td></tr>
-            <tr><td>Que el Ljung–Box descuente solo los parámetros ARMA</td><td>Comparar <code>fitdf</code> con $p + q + P + Q$</td><td>Capítulo 4, Módulo 8</td></tr>
+            <tr><td>Que el AICc solo compare modelos con el mismo $d$ y $D$</td><td>Comprobar que todos tengan el mismo $d$ y $D$: en R lo delata el <code>nobs</code>; en <code>statsmodels</code>, solo con <code>simple_differencing=True</code></td><td>Módulo 1 y Capítulo 4</td></tr>
+            <tr><td>Que el Ljung–Box descuente solo los parámetros ARMA</td><td>Comparar <code>fitdf</code> con $p + q + P + Q$ (aquí $Q$ es el orden MA estacional, no la escala del MASE)</td><td>Capítulo 4, Módulo 8</td></tr>
             <tr><td>Que el MAPE no se calcule sobre una serie que pasa por el cero</td><td>Mirar el mínimo absoluto del conjunto de prueba</td><td>Módulo 4</td></tr>
             <tr><td>Que el conjunto de prueba conserve su frecuencia</td><td>Buscar <code>as.numeric()</code> antes de <code>accuracy()</code></td><td>Módulo 5</td></tr>
             <tr><td>Que la validación respete el orden y llegue tan lejos como el pronóstico</td><td>Buscar <code>shuffle</code>, <code>sample</code> o <code>KFold</code>, y validaciones de un solo paso</td><td>Módulo 6</td></tr>
@@ -723,8 +725,9 @@ for d in (0, 1, 2):
 #&gt; d=2  nobs=98  convergio=True
 
 # Regla practica, valida en los dos lenguajes: antes de leer una tabla de
-# AIC/AICc/BIC, comprobar que la columna del numero de observaciones es
-# constante. Si no lo es, la tabla no se puede ordenar.</code></pre>
+# AIC/AICc/BIC, comprobar que todos los modelos tienen el mismo d y D. En R
+# lo delata el nobs; en statsmodels, solo con simple_differencing=True.
+# Si no lo tienen, la tabla no se puede ordenar.</code></pre>
 
       <p>La lista sirve igual para un trabajo propio. El Módulo 12 la aplica al proyecto de pronóstico del curso, junto
         con las demás exigencias del informe.</p>
@@ -946,9 +949,10 @@ sapply(c(h1 = 1, h4 = 4, h8 = 8), function(k) round(dm.test(E$modelo[, k], E$med
           mínimo, el máximo y la media de lo evaluado, y compáralos con los errores de cada método.</p>
         </div>
         <div class="ejercicio-panel solucion" id="c6e2-sol" hidden>
-          <p><strong>Respuesta: No es un buen resultado. El MAPE de la media, $6.08\,\%$, parece pequeño, pero su MASE de $1.69$
-            dice que se equivoca más que la escala, el naïve estacional a un paso dentro del entrenamiento; el naïve
-            estacional deja el MAPE en $3.22\,\%$ y el MASE en $0.86$.</strong></p>
+          <p><strong>Respuesta: No es un buen resultado. El MAPE de la media, $6.08\,\%$, parece pequeño, pero el naïve
+            estacional, la referencia más sencilla que respeta la estación, lo deja en $3.22\,\%$, y su MASE es $0.86$
+            frente al $1.69$ de la media: la media se equivoca casi el doble. Con $h = 8$ mayor que $m = 4$ el $1$ del
+            MASE no es frontera (Módulo 5); lo que decide es la comparación con el naïve estacional.</strong></p>
           <pre><code class="language-r">library(forecast)
 ap &lt;- tsibbledata::aus_production           # produccion trimestral de Australia
 ap &lt;- ap[order(ap$Quarter), ]

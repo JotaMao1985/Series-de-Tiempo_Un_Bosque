@@ -70,7 +70,7 @@
           </thead>
           <tbody>
             <tr><td>MAPE</td><td>$1093.29\,\%$</td><td>Sin sentido</td></tr>
-            <tr><td>Mediana de los $|p_i|$</td><td>$116.73\,\%$</td><td>Un solo dato arrastra la media</td></tr>
+            <tr><td>Mediana de los $|p_i|$</td><td>$116.73\,\%$</td><td>El mes típico ya pasa de $100\,\%$; un solo mes lleva la media a cuatro cifras</td></tr>
             <tr><td>Mayor $|p_i|$ individual</td><td>$\mathbf{16\,091.65\,\%}$</td><td>El mes con retorno $-0.0029\,\%$</td></tr>
             <tr><td>MAE</td><td>$2.1698$ puntos porcentuales</td><td>Interpretable</td></tr>
             <tr><td>RMSE</td><td>$2.6375$ puntos porcentuales</td><td>Interpretable</td></tr>
@@ -151,6 +151,10 @@ round(te[which.max(ape)], 4)         # el mes culpable
 round(c(mae = mean(abs(te - p)), rmse = sqrt(mean((te - p)^2))), 4)
 #&gt;    mae   rmse
 #&gt; 2.1698 2.6375
+Q &lt;- mean(abs(diff(as.numeric(tr))))   # escala del MASE: naive a un paso (m = 1)
+round(c(Q = Q, mase = mean(abs(te - p)) / Q), 4)
+#&gt;      Q   mase
+#&gt; 3.5795 0.6062
 sum(abs(as.numeric(ret)) &lt; 0.1)      # meses con retorno casi nulo
 #&gt; [1] 6
 
@@ -189,6 +193,8 @@ print("MAPE   :", round(ape.mean(), 4))          #&gt; MAPE   : 1093.2882
 print("mediana:", round(float(np.median(ape)), 4))  #&gt; mediana: 116.729
 print("maximo :", round(ape.max(), 4))           #&gt; maximo : 16091.6483
 print("mes culpable:", round(te[ape.argmax()], 4))  #&gt; mes culpable: -0.0029
+Q = np.mean(np.abs(np.diff(tr)))                 # escala del MASE: naive a un paso (m = 1)
+print("MASE   :", round(np.mean(np.abs(te - p)) / Q, 4))  #&gt; MASE   : 0.6062
 
 # El sMAPE tampoco: mismo pronostico, valor comodo y sin sentido igual
 smape = 200 * np.mean(np.abs(te - p) / (np.abs(te) + np.abs(p)))
@@ -383,9 +389,9 @@ for k, p in pron.items():
         <h4><i class="fas fa-arrows-up-down-left-right" aria-hidden="true"></i> Multiplica las unidades y mira qué se mueve</h4>
         <p class="simulador-intro">El deslizador cambia el factor de escala de la serie (de miles de pasajeros a
           pasajeros, a decenas...). Las barras son cada métrica dividida por su valor original, en un eje
-          logarítmico: <span data-afirma="c6-m5-09">las que se quedan en $1$ —llegan justo a la recta discontinua— son las que se pueden comparar
-          entre series distintas. El RMSE y el MAE se van con el factor; el MAPE,
-          el sMAPE, el MASE y el RMSSE no se mueven <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m5-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</p>
+          logarítmico: <span data-afirma="c6-m5-09">las que se quedan en $1$ —llegan justo a la recta discontinua— no dependen de las unidades,
+          una condición necesaria para comparar entre series distintas. El RMSE y el MAE se van con el factor; el MAPE,
+          el sMAPE, el MASE y el RMSSE no se mueven <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m5-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>. Necesaria, no suficiente: el MAPE y el sMAPE tampoco se mueven, y conservan los fallos del Módulo 4.</p>
         <div class="simulador-controles"></div>
         <div class="grafico-wrapper" style="height:290px;">
           <canvas aria-label="Métricas relativas al cambiar la escala de la serie" role="img"></canvas>
@@ -709,10 +715,11 @@ for corto, estado in (("ACT", "Australian Capital Territory"), ("NSW", "New Sout
         <h4><i class="fas fa-shuffle" aria-hidden="true"></i> Cuándo miente el $k$-fold aleatorio</h4>
         <p class="simulador-intro">Las tres barras de cada modelo son el RMSE que estima el $k$-fold aleatorio, el que
           estima el origen móvil, y el real medido sobre el bloque final. Cuando un procedimiento estima un RMSE mucho
-          menor que el del bloque final, está prometiendo un error que no va a ocurrir. Compara las dos primeras
-          barras de cada modelo: allí donde el $k$-fold promete de más, el origen móvil de un paso también. Y fíjate en que <em>con la regresión sobre rezagos no pasa</em>: el $k$-fold da $0.0476$ frente a un
-          error real de $0.0391$, es decir, se equivoca hacia el lado seguro (promete más error del que hubo), mientras
-          que ahí el origen móvil sí promete de más. Se abre con el eje lineal, donde el
+          menor que el del bloque final, está prometiendo un error que no va a ocurrir. Las dos validaciones prueban
+          cada punto a un paso de lo ya visto; el bloque final se pronostica como se pronosticaría de verdad, a $1$–$24$
+          meses desde el final del desarrollo. Fíjate en la regresión sobre rezagos: a un paso, con los rezagos
+          observados, su error en el bloque final sería $0.0391$, menos de lo que le promete el $k$-fold ($0.0476$); de
+          $1$ a $24$ meses es $0.0855$. Se abre con el eje lineal, donde el
           polinomio aplasta a los demás; el interruptor lo pasa a un eje logarítmico, en el que la barra más alta
           sigue siendo el error mayor.</p>
         <div class="simulador-controles"></div>
@@ -723,34 +730,41 @@ for corto, estado in (("ACT", "Australian Capital Territory"), ("NSW", "New Sout
       </div>
 
       <p><span data-afirma="c6-m6-61">En la tabla, el <strong>optimismo</strong> de un procedimiento es $1 - \text{RMSE estimado}/\text{RMSE
-        real}$: positivo cuando promete menos error del que hubo en el bloque final</span>.</p>
+        real}$: positivo cuando promete menos error del que hubo en el bloque final</span>. En los modelos que usan rezagos
+        —la regresión y los vecinos— el pronóstico a $2$, $3$… $24$ meses no tiene los rezagos observados: cada
+        pronóstico entra como rezago del siguiente (pronóstico <strong>recursivo</strong>). La columna «a un paso» da,
+        para comparar, el error que tendrían con los rezagos observados; en los dos modelos que solo dependen de $t$
+        las dos columnas coinciden, y en el vecino más cercano también: en este bloque los dos caminos dan los mismos
+        $24$ pronósticos.</p>
 
       <div class="diagram">
         <table>
           <thead>
-            <tr><th>Modelo</th><th>$k$-fold</th><th>Origen móvil</th><th>Bloque final (real)</th><th>Optimismo del $k$-fold</th><th>Optimismo del origen móvil</th></tr>
+            <tr><th>Modelo</th><th>$k$-fold</th><th>Origen móvil</th><th>Bloque final a un paso</th><th>Bloque final a $1$–$24$ meses (real)</th><th>Optimismo del $k$-fold</th><th>Optimismo del origen móvil</th></tr>
           </thead>
           <tbody>
-            <tr><td>Regresión sobre rezagos $1..13$</td><td>$0.0476$</td><td>$0.0337$</td><td>$0.0391$</td><td>$\mathbf{-21.8\,\%}$</td><td>$+13.6\,\%$</td></tr>
-            <tr><td>$1$ vecino más cercano</td><td>$0.1092$</td><td>$0.1040$</td><td>$0.1821$</td><td>$+40.0\,\%$</td><td>$+42.9\,\%$</td></tr>
-            <tr><td>$3$ vecinos más cercanos</td><td>$0.0805$</td><td>$0.0993$</td><td>$0.1917$</td><td>$+58.0\,\%$</td><td>$+48.2\,\%$</td></tr>
-            <tr><td>Tendencia $+$ indicadoras de mes</td><td>$0.0587$</td><td>$0.0576$</td><td>$0.0931$</td><td>$+37.0\,\%$</td><td>$+38.2\,\%$</td></tr>
-            <tr><td>Polinomio de grado $8$ en $t$</td><td>$0.1351$</td><td>$0.2511$</td><td>$\mathbf{12.8984}$</td><td>$\mathbf{+99.0\,\%}$</td><td>$\mathbf{+98.1\,\%}$</td></tr>
+            <tr><td>Regresión sobre rezagos $1..13$</td><td>$0.0476$</td><td>$0.0337$</td><td>$0.0391$</td><td>$0.0855$</td><td>$+44.4\,\%$</td><td>$+60.6\,\%$</td></tr>
+            <tr><td>$1$ vecino más cercano</td><td>$0.1092$</td><td>$0.1040$</td><td>$0.1821$</td><td>$0.1821$</td><td>$+40.0\,\%$</td><td>$+42.9\,\%$</td></tr>
+            <tr><td>$3$ vecinos más cercanos</td><td>$0.0805$</td><td>$0.0993$</td><td>$0.1917$</td><td>$0.1783$</td><td>$+54.8\,\%$</td><td>$+44.3\,\%$</td></tr>
+            <tr><td>Tendencia $+$ indicadoras de mes</td><td>$0.0587$</td><td>$0.0576$</td><td>$0.0931$</td><td>$0.0931$</td><td>$+37.0\,\%$</td><td>$+38.2\,\%$</td></tr>
+            <tr><td>Polinomio de grado $8$ en $t$</td><td>$0.1351$</td><td>$0.2511$</td><td>$12.8984$</td><td>$\mathbf{12.8984}$</td><td>$\mathbf{+99.0\,\%}$</td><td>$\mathbf{+98.1\,\%}$</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p><span data-afirma="c6-m6-07">El patrón no es el que se plantea. El $k$-fold aleatorio promete de más en cuatro de los cinco modelos, pero el
-        origen móvil —que solo entrena con el pasado y no mezcla nada— también promete de más en esos cuatro, entre
-        un $38\,\%$ y un $98\,\%$, y en dos de ellos más que el $k$-fold</span>. <span data-afirma="c6-m6-60">Así que lo que engaña no es el reparto
-        al azar: es que el bloque final, 1959–1960, pide <strong>extrapolar</strong>. Sus $24$ meses quedan por encima de lo que ese mismo mes había alcanzado en todo
+      <p><span data-afirma="c6-m6-07">El $k$-fold aleatorio promete de más en los cinco modelos, entre un $37\,\%$ y un $99\,\%$, como se plantea. Pero
+        el origen móvil —que solo entrena con el pasado y no mezcla nada— también promete de más en los cinco, entre
+        un $38\,\%$ y un $98\,\%$, y en tres de ellos más que el $k$-fold</span>. <span data-afirma="c6-m6-60">Así que, en esta serie y con estos
+        cinco modelos, lo que engaña no es sobre todo el reparto al azar: es que el bloque final, 1959–1960, pide <strong>extrapolar</strong>. Sus $24$ meses quedan por encima de lo que ese mismo mes había alcanzado en todo
         el desarrollo ($6$ de ellos, por encima de cualquier valor del desarrollo). Los vecinos solo devuelven valores ya
         vistos y el polinomio se desploma fuera del tramo en que se ajustó: ninguno llega hasta ahí. La tendencia con
         indicadoras sí extrapola, pero prolonga una recta y se pasa en los $24$ meses.
-        Las dos validaciones prueban cada punto a un paso de lo ya visto, y por eso ninguna de las dos lo avisa</span>. <span data-afirma="c6-m6-08">Con
-        una regresión sobre rezagos el problema es mucho menor: el $k$-fold se equivoca hacia el lado seguro —promete más error
-        del que hubo— y el origen móvil promete
-        de más solo un $13.6\,\%$, porque el modelo pronostica a partir del nivel reciente y lo sigue cuando sube</span>.</p>
+        Las dos validaciones prueban cada punto a un paso de lo ya visto, y por eso ninguna de las dos lo avisa. Eso no
+        absuelve al $k$-fold aleatorio: por la definición de arriba es fuga temporal; aquí, simplemente, la distancia
+        pesa más que el reparto</span>. <span data-afirma="c6-m6-08">La regresión sobre rezagos muestra de dónde sale esa distancia. A un paso,
+        con los rezagos observados, sigue el nivel reciente y su error en el bloque final es $0.0391$, menos de lo que
+        le promete el $k$-fold. A $2$, $3$… $24$ meses esos rezagos no existen: los alimenta con sus propios
+        pronósticos, los errores se acumulan y el error sube a $0.0855$, más del doble</span>.</p>
 
       <div class="warning">
         <p data-afirma="c6-m6-09"><strong>El caso del polinomio merece mirarse dos veces.</strong> Un polinomio de grado $8$ en el índice de
@@ -816,19 +830,35 @@ dev &lt;- X[1:(nrow(X) - 24), ]      # 107 filas
 fin &lt;- X[(nrow(X) - 23):nrow(X), ]   # bloque final intacto
 pliegue &lt;- sample(rep(1:5, length.out = nrow(dev)))
 
-evalua &lt;- function(predice) {
+# El bloque final se pronostica como se pronosticaria de verdad: los 24 meses
+# desde el final del desarrollo. A 2, 3... 24 meses vista los rezagos
+# observados no existen: cada pronostico entra como rezago del siguiente.
+recursivo &lt;- function(predice) {
+  h &lt;- y[1:(n - 24)]
+  for (i in 1:24) {
+    fila &lt;- as.data.frame(t(rev(tail(h, P))))
+    colnames(fila) &lt;- paste0("l", 1:P)
+    fila$t &lt;- n - 24 + i
+    h &lt;- c(h, predice(dev, fila))
+  }
+  tail(h, 24)
+}
+
+evalua &lt;- function(predice, con_rezagos = FALSE) {
   e_k &lt;- unlist(lapply(1:5, function(k)
     dev$y[pliegue == k] - predice(dev[pliegue != k, ], dev[pliegue == k, ])))
-  e_f &lt;- fin$y - predice(dev, fin)
+  e_f &lt;- fin$y - (if (con_rezagos) recursivo(predice) else predice(dev, fin))
   c(kfold = sqrt(mean(e_k^2)), bloque_final = sqrt(mean(e_f^2)))
 }
 
 rezagos   &lt;- function(tr, te) predict(lm(y ~ . - t, data = tr), te)
 polinomio &lt;- function(tr, te) predict(lm(y ~ poly(t, 8), data = tr), te)
 
-round(evalua(rezagos), 4)
+round(evalua(rezagos, con_rezagos = TRUE), 4)
 #&gt;        kfold bloque_final
-#&gt;       0.0476       0.0391      &lt;- el k-fold NO miente aqui
+#&gt;       0.0476       0.0855      &lt;- de 1 a 24 meses, el k-fold promete de mas
+round(sqrt(mean((fin$y - rezagos(dev, fin))^2)), 4)   # a un paso, rezagos observados
+#&gt; [1] 0.0391
 round(evalua(polinomio), 4)
 #&gt;        kfold bloque_final
 #&gt;       0.1351      12.8984      &lt;- aqui miente, y no por poco
@@ -861,34 +891,44 @@ def ols(A, b):
 def predice(beta, A):
     return np.column_stack([np.ones(len(A)), A]) @ beta
 
-def evalua(hazX_dev, hazX_fin):
+# El bloque final, como el pronostico de verdad: 24 meses desde el final del
+# desarrollo, con cada pronostico como rezago del siguiente (recursivo)
+def recursivo(beta):
+    h = list(y[:-24])
+    for _ in range(24):
+        h.append(predice(beta, np.array([h[-1:-P - 1:-1]]))[0])
+    return np.array(h[-24:])
+
+def evalua(hazX_dev, pron_fin):
     kf = KFold(n_splits=5, shuffle=True, random_state=2026)
     e_k = []
     for tr_i, te_i in kf.split(hazX_dev):
         beta = ols(hazX_dev[tr_i], dev_y[tr_i])
         e_k.append(dev_y[te_i] - predice(beta, hazX_dev[te_i]))
     e_k = np.concatenate(e_k)
-    beta = ols(hazX_dev, dev_y)
-    e_f = fin_y - predice(beta, hazX_fin)
+    e_f = fin_y - pron_fin(ols(hazX_dev, dev_y))
     return np.sqrt(np.mean(e_k ** 2)), np.sqrt(np.mean(e_f ** 2))
 
-k, f = evalua(dev_X, fin_X)
-print("rezagos   -> kfold", round(k, 4), "| bloque final", round(f, 4))
-#&gt; rezagos   -> kfold 0.047 | bloque final 0.0391
+k, f = evalua(dev_X, recursivo)
+print("rezagos   -&gt; kfold", round(k, 4), "| bloque final", round(f, 4))
+#&gt; rezagos   -&gt; kfold 0.047 | bloque final 0.0855
+un_paso = fin_y - predice(ols(dev_X, dev_y), fin_X)
+print("rezagos a un paso, con los rezagos observados:", round(np.sqrt(np.mean(un_paso ** 2)), 4))
+#&gt; rezagos a un paso, con los rezagos observados: 0.0391
 
 # Polinomio de grado 8 en t, centrado y escalado. poly() de R usa polinomios
 # ortogonales: generan el mismo espacio y dan las mismas predicciones
 c0, s0 = dev_t.mean(), dev_t.std()
 pol = lambda tt: np.column_stack([((tt - c0) / s0) ** g for g in range(1, 9)])
-k, f = evalua(pol(dev_t), pol(fin_t))
-print("polinomio -> kfold", round(k, 4), "| bloque final", round(f, 4))
-#&gt; polinomio -> kfold 0.2186 | bloque final 12.8984
+k, f = evalua(pol(dev_t), lambda beta: predice(beta, pol(fin_t)))
+print("polinomio -&gt; kfold", round(k, 4), "| bloque final", round(f, 4))
+#&gt; polinomio -&gt; kfold 0.2186 | bloque final 12.8984
 
-# El bloque final coincide con R hasta el ultimo decimal (12.8984): no
-# depende de ningun sorteo. El k-fold NO coincide (0.2186 frente a 0.1351)
-# porque el reparto de pliegues es otro, y esa es una lectura en si misma:
-# el numero que promete el k-fold aleatorio depende de la semilla, y el
-# error real no.</code></pre>
+# Los bloques finales coinciden con R hasta el ultimo decimal (0.0855 y
+# 12.8984): no dependen de ningun sorteo. El k-fold del polinomio NO coincide
+# (0.2186 frente a 0.1351) porque el reparto de pliegues es otro, y esa es una
+# lectura en si misma: el numero que promete el k-fold aleatorio depende de la
+# semilla, y el error real no.</code></pre>
         </div>
       </div>
 
@@ -898,7 +938,8 @@ print("polinomio -> kfold", round(k, 4), "| bloque final", round(f, 4))
           <p class="ejercicio-enunciado" style="margin-bottom: 0.75rem;"><code>aus_arrivals</code>, del paquete <code>fpp3</code>, son las llegadas trimestrales a Australia
             desde cuatro países de 1981 a 2012. Con el logaritmo de las de Japón, monta lo del módulo con dos
             modelos —una regresión sobre los rezagos $1$ a $5$ y un polinomio de grado $8$ en $t$— y guarda los
-            últimos $16$ trimestres como bloque final. Entrega:</p>
+            últimos $16$ trimestres como bloque final. Como en el módulo, los pronósticos de la regresión a más de un
+            trimestre son recursivos: cada uno entra como rezago del siguiente. Entrega:</p>
           <ol style="list-style-type: lower-alpha; margin-top: 0.5rem; margin-bottom: 0;">
             <li>Para cada modelo, el RMSE que estiman cinco pliegues aleatorios y el origen móvil de un paso sobre el
               desarrollo, y el real en el bloque final.</li>
@@ -916,11 +957,14 @@ print("polinomio -> kfold", round(k, 4), "| bloque final", round(f, 4))
           </div>
           <div class="ejercicio-panel pista" id="c6m6-pista" hidden>
             <p style="margin:0;">Parte de la función <code>evalua()</code> del bloque del módulo y añádele las validaciones que
-            faltan con dos bucles sobre las filas del desarrollo, por ejemplo desde la fila $40$.</p>
+            faltan con dos bucles sobre las filas del desarrollo, por ejemplo desde la fila $40$. Para la regresión, la
+            validación a $16$ filas y el bloque final necesitan el pronóstico recursivo; el $k$-fold y el origen móvil
+            de un paso, no.</p>
           </div>
           <div class="ejercicio-panel solucion" id="c6m6-sol" hidden>
-            <p><strong>Respuesta: El polinomio: las dos validaciones le prometen $0.1911$ y $0.2439$, y en el bloque final da
-            $4.7643$. La regresión sobre rezagos queda entre $0.12$ y $0.15$ con las cuatro medidas.</strong></p>
+            <p><strong>Respuesta: Los dos. Al polinomio las dos validaciones le prometen $0.1911$ y $0.2439$, y en el bloque
+            final da $4.7643$; a la regresión le prometen $0.1317$ y $0.1248$, y de $1$ a $16$ trimestres da $0.3964$. Solo la
+            validación a $16$ filas avisa en los dos.</strong></p>
             <div class="code-tabs">
               <div class="code-tabs-nav" role="tablist" aria-label="Solución del ejercicio del Módulo 6">
                 <button class="code-tab-btn active" data-lang="r" role="tab" aria-selected="true">R</button>
@@ -932,7 +976,6 @@ x &lt;- ar[ar$Origin == "Japan", ]; x &lt;- x[order(x$Quarter), ]
 y &lt;- log(x$Arrivals); n &lt;- length(y); P &lt;- 5        # rezagos 1 a m + 1, con m = 4
 n
 #&gt; [1] 127
-
 X &lt;- as.data.frame(embed(y, P + 1))
 colnames(X) &lt;- c("y", paste0("l", 1:P))
 X$t &lt;- (P + 1):n
@@ -940,28 +983,41 @@ dev &lt;- X[1:(nrow(X) - 16), ]               # desarrollo
 fin &lt;- X[(nrow(X) - 15):nrow(X), ]         # bloque final: 16 trimestres que nadie toca
 c(nrow(dev), nrow(fin))
 #&gt; [1] 106  16
-
 rezagos   &lt;- function(tr, te) predict(lm(y ~ . - t, data = tr), te)
 polinomio &lt;- function(tr, te) predict(lm(y ~ poly(t, 8), data = tr), te)
-rmse &lt;- function(e) sqrt(mean(e^2))
+# Varios trimestres por delante, los rezagos observados no existen: cada
+# pronostico entra como rezago del siguiente (recursivo)
 
+rezagos_rec &lt;- function(tr, te) {
+  m &lt;- lm(y ~ . - t, data = tr)
+  h &lt;- y[1:(te$t[1] - 1)]                  # lo observado hasta el origen
+  for (i in seq_len(nrow(te))) {
+    fila &lt;- as.data.frame(t(rev(tail(h, P))))
+    colnames(fila) &lt;- paste0("l", 1:P)
+    fila$t &lt;- te$t[i]
+    h &lt;- c(h, predict(m, fila))
+  }
+  tail(h, nrow(te))
+}
+
+rmse &lt;- function(e) sqrt(mean(e^2))
 set.seed(2026)
 pliegue &lt;- sample(rep(1:5, length.out = nrow(dev)))
-evalua &lt;- function(predice, bloque = 16, inicio = 40) {
+evalua &lt;- function(predice, lejos_con = predice, bloque = 16, inicio = 40) {
   kfold &lt;- unlist(lapply(1:5, function(k)
     dev$y[pliegue == k] - predice(dev[pliegue != k, ], dev[pliegue == k, ])))
   movil1 &lt;- sapply(inicio:(nrow(dev) - 1), function(i)
     dev$y[i + 1] - predice(dev[1:i, ], dev[i + 1, ]))
   lejos &lt;- unlist(lapply(inicio:(nrow(dev) - bloque), function(i)
-    dev$y[(i + 1):(i + bloque)] - predice(dev[1:i, ], dev[(i + 1):(i + bloque), ])))
-  final &lt;- fin$y - predice(dev, fin)
+    dev$y[(i + 1):(i + bloque)] - lejos_con(dev[1:i, ], dev[(i + 1):(i + bloque), ])))
+  final &lt;- fin$y - lejos_con(dev, fin)
   round(c(kfold = rmse(kfold), movil_1_paso = rmse(movil1),
           movil_bloques = rmse(lejos), bloque_final = rmse(final)), 4)
 }
 # (a) y (c)
-rbind(rezagos = evalua(rezagos), polinomio = evalua(polinomio))
+rbind(rezagos = evalua(rezagos, rezagos_rec), polinomio = evalua(polinomio))
 #&gt;            kfold movil_1_paso movil_bloques bloque_final
-#&gt; rezagos   0.1317       0.1248        0.1376       0.1451
+#&gt; rezagos   0.1317       0.1248        0.2719       0.3964
 #&gt; polinomio 0.1911       0.2439       31.1276       4.7643</code></pre>
               </div>
               <div class="code-tab-panel" data-lang="python" role="tabpanel" hidden>
@@ -983,42 +1039,53 @@ dev, fin = np.arange(len(Y) - 16), np.arange(len(Y) - 16, len(Y))
 print(len(dev), len(fin))
 #&gt; 106 16
 
-def rezagos(a, b):
+def ajusta(a):
     A = np.column_stack([np.ones(len(a)), L[a]])
-    beta = np.linalg.lstsq(A, Y[a], rcond=None)[0]
-    return np.column_stack([np.ones(len(b)), L[b]]) @ beta
+    return np.linalg.lstsq(A, Y[a], rcond=None)[0]
+
+def rezagos(a, b):
+    return np.column_stack([np.ones(len(b)), L[b]]) @ ajusta(a)
+
+# Varios trimestres por delante, los rezagos observados no existen: cada
+# pronostico entra como rezago del siguiente (recursivo)
+def rezagos_rec(a, b):
+    beta, h = ajusta(a), list(y[:filas[b[0]]])
+    for _ in b:
+        h.append(beta[0] + beta[1:] @ np.array(h[-1:-P - 1:-1]))
+    return np.array(h[-len(b):])
 
 def polinomio(a, b):
     return Polynomial.fit(t[a], Y[a], 8)(t[b])
 
 rmse = lambda e: float(np.sqrt(np.mean(np.square(e))))
 
-def evalua(predice, bloque=16, inicio=40):
+def evalua(predice, lejos_con=None, bloque=16, inicio=40):
+    lejos_con = lejos_con or predice
     kf = KFold(5, shuffle=True, random_state=2026)
     kfold = np.concatenate([Y[dev[b]] - predice(dev[a], dev[b]) for a, b in kf.split(dev)])
     movil1 = [Y[i] - predice(dev[:i], dev[i:i + 1])[0] for i in range(inicio, len(dev))]
-    lejos = np.concatenate([Y[dev[i:i + bloque]] - predice(dev[:i], dev[i:i + bloque])
+    lejos = np.concatenate([Y[dev[i:i + bloque]] - lejos_con(dev[:i], dev[i:i + bloque])
                             for i in range(inicio, len(dev) - bloque + 1)])
-    final = Y[fin] - predice(dev, fin)
+    final = Y[fin] - lejos_con(dev, fin)
     return [round(rmse(e), 4) for e in (kfold, movil1, lejos, final)]
 
-print("rezagos  ", evalua(rezagos))
-#&gt; rezagos   [0.1271, 0.1248, 0.1376, 0.1451]
+print("rezagos  ", evalua(rezagos, rezagos_rec))
+#&gt; rezagos   [0.1271, 0.1248, 0.2719, 0.3964]
 print("polinomio", evalua(polinomio))
 #&gt; polinomio [0.1985, 0.2439, 31.1276, 4.7643]</code></pre>
               </div>
             </div>
             <p><strong>(a)</strong> Regresión sobre rezagos: $0.1317$ con el $k$-fold, $0.1248$ con el origen móvil
-              de un paso, $0.1451$ en el bloque final. Polinomio: $0.1911$, $0.2439$ y $4.7643$.</p>
-            <p><strong>(b)</strong> El polinomio solo sabe interpolar. Las dos validaciones lo prueban a un paso de
-              datos que ya vio, y el bloque final le pide salir del tramo en que se ajustó. La regresión pronostica
-              desde el nivel reciente y lo sigue: sus dos validaciones prometen algo menos del error real, pero del
-              mismo orden. Aquí, a diferencia de AirPassengers, su $k$-fold no se equivoca hacia el lado seguro: lo que
-              el módulo mide es que la promesa grande aparece al extrapolar, no que el $k$-fold sea siempre
-              prudente.</p>
-            <p style="margin-bottom:0;"><strong>(c)</strong> Evaluando $16$ filas por delante, la validación da $31.1276$ al polinomio: esa sí
-              avisa, porque lo prueba tan lejos como se le va a pedir. A la regresión le da $0.1376$, cerca de su
-              bloque final. En Python el $k$-fold usa otro reparto aleatorio y da $0.1271$ y $0.1985$; las otras tres
+              de un paso, $0.3964$ en el bloque final. Polinomio: $0.1911$, $0.2439$ y $4.7643$.</p>
+            <p><strong>(b)</strong> Los dos, por razones distintas. El polinomio solo sabe interpolar: las dos
+              validaciones lo prueban a un paso de datos que ya vio, y el bloque final le pide salir del tramo en que se
+              ajustó. La regresión, a un paso, sigue el nivel reciente con los rezagos observados; a $16$ trimestres los
+              alimenta con sus propios pronósticos, el error se acumula y llega a $0.3964$, unas tres veces lo que
+              le prometen las validaciones.</p>
+            <p style="margin-bottom:0;"><strong>(c)</strong> Evaluando $16$ filas por delante, la validación da
+              $31.1276$ al polinomio y $0.2719$ a la regresión: avisa en los dos, porque los prueba tan lejos como se les
+              va a pedir. No acierta la cifra —a la regresión le promete $0.2719$ y da $0.3964$—, pero cambia la
+              conclusión. En Python el $k$-fold usa otro reparto aleatorio y da $0.1271$ y $0.1985$; las otras tres
               columnas coinciden con R.</p>
           </div>
         </div>

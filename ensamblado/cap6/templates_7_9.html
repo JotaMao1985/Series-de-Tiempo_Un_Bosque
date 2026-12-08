@@ -399,15 +399,20 @@ for nombre, e in (("expansiva", errores()), ("deslizante_48", errores(48))):
 
       <!--RANKING:backtest|Backtesting sobre 61 orígenes (h = 12)|-->
 
-      <p><span data-afirma="c6-m8-68">Las cinco métricas de error puntual coinciden en el orden sobre estos datos: RMSE, MAE, MAPE, sMAPE y MASE
-        nombran al SARIMA primero, a <code>auto.arima</code> segundo y a la media última, con los mismos puestos
+      <p><span data-afirma="c6-m8-68">Las cinco métricas de error puntual coinciden en el orden sobre estos datos: RMSE, MAE, MAPE y MASE
+        —las cuatro de la tabla— y también el sMAPE, que no cabe en ella, nombran al SARIMA primero, a <code>auto.arima</code> segundo y a la media última, con los mismos puestos
         intermedios</span>. <span data-afirma="c6-m8-02">Eso <em>no</em> está garantizado —el Módulo 3 mostró $10$ orígenes individuales donde RMSE y MAE
-        se contradicen—, pero al promediar sobre $61$ orígenes las discrepancias se compensan</span>.</p>
+        se contradicen—: aquí coinciden, pero es un hecho de estos datos, no algo que el promedio sobre $61$ orígenes
+        asegure</span>.</p>
 
       <div class="warning">
         <p><strong>Lo que sí reordena la tabla es dejar de preguntar por el error puntual.</strong> <span data-afirma="c6-m8-65">Ordena por
-          <em>cobertura del 95 %</em> y el SARIMA se desploma al quinto puesto: sus intervalos cubren el $98.4\,\%$
-          cuando prometen el $95\,\%$, mientras que el ETS, peor pronosticando, está mejor calibrado ($94.3\,\%$)</span>.
+          <em>cobertura del 95 %</em> y el SARIMA queda quinto: sus intervalos cubren el $98.4\,\%$ cuando
+          prometen el $95\,\%$, y el ETS, peor pronosticando, queda primero con el $94.3\,\%$</span>. <span data-afirma="c6-m8-72">Ese orden
+          es frágil: los cinco primeros caen entre el $92.1\,\%$ y el $98.4\,\%$, y los tres de arriba se separan por
+          menos de un punto; con $61$ orígenes que se solapan, esas distancias no hacen un ranking firme. El fallo
+          claro del SARIMA está al $80\,\%$: cubre el $91.7\,\%$, y más del $86\,\%$ en cada uno de los doce
+          horizontes (Módulo 9)</span>.
           <span data-afirma="c6-m8-03">Ordena por <em>segundos</em> y <code>auto.arima</code> queda último con $<!--DATO:seg_auto-->$ s frente a los
           $<!--DATO:seg_sarima-->$ s del <em>airline</em> —<strong>unas <!--DATO:razon_seg--> veces más lento</strong>, en
           esta medición; los segundos cambian de una máquina a otra— para llegar a un RMSE peor</span>. La pregunta «¿cuál es el
@@ -428,7 +433,9 @@ for nombre, e in (("expansiva", errores()), ("deslizante_48", errores(48))):
           pronostican igual de bien <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite>—</span> y el estadístico es</p>
         <p>$$ \text{DM} = \frac{\bar d}{\sqrt{\widehat{\operatorname{Var}}(\bar d)}}, $$</p>
         <p style="margin-bottom:0;"><span data-afirma="c6-m8-07">donde la varianza se estima teniendo en cuenta que a horizonte $h$ los $d_i$ están
-          autocorrelacionados hasta el orden $h-1$ <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>. <span data-afirma="c6-m8-08">Un DM negativo favorece al primer método <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>.</p>
+          autocorrelacionados hasta el orden $h-1$ <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>. <span data-afirma="c6-m8-71"><code>dm.test</code> implementa la versión
+          modificada que propusieron Harvey, Leybourne y Newbold <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"></cite></span>.
+          <span data-afirma="c6-m8-08">Un DM negativo favorece al primer método <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Details"><a href="#ref-m8-hyndman2026forecast" title="Hyndman, R. J., Athanasopoulos, G., Bergmeir, C., Caceres, G., Chhay, L., Kuroptev, K., Mücke, M., O’Hara-Wild, M., Petropoulos, F., Razbash, S., Wang, E., y Yasmeen, F. (2026). forecast: Forecasting Functions for Time Series and Linear Models (Versión 9.0.2) [Software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.forecast">(Hyndman et al., 2026, §Details)</a></cite></span>.</p>
       </div>
 
       <div class="simulador" data-simulador="diebold-mariano">
@@ -449,7 +456,11 @@ for nombre, e in (("expansiva", errores()), ("deslizante_48", errores(48))):
       </div>
 
       <p>En la tabla, ✓ marca que el SARIMA gana con $p < 0.05$ y ✗ que pierde con $p < 0.05$; sin marca, la diferencia
-        no se distingue del azar a ese nivel.</p>
+        no se distingue del azar a ese nivel. <span data-afirma="c6-m8-73">Los $p$-valores son los del estimador de varianza por
+        defecto de <code>dm.test</code> (<code>"acf"</code>). Con el de Bartlett las marcas solo cambian en dos casillas de
+        $h = 12$: contra el naïve estacional el SARIMA gana ($p = 0.0380$) y contra el ETS deja de perder
+        ($p = 0.2516$)</span>. La regla que sigue el capítulo: a $h > 1$, una conclusión se da por firme solo si la
+        sostienen los dos estimadores.</p>
 
       <div class="diagram">
         <table>
@@ -469,7 +480,7 @@ for nombre, e in (("expansiva", errores()), ("deslizante_48", errores(48))):
       <p>La lectura completa es bastante más matizada que la de la tabla agregada, y hay tres cosas que solo se ven
         aquí.</p>
 
-      <p><strong>El SARIMA gana a corto plazo y deja de ganar a doce meses.</strong> <span data-afirma="c6-m8-62">A $h = 1$ y $h = 6$ vence con
+      <p><strong>El SARIMA gana a corto plazo; a doce meses, su ventaja deja de ser clara.</strong> <span data-afirma="c6-m8-62">A $h = 1$ y $h = 6$ vence con
         holgura a los cuatro primeros rivales de la tabla. A $h = 12$ ya no se distingue con claridad del naïve
         estacional ($p = 0.0600$, en el borde: con el estimador de Bartlett da $0.0380$), ni del STL
         ($p = 0.1039$), ni de la deriva ($p = 0.7241$) —cuyo RMSE a ese horizonte, $20.34$, es incluso menor que el
@@ -479,9 +490,9 @@ for nombre, e in (("expansiva", errores()), ("deslizante_48", errores(48))):
         defecto el SARIMA pierde y la pérdida sale significativa ($\text{DM} = 3.5558$, $p = 0.0007$; el signo
         positivo va en contra del primer método)</span>; <span data-afirma="c6-m8-63">con el de Bartlett, el que recomienda el aviso de abajo, el mismo
         contraste da $\text{DM} = 1.1576$ y $p = 0.2516$</span>. <span data-afirma="c6-m8-64">Con $61$ orígenes y $h = 12$ la varianza se estima con
-        las autocovarianzas hasta el rezago $11$ y es poco fiable, así que lo único robusto es lo que dice el agregado, $18.92$ frente a
-        $23.17$, leído por horizontes: la ventaja del SARIMA está en los horizontes cortos, y a doce meses ninguno
-        de los dos se impone con seguridad</span>.</p>
+        las autocovarianzas hasta el rezago $11$ y es poco fiable, así que lo robusto son los contrastes a $h = 1$ y
+        $h = 6$, significativos con los dos estimadores: la ventaja del SARIMA está en los horizontes cortos, y a doce
+        meses ninguno de los dos se impone con seguridad</span>.</p>
 
       <p><strong>Y <code>auto.arima</code> no es el mismo modelo, pero no se distingue de él.</strong> <span data-afirma="c6-m8-60">En los $61$
         orígenes elige el <em>airline</em> $17$ veces y un SARIMA$(2,0,0)(0,1,1)_{12}$ las otras $44$</span>. <span data-afirma="c6-m8-67">No hay
@@ -543,7 +554,7 @@ for (v in c("acf", "bartlett")) {
 #&gt; acf      DM = 3.5558  p = 0.0007
 #&gt; bartlett DM = 1.1576  p = 0.2516
 
-# ...aunque en el agregado de los 12 horizontes el SARIMA gane con claridad
+# ...aunque en el agregado de los 12 horizontes el SARIMA tenga menor RMSE
 round(c(sarima = sqrt(mean(e_sar^2)), ets = sqrt(mean(e_ets^2))), 4)
 #&gt;  sarima     ets
 #&gt; 18.9154 23.1706</code></pre>
@@ -573,38 +584,44 @@ def dm_test(e1, e2, h=1, power=2):
 # Un montaje simulado: 61 errores a UN paso, independientes entre si (por eso
 # h = 1: sin solape entre origenes no hay autocorrelacion que corregir). Los
 # dos metodos comparten un termino grande -el tramo dificil- y el segundo
-# lleva ademas un sesgo de 3 unidades.
+# lleva ademas un sesgo de 6 unidades. Se contrasta dos veces: con el termino
+# comun y quitandoselo a los dos.
 rng = np.random.default_rng(2026)
 n = 61
 comun = rng.normal(0, 20, n)
-e1 = comun + rng.normal(0, 6, n)
-e2 = comun + rng.normal(0, 6, n) + 3
+u1 = rng.normal(0, 6, n)
+u2 = rng.normal(0, 6, n) + 6
+e1, e2 = comun + u1, comun + u2
 dm, p = dm_test(e1, e2, h=1)
-print(f"DM = {dm:.4f}  p = {p:.4f}")
-#&gt; DM = -1.4415  p = 0.1546
-print("RMSE 1:", round(float(np.sqrt(np.mean(e1**2))), 4),
-      "| RMSE 2:", round(float(np.sqrt(np.mean(e2**2))), 4))
-#&gt; RMSE 1: 20.3007 | RMSE 2: 22.278
+print(f"con el termino comun: DM = {dm:.4f}  p = {p:.4f}")
+#&gt; con el termino comun: DM = -2.1092  p = 0.0391
+dm, p = dm_test(u1, u2, h=1)
+print(f"sin el termino comun: DM = {dm:.4f}  p = {p:.4f}")
+#&gt; sin el termino comun: DM = -3.8506  p = 0.0003
 
-# No detecta la diferencia, y la razon esta en la perdida cuadratica:
-# d = e1^2 - e2^2 = (e1 - e2)(e1 + e2). El termino comun NO se cancela:
-# sigue dentro de e1 + e2 e infla la varianza de d.
+# La diferencia de medias es la misma; lo que cambia es el ruido. Con perdida
+# cuadratica, d = e1^2 - e2^2 = (e1 - e2)(e1 + e2): el termino comun NO se
+# cancela, sigue dentro de e1 + e2 e infla la varianza de d.
 print("var(d) con el termino comun:", round(float(np.var(e1**2 - e2**2)), 1),
-      "| sin el:", round(float(np.var((e1 - comun)**2 - (e2 - comun)**2)), 1))
-#&gt; var(d) con el termino comun: 204654.0 | sin el: 9355.6
+      "| sin el:", round(float(np.var(u1**2 - u2**2)), 1))
+#&gt; var(d) con el termino comun: 276070.3 | sin el: 16615.1
 
-# Repetido sobre 2000 muestras, la prueba rechaza casi con la misma frecuencia
-# con el sesgo que sin el: con este ruido comun y 61 origenes, un sesgo de 3
-# no se distingue del azar, por mucho que los dos RMSE de arriba difieran.
-for sesgo in (3, 0):
-    rechazos = 0
+# Con tan poca potencia, que una muestra rechace es cuestion de suerte. Repetido
+# sobre 2000 muestras, con el
+# mismo sesgo de 6 la prueba lo detecta en menos de una de cada diez si los
+# metodos comparten el tramo dificil, y en ocho de cada diez si no. Sin sesgo
+# rechaza en torno al 5 %, como debe.
+for sesgo in (6, 0):
+    con = sin = 0
     for s in range(2000):
         r = np.random.default_rng(s)
         c = r.normal(0, 20, n)
-        rechazos += dm_test(c + r.normal(0, 6, n), c + r.normal(0, 6, n) + sesgo)[1] &lt; 0.05
-    print(f"sesgo {sesgo}: rechaza en {rechazos} de 2000")
-#&gt; sesgo 3: rechaza en 100 de 2000
-#&gt; sesgo 0: rechaza en 93 de 2000</code></pre>
+        a, b = r.normal(0, 6, n), r.normal(0, 6, n) + sesgo
+        con += dm_test(c + a, c + b)[1] &lt; 0.05
+        sin += dm_test(a, b)[1] &lt; 0.05
+    print(f"sesgo {sesgo}: rechaza en {con} de 2000 con el termino comun y en {sin} sin el")
+#&gt; sesgo 6: rechaza en 187 de 2000 con el termino comun y en 1632 sin el
+#&gt; sesgo 0: rechaza en 93 de 2000 con el termino comun y en 99 sin el</code></pre>
         </div>
       </div>
 
@@ -817,8 +834,9 @@ print([round(float(dm_bartlett(E["reg_ult60"][:, k - 1], E["snaive"][:, k - 1], 
         <p class="simulador-intro">La recta discontinua gris es el nivel prometido. Cambia el nivel y los métodos
           mostrados; el eje vertical se ajusta a lo que se muestra. <span data-afirma="c6-m9-06">Ningún método está sobre la recta en todos los
           horizontes, y las desviaciones tienen dos formas distintas: los métodos <em>sesgados</em> se quedan cortos
-          —al $80\,\%$, el naïve estacional, en los doce horizontes; al $95\,\%$, con el que se abre, su intervalo
-          es más ancho y en los primeros horizontes todavía alcanza—, y los que sobrestiman su propia incertidumbre
+          —al $80\,\%$, el naïve estacional, en los doce horizontes; al $95\,\%$, el nivel con que se abre el
+          simulador, su intervalo es más ancho y alcanza el nominal en los cuatro primeros horizontes, pero se queda
+          entre el $90.2\,\%$ y el $93.4\,\%$ en los demás—, y los que sobrestiman su propia incertidumbre
           se pasan por arriba.</span></p>
         <div class="simulador-controles"></div>
         <div class="grafico-wrapper" style="height:310px;">
@@ -842,9 +860,9 @@ print([round(float(dm_bartlett(E["reg_ult60"][:, k - 1], E["snaive"][:, k - 1], 
             <tr><td>Naïve</td><td>$+0.26$</td><td>$61.9\,\%$</td><td>$78.6\,\%$</td><td>$234.4$</td><td>$509.2$</td></tr>
             <tr><td>Deriva</td><td>$+0.07$</td><td>$63.4\,\%$</td><td>$79.5\,\%$</td><td>$243.0$</td><td>$485.5$</td></tr>
             <tr><td><strong>ETS sobre log</strong></td><td>$-0.11$</td><td>$82.5\,\%$</td><td>$\mathbf{94.3\,\%}$</td><td>$98.8$</td><td>$120.0$</td></tr>
-            <tr><td>STL + ARIMA</td><td>$-0.11$</td><td>$81.1\,\%$</td><td>$93.6\,\%$</td><td>$\mathbf{96.7}$</td><td>$117.4$</td></tr>
+            <tr><td>STL + ARIMA</td><td>$-0.11$</td><td>$81.1\,\%$</td><td>$93.6\,\%$</td><td>$96.7$</td><td>$117.4$</td></tr>
             <tr><td>SARIMA <em>airline</em></td><td>$-0.09$</td><td>$91.7\,\%$</td><td>$98.4\,\%$</td><td>$101.5$</td><td>$\mathbf{104.1}$</td></tr>
-            <tr><td><code>auto.arima</code></td><td>$-0.23$</td><td>$82.7\,\%$</td><td>$92.1\,\%$</td><td>$84.4$</td><td>$110.9$</td></tr>
+            <tr><td><code>auto.arima</code></td><td>$-0.23$</td><td>$82.7\,\%$</td><td>$92.1\,\%$</td><td>$\mathbf{84.4}$</td><td>$110.9$</td></tr>
           </tbody>
         </table>
       </div>
@@ -867,14 +885,17 @@ print([round(float(dm_bartlett(E["reg_ult60"][:, k - 1], E["snaive"][:, k - 1], 
         $80\,\%$, porque su error (RMSE $80.79$) es mayor que la $\sigma$ que supone su intervalo ($61.99$ de media):
         no está descentrado, se queda corto.</p>
 
-      <p><span data-afirma="c6-m9-09"><strong>Segundo: el mejor pronosticando es el peor calibrado de los cuatro modelos.</strong> El SARIMA gana en las cinco métricas
-        puntuales y sus intervalos son los <em>más desajustados</em> de los métodos serios: cubren el $98.4\,\%$
-        cuando prometen el $95\,\%$ y el $91.7\,\%$ cuando prometen el $80\,\%$. Sobrestima su propia incertidumbre.
-        El mejor calibrado es el ETS ($94.3\,\%$), que pronostica claramente peor.</span> <span data-afirma="c6-m9-63">El Capítulo 4 advirtió que los intervalos de un ARIMA tienden a quedar demasiado estrechos, porque no incluyen la incertidumbre de haber estimado los
+      <p><span data-afirma="c6-m9-09"><strong>Segundo: el mejor pronosticando no es el mejor calibrado.</strong> El SARIMA gana en las cinco métricas
+        puntuales y sus intervalos cubren el $98.4\,\%$ cuando prometen el $95\,\%$ y el $91.7\,\%$ cuando prometen
+        el $80\,\%$. Al $95\,\%$ se pasa por poco; al $80\,\%$, con claridad: más de once puntos, y por encima del
+        $86\,\%$ en cada uno de los doce horizontes. Ahí es donde sobrestima su propia incertidumbre. El ETS, que pronostica claramente peor,
+        queda cerca del nominal en los dos niveles ($94.3\,\%$ y $82.5\,\%$), aunque su $94.3\,\%$ es un promedio
+        que compensa horizontes: cubre el $86.9\,\%$ a $h = 3$ y el $100\,\%$ a $h = 11$ y $12$.</span> <span data-afirma="c6-m9-63">El Capítulo 4 advirtió que los intervalos de un ARIMA tienden a quedar demasiado estrechos, porque no incluyen la incertidumbre de haber estimado los
         parámetros ni la de haber elegido el modelo <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.8"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.8)</a></cite></span>. <span data-afirma="c6-m9-66">Los dos niveles no lo confirman sin más: al $95\,\%$, tres de los
         cuatro modelos quedan algo por debajo —el ETS en el $94.3\,\%$, STL + ARIMA en el $93.6\,\%$ y
         <code>auto.arima</code> en el $92.1\,\%$— y el SARIMA se pasa ($98.4\,\%$); al $80\,\%$, los cuatro cubren
-        de más ($82.5$, $81.1$, $82.7$ y $91.7\,\%$). La advertencia dice hacia dónde puede fallar el intervalo;
+        de más ($82.5$, $81.1$, $82.7$ y $91.7\,\%$), aunque solo el SARIMA por un margen claro: los otros tres
+        modelos se desvían del nominal tres puntos o menos a los dos niveles. La advertencia dice hacia dónde puede fallar el intervalo;
         cuánto, y en qué sentido, en una serie y a un nivel concretos, solo lo dice la cobertura medida.</span></p>
 
       <p><span data-afirma="c6-m9-64"><strong>Tercero, y es el que obliga a pensar: la cobertura y el Winkler no dan el mismo ganador.</strong> Por
@@ -882,18 +903,19 @@ print([round(float(dm_bartlett(E["reg_ult60"][:, k - 1], E["snaive"][:, k - 1], 
         <code>auto.arima</code> y $120.0$ del ETS).</span> <span data-afirma="c6-m9-11">No hay contradicción: Winkler paga el ancho una vez y el fallo
         cuarenta veces <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.9"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.9)</a></cite></span>, <span data-afirma="c6-m9-12">así que un intervalo algo ancho pero bien centrado sale barato, y uno estrecho que se sale
         —el <code>auto.arima</code>, con el ancho más pequeño, $84.4$— sale más caro que el SARIMA. Si lo que importa es que el
-        $95\,\%$ signifique $95\,\%$, gana el ETS; si lo que importa es el costo total de equivocarse, gana el
+        $95\,\%$ signifique $95\,\%$, el ETS queda más cerca, aunque a ese nivel los primeros están muy juntos; si lo que importa es el costo total de equivocarse, gana el
         SARIMA.</span> Las dos preguntas son legítimas y hay que elegir cuál se está haciendo.</p>
 
       <div class="warning">
         <p><strong>Y el supuesto del que cuelga todo esto.</strong> <span data-afirma="c6-m9-13">El intervalo del Capítulo 4 supone errores normales <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.8"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.8)</a></cite></span>.
-          <span data-afirma="c6-m9-14">Sobre los residuales del <em>airline</em> el supuesto aguanta (Shapiro $p = 0.1674$) y sobre el Nilo también
-          ($p = 0.7312$), pero sobre la TRM se rechaza con holgura: <strong>Shapiro $p = 0.0006$</strong>, con una
-          curtosis de $5.05$ frente al $3$ de una normal y una asimetría de $0.756$.</span> <span data-afirma="c6-m9-16">Con colas gruesas el problema no
-          está donde se suele buscar: fuera de $\pm 1.96$ cae solo el $3.62\,\%$ de los residuales estandarizados,
-          menos del $5\,\%$ nominal —también sin restarles la media, como se construye la banda—, así que la banda del $95\,\%$ incluso cubre de más; fuera de $\pm 2.576$ cae el
-          $2.17\,\%$, más del doble del $1\,\%$ que supondría una normal. Lo que falla es el $99\,\%$, sobre los
-          sucesos extremos, que son los que importan.</span> <span data-afirma="c6-m9-17">La salida no es abandonar el intervalo sino <em>medir</em> su
+          <span data-afirma="c6-m9-14">Sobre los residuales del <em>airline</em> no se rechaza (Shapiro $p = 0.1674$, aunque Jarque–Bera, con
+          $p = 0.0733$, queda cerca del borde) y sobre el Nilo tampoco ($p = 0.7312$), pero sobre la TRM se rechaza con holgura: <strong>Shapiro $p = 0.0006$</strong>, con una
+          curtosis de $5.05$ frente al $3$ de una normal y una asimetría de $0.756$.</span> <span data-afirma="c6-m9-16">Contar los residuales
+          extremos no basta para ver ese rechazo: de los $138$ residuales estandarizados, fuera de $\pm 1.96$ caen $5$
+          (con una normal se esperarían $6.9$) y fuera de $\pm 2.576$ caen $3$ (se esperarían $1.38$). Con tan pocos
+          casos en la cola, ni ese exceso es significativo ($p = 0.1609$). La evidencia contra la normalidad está en la
+          forma de toda la distribución —la curtosis y la asimetría, que recogen Shapiro ($p = 0.0006$) y Jarque–Bera ($p < 0.0001$)—, no en un recuento que
+          diga si falla la banda del $95\,\%$ o la del $99\,\%$.</span> <span data-afirma="c6-m9-17">La salida no es abandonar el intervalo sino <em>medir</em> su
           cobertura, que es lo que hace este módulo.</span></p>
       </div>
 
@@ -988,7 +1010,7 @@ print("ancho 10, observado 106 ->", round(float(winkler(106.0, 95.0, 105.0, 95))
 #&gt; ancho 10, observado 106 -> 50.0
 # 10 de ancho + 40 * 1 de penalizacion: quedarse un punto fuera cuesta 40.
 
-# Colas gruesas: donde fallan los niveles nominales. La TRM, la misma copia
+# Colas gruesas: lo que dice, y lo que no, el recuento de la cola. La TRM, la misma copia
 # fija que lee R: de la carpeta de trabajo o, si no esta, de la pagina del curso.
 archivo = "trm_mensual_2015-01_2026-06.csv"
 if not os.path.exists(archivo):
@@ -1003,8 +1025,9 @@ print("fuera de +-1.96 (%):", round(float(100 * np.mean(np.abs(z) > 1.96)), 4))
 #&gt; fuera de +-1.96 (%): 3.6496
 print("fuera de +-2.576 (%):", round(float(100 * np.mean(np.abs(z) > 2.576)), 4))
 #&gt; fuera de +-2.576 (%): 2.1898
-# Menos del 5 % se sale de +-1.96, pero mas del 1 % se sale de +-2.576, y los
-# que se salen se salen MUCHO:
+# Con tan pocos casos en la cola, ninguno de los dos porcentajes se distingue
+# del de una normal: el rechazo lo dan la forma, la curtosis y Shapiro. El
+# residual mas extremo, eso si, queda lejos:
 print("|z| maximo:", round(float(np.abs(z).max()), 4))
 #&gt; |z| maximo: 3.7991
 

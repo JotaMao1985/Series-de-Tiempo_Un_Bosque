@@ -305,7 +305,7 @@
         }), [300, 330]);
 
         if (deslizador) rotulaDeslizador(deslizador.i, c.fecha);
-        ariaLienzo(canvas, `Pasajeros por mes de ${ANIM.fechas[0]} a ${ANIM.fechas[n - 1]}, con el origen ` +
+        ariaLienzo(canvas, `Miles de pasajeros por mes de ${ANIM.fechas[0]} a ${ANIM.fechas[n - 1]}, con el origen ` +
           `(fin del entrenamiento) en ${c.fecha} (T = ${c.T}) marcado por una línea vertical: a la izquierda, en verde, lo ` +
           `que el modelo vio; a la derecha, en gris, lo que no vio, y en naranja discontinuo el pronóstico del ` +
           `SARIMA a ${H6} meses desde el origen. RMSE dentro de muestra ${fmt(c.rmse_dentro, 2)}; fuera de muestra ` +
@@ -391,7 +391,7 @@
           banda = ` Bandas del 95 %, con sus dos límites en el color de cada método: ${tramos.join('; ')}.`;
         }
         ariaLienzo(canvas, `Los ${BENCH.n_prueba} meses de prueba desde ${BENCH.fechas[0]}: lo observado (de ` +
-          `${fmt(lo, 0)} a ${fmt(hi, 0)} pasajeros) y el pronóstico de ` +
+          `${fmt(lo, 0)} a ${fmt(hi, 0)} miles de pasajeros) y el pronóstico de ` +
           (activos.length ? activos.map(m => m.metodo).join(', ') : 'ningún método') + '.' + banda +
           ` Primero por ${NOMBRES[params.metrica]}: ${orden[0].metodo} (${fmt(orden[0][params.metrica], d)}).`);
         const campos = [
@@ -448,7 +448,7 @@
           etiqueta: 'Naïve estacional', color: colorDe('snaive'),
           barrasExtra: [{ etiqueta: 'Deriva', valores: o.deriva, color: colorDe('deriva') }],
           lineas: [{ valor: 0, etiqueta: '' }],
-          tituloX: TITULO_H, tituloY: 'Error (pasajeros)', min: -tope, max: tope, escalaEstricta: true
+          tituloX: TITULO_H, tituloY: 'Error (miles de pasajeros)', min: -tope, max: tope, escalaEstricta: true
         }), [270, 300]);
 
         const ganaR = o.snaive_rmse < o.deriva_rmse ? 'Naïve estacional' : 'Deriva';
@@ -729,7 +729,7 @@
           etiqueta: 'k-fold aleatorio', color: COLORES_GRAFICO.secundario,
           barrasExtra: [
             { etiqueta: 'Origen móvil', valores: M.map(m => m.rmse_origen_movil), color: COLORES_GRAFICO.terciario },
-            { etiqueta: 'Bloque final (el error real)', valores: M.map(m => m.rmse_bloque_final), color: COLORES_GRAFICO.primario }
+            { etiqueta: 'Bloque final a 1–24 meses (el error real)', valores: M.map(m => m.rmse_bloque_final), color: COLORES_GRAFICO.primario }
           ],
           tituloX: 'Modelo', tituloY: 'RMSE (log de la serie)',
           min: 0, max: 13.5
@@ -944,7 +944,7 @@
         const rmse = Math.sqrt(err.reduce((a, b) => a + b * b, 0) / err.length);
         const V = params.deslizante ? OM.ventanas.deslizante_72 : OM.ventanas.expansiva;
         if (deslizador) rotulaDeslizador(deslizador.i, o.fecha);
-        ariaLienzo(canvas, `Pasajeros por mes de ${ANIM.fechas[ini]} a ${ANIM.fechas[fin - 1]}, con el origen ` +
+        ariaLienzo(canvas, `Miles de pasajeros por mes de ${ANIM.fechas[ini]} a ${ANIM.fechas[fin - 1]}, con el origen ` +
           `${o.fecha} (${k + 1} de ${O.length}) marcado por una línea vertical. Entrenamiento ` +
           (!params.deslizante ? `de ${o.T} meses, desde el principio` :
             `de los últimos ${o.ventana_desl} meses` + (!descartados ? ', que en este origen son todos' :
@@ -1064,7 +1064,7 @@
         grafico = crearGraficoBarras(canvas, etiquetas, serie.d, {
           etiqueta: 'dᵢ = e²(SARIMA) − e²(rival)', color: COLORES_GRAFICO.terciario,
           lineas: [{ valor: 0, etiqueta: '' }],
-          tituloX: 'Origen', tituloY: 'dᵢ (pasajeros²)', min: -tope, max: tope
+          tituloX: 'Origen', tituloY: 'dᵢ (miles de pasajeros)²', min: -tope, max: tope
         });
         // 61 barras: casi todo el hueco para cada una (con el 0.4 del armazón
         // medían 1 px en el teléfono)
@@ -1611,7 +1611,7 @@
           {
             texto: 'Nada en lo que hace; le falta comprobar la cobertura, pero eso no es un error.',
             correcta: true,
-            retro: 'Reajustar con todos los datos y dibujar el abanico es correcto. Queda medir la cobertura del intervalo a los dos niveles (Módulo 9), pero el paso no produce ninguna cifra engañosa.'
+            retro: 'Reajustar con todos los datos y dibujar el abanico es correcto. Queda medir la cobertura del intervalo a los dos niveles (Módulo 9), y el paso no introduce ninguna cifra engañosa propia, aunque hereda el orden del Paso 3: si ese se corrige, este se reajusta con el orden corregido.'
           },
           {
             texto: 'Corregirlo: el pronóstico final tiene que salir del modelo entrenado sin la prueba.',
@@ -1659,7 +1659,7 @@
         destacada: 'SARIMA airline',
         pie: 'El MASE del SARIMA, $0.621$, dice que su error es un $38\\,\\%$ menor que el del ' +
           'naïve estacional a un paso dentro del primer entrenamiento (la escala del Módulo 5). Ordenando por ' +
-          '<em>cobertura</em> cae al quinto puesto y ' +
+          '<em>cobertura</em> queda quinto, aunque a ese nivel los cinco primeros están muy juntos (se explica abajo), y ' +
           'ordenando por <em>segundos</em>, <code>auto.arima</code> se hunde al último.'
       };
     };

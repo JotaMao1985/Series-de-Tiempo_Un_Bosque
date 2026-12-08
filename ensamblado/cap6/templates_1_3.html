@@ -55,9 +55,11 @@
         el error por el de un método de referencia, en el Módulo 5. Hasta entonces basta saber que las cuatro resumen
         en un número el tamaño típico de los errores, y que cuanto menor, mejor.</p>
 
-      <p>Sobre $\log(\text{AirPassengers})$ con el modelo <em>airline</em> del Capítulo 5, el RMSE de los residuales
-        del modelo ajustado con la serie completa es $10.155$ pasajeros. El RMSE de sus pronósticos a doce meses es
-        $18.92$: <strong>$1.86$ veces mayor</strong>. Ese $18.92$ no sale de un solo pronóstico sino de repetirlo
+      <p>Con el modelo <em>airline</em> del Capítulo 5, ajustado sobre $\log(\text{AirPassengers})$ y medido en la
+        escala original, el RMSE de los residuales del modelo ajustado con la serie completa es $10.155$ miles de
+        pasajeros. El RMSE de sus pronósticos de uno a doce meses vista es $18.92$: <strong>$1.86$ veces
+        mayor</strong>. Casi toda la distancia es de horizonte: a un mes vista ese RMSE es $10.35$, apenas por encima de
+        los residuales, y a doce meses, $22.61$. Ese $18.92$ no sale de un solo pronóstico sino de repetirlo
         desde $61$ <strong>orígenes</strong> distintos —<span data-afirma="c6-m1-65">el <strong>origen</strong> de un pronóstico es el último
         dato que el modelo conoce antes de pronosticar <cite class="cita" data-ref="cryer2008time" data-loc="p. 191"><a href="#ref-m1-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 191)</a></cite></span>—, que es lo que enseña el Módulo 7. Y esa razón no es una
         constante que se pueda corregir con un factor; depende del tramo. En el simulador, el origen es el final del
@@ -80,7 +82,7 @@
         <p><strong>Un origen en el que el pronóstico gana.</strong> Con el origen en 1955-12 la razón vale $0.845$: el
           error fuera de muestra fue <em>menor</em> que el de dentro. No es un fallo del método ni una casualidad
           imposible; el error de pronóstico es una variable aleatoria y con doce observaciones fuera de muestra <span data-afirma="c6-m1-07">suele haber demasiado pocos errores para concluir con fiabilidad <cite class="cita" data-ref="hyndman2008automatic" data-loc="p. 8"><a href="#ref-m1-hyndman2008automatic" title="Hyndman, R. J., y Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for R. Journal of Statistical Software, 27(3), 1-22. https://doi.org/10.18637/jss.v027.i03">(Hyndman y Khandakar, 2008, p. 8)</a></cite></span>.
-          Que ocurra en $1$ de los $11$ orígenes es exactamente el motivo por el que un capítulo entero se dedica a no
+          Que ocurra en $1$ de los $11$ orígenes del simulador —uno cada seis meses, de los $61$ del Módulo 7— es exactamente el motivo por el que un capítulo entero se dedica a no
           decidir nada con una sola partición.</p>
       </div>
 
@@ -228,9 +230,10 @@ print("discrepancia con R (%):", round(100 * abs(rmse(te, pred) / 43.1837 - 1), 
               <div><p>Ese cálculo es <em>optimista</em> porque supone que el modelo es correcto y que el futuro se
                 genera igual que el pasado. <span data-afirma="c6-m1-22">La razón es de errores <em>cuadráticos</em>; en las unidades del RMSE hay que
                 sacarle la raíz, y con $k = 2$ la fórmula predice $\sqrt{1.028} = 1.014$. En AirPassengers la razón
-                medida entre los dos RMSE es $1.86$, muy por encima</span>. La diferencia es todo lo que la fórmula no
-                contempla: extrapolar una tendencia, un régimen que cambia, y el horizonte $h = 12$ en vez de
-                $h = 1$.</p></div></li>
+                medida entre los dos RMSE es $1.86$, muy por encima; pero a igual horizonte, un mes vista, el RMSE fuera de
+                muestra es $10.35$, apenas por encima de los $10.155$ de los residuales, aunque se miden sobre tramos distintos de la serie</span>. La fórmula habla de
+                $h = 1$; casi todo lo demás es horizonte: a $2$, $3$… $12$ meses vista los errores se acumulan, hasta
+                $22.61$ a doce meses.</p></div></li>
           </ol>
           <p class="derivacion-resultado"><span data-afirma="c6-m1-62">Los residuales subestiman el error incluso en el mejor de los casos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.10"><a href="#ref-m1-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.10)</a></cite></span>, y <span data-afirma="c6-m1-23">la
             fórmula que cuantifica cuánto solo vale si el modelo es correcto</span>. <span data-afirma="c6-m1-63">Por eso la corrección no se calcula: se
@@ -448,8 +451,8 @@ for a in (1985, 1989, 1993):
       </div>
 
       <p>El orden dice algo sobre la serie antes de ajustar nada. <span data-afirma="c6-m2-12">Que el naïve estacional gane por márgenes grandes
-        confirma que la estacionalidad es la estructura dominante de AirPassengers</span> —lo mismo que decían el mapa mes ×
-        año y la ACF en el Capítulo 5, ahora en unidades de pasajeros—. En la TRM, en cambio, el ganador de los cuatro
+        es coherente con una estacionalidad fuerte en AirPassengers</span> —lo mismo que decían el mapa mes ×
+        año y la ACF en el Capítulo 5, ahora en miles de pasajeros—. En la TRM, en cambio, el ganador de los cuatro
         es el naïve simple, y eso también es un diagnóstico: el Módulo 10 lo desarrolla.</p>
 
       <div class="warning">
@@ -708,7 +711,7 @@ for animal in ("Calves", "Lambs"):
         <p data-afirma="c6-m3-01">$$ \text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |e_i|, \qquad
              \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} e_i^2}. $$ <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m3-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></p>
         <p style="margin-bottom:0;">Se llaman <strong>dependientes de la escala</strong> (<em>scale-dependent</em>)
-          porque están en las mismas unidades que la serie. Eso permite leerlas en esas unidades —$18.9$ pasajeros— y las hace <span data-afirma="c6-m3-02"><strong>inservibles para comparar entre series de unidades distintas</strong>: no se puede promediar el RMSE de una serie
+          porque están en las mismas unidades que la serie. Eso permite leerlas en esas unidades —$18.9$ miles de pasajeros— y las hace <span data-afirma="c6-m3-02"><strong>inservibles para comparar entre series de unidades distintas</strong>: no se puede promediar el RMSE de una serie
           en pasajeros con el de otra en pesos <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§5.8"><a href="#ref-m3-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §5.8)</a></cite></span>.</p>
       </div>
 
