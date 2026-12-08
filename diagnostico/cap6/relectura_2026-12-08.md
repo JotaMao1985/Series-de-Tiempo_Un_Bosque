@@ -63,3 +63,33 @@ cifras que ya están en el capítulo.
 2. **A1:** calcular el pronóstico recursivo a 24 meses (cambia la tabla y la lección del M6) o solo reetiquetar.
 3. **B5:** si la retro del Paso 10 omitía a propósito la herencia del Paso 3.
 4. **B15:** cambiar el símbolo de la escala del MASE (afecta a M5, M10, M11 y la guía del proyecto) o solo avisar.
+
+## Aplicación (2026-12-08, «Medios y bajos»)
+
+Javier eligió aplicar los 24. Las otras tres decisiones las tomó la sesión maestra por defecto, y quedan abiertas a
+revisión:
+
+- **A1:** se calculó el pronóstico recursivo (`genera_cap6.R`). La tabla del M6 tiene ahora dos columnas, «a un
+  paso» y «a 1–24 meses (real)». La regresión sobre rezagos pasa de 0.0391 a 0.0855 y el optimismo se mide contra
+  la segunda. El ejercicio de Japón se rehízo igual: 0.3964 de 1 a 16 trimestres.
+- **B5:** la retro del Paso 10 dice ahora que el paso hereda el orden del Paso 3.
+- **B15:** solo un aviso en la fila del Ljung–Box de la lista del M11. El símbolo de la escala no cambia.
+- **B13:** el sMAPE se dice en prosa, sin columna nueva, para no ensanchar la tabla a 375 px.
+- **B4:** la simulación usa un sesgo de 6 y compara con y sin término común. Con el término común rechaza 187 de
+  2000; sin él, 1632. Sin sesgo, 93 y 99.
+
+Un verificador independiente (subagente Opus 5.5, contexto limpio) hizo dos pasadas.
+
+- **Primera pasada.** Rechazó el error estándar binomial con n = 61 como cota de la cobertura agregada: son 732
+  intervalos de orígenes que se solapan. Se retiró el argumento del ruido. El fallo del SARIMA al 80 % se apoya
+  ahora en su tamaño (11.7 puntos) y en que se repite en los doce horizontes (mínimo 86.9 %). Señaló además 12
+  detalles: el «a 24 meses», el vecino más cercano, «el naïve tampoco vence a nadie», etc.
+- **Segunda pasada.** Quedaban dos cosas («de uno a tres puntos» y el comentario del generador), corregidas.
+
+Resultado:
+
+- Registro: 23 afirmaciones (19 reescritas, 4 nuevas).
+- `audita_citas.py` OK.
+- `verifica_bloques_cap6.py` 838/838.
+- `verifica_todo.py` 12/12.
+- Commits `7d2aa76`, `42a6342`, `45013cc` y `c2f4ed1`. Sin publicar.

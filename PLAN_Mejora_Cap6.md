@@ -541,5 +541,15 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   matiz en la del cap. 2, que era un error: decía «la varianza del componente de caminata», que crece con $t$; lo
   que se contrasta es la varianza de sus innovaciones. Reescrita, respaldada. `audita_citas.py`: 0 pendientes en
   el sitio; `verifica_todo.py` 12/12.
-- **Siguen abiertos, dependen de Javier:** los textos de la §7.5; la copia de `_local/` fuera del equipo (sin destino de Time Machine); la
-  relectura completa del capítulo.
+- **Relectura completa del capítulo, el 2026-12-08:**
+  - Antes de la relectura, la procedencia de la TRM quedó citada en el M4 (`c6-m4-61`, `784e5dc`).
+  - Dos pares de contexto limpio hallaron 24 problemas (0 altos, 8 medios, 16 bajos), triados en
+    `diagnostico/cap6/relectura_2026-12-08.md` (`bf5728c`).
+  - Con «Medios y bajos» se aplicaron los 24 (`7d2aa76`, `42a6342`, `45013cc`, `c2f4ed1`). Los cambios de fondo:
+    - el bloque final del M6, con pronóstico recursivo;
+    - el 1.86 del M1, separado del horizonte;
+    - la simulación de Diebold–Mariano;
+    - la lectura de la cobertura y de la cola de la TRM en el M9.
+  - Las decisiones A1, B5, B13 y B15 se tomaron por defecto; están en ese informe.
+  - Un verificador independiente hizo dos pasadas. `verifica_todo.py` da 12/12. **Sin publicar.**
+- **Siguen abiertos, dependen de Javier:** los textos de la §7.5; la copia de `_local/` fuera del equipo (sin destino de Time Machine).
