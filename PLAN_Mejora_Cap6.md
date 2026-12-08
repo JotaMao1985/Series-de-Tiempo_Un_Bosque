@@ -471,8 +471,19 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   vehículos»; la regla de no repetir es para las series de los caps. 1–5; el verificador A de la R5 lo dio por
   aceptable (A10, precedente de `Seatbelts` en el cap. 5). Medido ese día en R: tres tipos de 288 meses, 1994–2017.
   Sin cambios en el sitio.
-- **Siguen abiertos, decisión de Javier:** `.tabla-ranking` a 375 px (y su CSS repetido dos veces en cada cap. 3–6); el verificador de bloques con
-  red.
+- **Arreglado con el sí de Javier el 2026-12-08 («Sí, aplícalo»), sin publicar:** `.tabla-ranking` a 375 px. Medido por
+  HTTP en las cinco tablas (cap. 3 M8, cap. 4 M6, cap. 5 M11, cap. 6 M8 y M10): la regla del armazón que, a menos de
+  768 px, vuelve desplazable toda `<table>` alcanzaba a la del componente; con dos desplazadores anidados, en tres
+  tablas la última columna quedaba fuera (23, 65 y 106 px) y el método se perdía al desplazar. `0668710`: solo se
+  desplaza el marco; con una consulta de contenedor (`max-width: 34rem`, que cubre 375 px y los 346 px que deja la
+  barra lateral a 800), el puesto y el método quedan fijos, los nombres se parten y el texto de arriba se lee entero;
+  a 1200 px las medidas no cambian. `7400ea2`: al reordenar, la tabla se rehacía sin KaTeX y el texto de arriba decía
+  «$h = 12$» (en el sitio publicado, a cualquier ancho). Caps. 3–6 reensamblados, plantilla y guía al día; los
+  preparciales y los talleres conservan su copia (no usan la tabla). `verifica_todo.py` 12/12; por HTTP a 375, 800 y
+  1200 px, cinco tablas, reordenar incluido, sin excepciones. El «CSS repetido dos veces» no lo era: es la regla de
+  `:focus-visible`, a propósito en dos reglas. Queda a la vista, sin tocar: la columna del método es un `<th>` y hereda
+  el verde oscuro de `table th` (desde julio); el resaltado de la fila ganadora no le llega.
+- **Siguen abiertos, decisión de Javier:** el verificador de bloques con red.
 - **Siguen abiertos, dependen de Javier:** los 16 `pendiente` (9 Shumway 4.ª, 3 Kwiatkowski et al. 1992, 2 Guerrero
   1993, 2 una obra de aprendizaje profundo) y los textos de la §7.5; la copia de `_local/` fuera del equipo (25 MB,
   sin destino de Time Machine); la relectura completa del capítulo.
