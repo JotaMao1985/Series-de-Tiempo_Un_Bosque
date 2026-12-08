@@ -3181,7 +3181,7 @@ for p, q in [(2, 0), (2, 1), (2, 2)]:
         $\log(\text{desviación})$ contra $\log(\text{media})$. Su pendiente $\hat b$ dice cuánto crece la amplitud cuando
         crece el nivel: con $b = 0$ no depende de él y no hay nada que corregir; <span data-afirma="c3-m9-02">con $b = 1$ crece en proporción, y el
         remedio es el logaritmo <cite class="cita" data-ref="cryer2008time" data-loc="p. 98"><a href="#ref-m9-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 98)</a></cite></span>; <span data-afirma="c3-m9-41">con $b = 0.5$, la raíz cuadrada. En general la potencia que estabiliza es
-        $\lambda = 1 - b$</span>, la escala de Box–Cox del Capítulo 2. <span data-afirma="c3-m9-42">El criterio de Guerrero, el que <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§3.1" data-modo="narrativa"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">Hyndman y Athanasopoulos (2021, §3.1)</a></cite> ofrecen para elegir $\lambda$</span>, <span data-afirma="c3-m9-43">busca justamente que $s_i/\bar y_i^{\,1-\lambda}$ sea homogéneo entre bloques</span>. Es la pregunta del gráfico de amplitud frente a nivel
+        $\lambda = 1 - b$</span>, la escala de Box–Cox del Capítulo 2. <span data-afirma="c3-m9-42">El criterio de Guerrero, el que <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§3.1" data-modo="narrativa"><a href="#ref-m9-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">Hyndman y Athanasopoulos (2021, §3.1)</a></cite> ofrecen para elegir $\lambda$</span>, <span data-afirma="c3-m9-43">se queda con el que minimiza el coeficiente de variación calculado sobre subseries <cite class="cita" data-ref="hyndman2026forecast" data-loc="§Description"></cite></span>; <span data-afirma="c3-m9-54">en <code>forecast</code> ese cociente es $s_i/\bar y_i^{\,1-\lambda}$, así que busca justamente que sea homogéneo entre bloques</span>. Es la pregunta del gráfico de amplitud frente a nivel
         del Capítulo 1, con un número en lugar de una nube de puntos. Con tres tamaños de bloque (la función que los
         calcula está en el código del caso, al final de su sección):</p>
 
@@ -4186,17 +4186,19 @@ round(rbind(cruda = mira(lynx), logaritmo = mira(log(lynx))), 4)
             <td data-afirma="c3-m10-03">La <strong>linealidad</strong>: capas ocultas y activaciones no lineales <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.4"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §12.4)</a></cite></td>
             <td>Muchos más parámetros; sin interpretación directa</td>
           </tr>
-          <tr data-afirma="c3-m10-04">
+          <tr>
             <td><strong>RNN / LSTM / GRU</strong></td>
-            <td>La <strong>ventana fija</strong>: un estado oculto acumula el pasado y la red aprende cuánto
-              recordar y cuánto olvidar</td>
-            <td>Entrenamiento secuencial y costoso; necesita muchos datos</td>
+            <td data-afirma="c3-m10-04">La <strong>ventana fija</strong>: un estado oculto acumula el pasado, y en
+              la LSTM y la GRU unas compuertas aprenden cuánto recordar y cuánto olvidar <cite class="cita" data-ref="zhang2023dive" data-loc="§9.4; §10.1; §10.2"></cite></td>
+            <td><span data-afirma="c3-m10-95">Recorre la serie paso a paso, en operaciones secuenciales que no se
+              pueden paralelizar <cite class="cita" data-ref="zhang2023dive" data-loc="§11.6.2"></cite></span>; necesita muchos datos</td>
           </tr>
-          <tr data-afirma="c3-m10-05">
+          <tr>
             <td><strong>Transformers temporales</strong></td>
-            <td>El <strong>decaimiento con la distancia</strong>: la atención puede pesar igual el rezago 1 que el
-              rezago 500</td>
-            <td>Coste cuadrático en la longitud; aún más datos</td>
+            <td>El <strong>decaimiento con la distancia</strong>: <span data-afirma="c3-m10-05">la atención conecta
+              directamente cada posición con cualquier otra, así que el rezago 500 queda a un solo paso, igual que el 1 <cite class="cita" data-ref="zhang2023dive" data-loc="§11.6.2"></cite></span></td>
+            <td><span data-afirma="c3-m10-96">Coste cuadrático en la longitud de la serie <cite class="cita" data-ref="zhang2023dive" data-loc="§11.6.2"></cite></span>; aún más
+              datos</td>
           </tr>
         </tbody>
       </table>
@@ -4634,7 +4636,7 @@ round(c(coef(m), sigma2 = m$sigma2), 4)
           <li data-afirma="c3-m10-38"><cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.3" data-modo="narrativa"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">Hyndman y Athanasopoulos (2021, §9.3)</a></cite>, <em>Forecasting: Principles and Practice</em> (3.ª ed.): esa sección (modelos autorregresivos), la <strong>9.4</strong> (modelos de medias móviles) y la <strong>5.4</strong> (diagnóstico de residuales). Acceso abierto en
             <a href="https://otexts.com/fpp3/" class="text-primary underline" target="_blank"
               rel="noopener">otexts.com/fpp3</a>.</li>
-          <li data-afirma="c3-m10-39"><strong>Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em></strong> (4.ª ed.): el tratamiento formal de ARMA, causalidad, invertibilidad y estimación. En la 3.ª edición (2011) son las secc. 3.2 (modelos ARMA, con la causalidad y la invertibilidad) y 3.6 (estimación); la numeración de la 4.ª puede ser otra.</li>
+          <li data-afirma="c3-m10-39"><strong>Shumway &amp; Stoffer, <em>Time Series Analysis and Its Applications</em></strong> (4.ª ed.): el tratamiento formal de ARMA, con la causalidad y la invertibilidad (secc. 3.1), y la estimación (secc. 3.5).</li>
           <li data-afirma="c3-m10-41"><strong>Box, Jenkins, Reinsel &amp; Ljung</strong>, <em>Time Series Analysis: Forecasting and Control</em> (5.ª ed.): una edición del texto clásico de Box y Jenkins que popularizó el modelado ARIMA <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§9.12"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">(Hyndman y Athanasopoulos, 2021, §9.12)</a></cite>, a quienes se asocia la estrategia de identificación, ajuste y diagnóstico <cite class="cita" data-ref="cryer2008time" data-loc="p. 8"><a href="#ref-m10-cryer2008time" title="Cryer, J. D., y Chan, K.-S. (2008). Time Series Analysis (2.ª ed.). Springer New York. https://doi.org/10.1007/978-0-387-75959-3">(Cryer y Chan, 2008, p. 8)</a></cite>.</li>
           <li data-afirma="c3-m10-43"><em>Opcional, para el puente con el aprendizaje profundo:</em> <cite class="cita" data-ref="hyndman2021forecasting" data-loc="§12.4" data-modo="narrativa"><a href="#ref-m10-hyndman2021forecasting" title="Hyndman, R. J., y Athanasopoulos, G. (2021). Forecasting: principles and practice (3.ª ed.). OTexts. https://otexts.com/fpp3/">Hyndman y Athanasopoulos (2021, §12.4)</a></cite>, la sección sobre redes neuronales: la red autorregresiva que ajusta <code>NNETAR</code> es una red con una capa oculta que toma como entradas los rezagos de la serie y que, sin neuronas ocultas, equivale a un AR sin las restricciones de estacionariedad.</li>
         </ul>

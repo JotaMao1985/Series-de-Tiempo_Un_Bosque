@@ -3778,24 +3778,46 @@ afirmaciones:
 
 - id: c3-m9-43
   tipo: definicion
-  afirmacion: "El criterio de Guerrero busca que el cociente entre la desviación y el nivel elevado a 1 − λ sea homogéneo entre bloques."
-  hash_texto: "895f9ce173e0d4f2"
-  veredicto: pendiente
+  afirmacion: "El criterio de Guerrero se queda con el λ que minimiza el coeficiente de variación calculado sobre subseries."
+  hash_texto: "b714c452ee6e3956"
+  fuentes:
+  - clave: hyndman2026forecast
+    loc: "§Description"
+    clase: DOC
+    instantanea: BoxCox.lambda
+    cita_sha256: "b853423f18d9f7bb361fe273f30381cc4e2de461a496d811b78363ec253e3a32"
+    cita_palabras: 16
+  veredicto: respaldada
   nota: >-
-    La descripción coincide con el código de forecast::BoxCox.lambda(method = "guerrero") (función interna
-    guer.cv: coeficiente de variación de sd/media^(1−λ) entre bloques; ver `software`), pero eso describe la
-    implementación, no el artículo. Detalle que conviene saber: para una serie anual sin frecuencia, forecast
-    forma los bloques de 2 observaciones (nonseasonal.length = 2), no de 5, 10 u 11 años como la tabla de la
-    elasticidad. Comprobación: Rscript diagnostico/cap3/comprobaciones/r4_software.R (bloque «guerrero»):
-    print(forecast:::guer.cv) muestra period <- round(max(nonseasonal.length, frequency(x))) con
-    nonseasonal.length = 2; x.rat <- x.sd/x.mean^(1 - lam); devuelve sd(x.rat)/mean(x.rat).
-  motivo: >-
-    Depende de Guerrero (1993), que está en la biblioteca sin texto (Journal of Forecasting 12(1), 37–48):
-    habría que leer en el artículo qué cociente se minimiza y cómo se forman los bloques. Es la misma situación
-    de c2-m8-04 del capítulo 2, que sigue pendiente. FPP3 §3.1 solo dice que el método elige λ.
-  redactado_por: subagente redactor de la ronda R4 del capítulo 3 (Fable 5.2)
-  verificado_por: "verificador independiente B de la R4 del capítulo 3 (subagente, M7–M10), leyó el pasaje en la caché el 2026-11-21"
-  fecha: 2026-11-21
+    Antes pendiente de Guerrero (1993). Redacción revisada: «se queda con el que minimiza el coeficiente de
+    variación calculado sobre subseries». Dice lo que la ayuda (lambda minimiza el CV «for subseries of x») sin
+    añadir el cociente, que ahora queda para c3-m9-54. Atención: este fragmento solo cubre el verbo «minimiza el
+    CV en subseries»; la atribución que lo precede en la misma oración («el que Hyndman y Athanasopoulos (2021)
+    ofrecen para elegir λ») es otra afirmación y no la he verificado aquí. La cita cruza un salto de línea del
+    archivo de texto (un espacio al normalizar).
+  redactado_por: sesión maestra (Opus 5.5), revisión de los pendientes del 2026-12-08
+  verificado_por: "verificador independiente G de la revisión de pendientes (subagente), leyó la ayuda de BoxCox.lambda en la caché y ejecutó forecast 9.0.2 el 2026-12-08"
+  fecha: 2026-12-08
+
+- id: c3-m9-54
+  tipo: definicion
+  afirmacion: "En forecast el cociente es s_i/ȳ_i^(1−λ), de modo que el criterio busca que sea homogéneo entre bloques."
+  hash_texto: "d08aaea9645ee693"
+  veredicto: propia
+  nota: >-
+    Comprobación: Rscript --vanilla -e 'library(forecast); print(forecast:::guer.cv)'. Sin cambios. Comprobado
+    ejecutando: forecast:::guer.cv (forecast 9.0.2) tiene x.rat <- x.sd/x.mean^(1 - lam) y minimiza
+    sd(x.rat)/mean(x.rat), o sea el CV del cociente s_i/ȳ_i^(1-λ) entre bloques; un CV pequeño es un cociente
+    homogéneo entre bloques, así que «busca justamente que sea homogéneo» es lectura correcta (el «así que» es
+    inferencia del texto, no de la ayuda, que no menciona el cociente). Reproducción:
+    BoxCox.lambda(AirPassengers) = -0.2947155856 = optimize del CV de ese cociente con bloques de 12. Matiz del
+    cap. 3: el 0.3062 de las manchas (1770-1869 + 1) sale de BoxCox.lambda de forecast, que para frecuencia 1
+    usa bloques de 2 observaciones (reproducido a mano: 0.3062; con bloques de 10 saldría 0.1907); la función
+    propia de bloques de 5, 10 y 11 años se usa para las elasticidades, no para el λ de Guerrero. La frase no
+    dice la longitud del bloque, así que es exacta.
+  redactado_por: sesión maestra (Opus 5.5), revisión de los pendientes del 2026-12-08
+  verificado_por: "verificador independiente G de la revisión de pendientes (subagente), leyó la ayuda de BoxCox.lambda en la caché y ejecutó forecast 9.0.2 el 2026-12-08"
+  fecha: 2026-12-08
 
 - id: c3-m9-03
   tipo: regla
@@ -4629,32 +4651,127 @@ afirmaciones:
   fecha: 2026-11-21
 
 - id: c3-m10-04
-  tipo: atribucion
-  afirmacion: "Las redes RNN, LSTM y GRU relajan la ventana fija del AR: un estado oculto acumula el pasado y la red aprende cuánto recordar y olvidar; su coste es un entrenamiento secuencial costoso y muchos datos."
-  hash_texto: "888e3cbdee054278"
-  veredicto: pendiente
-  motivo: >-
-    Falta en la biblioteca una obra de aprendizaje profundo que describa las redes recurrentes y las de
-    compuertas (LSTM, GRU) y su coste de entrenamiento. Habría que darla de alta por DOI o ISBN (sin recordar el
-    autor ni el año de memoria), leerla y registrar el pasaje. FPP3 §12.4 solo trata redes de alimentación hacia
-    adelante con una capa oculta, sin recurrencia: no respalda esta fila.
-  redactado_por: subagente redactor de la ronda R4 del capítulo 3 (Fable 5.2)
-  verificado_por: "verificador independiente B de la R4 del capítulo 3 (subagente, M7–M10), leyó el pasaje en la caché el 2026-11-21"
-  fecha: 2026-11-21
+  tipo: resultado
+  afirmacion: "Las redes recurrentes relajan la ventana fija: un estado oculto acumula el pasado, y en la LSTM y la GRU unas compuertas aprenden cuánto recordar y cuánto olvidar."
+  hash_texto: "44860003339a16b0"
+  fuentes:
+  - clave: zhang2023dive
+    loc: "§9.4; §10.1; §10.2"
+    clase: PDF
+    pagina_pdf: 398
+    cita_sha256: "f9c58079171f390603f9dd7c266480382331b4f04c19745fd06603f405e644cc"
+    cita_palabras: 13
+  - clave: zhang2023dive
+    loc: "§10.1"
+    clase: PDF
+    pagina_pdf: 420
+    cita_sha256: "2163f2bb8dc501e58fcaa524e67e40755b6003445559c73133fcc0a69662df99"
+    cita_palabras: 22
+  - clave: zhang2023dive
+    loc: "§10.2"
+    clase: PDF
+    pagina_pdf: 427
+    cita_sha256: "285f4372efc0fc0a59f7bd2d43450dd5903bbf58c877a8435ab8fd29aff8b02d"
+    cita_palabras: 16
+  veredicto: respaldada
+  nota: >-
+    Antes pendiente por falta de una obra de aprendizaje profundo; se cita la v5 de arXiv de Zhang, Lipton, Li y
+    Smola (2023), leída el 2026-12-08, por sección. Las tres partes están en la fuente. (1) §9.4 abre
+    contrastando los modelos de Markov/n-gramas, que dependen solo de las n-1 fichas previas, con un estado
+    oculto h_t que guarda la información de la secuencia hasta t-1: es la ventana fija que se relaja. (2) §10.1:
+    la LSTM 'soporta el gating del estado oculto' con mecanismos 'learned' para actualizarlo y para reiniciarlo;
+    la compuerta de olvido regula «how much of the old cell internal state» se retiene (p. 422) y la de entrada
+    «how much of the input node» entra al estado (p. 421). (3) §10.2: la compuerta de reinicio controla cuánto
+    del estado previo se quiere recordar y la de actualización cuánto del nuevo estado es copia del viejo (p.
+    427). Matices menores: 'aprenden' es explícito en §10.1 (LSTM); en §10.2 es implícito (las compuertas son
+    capas totalmente conectadas con pesos entrenables). 'La ventana fija' como rasgo del AR es la traslación del
+    capítulo: la fuente la formula para n-gramas (§9.4) y, para series, en §9.1.1 (p. 378: «condition on some
+    window of length» τ), que no está citada y sería un ancla más directa del AR(p). Que el estado oculto
+    'acumule el pasado' es capacidad en principio: §10.1 (p. 420) advierte que el aprendizaje de dependencias
+    largas sufre gradientes que se desvanecen o explotan, la razón de ser de las compuertas. Traslación a series
+    temporales fiel (§9.1 trata una serie de precios; el ejercicio 5 de la p. 427 pide una LSTM para series).
+  redactado_por: sesión maestra (Opus 5.5), revisión de los pendientes del 2026-12-08
+  verificado_por: "verificador independiente D de la revisión de pendientes (subagente), leyó la v5 de Dive into Deep Learning (arXiv) en la caché el 2026-12-08"
+  fecha: 2026-12-08
+
+- id: c3-m10-95
+  tipo: resultado
+  afirmacion: "Una red recurrente recorre la serie paso a paso, en operaciones secuenciales que no se pueden paralelizar."
+  hash_texto: "e03d15b3079a89ea"
+  fuentes:
+  - clave: zhang2023dive
+    loc: "§11.6.2"
+    clase: PDF
+    pagina_pdf: 491
+    cita_sha256: "3303c38797d53891780a90616fe39ba20c68293aa15fda560f9c0f293075a57a"
+    cita_palabras: 9
+  veredicto: respaldada
+  nota: >-
+    Antes pendiente por falta de una obra de aprendizaje profundo; se cita la v5 de arXiv de Zhang, Lipton, Li y
+    Smola (2023), leída el 2026-12-08, por sección. §11.6.2 compara CNN, RNN y autoatención por complejidad,
+    operaciones secuenciales y longitud máxima de camino: para la capa recurrente hay O(n) operaciones
+    secuenciales 'that cannot be parallelized' (n = longitud de la secuencia), mientras la autoatención tiene
+    O(1). Ya en p. 490 el apartado dice que 'sequential operations prevent parallel computation'. La expresión
+    'paso a paso' (one-by-one) aparece en el apartado contiguo §11.6.3 (p. 491: 'RNNs, which recurrently process
+    tokens of a sequence one-by-one'), no en §11.6.2, pero §11.6.2 basta para lo afirmado. Traslación fiel a
+    series: el paso t depende del estado del paso t-1. Detalle sin consecuencia: la imposibilidad es a lo largo
+    del tiempo dentro de una misma secuencia; varias series o lotes sí se procesan en paralelo.
+  redactado_por: sesión maestra (Opus 5.5), revisión de los pendientes del 2026-12-08
+  verificado_por: "verificador independiente D de la revisión de pendientes (subagente), leyó la v5 de Dive into Deep Learning (arXiv) en la caché el 2026-12-08"
+  fecha: 2026-12-08
 
 - id: c3-m10-05
-  tipo: atribucion
-  afirmacion: "Los transformers temporales relajan el decaimiento con la distancia (la atención puede pesar igual el rezago 1 que el 500), a cambio de un coste cuadrático en la longitud y de aún más datos."
-  hash_texto: "88f5a8722e561c5f"
-  veredicto: pendiente
-  motivo: >-
-    Falta en la biblioteca una obra de aprendizaje profundo que describa la atención y los transformers y su
-    coste en la longitud de la secuencia. Habría que darla de alta por DOI o ISBN (sin recordar el autor ni el
-    año de memoria), leerla y registrar el pasaje. Ninguna obra en caché trata esta arquitectura. «Aún más
-    datos» es valoración del capítulo.
-  redactado_por: subagente redactor de la ronda R4 del capítulo 3 (Fable 5.2)
-  verificado_por: "verificador independiente B de la R4 del capítulo 3 (subagente, M7–M10), leyó el pasaje en la caché el 2026-11-21"
-  fecha: 2026-11-21
+  tipo: resultado
+  afirmacion: "La atención conecta directamente cada posición con cualquier otra, así que el rezago 500 queda a un solo paso, igual que el 1."
+  hash_texto: "8cdb23bd740144d8"
+  fuentes:
+  - clave: zhang2023dive
+    loc: "§11.6.2"
+    clase: PDF
+    pagina_pdf: 491
+    cita_sha256: "92cc7ffa78999b3cc616117ab0f82ceccfe07cebbcaae0cadc8717959a3b076b"
+    cita_palabras: 22
+  veredicto: respaldada
+  nota: >-
+    Antes pendiente por falta de una obra de aprendizaje profundo; se cita la v5 de arXiv de Zhang, Lipton, Li y
+    Smola (2023), leída el 2026-12-08, por sección. La afirmación se acotó: «el decaimiento con la distancia»
+    queda fuera, como encuadre propio del capítulo, porque la fuente habla de longitud de camino y no de
+    decaimiento. Redacción acotada, verificada de nuevo el 2026-12-08. «Conecta directamente cada posición con
+    cualquier otra» corresponde a la frase anterior de la misma página («each token is directly connected to any
+    other token via self-attention»); «a un solo paso, igual que el 1» corresponde a la longitud máxima de
+    camino O(1), la misma para cualquier par de posiciones. §11.6.3 (p. 491) advierte que la autoatención sola
+    no conserva el orden y necesita codificación posicional: la cercanía es de conexión, no de conciencia de la
+    distancia, y la frase no dice otra cosa.
+  redactado_por: sesión maestra (Opus 5.5), revisión de los pendientes del 2026-12-08
+  verificado_por: "verificador independiente D de la revisión de pendientes (subagente), leyó la v5 de Dive into Deep Learning (arXiv) en la caché el 2026-12-08"
+  fecha: 2026-12-08
+
+- id: c3-m10-96
+  tipo: resultado
+  afirmacion: "La autoatención tiene coste cuadrático en la longitud de la serie."
+  hash_texto: "ef77acb5a12f36f3"
+  fuentes:
+  - clave: zhang2023dive
+    loc: "§11.6.2"
+    clase: PDF
+    pagina_pdf: 491
+    cita_sha256: "8698d54e54aa7d29cc81e01c44d133a5958e375e3ec85ab79cc80b87170d0cf1"
+    cita_palabras: 19
+  veredicto: respaldada
+  nota: >-
+    Antes pendiente por falta de una obra de aprendizaje profundo; se cita la v5 de arXiv de Zhang, Lipton, Li y
+    Smola (2023), leída el 2026-12-08, por sección. §11.6.2 (p. 491): 'the self-attention has a O(n2 d)
+    computational complexity' (n = longitud de la secuencia, d = dimensión) y 'the quadratic computational
+    complexity with respect to the sequence length makes self-attention prohibitively slow for very long
+    sequences'. Respalda 'coste cuadrático en la longitud'. La cita elegida cruza un corte de palabra ('re-' /
+    'spect') porque es el único tramo contiguo que lleva a la vez 'quadratic' y 'sequence length'; el proyecto
+    la normaliza bien (audita_citas.normaliza quita el guion de corte). Alternativa sin guion, contigua y
+    literal: 'to the sequence length makes self-attention prohibitively slow for very long sequences' (sin la
+    palabra 'quadratic'). La fuente habla de complejidad computacional (tiempo), no de memoria. Traslación fiel:
+    n es la longitud de la secuencia de entrada, que en series suele ser la ventana de contexto.
+  redactado_por: sesión maestra (Opus 5.5), revisión de los pendientes del 2026-12-08
+  verificado_por: "verificador independiente D de la revisión de pendientes (subagente), leyó la v5 de Dive into Deep Learning (arXiv) en la caché el 2026-12-08"
+  fecha: 2026-12-08
 
 - id: c3-m10-07
   tipo: resultado
@@ -5152,42 +5269,36 @@ afirmaciones:
 
 - id: c3-m10-39
   tipo: atribucion
-  afirmacion: "Lectura: Shumway y Stoffer (4.ª ed.), el tratamiento formal de ARMA, causalidad, invertibilidad y estimación; en la 3.ª edición, secc. 3.2 y 3.6."
-  hash_texto: "41c83897781d588a"
-  veredicto: pendiente
+  afirmacion: "Lectura: Shumway y Stoffer (4.ª ed.), el tratamiento formal de ARMA con la causalidad y la invertibilidad (secc. 3.1) y la estimación (secc. 3.5)."
+  hash_texto: "cc34981200052b01"
   fuentes:
-  - clave: shumway2011time
-    loc: "§3.2"
+  - clave: shumway2017time
+    loc: "§3.1"
     clase: PDF
     pagina_pdf: 97
-    cita_sha256: "67351de2b39befbd35c28c24c1b322cd56628eb68cfe6734cd345bf70675e301"
-    cita_palabras: 4
-  - clave: shumway2011time
-    loc: "§3.2"
+    cita_sha256: "21c6eb49202096cd9ee58eaa486fd62c69663d05ed13f4a9cade5cd046180eac"
+    cita_palabras: 18
+  - clave: shumway2017time
+    loc: "§3.1"
     clase: PDF
-    pagina_pdf: 107
-    cita_sha256: "3cfdc680f60d4aa3f15f90d697b15ec76b7b36045b701c4357bdd51c16cecfaf"
-    cita_palabras: 10
-  - clave: shumway2011time
-    loc: "§3.2"
+    pagina_pdf: 98
+    cita_sha256: "691a914e6462788ec593a1ab4673d388cc938efb873e1da906a082b0c96546c1"
+    cita_palabras: 18
+  - clave: shumway2017time
+    loc: "§3.5"
     clase: PDF
-    pagina_pdf: 108
-    cita_sha256: "908f43ccb03e1ceacd1c8d5a8761e2aa2074a31b166cab2e269ee2c4ecd0ac19"
-    cita_palabras: 10
-  - clave: shumway2011time
-    loc: "§3.6"
-    clase: PDF
-    pagina_pdf: 134
-    cita_sha256: "f0cc634b3c053c95d2c388e9cbf94cecc0d483886afd40d8b2bed2dbded828da"
-    cita_palabras: 7
-  motivo: >-
-    La edición que cita el curso (la 4.ª, 2017) no está en la caché; solo se han leído el índice y las secciones
-    3.2 y 3.6 de la 3.ª (2011), que no es la que cita el curso. Falta leer el índice de la 4.ª para confirmar la
-    numeración y si trata las manchas solares. Hasta entonces la frase dice los temas y la numeración de la 3.ª,
-    y que la de la 4.ª puede ser otra.
-  redactado_por: subagente redactor de la ronda R4 del capítulo 3 (Fable 5.2)
-  verificado_por: "verificador independiente B de la R4 del capítulo 3 (subagente, M7–M10), leyó el pasaje en la caché el 2026-11-21"
-  fecha: 2026-11-21
+    pagina_pdf: 125
+    cita_sha256: "be72ebb97ec068374a84a9b88ae17bf62b14640e27086b628e3162f3b95b6a91"
+    cita_palabras: 11
+  veredicto: respaldada
+  nota: >-
+    Antes pendiente por falta de la 4.ª; leída el 2026-12-08 en la copia que entregó Javier (se cita por
+    sección). La fila daba antes la numeración de la 3.ª. §3.1 Autoregressive Moving Average Models
+    (p0087–p0099) contiene Definición 3.7 / Propiedad 3.1 (causalidad) y Definición 3.8 / Propiedad 3.2
+    (invertibilidad); §3.2 empieza en p0100. §3.5 Estimation (desde p0125) trata la estimación del ARMA.
+  redactado_por: sesión maestra (Opus 5.5), revisión de los pendientes del 2026-12-08
+  verificado_por: "verificador independiente S de la revisión de pendientes (subagente), leyó la 4.ª de Shumway y Stoffer en la caché el 2026-12-08"
+  fecha: 2026-12-08
 
 - id: c3-m10-41
   tipo: atribucion
