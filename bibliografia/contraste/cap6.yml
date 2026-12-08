@@ -576,19 +576,18 @@ afirmaciones:
 
 - id: c6-m1-22
   tipo: dato
-  afirmacion: "La razón del paso 4 es de errores cuadráticos: con k = 2 su raíz es 1.014, mientras que la razón medida entre los dos RMSE de AirPassengers es 1.86."
-  hash_texto: "a37f2eaeda999ef7"
+  afirmacion: "La razón entre el RMSE de los pronósticos de 1 a 12 meses y el de los residuales es 1.86, muy por encima del 1.014 que predice la fórmula con k = 2; a igual horizonte (un mes vista) el RMSE fuera de muestra, 10.35, queda apenas por encima de los 10.155 de los residuales, aunque se miden sobre tramos distintos de la serie."
+  hash_texto: "f927ebb2987351ca"
   veredicto: propia
   nota: >-
-    Cifras de R: √1.0282 = 1.0140; el RMSE de los residuales del airline con toda la serie es 10.1550 y el de
-    los pronósticos a 1–12 meses desde 61 orígenes (tsCV con initial = 71, 732 errores) es 18.9154, razón
-    1.8627. Las dos cifras del módulo (10.155 y 18.92) salen de genera_cap6.R; aquí se reprodujeron de forma
-    independiente. Comprobación: diagnostico/cap6/comprobaciones/r4_software/lectorA/a_comprueba.R →
-    a_comprueba.out, sección [m1-22]: RMSE fuera de muestra 18.9154, de residuales 10.1550 y razón 1.8627 [R
-    4.6.0, forecast 9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente A de la R4 del capítulo 6 (subagente, M1–M6), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): residual_vs_error.entrenamiento_completo.rmse =
+    10.155; origen_movil.ventanas.expansiva.rmse = 18.9154 (h = 1–12; razón 18.9154/10.155 = 1.86) y rmse_h[0] =
+    10.3506, igual a backtest.dm[0].rmse_a (SARIMA a h = 1 sobre los 61 orígenes). La raíz de 1.028 es la de la
+    derivación del módulo. Relectura de par del 2026-12-08, hallazgo A2: la comparación pasa a hacerse también a
+    igual horizonte.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m1-62
   tipo: resultado
@@ -1042,19 +1041,16 @@ afirmaciones:
 
 - id: c6-m2-12
   tipo: resultado
-  afirmacion: "En AirPassengers, que el naïve estacional gane por márgenes grandes indica que la estacionalidad es la estructura que más pesa."
-  hash_texto: "41a31c8cc761248f"
+  afirmacion: "Que el naïve estacional gane por márgenes grandes es coherente con una estacionalidad fuerte en AirPassengers."
+  hash_texto: "f9485aac055e973e"
   veredicto: propia
   nota: >-
-    Lectura propia de la tabla del módulo, con cifras de R reproducidas (prueba 1959–1960, entrenamiento hasta
-    1958): RMSE 76.99 del naïve estacional frente a 115.70 de la deriva, 137.33 del naïve y 219.44 de la media
-    (MAE 71.25, 91.62, 115.25 y 206.34). Es una sola partición de 24 meses: «confirma» es una lectura fuerte
-    (ver observaciones). La referencia al mapa mes × año y la ACF del Capítulo 5 es una remisión interna.
-    Comprobación: diagnostico/cap6/comprobaciones/r4_software/lectorA/a_comprueba.R → a_comprueba.out, sección
-    [m2-12]: RMSE, MAE y MAPE de los cuatro métodos [R 4.6.0, forecast 9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente A de la R4 del capítulo 6 (subagente, M1–M6), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Interpretación del curso sobre cifras de R (cap6_evaluacion.json, benchmarks). Relectura de par del
+    2026-12-08, hallazgos A9 y A3: «coherente con» sustituye a una afirmación causal, y la unidad pasa a ser
+    miles de pasajeros.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m2-13
   tipo: regla
@@ -2200,8 +2196,8 @@ afirmaciones:
 
 - id: c6-m5-09
   tipo: resultado
-  afirmacion: "Con un cambio de unidades el RMSE y el MAE cambian con el factor; el MAPE, el sMAPE, el MASE y el RMSSE no se mueven, y las medidas que no se mueven son las que se pueden comparar entre series distintas."
-  hash_texto: "05444d9d00fe020f"
+  afirmacion: "Con un cambio de unidades el RMSE y el MAE cambian con el factor y el MAPE, el sMAPE, el MASE y el RMSSE no se mueven; no depender de las unidades es una condición necesaria para comparar entre series distintas."
+  hash_texto: "a6f69a8dac0c7749"
   veredicto: con-matiz
   fuentes:
   - clave: hyndman2021forecasting
@@ -2231,10 +2227,11 @@ afirmaciones:
     para el MAPE (solo si y ≫ 0) y el sMAPE (con reservas) y que FPP3 §5.8 explica con los valores cercanos a
     cero y los ceros sin significado. Comprobación: diagnostico/cap6/comprobaciones/r4_software/lectorC/c_m5.R →
     c_m5.out, sección [m5-08/09]: cociente ×1000 de RMSE, MAE, MAPE, MASE, sMAPE y RMSSE [R 4.6.0, forecast
-    9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente A de la R4 del capítulo 6 (subagente, M1–M6), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    9.0.2]. Relectura de par del 2026-12-08, hallazgo A5: «una condición necesaria» sustituye a «las que se pueden
+    comparar», y el módulo añade que no es suficiente.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m5-10
   tipo: resultado
@@ -2592,56 +2589,45 @@ afirmaciones:
 
 - id: c6-m6-07
   tipo: resultado
-  afirmacion: "El k-fold aleatorio promete de más (optimismo positivo) en cuatro de los cinco modelos; el origen móvil de un paso promete de más también en esos cuatro, entre 38 % y 98 %, y en dos de ellos más que el k-fold."
-  hash_texto: "c926d2e07c294e4c"
+  afirmacion: "El k-fold aleatorio promete de más en los cinco modelos (entre un 37 % y un 99 %), y el origen móvil también (entre un 38 % y un 98 %), en tres de ellos más que el k-fold; el bloque final se mide con el pronóstico recursivo de 1 a 24 meses."
+  hash_texto: "8c1c6e05bbed1ac5"
   veredicto: propia
   nota: >-
-    Resultado de R (réplica independiente del generador, con set.seed(2026)): optimismo del k-fold +40.0, +58.0,
-    +37.0 y +99.0 % (1 vecino, 3 vecinos, tendencia con indicadoras, polinomio) y −21.8 % (regresión sobre
-    rezagos); del origen móvil +42.9, +48.2, +38.2 y +98.1 % en esos cuatro y +13.6 % en la regresión. El origen
-    móvil promete más que el k-fold en dos de los cuatro (1 vecino y tendencia con indicadoras). Coincide con la
-    tabla del módulo. Comprobación: diagnostico/cap6/comprobaciones/r4_software/lectorC/c_m6.R → c_m6.out,
-    sección [m6-07/08/09]: tabla de RMSE y optimismo, y los recuentos [R 4.6.0, forecast 9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente A de la R4 del capítulo 6 (subagente, M1–M6), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): fuga.cv.montajes[*].optimismo_kfold (44.4, 40.0,
+    54.8, 37.0, 99.0 %) y optimismo_origen_movil (60.6, 42.9, 44.3, 38.2, 98.1 %); el origen móvil supera al
+    k-fold en rezagos, vecinos1 y estacionales. El error del bloque final de los montajes con rezagos es el del
+    pronóstico recursivo (usa_rezagos = TRUE). Relectura de par del 2026-12-08, hallazgo A1.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m6-60
   tipo: resultado
-  afirmacion: "Lo que engaña en el montaje es que el bloque final obliga a extrapolar: sus 24 meses superan el máximo de su mes en el desarrollo y 6 superan cualquier valor del desarrollo; los vecinos solo devuelven valores ya vistos y el polinomio se desploma, de modo que no llegan, y la tendencia con indicadoras extrapola una recta y se pasa en los 24 meses; las dos validaciones prueban cada punto a un paso de lo ya visto y no lo avisan."
-  hash_texto: "50f7fb00bc0331ec"
+  afirmacion: "En esta serie y con estos cinco modelos, lo que engaña no es sobre todo el reparto al azar sino que el bloque final pide extrapolar: sus 24 meses quedan por encima de lo que ese mes había alcanzado en el desarrollo (6 por encima de cualquier valor del desarrollo); el k-fold aleatorio sigue siendo fuga temporal por definición."
+  hash_texto: "25fdabec84ac69ab"
   veredicto: propia
   nota: >-
-    Tesis del curso (decisión D10), con la evidencia de R (c_m6.R, secciones [m6-07/08/09] y [m6-07]): 24 de los
-    24 meses del bloque final superan el máximo de su mes en las 107 filas del desarrollo; 6 (posiciones 7, 8,
-    18, 19, 20 y 21 del bloque) superan el máximo global del desarrollo. La explicación general (interpolar
-    frente a extrapolar) no la enuncia ninguna fuente leída: es criterio del curso, sostenido por los cinco
-    montajes. Tras el verificador A (J1): la frase decía que la tendencia con indicadoras «solo sabe interpolar»
-    y «no sabe llegar»; sí extrapola y sobrepronostica los 24 meses (error medio −0.0841 en log; pendiente anual
-    0.1251 frente a un crecimiento real de 0.1118 en 1958–1960); 8 de sus 24 pronósticos superan el máximo
-    global del desarrollo. El vecino más próximo no pasa del máximo visto (6.2246) y el polinomio da pronósticos
-    de −25.81 a 5.74 en log (diagnostico/cap6/comprobaciones/vR4A_tendencia.out). Comprobación:
-    diagnostico/cap6/comprobaciones/r4_software/lectorC/c_m6.R → c_m6.out, secciones [m6-07/08/09] y [m6-07]:
-    optimismo por montaje; meses del bloque final sobre el máximo de su mes y sobre el máximo global del
-    desarrollo [R 4.6.0, forecast 9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente A de la R4 del capítulo 6 (subagente, M1–M6), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): fuga.cv.bloque_final_vs_desarrollo
+    (sobre_maximo_de_su_mes 24, sobre_maximo_global 6). La lectura causal es interpretación del curso. Relectura
+    de par del 2026-12-08, hallazgos A1 y A4: se acota a esta serie y estos modelos, y se aclara que no absuelve
+    al k-fold.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m6-08
   tipo: resultado
-  afirmacion: "Con una regresión sobre rezagos el k-fold se equivoca hacia el lado seguro (promete más error del que hubo) y el origen móvil promete de más solo un 13.6 %, porque el modelo pronostica desde el nivel reciente y lo sigue cuando sube."
-  hash_texto: "bada6d7870da98eb"
+  afirmacion: "La regresión sobre rezagos tiene un error de 0.0391 en el bloque final a un paso, menor que el 0.0476 que le promete el k-fold, y de 0.0855 cuando pronostica de 1 a 24 meses alimentando los rezagos con sus propios pronósticos, más del doble."
+  hash_texto: "85ba3d97827d6fa5"
   veredicto: propia
   nota: >-
-    Cifras de R: regresión sobre los rezagos 1 a 13: k-fold 0.0476 frente a 0.0391 en el bloque final (optimismo
-    −21.8 %, hacia el lado seguro) y origen móvil 0.0337 (+13.6 %). La explicación (pronostica desde el nivel
-    reciente y lo sigue cuando sube) es interpretación del curso; ninguna fuente leída la trata. Comprobación:
-    diagnostico/cap6/comprobaciones/r4_software/lectorC/c_m6.R → c_m6.out, sección [m6-07/08/09], fila «rezagos»
-    [R 4.6.0, forecast 9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente A de la R4 del capítulo 6 (subagente, M1–M6), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): fuga.cv.montajes[id = rezagos]:
+    rmse_bloque_final_un_paso 0.0391, rmse_bloque_final 0.0855 (recursivo), rmse_kfold 0.0476. Comprobado
+    también por verifica_bloques_cap6.py en los bloques R y Python del módulo. Relectura de par del 2026-12-08,
+    hallazgo A1.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m6-09
   tipo: resultado
@@ -3193,63 +3179,72 @@ afirmaciones:
 
 - id: c6-m8-68
   tipo: resultado
-  afirmacion: "Sobre los 61 orígenes, RMSE, MAE, MAPE, sMAPE y MASE ordenan igual a los ocho métodos: SARIMA primero, auto.arima segundo, luego ETS, STL, naïve estacional, deriva y naïve, y la media última."
-  hash_texto: "a169cf8a4b3dde62"
+  afirmacion: "Las cinco métricas de error puntual (RMSE, MAE, MAPE y MASE, que muestra la tabla, y el sMAPE, que no cabe en ella) ordenan igual los ocho métodos: SARIMA primero, auto.arima segundo, la media última."
+  hash_texto: "1e66b0c53d14c03c"
   veredicto: propia
   nota: >-
-    Cifras de R, leídas de cap6_evaluacion.json (backtest.ordenes, generado por genera_cap6.R; no se regeneró):
-    las cinco listas (rmse, mae, mape, smape, mase) son idénticas: sarima, auto, ets, stl, snaive, deriva,
-    naive, media. Los RMSE de la tabla del SARIMA, de auto.arima, del ETS, del STL y del naïve estacional se
-    reprodujeron ejecutando tsCV (d_dm.out, d_dm_resto.out: 18.9154, 20.6335, 23.1706, 23.6322, 42.55).
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.ordenes.rmse = mae = mape = mase = smape
+    (sarima, auto, ets, stl, snaive, deriva, naive, media). Relectura de par del 2026-12-08, hallazgo B13: la
+    tabla muestra cuatro de las cinco.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m8-02
   tipo: resultado
-  afirmacion: "Que las cinco métricas coincidan en el orden no está garantizado (en 10 de los 61 orígenes individuales RMSE y MAE se contradicen entre dos métodos), pero al promediar sobre los 61 orígenes las discrepancias se compensan."
-  hash_texto: "ca67c24241f40d8c"
+  afirmacion: "Que RMSE y MAE coincidan en el orden no está garantizado (el Módulo 3 mostró 10 orígenes donde se contradicen); aquí coinciden, pero es un hecho de estos datos y no algo que el promedio sobre 61 orígenes asegure."
+  hash_texto: "4fb25f675504f1e1"
   veredicto: propia
   nota: >-
-    Cifras de R (cap6_evaluacion.json): contraejemplos.rmse_vs_mae da 10 inversiones en 61 orígenes (naïve
-    estacional frente a la deriva) y backtest.ordenes da el mismo orden en las cinco métricas. Que las
-    discrepancias «se compensen» es la explicación del capítulo: lo medido es solo que en estos 61 orígenes y
-    con estos ocho métodos el orden agregado coincide; no se probó que ocurra con otras series.
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): contraejemplos.rmse_vs_mae.n_inversiones = 10 y
+    backtest.ordenes. Relectura de par del 2026-12-08, hallazgo B13: se retira el mecanismo «las discrepancias
+    se compensan».
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m8-65
   tipo: resultado
   afirmacion: "Si se ordena por la cercanía de la cobertura del 95 % al nivel nominal, el SARIMA queda quinto (cubre el 98.4 %) y el ETS, aunque pronostica peor, queda primero (94.3 %)."
-  hash_texto: "847b00d60b67583d"
+  hash_texto: "2c973201376fccec"
   veredicto: propia
   nota: >-
-    Cifras de R (cap6_evaluacion.json): backtest.ordenes.cob95, que ordena por la distancia |cobertura − 95|
-    (ETS, STL, naïve estacional, auto.arima, SARIMA, deriva, naïve, media), y backtest.tabla (cob95 del SARIMA
-    98.3607 y del ETS 94.2623; RMSE del ETS 23.1706, mayor que el 18.9154 del SARIMA, reproducidos en d_dm.out).
-    «Mejor calibrado» es por cercanía al 95 %.
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.ordenes.cob95, que ordena por |cobertura −
+    95| (ets, stl, snaive, auto, sarima…), y backtest.tabla (cob95 del SARIMA 98.3607 y del ETS 94.2623; RMSE
+    del ETS 23.1706 frente a 18.9154). Relectura de par del 2026-12-08, hallazgo B2: «queda quinto» sustituye a
+    «se desploma».
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
+
+- id: c6-m8-72
+  tipo: resultado
+  afirmacion: "Ese orden es frágil: los cinco primeros por cobertura del 95 % caen entre el 92.1 % y el 98.4 % y los tres de arriba se separan por menos de un punto, distancias que con 61 orígenes solapados no hacen un ranking firme; el fallo claro del SARIMA está al 80 %, con un 91.7 % y más del 86 % en cada horizonte."
+  hash_texto: "889de1d80ca82a30"
+  veredicto: propia
+  nota: >-
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.tabla.cob95 de los cinco primeros de
+    backtest.ordenes.cob95 (ETS 94.2623, STL 93.5792, naïve estacional 93.4426, auto.arima 92.0765, SARIMA
+    98.3607); backtest.tabla.cob80 del SARIMA 91.6667 e intervalos.metodos[id = sarima].cob80_h, con mínimo
+    86.9. «No hacen un ranking firme» es juicio del curso: la cobertura agrega 732 intervalos de 61 orígenes que
+    se solapan y no se ha estimado su error estándar (el verificador independiente rechazó la cota binomial con
+    n = 61 de la primera redacción). Relectura de par del 2026-12-08, hallazgo B2.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m8-03
   tipo: dato
-  afirmacion: "En el backtest de los 61 orígenes, auto.arima es el más lento de los ocho métodos y tarda cientos de veces más que el SARIMA airline, con un RMSE peor; los segundos son los medidos por R y cambian con la máquina."
-  hash_texto: "bdffa9c1c299aad3"
+  afirmacion: "Ordenando por segundos auto.arima queda último, unas 261 veces más lento que el airline en esta medición, para llegar a un RMSE peor."
+  hash_texto: "21465c555a5eac89"
   veredicto: propia
   nota: >-
-    Cifras de R: los segundos los mide genera_cap6.R (cap6_evaluacion.json, backtest.tabla: auto.arima 125.82 s
-    y SARIMA 0.48 s; cociente unas 262 veces) y la prosa los lee de los datos con los marcadores DATO que
-    rellena ensambla_cap6.py (razon_seg = cociente redondeado), así que ningún segundo está tecleado: cambian en
-    cada generación. Mi comprobación independiente del bucle de auto.arima en los 61 orígenes tardó 121.3 s
-    (d_auto.out): el mismo orden de magnitud. RMSE: 20.6335 frente a 18.9154. La marca contiene los tres
-    marcadores DATO enteros; ninguno queda partido. Comprobación:
-    diagnostico/cap6/comprobaciones/r4_software/lectorD/d_auto.R → d_auto.out: segundos del bucle de
-    auto.arima(lambda = 0) en los 61 orígenes y RMSE global [R 4.6.0, forecast 9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.tabla.segundos (auto 122.85, sarima 0.47);
+    los segundos y la razón los inserta ensambla_cap6.py desde DATOS_CAP6. La huella cambió porque la
+    regeneración del 2026-12-08 volvió a medir los segundos; el texto es el mismo.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m8-04
   tipo: atribucion
@@ -3383,6 +3378,25 @@ afirmaciones:
   verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
   fecha: 2026-12-03
 
+- id: c6-m8-71
+  tipo: atribucion
+  afirmacion: "dm.test implementa la versión modificada de la prueba de Diebold–Mariano que propusieron Harvey, Leybourne y Newbold (la modificación es suya; la prueba, de Diebold y Mariano)."
+  hash_texto: "402e65c2aa3db4d4"
+  fuentes:
+  - clave: hyndman2026forecast
+    loc: "§Details"
+    clase: WEB
+    instantanea: dm.test
+    cita_sha256: "22320a2ec29288f714ace5e997349a9ed8ada4eed29b786cbd0a354519d074a5"
+    cita_palabras: 13
+  veredicto: respaldada
+  nota: >-
+    La ayuda de dm.test (forecast 9.0.2), Details, lo dice literalmente. Relectura de par del 2026-12-08,
+    hallazgo B12.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
+
 - id: c6-m8-08
   tipo: regla
   afirmacion: "Un estadístico DM negativo indica menor pérdida del primer método; la alternativa de cola izquierda es que el segundo método es menos exacto que el primero."
@@ -3440,6 +3454,19 @@ afirmaciones:
   verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
   fecha: 2026-12-03
 
+- id: c6-m8-73
+  tipo: resultado
+  afirmacion: "Los p-valores de la tabla de Diebold–Mariano del Módulo 8 usan el estimador de varianza por defecto de dm.test («acf»); con el de Bartlett solo cambian dos marcas a h = 12: contra el naïve estacional el SARIMA gana (p = 0.0380) y contra el ETS deja de perder (p = 0.2516)."
+  hash_texto: "1ce7ba80c8fc6e73"
+  veredicto: propia
+  nota: >-
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.dm[*].p (varestimator acf) y p_bartlett. Con
+    p < 0.05 como marca, solo difieren dm[2] (snaive, h = 12: 0.06 frente a 0.038) y dm[8] (ets, h = 12: 0.0007
+    frente a 0.2516). Relectura de par del 2026-12-08, hallazgo B12.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
+
 - id: c6-m8-62
   tipo: resultado
   afirmacion: "El SARIMA vence con holgura a los cuatro primeros rivales a h = 1 y h = 6; a h = 12 no se distingue con claridad del naïve estacional (p = 0.0600; con Bartlett, 0.0380), del STL (0.1039) ni de la deriva (0.7241), cuyo RMSE a ese horizonte (20.34) es menor que el suyo (22.61)."
@@ -3486,20 +3513,16 @@ afirmaciones:
 
 - id: c6-m8-64
   tipo: regla
-  afirmacion: "Con 61 orígenes y h = 12 la varianza de largo plazo se estima con las autocovarianzas hasta el rezago 11 y resulta poco fiable: los dos estimadores dan conclusiones distintas contra el ETS, y lo robusto es el agregado leído por horizontes (RMSE de 18.92 frente a 23.17, con la ventaja del SARIMA en los horizontes cortos)."
-  hash_texto: "be18af4167fbe510"
+  afirmacion: "Con 61 orígenes y h = 12 la varianza se estima con autocovarianzas hasta el rezago 11 y es poco fiable; lo robusto son los contrastes a h = 1 y h = 6, significativos con los dos estimadores."
+  hash_texto: "ebb590781b3ec7c2"
   veredicto: propia
   nota: >-
-    Cifras de R reproducidas ejecutando (d_dm.out): con n = 61 y h = 12 el estimador usa las autocovarianzas de
-    0 a 11 (11 rezagos más la varianza); la varianza vale 282.2 con acf y 2662.8 con Bartlett, y DM pasa de
-    3.5558 a 1.1576. RMSE global 18.9154 (SARIMA) y 23.1706 (ETS); por horizontes el SARIMA es
-    significativamente mejor a h = 1 y h = 6. «Poco fiable» es el juicio del capítulo, apoyado en esa
-    discrepancia: no hay fuente leída sobre la fiabilidad de la varianza con pocos orígenes. Comprobación:
-    diagnostico/cap6/comprobaciones/r4_software/lectorD/d_dm.R → d_dm.out, sección [m8-07] [R 4.6.0, forecast
-    9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.dm con b = ets, stl, snaive y deriva a h = 1
+    y 6: p y p_bartlett < 0.05 en todos. El rezago 11 es h − 1 (dm.test, Details). Relectura de par del
+    2026-12-08, hallazgo B10: se retira «lo único robusto es el agregado».
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m8-60
   tipo: dato
@@ -3709,20 +3732,15 @@ afirmaciones:
 
 - id: c6-m9-06
   tipo: resultado
-  afirmacion: "En la cobertura por horizonte, ningún método queda sobre el nivel nominal en todos los horizontes; los métodos sesgados se quedan cortos (el naïve estacional al 80 % en los doce horizontes; al 95 % alcanza en los primeros horizontes) y los que sobrestiman su incertidumbre se pasan por arriba."
-  hash_texto: "e6039757be3bd623"
+  afirmacion: "Ningún método está sobre la recta en todos los horizontes; el naïve estacional se queda corto al 80 % en los doce horizontes y, al 95 %, alcanza el nominal en los cuatro primeros y se queda entre el 90.2 % y el 93.4 % en los demás."
+  hash_texto: "44dd9be0207458e5"
   veredicto: propia
   nota: >-
-    Lectura de las coberturas por horizonte de precalculo/salidas/cap6_evaluacion.json (generadas por
-    genera_cap6.R); sin fuente: la dicotomía es del capítulo. Comprobado contra el JSON (e_json.out): el naïve
-    estacional cubre menos del 80 % en los doce horizontes (44.3 a 47.5 %) y alcanza el 95 % en los cuatro
-    primeros (96.7, 96.7, 95.1, 95.1); el SARIMA queda por encima del nivel en los doce horizontes a los dos
-    niveles; la menor de las desviaciones máximas por método respecto de la recta es de 4.8 puntos (naïve
-    estacional al 95 %) y de 11.8 (ETS, STL y auto.arima al 80 %), es decir, ningún método está sobre ella.
-    Comprobación: diagnostico/cap6/comprobaciones/r4_software/lectorE/e_json.py → e_json.out, líneas «m9-06».
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): intervalos.metodos[id = snaive].cob80_h (44.3–47.5 %)
+    y cob95_h (96.7, 96.7, 95.1, 95.1, después 90.2–93.4 %). Relectura de par del 2026-12-08, hallazgo B6.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m9-07
   tipo: resultado
@@ -3814,20 +3832,17 @@ afirmaciones:
 
 - id: c6-m9-09
   tipo: resultado
-  afirmacion: "Entre los cuatro modelos, el que mejor pronostica (el SARIMA, primero en las cinco métricas puntuales) es el peor calibrado: cubre el 98.4 % cuando promete el 95 % y el 91.7 % cuando promete el 80 %, es decir, sobrestima su incertidumbre; el mejor calibrado al 95 % es el ETS (94.3 %), que pronostica peor."
-  hash_texto: "d4af35065e6939d0"
+  afirmacion: "El SARIMA, el mejor pronosticando, no es el mejor calibrado: cubre el 98.4 % al 95 % y el 91.7 % al 80 %; al 95 % se pasa por poco y al 80 % con claridad, por más de once puntos y por encima del 86 % en cada horizonte. El ETS queda cerca del nominal en los dos niveles (94.3 % y 82.5 %), aunque compensa horizontes (86.9 % a h = 3, 100 % a h = 11 y 12)."
+  hash_texto: "e68d73562e9b8a0d"
   veredicto: propia
   nota: >-
-    Cifras de R (cap6_evaluacion.json): SARIMA 98.4 % y 91.7 %; ETS 94.3 % al 95 %; el SARIMA es primero en
-    RMSE, MAE, MAPE, MASE y sMAPE; RMSE del backtest SARIMA 18.92 y ETS 23.17 (el ETS es tercero). «Peor
-    calibrado» y «sobrestima su propia incertidumbre» son lecturas del capítulo de que la cobertura por encima
-    del nivel prometido señala intervalos más anchos de lo que piden los errores. Al nivel del 80 % el mejor
-    calibrado es STL + ARIMA (81.1 %), no el ETS (82.5 %): la frase habla del 95 %, que es la cifra que da. La
-    entrada cubre también la fila c6-m9-10 («sobrestima su propia incertidumbre»). Comprobación:
-    diagnostico/cap6/comprobaciones/r4_software/lectorE/e_json.py → e_json.out, líneas «m9-09».
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.tabla (cob80 y cob95 del SARIMA y del ETS),
+    intervalos.metodos[id = sarima].cob80_h (mínimo 86.9) e intervalos.metodos[id = ets].cob95_h. Exceso del
+    SARIMA: 3.36 puntos al 95 % y 11.67 al 80 %; «con claridad» se apoya en el tamaño y en que se repite en los
+    doce horizontes, no en un error estándar. Relectura de par del 2026-12-08, hallazgo B2.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m9-63
   tipo: regla
@@ -3857,18 +3872,18 @@ afirmaciones:
 
 - id: c6-m9-66
   tipo: resultado
-  afirmacion: "Entre los cuatro modelos, al 95 % tres cubren algo menos (ETS 94.3 %, STL + ARIMA 93.6 %, auto.arima 92.1 %) y el SARIMA se pasa (98.4 %); al 80 %, los cuatro cubren de más (82.5, 81.1, 82.7 y 91.7 %); la advertencia del Capítulo 4 dice hacia dónde puede fallar el intervalo, pero cuánto y en qué sentido solo lo dice la cobertura medida."
-  hash_texto: "0a5e69a699ad442a"
+  afirmacion: "Entre los cuatro modelos, al 95 % tres cubren algo menos (ETS 94.3 %, STL + ARIMA 93.6 %, auto.arima 92.1 %) y el SARIMA se pasa (98.4 %); al 80 % los cuatro cubren de más (82.5, 81.1, 82.7 y 91.7 %), pero solo el SARIMA por un margen claro: los otros tres modelos se desvían tres puntos o menos a los dos niveles; cuánto y en qué sentido falla el intervalo solo lo dice la cobertura medida."
+  hash_texto: "81b6a977d75de988"
   veredicto: propia
   nota: >-
-    Cifras de R (cap6_evaluacion.json, intervalos.metodos): cob95 ETS 94.26, STL 93.58, auto.arima 92.1, SARIMA
-    98.36; cob80 82.51, 81.15, 82.7 y 91.67. Atiende la tensión suave con lo registrado en el Capítulo 4
-    (c4-m9-27): la advertencia de FPP3 §9.8 no dice el sentido ni la magnitud de la descalibración y aquí los
-    intervalos medidos salen anchos al 80 %. Comprobación:
-    diagnostico/cap6/comprobaciones/r4_software/lectorE/e_json.py → e_json.out, línea «m9-66».
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.tabla.cob95 y cob80 de ETS, STL, auto.arima
+    y SARIMA. Desviaciones respecto del nominal de ETS, STL y auto.arima: 0.74, 1.42 y 2.92 al 95 %; 2.51, 1.15
+    y 2.65 al 80 %, todas de tres puntos o menos. El SARIMA se desvía 3.36 al 95 % y 11.67 al 80 %. Atiende la
+    tensión con c4-m9-27 (FPP3 §9.8 no dice sentido ni magnitud). Relectura de par del 2026-12-08, hallazgo B2
+    (señalado por el verificador independiente).
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m9-64
   tipo: resultado
@@ -3914,18 +3929,18 @@ afirmaciones:
 
 - id: c6-m9-12
   tipo: regla
-  afirmacion: "Un intervalo algo ancho pero bien centrado sale barato en Winkler y uno estrecho que se sale sale más caro (auto.arima frente al SARIMA); si lo que importa es que el 95 % signifique 95 %, gana el ETS, y si importa el costo total de equivocarse, gana el SARIMA."
-  hash_texto: "6333098f9a52d122"
+  afirmacion: "Un intervalo algo ancho pero bien centrado sale barato en Winkler y uno estrecho que se sale sale más caro (auto.arima frente al SARIMA); si lo que importa es que el 95 % signifique 95 %, el ETS queda más cerca, aunque a ese nivel los primeros están muy juntos, y si importa el costo total de equivocarse, gana el SARIMA."
+  hash_texto: "daad4709dcba2a03"
   veredicto: propia
   nota: >-
     La distinción «calibración frente a costo total» es del capítulo; ninguna fuente leída la hace (FPP3 §5.9 no
-    ordena métodos por una u otra). Cifras de R (cap6_evaluacion.json): ancho medio del auto.arima 84.4 (el más
-    pequeño), Winkler95 110.9 (segundo de ocho) frente a 104.14 del SARIMA y 119.98 del ETS; mejor cobertura al
-    95 %: ETS. Comprobación: diagnostico/cap6/comprobaciones/r4_software/lectorE/e_json.py → e_json.out, líneas
-    «m9-12» y «penalización media».
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    ordena métodos por una u otra). Cifras de R (precalculo/salidas/cap6_evaluacion.json): intervalos.metodos
+    (ancho95 del auto.arima 84.4, el menor), backtest.tabla.winkler95 (SARIMA 104.14, auto.arima 110.93, ETS
+    119.98) y backtest.ordenes.cob95 (ETS primero). Relectura de par del 2026-12-08, hallazgo B2: se matiza
+    «gana el ETS».
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m9-13
   tipo: resultado
@@ -3950,42 +3965,29 @@ afirmaciones:
 
 - id: c6-m9-14
   tipo: dato
-  afirmacion: "Sobre los residuales del modelo airline la normalidad no se rechaza (Shapiro p = 0.1674) ni sobre los del ARIMA(1,1,1) del Nilo (p = 0.7312); sobre los de la TRM (ARIMA(0,1,0)) se rechaza (p = 0.0006), con curtosis 5.05 frente al 3 de una normal y asimetría 0.756."
-  hash_texto: "2eaedc4e8efe2d16"
+  afirmacion: "Sobre los residuales del airline la normalidad no se rechaza (Shapiro p = 0.1674; Jarque–Bera p = 0.0733, cerca del borde) ni sobre los del Nilo (p = 0.7312); sobre la TRM se rechaza (Shapiro p = 0.0006, curtosis 5.05, asimetría 0.756)."
+  hash_texto: "4aaac9a1346544da"
   veredicto: propia
   nota: >-
-    Cifras de R, recalculadas ejecutando (R 4.6.0, forecast 9.0.2; TRM de la copia fija): Shapiro p = 0.1674
-    (airline), 0.7312 (Nilo, ARIMA(1,1,1)), 6e-04 (TRM, ARIMA(0,1,0)); curtosis 5.0532 y asimetría 0.756 con los
-    138 residuales. La ayuda de shapiro.test (§Description) dice solo que realiza la prueba de normalidad de
-    Shapiro–Wilk (registrada en c4-m8-02, c4-m9-65 y c5-m7-09). El 3 de la normal es la curtosis sin restar 3:
-    Cryer y Chan (p. 284) definen la curtosis restando 3 y dicen que la de una normal es 0, y dan como
-    alternativa la definición que no resta. Entrada también para la fila c6-m9-15. Comprobación:
-    diagnostico/cap6/comprobaciones/r4_software/lectorE/e_comprueba.R → e_comprueba.out, sección
-    [m9-normalidad]: Shapiro 0.1674 / 0.7312 / 6e-04; curtosis 5.0532; asimetría 0.756; curtosis teórica de la
-    normal 3 [R 4.6.0, forecast 9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): normalidad[*].shapiro_p, jarque_bera_p, curtosis y
+    asimetria. Relectura de par del 2026-12-08, hallazgo B3: «no se rechaza» sustituye a «el supuesto aguanta».
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m9-16
   tipo: resultado
-  afirmacion: "Con colas gruesas (TRM), fuera de ±1.96 cae el 3.62 % de los residuales estandarizados (menos del 5 % nominal) y fuera de ±2.576 el 2.17 % (más del doble del 1 % de una normal): el nivel del 95 % cubre de más y lo que falla es el 99 %, sobre los sucesos extremos."
-  hash_texto: "70a5a22927295981"
+  afirmacion: "En los 138 residuales estandarizados de la TRM caen 5 fuera de ±1.96 (6.9 esperados con una normal) y 3 fuera de ±2.576 (1.38 esperados), exceso no significativo (p = 0.1609); la evidencia contra la normalidad está en la forma de la distribución (curtosis y asimetría, que recogen Shapiro, p = 0.0006, y Jarque–Bera, p < 0.0001), no en el recuento de la cola."
+  hash_texto: "6395d9a85b64c105"
   veredicto: propia
   nota: >-
-    Cifras de R recalculadas ejecutando sobre los 138 residuales del ARIMA(0,1,0) de la TRM estandarizados: 5 de
-    138 fuera de ±1.96 (3.6232 %) y 3 de 138 fuera de ±2.576 (2.1739 %). FPP3 §9.8 solo dice que, si los
-    residuales no son incorrelacionados y normales, los intervalos pueden ser incorrectos (y §5.5 ofrece el
-    bootstrap), sin fijar el sentido ni la magnitud; el sentido de esta serie es resultado de R, no de la fuente
-    (el registro del Capítulo 4 lo marcó igual, c4-m9-25). 2.576 es el multiplicador del 99 % (FPP3 §5.5, tabla
-    5.1, lo redondea a 2.58). Esta frase sustituye a la que decía que el 1.96 «es optimista» sobre los extremos
-    (la R1 la reescribió). Tras el verificador B (J7): sin centrar (r/s, como la banda) quedan fuera 6 de 138
-    (4.35 %), también por debajo del 5 %; la prosa lo dice sin cifra nueva. Comprobación:
-    diagnostico/cap6/comprobaciones/r4_software/lectorE/e_comprueba.R → e_comprueba.out, sección
-    [m9-normalidad]: 3.6232 % y 2.1739 % fuera de ±1.96 y ±2.576 [R 4.6.0, forecast 9.0.2].
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): normalidad[id = trm]: n 138, fuera_196_n 5,
+    fuera_196_esperados 6.9, fuera_2576_n 3, fuera_2576_esperados 1.38, p_cola_2576 0.1609 = P(X ≥ 3) con X ~
+    Binomial(138, 0.01); jarque_bera_p 0 (se muestra como p < 0.0001). Relectura de par del 2026-12-08, hallazgo
+    B3: se retiran «la banda del 95 % cubre de más» y «lo que falla es el 99 %», que el recuento no sostiene.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m9-17
   tipo: regla
@@ -4049,18 +4051,16 @@ afirmaciones:
 
 - id: c6-m10-03
   tipo: dato
-  afirmacion: "Resumen de lo dicho en los Módulos 7 a 9 sobre AirPassengers: a h = 12 la ventaja del SARIMA deja de ser clara, sus intervalos son los peor calibrados de los cuatro modelos y auto.arima llega estadísticamente al mismo sitio, tardando unas N veces más (razón de los segundos medidos)."
-  hash_texto: "11638b6ae7be9b1f"
+  afirmacion: "En AirPassengers, a h = 12 la ventaja del SARIMA deja de ser clara, sus intervalos cubren de más (con claridad al 80 %) y auto.arima llega estadísticamente al mismo sitio tardando unas 261 veces más en la medición del Módulo 8."
+  hash_texto: "fefd03d7195a08a8"
   veredicto: propia
   nota: >-
-    Remite a lo dicho y registrado en los Módulos 7 a 9. Cifras de R: los segundos medidos (auto.arima 125.82 s
-    frente a 0.48 s del SARIMA, razón 262.1; la razón la sustituye el ensamblador desde cap6_evaluacion.json) y
-    el contraste de Diebold–Mariano del SARIMA contra auto.arima (p = 0.9662, 0.4245 y 0.2744 a h = 1, 6 y 12,
-    ninguno significativo). Comprobación: diagnostico/cap6/comprobaciones/r4_software/lectorE/e_json.py →
-    e_json.out, línea «tiempos» y «DM del backtest con auto.arima».
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): backtest.dm (h = 12), backtest.tabla (cob80 91.6667
+    del SARIMA; segundos), intervalos.metodos[id = sarima].cob80_h. Relectura de par del 2026-12-08, hallazgo
+    B2: «cubren de más» sustituye a «los peor calibrados».
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m10-04
   tipo: resultado
@@ -4671,18 +4671,16 @@ afirmaciones:
 
 - id: c6-m10-87
   tipo: resultado
-  afirmacion: "Una validación que no se aleja de los datos tanto como lo hará el pronóstico promete de más cuando el modelo tiene que extrapolar, y elegir el modelo mirando el conjunto de prueba convierte a este en una validación más."
-  hash_texto: "004251e643df2c80"
+  afirmacion: "Fuga de información: si la validación no se aleja de los datos tanto como el pronóstico, promete de más cuando el modelo tiene que extrapolar; y si el modelo se elige mirando la prueba, la prueba pasa a ser una validación más."
+  hash_texto: "0f8b445b9cacf8a9"
   veredicto: propia
   nota: >-
-    Criterio del curso (decisión D10), no una afirmación de obra: lo demuestran los cinco montajes del Módulo 6
-    sobre log(AirPassengers) (k-fold aleatorio y origen móvil de un paso frente a un bloque final que nadie
-    tocó) y la rejilla de 36 SARIMA elegidos por su RMSE de validación. Ninguna fuente leída lo afirma: FPP3
-    §5.10 describe la validación de origen móvil pero no trata la validación aleatoria (c2-m9-12 ya lo registró
-    con matiz). Viñeta del resumen que repite el cuerpo del Módulo 6.
-  redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
-  verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
-  fecha: 2026-12-03
+    Resumen del Módulo 6 (c6-m6-60 y c6-m6-08 sostienen la primera parte con cifras de R; la segunda es la
+    definición del módulo). Relectura de par del 2026-12-08, hallazgo B7: solo cambia la construcción de la
+    frase.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m10-88
   tipo: definicion
@@ -4801,6 +4799,19 @@ afirmaciones:
   redactado_por: subagente redactor de la ronda R4 del capítulo 6 (Opus 5.5)
   verificado_por: "verificador independiente B de la R4 del capítulo 6 (subagente, M7–M12), leyó el pasaje en la caché el 2026-12-03"
   fecha: 2026-12-03
+
+- id: c6-m10-93
+  tipo: dato
+  afirmacion: "En el Nilo, con el estimador de Bartlett ninguna marca de la tabla de Diebold–Mariano cambia."
+  hash_texto: "6213670909f36999"
+  veredicto: propia
+  nota: >-
+    Cifras de R (precalculo/salidas/cap6_evaluacion.json): casos.nilo.dm[*].p y p_bartlett: con p < 0.05 como
+    marca, las dos columnas coinciden en las 18 casillas (naïve y deriva significativas a h = 1, 3 y 5 con los
+    dos; ninguna otra). Relectura de par del 2026-12-08, hallazgo B12.
+  redactado_por: sesión maestra (Opus 5.5), relectura de par del 2026-12-08
+  verificado_por: "verificador independiente de la relectura de par del 2026-12-08 (subagente Opus 5.5, contexto limpio; dos pasadas sobre el diff, el JSON y la caché de dm.test y FPP3)"
+  fecha: 2026-12-08
 
 - id: c6-m11-60
   tipo: regla
