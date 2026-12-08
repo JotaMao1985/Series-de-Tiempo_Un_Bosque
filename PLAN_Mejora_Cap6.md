@@ -471,7 +471,7 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   vehículos»; la regla de no repetir es para las series de los caps. 1–5; el verificador A de la R5 lo dio por
   aceptable (A10, precedente de `Seatbelts` en el cap. 5). Medido ese día en R: tres tipos de 288 meses, 1994–2017.
   Sin cambios en el sitio.
-- **Arreglado con el sí de Javier el 2026-12-08 («Sí, aplícalo»), sin publicar:** `.tabla-ranking` a 375 px. Medido por
+- **Arreglado con el sí de Javier el 2026-12-08 («Sí, aplícalo»); PUBLICADO el mismo día (`main` `20849ed` · gh-pages `debae51`):** `.tabla-ranking` a 375 px. Medido por
   HTTP en las cinco tablas (cap. 3 M8, cap. 4 M6, cap. 5 M11, cap. 6 M8 y M10): la regla del armazón que, a menos de
   768 px, vuelve desplazable toda `<table>` alcanzaba a la del componente; con dos desplazadores anidados, en tres
   tablas la última columna quedaba fuera (23, 65 y 106 px) y el método se perdía al desplazar. `0668710`: solo se
