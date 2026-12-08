@@ -496,7 +496,7 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   (proxy inexistente): cap. 6 833/833, cap. 2 394/394, caps. 3–5 961, 1273 y 1969 sin discrepancias; con `--red` y
   la red cortada falla (el corte era real); con red, caps. 2 y 6 iguales y la copia coincide con GitHub en las 12
   series. `verifica_todo.py --lento --red` corre además el cap. 6 con `--red`. Sin cambios en el sitio.
-- **Corregido a pedido de Javier el 2026-12-08 («Corrígela ahora»):** la escala del MASE en la guía del proyecto
+- **Corregido a pedido de Javier el 2026-12-08 («Corrígela ahora»); PUBLICADO el mismo día («Sí, publica»: `main` `1a68c3a` · gh-pages `0250d57`):** la escala del MASE en la guía del proyecto
   (la nota de la decisión sobre $m = 1$, más arriba). Eran dos fallos, no uno: el código fijaba la referencia en
   `snaive` y la escala en `lag = frequency(y)`; en una serie sin estación con frecuencia mayor que 1 contradecía la
   regla del preregistro («naïve si no»). Ahora el módulo 5 de la guía y la plantilla `.Rmd` declaran `m` junto a `h`
