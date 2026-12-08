@@ -533,6 +533,13 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
     profundo 4/4 tras acotar `c3-m10-05`. `audita_citas.py` sin hallazgos (3 pendientes, 488 respaldadas, 1661
     literales comprobados); `verifica_todo.py` 12/12. Cambian los caps. 2–6 (filas de lecturas, Guerrero, la tabla
     del M10 del cap. 3) y la bibliografía.
-- **Siguen abiertos, dependen de Javier:** los 3 `pendiente` de Kwiatkowski et al. (1992), que necesitan el PDF del
-  artículo, y los textos de la §7.5; la copia de `_local/` fuera del equipo (sin destino de Time Machine); la
+- **Pendientes de 3 a 0, el 2026-12-08 («Sí, ciérralos»; sin publicar):** los tres del KPSS (`c2-m6-05`,
+  `c4-m3-62`, `c4-m3-69`) se citan a la exposición de Lütkepohl (2004, §2.7.4), capítulo 2 de Lütkepohl y Krätzig
+  (eds.), *Applied Time Series Econometrics* (obra 33, DOI 10.1017/cbo9780511606885.003). Fuente secundaria: el
+  artículo de 1992 sigue sin leerse. El PDF lo entregó Javier (bajado de una página de la Universitas Jambi; copia
+  casi seguro no autorizada, solo en `_local/`). El verificador independiente respaldó las dos del cap. 4 y puso un
+  matiz en la del cap. 2, que era un error: decía «la varianza del componente de caminata», que crece con $t$; lo
+  que se contrasta es la varianza de sus innovaciones. Reescrita, respaldada. `audita_citas.py`: 0 pendientes en
+  el sitio; `verifica_todo.py` 12/12.
+- **Siguen abiertos, dependen de Javier:** los textos de la §7.5; la copia de `_local/` fuera del equipo (sin destino de Time Machine); la
   relectura completa del capítulo.
