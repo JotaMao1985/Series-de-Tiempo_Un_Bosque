@@ -510,6 +510,29 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   podía cambiar la conclusión frente a la referencia en un proyecto con una serie así. `ensambla_proyecto.py`,
   `audita_proyecto.py` 283/283 (el frente E renderiza la plantilla), `verifica_todo.py` 12/12; la nota comprobada
   por HTTP. Cambian la guía y su plantilla `.Rmd`, nada más.
-- **Siguen abiertos, dependen de Javier:** los 16 `pendiente` (9 Shumway 4.ª, 3 Kwiatkowski et al. 1992, 2 Guerrero
-  1993, 2 una obra de aprendizaje profundo) y los textos de la §7.5; la copia de `_local/` fuera del equipo (25 MB,
-  sin destino de Time Machine); la relectura completa del capítulo.
+- **Pendientes de 16 a 3, el 2026-12-08 («Sí, empieza»; sin publicar):** se cerraron los que no necesitaban una obra
+  nueva más los dos de aprendizaje profundo.
+  - **Shumway y Stoffer 4.ª (9):** Javier entregó un PDF de la 4.ª (`shumway2017time`, bajado de una página de curso
+    de UCLA; licencia incierta, solo en `_local/`). Es la versión de los autores: la numeración de secciones coincide
+    con la de Springer y la paginación no (+2 desde el cap. 2), así que se cita por sección, nunca por página. Las
+    filas de «Lecturas» de los caps. 2–6 pasan a la numeración de la 4.ª (en el cap. 5, el problema 3.43, que en la
+    3.ª era el 3.38). Dos frases del cap. 2 se reescribieron porque la fuente no decía lo que decían: la banda de
+    la ACF pide ruido i.i.d. con cuarto momento finito (`c2-m2-10`; antes, «la varianza puede dejar de ser 1/T»), y
+    el divisor T da una autocovarianza semidefinida positiva y ninguno de los dos divisores es insesgado
+    (`c2-m3-15`; antes, «un sesgo pequeño hacia cero»).
+  - **Guerrero 1993 (2):** la frase se partió. Lo que dice la ayuda de `BoxCox.lambda()` (minimiza el coeficiente de
+    variación sobre subseries) se cita a la ayuda de forecast; cómo lo calcula el código (bloques de un año en una
+    serie mensual y de dos en una anual, cociente $s_i/\bar y_i^{1-\lambda}$) queda `propia`, comprobado ejecutando
+    forecast 9.0.2. El artículo de Guerrero sigue sin leerse y ya no se le atribuye nada.
+  - **Aprendizaje profundo (2):** obra 32, Zhang, Lipton, Li y Smola, *Dive into Deep Learning*, v5 de arXiv (2023,
+    CC BY-SA 4.0, bajada con permiso de Javier); la web d2l.ai se está reescribiendo y no es la leída. La tabla del
+    M10 del cap. 3 cita §9.4, §10.1, §10.2 y §11.6.2; dos celdas de costes ganaron afirmación propia
+    (`c3-m10-95`, `c3-m10-96`), y la de los transformers se acotó: «el decaimiento con la distancia» queda como
+    encuadre del capítulo, sin cita, porque la fuente habla de longitud de camino.
+  - Verificadores independientes (subagentes, uno por obra): Shumway 8 respaldadas y 1 con matiz (`c2-m4-07`), Guerrero 2 respaldadas y 2 propias tras una reescritura; aprendizaje
+    profundo 4/4 tras acotar `c3-m10-05`. `audita_citas.py` sin hallazgos (3 pendientes, 488 respaldadas, 1661
+    literales comprobados); `verifica_todo.py` 12/12. Cambian los caps. 2–6 (filas de lecturas, Guerrero, la tabla
+    del M10 del cap. 3) y la bibliografía.
+- **Siguen abiertos, dependen de Javier:** los 3 `pendiente` de Kwiatkowski et al. (1992), que necesitan el PDF del
+  artículo, y los textos de la §7.5; la copia de `_local/` fuera del equipo (sin destino de Time Machine); la
+  relectura completa del capítulo.
