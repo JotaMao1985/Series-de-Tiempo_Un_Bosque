@@ -92,4 +92,4 @@ Resultado:
 - `audita_citas.py` OK.
 - `verifica_bloques_cap6.py` 838/838.
 - `verifica_todo.py` 12/12.
-- Commits `7d2aa76`, `42a6342`, `45013cc` y `c2f4ed1`. Sin publicar.
+- Commits `7d2aa76`, `42a6342`, `45013cc` y `c2f4ed1`. PUBLICADO el 2026-12-08: `main` `8984ff8` · gh-pages `e1c4dd7`.

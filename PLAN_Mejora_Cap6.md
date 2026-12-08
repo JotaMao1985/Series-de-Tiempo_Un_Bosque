@@ -551,5 +551,7 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
     - la simulación de Diebold–Mariano;
     - la lectura de la cobertura y de la cola de la TRM en el M9.
   - Las decisiones A1, B5, B13 y B15 se tomaron por defecto; están en ese informe.
-  - Un verificador independiente hizo dos pasadas. `verifica_todo.py` da 12/12. **Sin publicar.**
+  - Un verificador independiente hizo dos pasadas. `verifica_todo.py` da 12/12. **PUBLICADO el mismo día** («Sí, publica»):
+    `main` `8984ff8` · gh-pages `e1c4dd7`. El cap. 6 en vivo es idéntico al local; la copia principal está al día y
+    `_local/` copiado (`audita_citas.py` OK allí).
 - **Siguen abiertos, dependen de Javier:** los textos de la §7.5; la copia de `_local/` fuera del equipo (sin destino de Time Machine).
