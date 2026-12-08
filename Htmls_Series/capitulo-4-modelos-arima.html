@@ -2273,8 +2273,12 @@
        reordenación se anuncia en una región `role="status"`, así que el
        componente funciona igual leído con un lector de pantalla.
        ------------------------------------------------------------------ */
+    /* El componente es su propio contenedor: lo estrecho se decide por el
+       ancho de la tabla y no por el de la pantalla, porque a 800 px la barra
+       lateral deja menos sitio que un teléfono. */
     .tabla-ranking {
       margin: 1.1rem 0;
+      container-type: inline-size;
     }
 
     .tabla-ranking-titulo {
@@ -2296,7 +2300,13 @@
       border: 1px solid #e2e8f0;
     }
 
+    /* `display: table` y `overflow: visible` anulan la regla del armazón que,
+       por debajo de 768 px, vuelve desplazable toda <table>: aquí ya se
+       desplaza el marco, y dos desplazadores anidados dejaban la última
+       columna fuera del alcance (se medía a 375 px, 2026-12-08). */
     .tabla-ranking table {
+      display: table;
+      overflow: visible;
       width: 100%;
       min-width: 34rem;
       border-collapse: collapse;
@@ -2467,6 +2477,64 @@
 
       .tabla-ranking-boton {
         padding: 0.42rem 0.4rem;
+      }
+    }
+
+    /* Cuando la tabla no cabe, el puesto y el método se quedan fijos al
+       desplazar —si no, no se sabe de quién es cada cifra—, los nombres
+       largos se parten y el texto de arriba se lee entero. Los fondos son
+       opacos porque las cifras pasan por debajo. */
+    @container (max-width: 34rem) {
+      .tabla-ranking-marco > table {
+        min-width: 0;
+      }
+
+      .tabla-ranking tbody td.tabla-ranking-puesto,
+      .tabla-ranking thead th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        box-sizing: border-box;
+        width: 2.2rem;
+        min-width: 2.2rem;
+      }
+
+      .tabla-ranking tbody tr > td:first-child {
+        background-color: #ffffff;
+      }
+
+      .tabla-ranking tbody tr:nth-child(even) > td:first-child {
+        background-color: #f8fafc;
+      }
+
+      .tabla-ranking tbody tr.ganadora > td:first-child {
+        background-color: #e8ecea;
+      }
+
+      .tabla-ranking thead th:nth-child(2),
+      .tabla-ranking tbody th[scope="row"] {
+        position: sticky;
+        left: 2.2rem;
+        z-index: 2;
+        white-space: normal;
+        min-width: 6.5rem;
+        max-width: 8rem;
+        box-shadow: 4px 0 5px -3px rgba(0, 0, 0, 0.3);
+      }
+
+      .tabla-ranking thead th:first-child,
+      .tabla-ranking thead th:nth-child(2) {
+        z-index: 3;
+      }
+
+      .tabla-ranking caption {
+        position: sticky;
+        left: 0;
+        box-sizing: border-box;
+        width: calc(100cqw - 2px);
+        max-width: calc(100cqw - 2px);
+        padding-left: 0.4rem;
+        padding-right: 0.4rem;
       }
     }
     /* ------------------------------------------------------------------
