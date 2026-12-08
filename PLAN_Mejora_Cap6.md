@@ -496,6 +496,20 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   (proxy inexistente): cap. 6 833/833, cap. 2 394/394, caps. 3–5 961, 1273 y 1969 sin discrepancias; con `--red` y
   la red cortada falla (el corte era real); con red, caps. 2 y 6 iguales y la copia coincide con GitHub en las 12
   series. `verifica_todo.py --lento --red` corre además el cap. 6 con `--red`. Sin cambios en el sitio.
+- **Corregido a pedido de Javier el 2026-12-08 («Corrígela ahora»):** la escala del MASE en la guía del proyecto
+  (la nota de la decisión sobre $m = 1$, más arriba). Eran dos fallos, no uno: el código fijaba la referencia en
+  `snaive` y la escala en `lag = frequency(y)`; en una serie sin estación con frecuencia mayor que 1 contradecía la
+  regla del preregistro («naïve si no»). Ahora el módulo 5 de la guía y la plantilla `.Rmd` declaran `m` junto a `h`
+  y $T_0$ («1 si la serie no tiene estación», remitiendo al módulo 6.5), y la referencia y la escala salen de `m`;
+  una nota con fecha en el módulo 5 dice qué cambió y que la regla escrita no. Medido en R sobre la TRM de 138
+  meses con el bloque de la guía ($h = 12$, $T_0 = 48$, 79 orígenes, candidato ARIMA(0,1,1)): con el código viejo,
+  $Q = 204.78$, MASE 1.9489 la referencia y 1.3973 el candidato (parece ganarle); con $m = 1$, $Q = 76.76$, 3.7122 y
+  3.7274 (empata con el naïve); el Diebold–Mariano a $h = 12$ da $p = 0.5998$ en los dos casos, porque a $h = m$ el
+  naïve y el naïve estacional pronostican lo mismo; con $m = 12$ el resultado es idéntico al del código viejo. **Lo
+  que dije antes de medir era incompleto:** la escala no cambia el orden ni el contraste, pero la referencia fija sí
+  podía cambiar la conclusión frente a la referencia en un proyecto con una serie así. `ensambla_proyecto.py`,
+  `audita_proyecto.py` 283/283 (el frente E renderiza la plantilla), `verifica_todo.py` 12/12; la nota comprobada
+  por HTTP. Cambian la guía y su plantilla `.Rmd`, nada más.
 - **Siguen abiertos, dependen de Javier:** los 16 `pendiente` (9 Shumway 4.ª, 3 Kwiatkowski et al. 1992, 2 Guerrero
   1993, 2 una obra de aprendizaje profundo) y los textos de la §7.5; la copia de `_local/` fuera del equipo (25 MB,
   sin destino de Time Machine); la relectura completa del capítulo.
