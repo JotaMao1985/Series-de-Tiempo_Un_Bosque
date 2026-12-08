@@ -483,7 +483,19 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   1200 px, cinco tablas, reordenar incluido, sin excepciones. El «CSS repetido dos veces» no lo era: es la regla de
   `:focus-visible`, a propósito en dos reglas. Queda a la vista, sin tocar: la columna del método es un `<th>` y hereda
   el verde oscuro de `table th` (desde julio); el resaltado de la fila ganadora no le llega.
-- **Siguen abiertos, decisión de Javier:** el verificador de bloques con red.
+- **Arreglado a pedido de Javier el 2026-12-08 («El verificador sin red»):** `verifica_bloques_cap6.py` necesitaba
+  red por tres caminos, no por uno: la TRM de 138 meses (los bloques la buscan en la carpeta de trabajo y la
+  carpeta temporal iba vacía), las 12 series que Python baja de Rdatasets con `get_rdataset` (al fallar la primera,
+  la sesión encadenada arrastraba todos los bloques de Python: 554/799 en el cap. 6 con la red cortada) y, en el
+  cap. 2, los dos bloques que bajan la TRM diaria de la API de datos.gov.co (la sesión de R se cortaba: 384/394).
+  Ahora, sin `--red`: copia `Htmls_Series/datos/trm_mensual_2015-01_2026-06.csv` a la carpeta temporal (como la
+  tendría quien bajó el archivo), sirve las series de Rdatasets desde la copia fija
+  `precalculo/datos_verificador/rdatasets/` (2,1 MB, no se publica) y apunta, en el código que ejecuta y no en el
+  capítulo, `https://www.datos.gov.co` a un servidor local con la respuesta guardada. Con `--red` no usa ninguna
+  copia y avisa si GitHub ya no da los mismos datos que la copia; `--actualiza-copia` la rehace. Con la red cortada
+  (proxy inexistente): cap. 6 833/833, cap. 2 394/394, caps. 3–5 961, 1273 y 1969 sin discrepancias; con `--red` y
+  la red cortada falla (el corte era real); con red, caps. 2 y 6 iguales y la copia coincide con GitHub en las 12
+  series. `verifica_todo.py --lento --red` corre además el cap. 6 con `--red`. Sin cambios en el sitio.
 - **Siguen abiertos, dependen de Javier:** los 16 `pendiente` (9 Shumway 4.ª, 3 Kwiatkowski et al. 1992, 2 Guerrero
   1993, 2 una obra de aprendizaje profundo) y los textos de la §7.5; la copia de `_local/` fuera del equipo (25 MB,
   sin destino de Time Machine); la relectura completa del capítulo.
