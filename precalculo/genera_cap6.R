@@ -528,12 +528,17 @@ cat("E. Fuga de información...\n")
 # la misma serie, con las tres formas de estimar el error (k-fold aleatorio,
 # origen móvil, y un bloque final que nadie tocó, que es la verdad).
 #
-# El resultado medido es más fino que el eslogan, y por eso vale la pena: el
-# k-fold aleatorio miente cuando el modelo INTERPOLA EN EL TIEMPO —vecinos más
-# cercanos, un polinomio en t, tendencia con indicadoras de mes—, porque al
-# repartir al azar deja los vecinos de cada punto de prueba dentro del
-# entrenamiento. Con una regresión sobre rezagos NO miente: los rezagos ya
-# llevan esa información y el pliegue aleatorio no regala nada.
+# El bloque final se pronostica como se pronosticaría de verdad: los 24 meses
+# desde el final del desarrollo. Los modelos que solo dependen de t no
+# necesitan nada más; los que usan rezagos (la regresión y los vecinos) los
+# alimentan con sus propios pronósticos (recursivo), porque a 2, 3… 24 meses
+# vista los rezagos observados no existen. Corregido el 2026-12-08 (relectura
+# de par, hallazgo A1): antes el bloque final de esos modelos se evaluaba a UN
+# paso con los rezagos observados, y su error no era comparable con el de los
+# demás. El error a un paso se conserva aparte (`rmse_bloque_final_un_paso`).
+#
+# Lo que se mide: las dos validaciones (k-fold aleatorio y origen móvil de un
+# paso) prueban cada punto a un paso de datos ya vistos; el pronóstico pide 24.
 P <- 13
 y_log <- as.numeric(log(ap))
 n_ap  <- length(y_log)
@@ -555,7 +560,23 @@ vecinos <- function(tr, te, k) sapply(seq_len(nrow(te)), function(i) {
   mean(tr$y[order(d)[1:k]])
 })
 
-evalua_montaje <- function(id, nombre, predice, interpola) {
+# Pronóstico recursivo de los n_fin meses del bloque final desde el final del
+# desarrollo: cada pronóstico entra como rezago del siguiente.
+recursivo <- function(predice) {
+  hist <- y_log[1:(n_ap - n_fin)]
+  out <- numeric(n_fin)
+  for (h in 1:n_fin) {
+    fila <- as.data.frame(t(rev(tail(hist, P))))
+    colnames(fila) <- cols_rez
+    fila$t <- n_ap - n_fin + h
+    fila$y <- NA
+    out[h] <- predice(dev_f, fila)
+    hist <- c(hist, out[h])
+  }
+  out
+}
+
+evalua_montaje <- function(id, nombre, predice, interpola, usa_rezagos) {
   # (a) k-fold aleatorio: los pliegues mezclan pasado y futuro
   e_k <- unlist(lapply(1:K, function(k)
     dev_f$y[pliegue == k] - predice(dev_f[pliegue != k, ], dev_f[pliegue == k, ])))
@@ -563,11 +584,15 @@ evalua_montaje <- function(id, nombre, predice, interpola) {
   inicio <- floor(nrow(dev_f) / 2)
   e_o <- unlist(lapply(inicio:(nrow(dev_f) - 1), function(i)
     dev_f$y[i + 1] - predice(dev_f[1:i, ], dev_f[i + 1, , drop = FALSE])))
-  # (c) el bloque final, que no participó en nada: la verdad
-  e_f <- fin_f$y - predice(dev_f, fin_f)
+  # (c) el bloque final, que no participó en nada: la verdad, pronosticado a
+  # 1..24 meses desde el final del desarrollo (recursivo si usa rezagos)
+  e_1 <- fin_f$y - predice(dev_f, fin_f)          # a un paso, rezagos observados
+  e_f <- if (usa_rezagos) fin_f$y - recursivo(predice) else e_1
   rk <- sqrt(mean(e_k^2)); ro <- sqrt(mean(e_o^2)); rf <- sqrt(mean(e_f^2))
   list(id = id, nombre = nombre, interpola_en_el_tiempo = interpola,
+       usa_rezagos = usa_rezagos,
        rmse_kfold = r4(rk), rmse_origen_movil = r4(ro), rmse_bloque_final = r4(rf),
+       rmse_bloque_final_un_paso = r4(sqrt(mean(e_1^2))),
        # optimismo > 0 = el método promete MENOS error del que de verdad habrá
        optimismo_kfold = r4(100 * (1 - rk / rf)),
        optimismo_origen_movil = r4(100 * (1 - ro / rf)))
@@ -575,16 +600,16 @@ evalua_montaje <- function(id, nombre, predice, interpola) {
 
 montajes <- list(
   evalua_montaje("rezagos", paste0("Regresión lineal sobre los rezagos 1..", P),
-                 function(tr, te) predict(lm(y ~ . - t, data = tr), te), FALSE),
+                 function(tr, te) predict(lm(y ~ . - t, data = tr), te), FALSE, TRUE),
   evalua_montaje("vecinos1", "1 vecino más cercano sobre los rezagos",
-                 function(tr, te) vecinos(tr, te, 1), TRUE),
+                 function(tr, te) vecinos(tr, te, 1), TRUE, TRUE),
   evalua_montaje("vecinos3", "3 vecinos más cercanos sobre los rezagos",
-                 function(tr, te) vecinos(tr, te, 3), TRUE),
+                 function(tr, te) vecinos(tr, te, 3), TRUE, TRUE),
   evalua_montaje("estacionales", "Tendencia lineal + indicadoras de mes",
                  function(tr, te) predict(
-                   lm(y ~ t + factor(((t - 1) %% 12) + 1), data = tr), te), TRUE),
+                   lm(y ~ t + factor(((t - 1) %% 12) + 1), data = tr), te), TRUE, FALSE),
   evalua_montaje("polinomio", "Polinomio de grado 8 en el índice de tiempo",
-                 function(tr, te) predict(lm(y ~ poly(t, 8), data = tr), te), TRUE)
+                 function(tr, te) predict(lm(y ~ poly(t, 8), data = tr), te), TRUE, FALSE)
 )
 
 # Qué pide el bloque final (R1): cuántos de sus meses superan el máximo de su
@@ -604,15 +629,15 @@ fuga_cv <- list(
   p = P, k = K, n_filas = nrow(X_fuga), n_desarrollo = nrow(dev_f), n_final = n_fin,
   escala = "logaritmos", montajes = montajes,
   bloque_final_vs_desarrollo = bloque_final_vs_desarrollo,
-  nota = paste0("El optimismo del k-fold aleatorio NO es automático. Aparece ",
-                "cuando el modelo interpola en el tiempo, porque el reparto al ",
-                "azar deja los vecinos de cada punto de prueba dentro del ",
-                "entrenamiento. Con una regresión sobre rezagos no aparece.")
+  nota = paste0("El bloque final es el pronóstico a 1..24 meses desde el final ",
+                "del desarrollo (recursivo en los modelos con rezagos). Las dos ",
+                "validaciones prueban a un paso; el pronóstico pide 24, y ahí ",
+                "prometen de más todos los modelos.")
 )
 for (mo in montajes) {
-  cat(sprintf("   %-13s k-fold %.4f | origen móvil %.4f | bloque final %.4f | optimismo %+.1f %%\n",
+  cat(sprintf("   %-13s k-fold %.4f | origen móvil %.4f | bloque final %.4f (a un paso %.4f) | optimismo %+.1f %% / %+.1f %%\n",
               mo$id, mo$rmse_kfold, mo$rmse_origen_movil, mo$rmse_bloque_final,
-              mo$optimismo_kfold))
+              mo$rmse_bloque_final_un_paso, mo$optimismo_kfold, mo$optimismo_origen_movil))
 }
 
 # --- E2. Elegir el modelo mirando el conjunto de prueba -------------------
@@ -889,7 +914,15 @@ intervalos <- list(
          sesgo_en_sigma95 = r4(mean(om$error[ok]) /
                                  mean((om$ls95[ok] - om$li95[ok]) / (2 * qnorm(0.975)))))
   }),
-  nominal80 = 80, nominal95 = 95
+  nominal80 = 80, nominal95 = 95,
+  # Referencia binomial: el error típico de una cobertura si fuera la de
+  # n_origenes aciertos independientes, en puntos porcentuales. NO acota la
+  # cobertura agregada (732 intervalos de 61 orígenes que se solapan y
+  # horizontes correlacionados), y por eso la prosa no la usa (relectura de
+  # par del 2026-12-08, hallazgo B2, segunda pasada del verificador).
+  n_origenes = length(oms[[1]]$origenes),
+  ee_cob80 = r4(100 * sqrt(0.80 * 0.20 / length(oms[[1]]$origenes))),
+  ee_cob95 = r4(100 * sqrt(0.95 * 0.05 / length(oms[[1]]$origenes)))
 )
 
 # Normalidad de los residuales: el supuesto del que cuelga el intervalo.
@@ -911,7 +944,18 @@ normalidad <- lapply(list(
        # normales serían el 5 %
        fuera_196 = r4(100 * mean(abs((r - mean(r)) / sd(r)) > 1.96)),
        # y fuera de +-2.576, que con normalidad serían el 1 % (R1)
-       fuera_2576 = r4(100 * mean(abs((r - mean(r)) / sd(r)) > qnorm(0.995))))
+       fuera_2576 = r4(100 * mean(abs((r - mean(r)) / sd(r)) > qnorm(0.995))),
+       # los mismos, en número de residuales y frente a lo esperado con
+       # normalidad: con n de 100-144 son pocos y no se leen solos (relectura
+       # de par del 2026-12-08, hallazgo B3)
+       fuera_196_n = sum(abs((r - mean(r)) / sd(r)) > 1.96),
+       fuera_196_esperados = r4(0.05 * length(r)),
+       fuera_2576_n = sum(abs((r - mean(r)) / sd(r)) > qnorm(0.995)),
+       fuera_2576_esperados = r4(0.01 * length(r)),
+       # P(X >= observados) con X ~ Binomial(n, 0.01): qué tan raro es el
+       # recuento de la cola del 99 % si la normal valiera
+       p_cola_2576 = r4(pbinom(sum(abs((r - mean(r)) / sd(r)) > qnorm(0.995)) - 1,
+                               length(r), 0.01, lower.tail = FALSE)))
 })
 cat("   normalidad (Shapiro p):",
     paste(sapply(normalidad, function(z) sprintf("%s=%.4f", z$id, z$shapiro_p)),
@@ -1129,8 +1173,10 @@ auditoria_ia <- list(
     peor <- montajes[[which.max(sapply(montajes, function(z) z$optimismo_kfold))]]
     list(montaje = peor$nombre, rmse_kfold = peor$rmse_kfold,
          rmse_real = peor$rmse_bloque_final, optimismo = peor$optimismo_kfold,
-         montaje_sin_fuga = montajes[[1]]$nombre,
-         sin_fuga_optimismo = montajes[[1]]$optimismo_kfold)
+         # la regresión sobre rezagos: también promete de más a 24 meses
+         # (antes se llamaba «sin fuga»: medida a un paso, no lo parecía)
+         montaje_rezagos = montajes[[1]]$nombre,
+         rezagos_optimismo = montajes[[1]]$optimismo_kfold)
   }),
   error_mase = verificacion$trampa_mase,
   error_entrenamiento = list(rmse_dentro = residual_vs_error$entrenamiento_completo$rmse,
