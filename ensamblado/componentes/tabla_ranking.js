@@ -164,6 +164,17 @@
 
         marco.innerHTML = '';
         marco.appendChild(tabla);
+        // Al reordenar, la tabla se rehace entera y su texto llega con los $
+        // sin procesar: el KaTeX de la carga ya pasó. Sin esto, el texto de
+        // arriba decía «$h = 12$» tras el primer clic.
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(tabla, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ]
+          });
+        }
       }
 
       dibuja();
