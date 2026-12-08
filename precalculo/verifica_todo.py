@@ -19,6 +19,7 @@ Solo incluye verificadores que NO escriben. Quedan fuera, a propósito:
 Uso:  python3 precalculo/verifica_todo.py            # lo rápido (segundos)
       python3 precalculo/verifica_todo.py --lento    # además, los que ejecutan código
       python3 precalculo/verifica_todo.py --red      # además, DOI y enlaces externos
+      (con --lento --red, los bloques del cap. 6 leen además la TRM de la página publicada)
       python3 precalculo/verifica_todo.py --zotero   # además, que el repo coincida
                                                      # con Zotero (tiene que estar abierto)
 
@@ -82,6 +83,9 @@ def main() -> int:
         lista.append(("el repo coincide con Zotero", ["precalculo/exporta_zotero.py", "--comprobar"]))
     if args.lento:
         lista += LENTOS
+        if args.red:
+            lista.append(("bloques del cap. 6 con datos publicados",
+                          ["precalculo/verifica_bloques_cap6.py", "--red"]))
 
     fallas = [nombre for nombre, orden in lista if not corre(nombre, orden)]
     print()
