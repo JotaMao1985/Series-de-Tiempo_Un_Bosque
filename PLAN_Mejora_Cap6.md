@@ -510,7 +510,7 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
   podía cambiar la conclusión frente a la referencia en un proyecto con una serie así. `ensambla_proyecto.py`,
   `audita_proyecto.py` 283/283 (el frente E renderiza la plantilla), `verifica_todo.py` 12/12; la nota comprobada
   por HTTP. Cambian la guía y su plantilla `.Rmd`, nada más.
-- **Pendientes de 16 a 3, el 2026-12-08 («Sí, empieza»; sin publicar):** se cerraron los que no necesitaban una obra
+- **Pendientes de 16 a 3, el 2026-12-08 («Sí, empieza»); PUBLICADO el mismo día («Sí, publica»: `main` `31526aa` · gh-pages `be235c2`; caps. 2–6 e índice idénticos en vivo; `_local/` copiado a la copia principal, `audita_citas.py` OK allí):** se cerraron los que no necesitaban una obra
   nueva más los dos de aprendizaje profundo.
   - **Shumway y Stoffer 4.ª (9):** Javier entregó un PDF de la 4.ª (`shumway2017time`, bajado de una página de curso
     de UCLA; licencia incierta, solo en `_local/`). Es la versión de los autores: la numeración de secciones coincide
