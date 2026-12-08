@@ -533,7 +533,7 @@ Javier pidió revisar la §9 y aprobó los cinco arreglos pequeños («Sí, arr�
     profundo 4/4 tras acotar `c3-m10-05`. `audita_citas.py` sin hallazgos (3 pendientes, 488 respaldadas, 1661
     literales comprobados); `verifica_todo.py` 12/12. Cambian los caps. 2–6 (filas de lecturas, Guerrero, la tabla
     del M10 del cap. 3) y la bibliografía.
-- **Pendientes de 3 a 0, el 2026-12-08 («Sí, ciérralos»; sin publicar):** los tres del KPSS (`c2-m6-05`,
+- **Pendientes de 3 a 0, el 2026-12-08 («Sí, ciérralos»); PUBLICADO el mismo día («Sí, publica»: `main` `b52483e` · gh-pages `ac92b82`; caps. 2–4 e índice idénticos en vivo; `_local/` copiado a la copia principal, `audita_citas.py` OK allí):** los tres del KPSS (`c2-m6-05`,
   `c4-m3-62`, `c4-m3-69`) se citan a la exposición de Lütkepohl (2004, §2.7.4), capítulo 2 de Lütkepohl y Krätzig
   (eds.), *Applied Time Series Econometrics* (obra 33, DOI 10.1017/cbo9780511606885.003). Fuente secundaria: el
   artículo de 1992 sigue sin leerse. El PDF lo entregó Javier (bajado de una página de la Universitas Jambi; copia
