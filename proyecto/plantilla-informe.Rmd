@@ -62,6 +62,7 @@ autoplot(y) + ggplot2::labs(x = NULL, y = "[unidad]")
 ```{r protocolo}
 h  <- 12        # horizonte
 T0 <- 48        # entrenamiento: al menos cuatro ciclos y nunca menos de 30
+m  <- 12        # periodo de la estación; 1 si la serie no tiene estación (módulo 6.5 del curso)
 
 n <- length(y)
 origenes <- n - T0 - h + 1
@@ -107,7 +108,8 @@ consecuencia tiene para los intervalos.]
 # La evaluación por origen móvil
 
 ```{r evaluacion}
-referencia <- function(x, h) snaive(x, h = h)
+# Naïve estacional si hay estación; naïve si no: lo decide m, no frequency(y)
+referencia <- function(x, h) if (m > 1) snaive(x, h = h) else naive(x, h = h)
 candidato  <- function(x, h) forecast(Arima(x, order = c(0, 1, 1),
                                              seasonal = c(0, 1, 1)), h = h)
 
@@ -116,7 +118,8 @@ e_ref <- completos(tsCV(y, referencia, h = h, initial = T0 - 1))
 e_mod <- completos(tsCV(y, candidato,  h = h, initial = T0 - 1))
 stopifnot(nrow(e_ref) == origenes)
 
-Q <- mean(abs(diff(as.numeric(entrenamiento), lag = frequency(y))))
+# La escala del MASE, con el mismo m: frequency(y) da 12 en una serie mensual sin estación
+Q <- mean(abs(diff(as.numeric(entrenamiento), lag = m)))
 mase <- c(referencia = mean(abs(e_ref)) / Q, candidato = mean(abs(e_mod)) / Q)
 round(mase, 3)
 
